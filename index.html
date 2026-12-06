@@ -343,6 +343,150 @@
       letter-spacing: 0.02em;
     }
 
+    /* Direct APK Download Dropdown */
+    .dl-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+    .dl-chevron {
+      transition: transform 0.18s ease;
+      opacity: 0.9;
+    }
+    .dl-wrap.is-open .dl-chevron {
+      transform: rotate(180deg);
+    }
+    .dl-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      width: 332px;
+      max-width: calc(100vw - 32px);
+      border-radius: 20px;
+      padding: 8px;
+      z-index: 60;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      text-align: left;
+      background: linear-gradient(180deg, rgba(28, 18, 22, 0.97), rgba(14, 12, 16, 0.97));
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      border: 1px solid rgba(241, 38, 75, 0.36);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        0 26px 60px -12px rgba(0, 0, 0, 0.92),
+        0 0 38px -12px rgba(241, 38, 75, 0.36);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+    }
+    .dl-wrap.is-open .dl-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .dl-wrap.align-right .dl-menu {
+      left: auto;
+      right: 0;
+      transform: translateY(-6px);
+    }
+    .dl-wrap.align-right.is-open .dl-menu {
+      transform: translateY(0);
+    }
+    .dl-wrap.drop-up .dl-menu {
+      top: auto;
+      bottom: calc(100% + 10px);
+      transform: translateX(-50%) translateY(6px);
+    }
+    .dl-wrap.drop-up.is-open .dl-menu {
+      transform: translateX(-50%) translateY(0);
+    }
+    .dl-wrap.drop-up.align-right .dl-menu {
+      left: auto;
+      right: 0;
+      transform: translateY(6px);
+    }
+    .dl-wrap.drop-up.align-right.is-open .dl-menu {
+      transform: translateY(0);
+    }
+    .dl-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      transition: background 0.14s ease;
+    }
+    .dl-item:hover {
+      background: rgba(241, 38, 75, 0.16);
+    }
+    .dl-item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .dl-item-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .dl-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #ffdce3;
+      background: rgba(241, 38, 75, 0.28);
+      border: 1px solid rgba(255, 110, 138, 0.48);
+    }
+    .dl-item-sub {
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .dl-size {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .dl-sep {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 6px 8px;
+    }
+    .dl-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .dl-footer:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+    .btn {
+      cursor: pointer;
+      border: none;
+    }
+    .nav-cta {
+      cursor: pointer;
+      border: none;
+    }
+
     /* 4-Phone Showcase */
     .showcase-wrap {
       position: relative;
@@ -727,10 +871,14 @@
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a class="nav-link" href="https://github.com/shteeeb/Dial" target="_blank" rel="noopener">GitHub</a>
-        <a class="nav-cta" href="https://github.com/shteeeb/Dial/releases/latest" target="_blank" rel="noopener">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
+        <div class="dl-wrap align-right" data-dl-dropdown>
+          <button type="button" class="nav-cta" aria-haspopup="menu" aria-expanded="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download
+            <svg class="dl-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dl-menu" role="menu"></div>
+        </div>
       </nav>
     </div>
   </header>
@@ -776,10 +924,14 @@
       </p>
 
       <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/shteeeb/Dial/releases/latest" target="_blank" rel="noopener">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download Latest APK
-        </a>
+        <div class="dl-wrap" data-dl-dropdown>
+          <button type="button" class="btn btn-primary" aria-haspopup="menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Latest APK
+            <svg class="dl-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dl-menu" role="menu"></div>
+        </div>
       </div>
       <p class="hero-meta">Android APK (arm64-v8a / universal) · GPL-3.0 · Built-in in-app updater.</p>
 
@@ -925,7 +1077,13 @@
           </div>
         </div>
         <div class="cta-actions">
-          <a class="btn btn-primary" href="https://github.com/shteeeb/Dial/releases/latest" target="_blank" rel="noopener">Download APK</a>
+          <div class="dl-wrap drop-up align-right" data-dl-dropdown>
+            <button type="button" class="btn btn-primary" aria-haspopup="menu" aria-expanded="false">
+              Download APK
+              <svg class="dl-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="dl-menu" role="menu"></div>
+          </div>
           <a class="btn btn-secondary" href="https://github.com/shteeeb/Dial" target="_blank" rel="noopener">GitHub Repo</a>
         </div>
       </div>
@@ -945,41 +1103,164 @@
 
   <script>
     (function () {
-      var el = document.getElementById("gh-stars");
-      if (!el) return;
-      var CACHE_KEY = "dial_gh_stars_v1";
+      var REPO = "shteeeb/Dial";
+      var RELEASES_URL = "https://github.com/" + REPO + "/releases/latest";
       var TTL_MS = 10 * 60 * 1000;
 
-      function formatStars(n) {
-        if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k";
-        return String(n);
-      }
-      function render(n) {
-        if (typeof n !== "number" || !isFinite(n)) return;
-        el.textContent = formatStars(n);
-        el.classList.remove("is-hidden");
-      }
-
-      try {
-        var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-        if (cached && typeof cached.count === "number" && Date.now() - cached.at < TTL_MS) {
-          render(cached.count);
-          return;
+      // 1. Live GitHub star count
+      var starEl = document.getElementById("gh-stars");
+      if (starEl) {
+        var STAR_KEY = "dial_gh_stars_v1";
+        function formatStars(n) {
+          if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k";
+          return String(n);
         }
-      } catch (e) {}
+        function showStars(n) {
+          if (typeof n !== "number" || !isFinite(n)) return;
+          starEl.textContent = formatStars(n);
+          starEl.classList.remove("is-hidden");
+        }
+        var starCached = null;
+        try { starCached = JSON.parse(localStorage.getItem(STAR_KEY) || "null"); } catch (e) {}
+        if (starCached && typeof starCached.count === "number" && Date.now() - starCached.at < TTL_MS) {
+          showStars(starCached.count);
+        } else {
+          fetch("https://api.github.com/repos/" + REPO, { headers: { Accept: "application/vnd.github+json" } })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (!data || typeof data.stargazers_count !== "number") return;
+              showStars(data.stargazers_count);
+              try { localStorage.setItem(STAR_KEY, JSON.stringify({ count: data.stargazers_count, at: Date.now() })); } catch (e) {}
+            })
+            .catch(function () {});
+        }
+      }
 
-      fetch("https://api.github.com/repos/shteeeb/Dial", {
-        headers: { Accept: "application/vnd.github+json" }
-      })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (data) {
-          if (!data || typeof data.stargazers_count !== "number") return;
-          render(data.stargazers_count);
-          try {
-            localStorage.setItem(CACHE_KEY, JSON.stringify({ count: data.stargazers_count, at: Date.now() }));
-          } catch (e) {}
-        })
-        .catch(function () {});
+      // 2. Direct APK download dropdowns (always synced with latest GitHub release)
+      var VARIANTS = [
+        {
+          match: "arm64-v8a",
+          title: "Most Android Phones",
+          badge: "Recommended",
+          sub: "Modern 64-bit phones (Android 8+) · arm64-v8a"
+        },
+        {
+          match: "universal",
+          title: "Any Android Device",
+          badge: "",
+          sub: "Not sure which to pick? Works on all devices · universal"
+        },
+        {
+          match: "armeabi-v7a",
+          title: "Older / 32-bit Phones",
+          badge: "",
+          sub: "Older & Android Go devices · armeabi-v7a"
+        },
+        {
+          match: "x86_64",
+          title: "Emulators & Chromebooks",
+          badge: "",
+          sub: "Intel / AMD x86 Android devices · x86_64"
+        }
+      ];
+
+      function fmtMB(bytes) {
+        if (!bytes || !isFinite(bytes)) return "";
+        return Math.round(bytes / (1024 * 1024)) + " MB";
+      }
+
+      function buildMenuHtml(release) {
+        var assets = (release && Array.isArray(release.assets)) ? release.assets : [];
+        var tag = release && release.tag ? release.tag : "";
+        var rows = VARIANTS.map(function (v) {
+          var asset = assets.find(function (a) {
+            return a.name && a.name.toLowerCase().indexOf(v.match) !== -1 && a.name.toLowerCase().endsWith(".apk");
+          });
+          var href = asset ? asset.url : RELEASES_URL;
+          var size = asset ? fmtMB(asset.size) : "";
+          var dlAttr = asset ? ' download' : ' target="_blank" rel="noopener"';
+          return (
+            '<a class="dl-item" role="menuitem" href="' + href + '"' + dlAttr + '>' +
+              '<span class="dl-item-main">' +
+                '<span class="dl-item-title">' + v.title + (v.badge ? ' <span class="dl-badge">' + v.badge + '</span>' : '') + '</span>' +
+                '<span class="dl-item-sub">' + v.sub + '</span>' +
+              '</span>' +
+              (size ? '<span class="dl-size">' + size + '</span>' : '') +
+            '</a>'
+          );
+        }).join("");
+
+        return (
+          rows +
+          '<div class="dl-sep"></div>' +
+          '<a class="dl-footer" role="menuitem" href="' + RELEASES_URL + '" target="_blank" rel="noopener">' +
+            '<span>View all releases on GitHub</span>' +
+            '<span>' + (tag ? tag + ' →' : '→') + '</span>' +
+          '</a>'
+        );
+      }
+
+      var dropdowns = Array.prototype.slice.call(document.querySelectorAll("[data-dl-dropdown]"));
+      function populateAll(release) {
+        var html = buildMenuHtml(release);
+        dropdowns.forEach(function (wrap) {
+          var menu = wrap.querySelector(".dl-menu");
+          if (menu) menu.innerHTML = html;
+        });
+      }
+
+      function closeAll(except) {
+        dropdowns.forEach(function (wrap) {
+          if (wrap === except) return;
+          wrap.classList.remove("is-open");
+          var btn = wrap.querySelector("button");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      dropdowns.forEach(function (wrap) {
+        var btn = wrap.querySelector("button");
+        if (!btn) return;
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var opening = !wrap.classList.contains("is-open");
+          closeAll(wrap);
+          wrap.classList.toggle("is-open", opening);
+          btn.setAttribute("aria-expanded", opening ? "true" : "false");
+        });
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest("[data-dl-dropdown]")) closeAll(null);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeAll(null);
+      });
+
+      // Populate immediately with fallback, then hydrate with live latest-release URLs
+      populateAll(null);
+
+      var REL_KEY = "dial_gh_release_v1";
+      var relCached = null;
+      try { relCached = JSON.parse(localStorage.getItem(REL_KEY) || "null"); } catch (e) {}
+      if (relCached && relCached.data && Date.now() - relCached.at < TTL_MS) {
+        populateAll(relCached.data);
+      } else {
+        fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !Array.isArray(data.assets)) return;
+            var slim = {
+              tag: data.tag_name || "",
+              assets: data.assets.map(function (a) {
+                return { name: a.name, size: a.size, url: a.browser_download_url };
+              })
+            };
+            populateAll(slim);
+            try { localStorage.setItem(REL_KEY, JSON.stringify({ data: slim, at: Date.now() })); } catch (e) {}
+          })
+          .catch(function () {});
+      }
     })();
   </script>
 </body>
