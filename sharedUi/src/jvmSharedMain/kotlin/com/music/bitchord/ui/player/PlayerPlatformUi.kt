@@ -13,6 +13,13 @@ internal expect val renderEffectBlurSupported: Boolean
 @Composable
 internal expect fun KeepScreenOn(enabled: Boolean)
 
+/**
+ * How many pixels at the foot of the window the system keeps for its own swipe
+ * up (home, recents). Zero with 3-button navigation, and on the desktop.
+ */
+@Composable
+internal expect fun systemGestureBottomPx(): Int
+
 /** The app's language, as a BCP 47 tag. */
 @Composable
 internal expect fun appLanguageTag(): String

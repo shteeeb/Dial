@@ -23,6 +23,10 @@ private val startNanos = System.nanoTime()
 
 internal actual fun uptimeMillis(): Long = (System.nanoTime() - startNanos) / 1_000_000L
 
+// The desktop has no swipe from the window's edge.
+@Composable
+internal actual fun systemGestureBottomPx(): Int = 0
+
 // Skia blurs at every size; there is no platform floor to check.
 internal actual val renderEffectBlurSupported: Boolean = true
 

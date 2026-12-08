@@ -2567,6 +2567,15 @@ fun NowPlayingScreen(
         }
     }
 
+    // A swipe up from the bottom edge that the system takes (recents) can
+    // open the queue first. Put it away if the app leaves right after.
+    PutQueueAwayWhenLeftAtOnce(queueOpen) {
+        queueDragging = false
+        queueOpen = false
+        queueReleased++
+    }
+    val systemGestureZone = rememberSystemGestureZone()
+
     // The audio output, lyrics provider and Listen Together drawers handle
     // back themselves, so a predictive swipe can shrink them — see
     // [PlayerDrawer]'s handlesBack.
@@ -5316,7 +5325,7 @@ fun NowPlayingScreen(
                     // half second lying across a list the finger was already
                     // scrolling.
                     .onGloballyPositioned { dismissBandSpace = it }
-                    .pointerInput(showAudioPipeline, showCast, panelScrolling) {
+                    .pointerInput(showAudioPipeline, showCast, panelScrolling, systemGestureZone) {
                         if (showAudioPipeline || showCast || panelScrolling) return@pointerInput
                         awaitEachGesture {
                             // Unconsumed on purpose, as the blanket version was:
@@ -5332,6 +5341,15 @@ fun NowPlayingScreen(
                             // never mind where the sleeve is in between.
                             val panelUp = queueOpen || lyricsOpen ||
                                 queueSlide.floatValue > 0.01f
+                            // A pull-up that starts where the system keeps its own
+                            // swipe up (home, recents) is the system's, not the
+                            // queue's. See QueueSystemGesture.kt.
+                            if (!panelUp && inSystemGestureZone(
+                                    down.position.y, size.height.toFloat(), systemGestureZone,
+                                )
+                            ) {
+                                return@awaitEachGesture
+                            }
                             val bandTop: Float
                             val bandBottom: Float
                             if (panelUp) {
@@ -7209,7 +7227,7 @@ private suspend fun AwaitPointerEventScope.dragPanelClosed(
         return
     }
     if (slide != null && travel >= 1f) {
-        followQueueDrag(drag, travel - pushed, travel, slide, onHold, onSettle)
+        followQueueDrag(drag, travel - pushed, travel, slide, onHold, onSettle, cancelledOpen = true)
         return
     }
     verticalDrag(drag.id) { change ->
@@ -7226,29 +7244,44 @@ private suspend fun AwaitPointerEventScope.followQueueDrag(
     slide: MutableFloatState,
     onHold: (Boolean) -> Unit,
     onSettle: (Boolean) -> Unit,
+    // Where the queue rests if the touch is cancelled (the system took it, as
+    // it does for a swipe up from the bottom edge): open only when it was open
+    // before the finger came down.
+    cancelledOpen: Boolean = false,
 ) {
     var pulled = initialPull
+    var settled = false
     onHold(true)
-    val velocity = VelocityTracker()
-    velocity.addPointerInputChange(drag)
-    slide.floatValue = (pulled / travel).coerceIn(0f, 1f)
-    verticalDrag(drag.id) { change ->
-        velocity.addPointerInputChange(change)
-        pulled -= change.positionChange().y
+    try {
+        val velocity = VelocityTracker()
+        velocity.addPointerInputChange(drag)
         slide.floatValue = (pulled / travel).coerceIn(0f, 1f)
-        change.consume()
-    }
+        verticalDrag(drag.id) { change ->
+            velocity.addPointerInputChange(change)
+            pulled -= change.positionChange().y
+            slide.floatValue = (pulled / travel).coerceIn(0f, 1f)
+            change.consume()
+        }
 
-    // A flick decides on its own — it says "open" without asking the finger to
-    // travel at all. Anything slower goes to whichever end it got nearer to.
-    val flick = -velocity.calculateVelocity().y
-    val open = when {
-        flick >= QUEUE_FLICK_VELOCITY -> true
-        flick <= -QUEUE_FLICK_VELOCITY -> false
-        else -> slide.floatValue >= QUEUE_CARRY_FRACTION
+        // A flick decides on its own — it says "open" without asking the finger to
+        // travel at all. Anything slower goes to whichever end it got nearer to.
+        val flick = -velocity.calculateVelocity().y
+        val open = when {
+            flick >= QUEUE_FLICK_VELOCITY -> true
+            flick <= -QUEUE_FLICK_VELOCITY -> false
+            else -> slide.floatValue >= QUEUE_CARRY_FRACTION
+        }
+        settled = true
+        onHold(false)
+        onSettle(open)
+    } finally {
+        // The touch was cancelled part way, so no release ever decided. Hand
+        // the queue back to its resting state instead of leaving it held.
+        if (!settled) {
+            onHold(false)
+            onSettle(cancelledOpen)
+        }
     }
-    onHold(false)
-    onSettle(open)
 }
 
 private const val NEIGHBOUR_MESH_DELAY_MS = 1500L
