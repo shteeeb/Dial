@@ -437,4 +437,8 @@
     <string name="shuffling_playlist">随机播放：%1$s</string>
     <string name="pin_to_playlists_page">固定到播放列表页面</string>
     <string name="unpin_from_playlists_page">从播放列表页面取消固定</string>
+    <string name="lyrics_style">歌词样式</string>
+    <string name="lyrics_style_subtitle">“单词弹出”会放大并点亮正在演唱的词。“渐变”让光线扫过该词。适用于逐字同步歌词。</string>
+    <string name="lyrics_style_word_pop">单词弹出</string>
+    <string name="lyrics_style_gradient">渐变</string>
 </resources>

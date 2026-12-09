@@ -897,8 +897,6 @@
     <string name="match_files_failed">La scansione si è fermata. Controlla la connessione.</string>
     <string name="match_files_access">Tocca per permettere a Dial di leggere i tuoi file musicali</string>
     <string name="match_files_none">Nessun file da abbinare. Ogni file è già abbinato.</string>
-    <string name="lyric_word_pop">Evidenzia la parola cantata</string>
-    <string name="lyric_word_pop_subtitle">La parola si illumina tutta insieme e cresce un po’, invece di riempirsi a poco a poco. Per i testi sincronizzati parola per parola.</string>
     <string name="song_fix_compare_link">Usa come questo brano di YT Music</string>
     <string name="song_fix_compare_link_about">Mostra i suoi Mi piace e commenti e apre le pagine di album e artista. Viene sempre riprodotto il file.</string>
     <string name="match_review">Abbinamenti da controllare</string>

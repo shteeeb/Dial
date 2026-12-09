@@ -732,8 +732,12 @@ object AppSettings {
     /** Blurs unfocused lyric lines, keeping the active line sharp. */
     val lyricsBlur = MutableStateFlow(true)
 
-    /** The Pop style for word-synced lyrics: the word being sung lights up whole and grows a little. */
-    val lyricWordPop = MutableStateFlow(false)
+    /**
+     * "Lyrics Style" for word-synced lyrics. True is Word Pop, the default: the
+     * word being sung lights up whole and grows a little. False is Gradient: a
+     * light sweeps across it.
+     */
+    val lyricWordPop = MutableStateFlow(true)
 
     /** The cover, small, beside the song's name while a Canvas has the player's screen. */
     val canvasCoverThumbnail = MutableStateFlow(true)
@@ -1406,7 +1410,8 @@ object AppSettings {
         reduceDynamicBlur.value = prefs.getBoolean(KEY_REDUCE_BLUR, false)
         liquidGlass.value = prefs.getBoolean(KEY_LIQUID_GLASS, true)
         lyricsBlur.value = prefs.getBoolean(KEY_LYRICS_BLUR, true)
-        lyricWordPop.value = prefs.getBoolean(KEY_LYRIC_WORD_POP, false)
+        // A choice made with the old "Pop Active Word" switch is kept.
+        lyricWordPop.value = prefs.getBoolean(KEY_LYRIC_WORD_POP, true)
         canvasCoverThumbnail.value = prefs.getBoolean(KEY_CANVAS_COVER_THUMBNAIL, true)
         uiFlip.value = prefs.getBoolean(KEY_UI_FLIP, false)
         lyricsLine.value = prefs.getBoolean(KEY_LYRICS_LINE, true)

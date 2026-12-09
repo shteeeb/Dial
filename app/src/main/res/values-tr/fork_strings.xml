@@ -437,4 +437,8 @@
     <string name="shuffling_playlist">Karışık çalma: %1$s</string>
     <string name="pin_to_playlists_page">Çalma listeleri sayfasına sabitle</string>
     <string name="unpin_from_playlists_page">Çalma listeleri sayfasından kaldır</string>
+    <string name="lyrics_style">Şarkı sözü stili</string>
+    <string name="lyrics_style_subtitle">Kelime Vurgusu söylenen kelimeyi büyütür ve parlatır. Geçiş, üzerinden bir ışık geçirir. Kelime eşzamanlı sözler için.</string>
+    <string name="lyrics_style_word_pop">Kelime Vurgusu</string>
+    <string name="lyrics_style_gradient">Geçiş</string>
 </resources>

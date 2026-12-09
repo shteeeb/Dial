@@ -1363,19 +1363,21 @@ fun SettingsScreen(
                     onClick = { AppSettings.setLyricsBlur(!lyricsBlur) },
                 )
             }
-            val lyricWordPopTitle = stringResource(R.string.lyric_word_pop)
-            row(lyricWordPopTitle, "lyrics", "word", "pop", "karaoke", "highlight", "style") {
+            val lyricsStyleTitle = stringResource(R.string.lyrics_style)
+            row(lyricsStyleTitle, "lyrics", "word", "pop", "gradient", "karaoke", "highlight", "style") {
                 SettingsRow(
                     icon = Icons.Rounded.AutoAwesome,
-                    title = lyricWordPopTitle,
-                    subtitle = stringResource(R.string.lyric_word_pop_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = lyricWordPop,
-                            onCheckedChange = AppSettings::setLyricWordPop,
-                        )
-                    },
-                    onClick = { AppSettings.setLyricWordPop(!lyricWordPop) },
+                    title = lyricsStyleTitle,
+                    subtitle = stringResource(R.string.lyrics_style_subtitle),
+                )
+                SegmentedControl(
+                    options = listOf(
+                        stringResource(R.string.lyrics_style_word_pop),
+                        stringResource(R.string.lyrics_style_gradient),
+                    ),
+                    selectedIndex = if (lyricWordPop) 0 else 1,
+                    onSelect = { AppSettings.setLyricWordPop(it == 0) },
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 )
             }
             val lyricsSourcesTitle = stringResource(R.string.lyrics_sources)

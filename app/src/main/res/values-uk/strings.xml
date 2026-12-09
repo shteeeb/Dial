@@ -432,8 +432,6 @@
     <string name="match_files_failed">Сканування зупинилося. Перевірте з\'єднання.</string>
     <string name="match_files_access">Торкніться, щоб дозволити Dial читати ваші музичні файли</string>
     <string name="match_files_none">Немає файлів для зіставлення. Кожен файл має відповідник.</string>
-    <string name="lyric_word_pop">Збільшення активного слова</string>
-    <string name="lyric_word_pop_subtitle">Виділяє й збільшує активне слово замість ефекту плавної заливки. Діє для текстів із синхронізацією за словами.</string>
     <string name="song_fix_compare_link">Використати як цю пісню з YT Music</string>
     <string name="song_fix_compare_link_about">Показує її вподобання та коментарі й відкриває сторінки її альбому та виконавця. Файл і надалі відтворюється.</string>
     <string name="match_review">Збіги для перевірки</string>

@@ -874,8 +874,6 @@
     <string name="match_files_failed">הסריקה נעצרה. יש לבדוק את החיבור.</string>
     <string name="match_files_access">יש להקיש כדי ש-Dial יוכל לקרוא את קובצי המוזיקה</string>
     <string name="match_files_none">אין קבצים להתאמה. כל קובץ כבר הותאם.</string>
-    <string name="lyric_word_pop">הבלטת המילה המושרת</string>
-    <string name="lyric_word_pop_subtitle">המילה נדלקת בבת אחת וגדלה מעט, במקום להתמלא בהדרגה. למילות שיר מסונכרנות לפי מילה.</string>
     <string name="song_fix_compare_link">שימוש כשיר הזה ב-YT Music</string>
     <string name="song_fix_compare_link_about">מוצגים הלייקים והתגובות שלו, ונפתחים דפי האלבום והאמן שלו. הקובץ ממשיך להתנגן.</string>
     <string name="match_review">התאמות לבדיקה</string>

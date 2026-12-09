@@ -437,4 +437,8 @@
     <string name="shuffling_playlist">Aleatorio: %1$s</string>
     <string name="pin_to_playlists_page">Fijar en la página de listas</string>
     <string name="unpin_from_playlists_page">Quitar de la página de listas</string>
+    <string name="lyrics_style">Estilo de la letra</string>
+    <string name="lyrics_style_subtitle">«Palabra emergente» agranda e ilumina la palabra que se canta. «Degradado» pasa una luz sobre ella. Para letras sincronizadas por palabra.</string>
+    <string name="lyrics_style_word_pop">Palabra emergente</string>
+    <string name="lyrics_style_gradient">Degradado</string>
 </resources>

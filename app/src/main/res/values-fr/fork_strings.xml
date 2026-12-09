@@ -437,4 +437,8 @@
     <string name="shuffling_playlist">Lecture aléatoire : %1$s</string>
     <string name="pin_to_playlists_page">Épingler à la page des playlists</string>
     <string name="unpin_from_playlists_page">Détacher de la page des playlists</string>
+    <string name="lyrics_style">Style des paroles</string>
+    <string name="lyrics_style_subtitle">« Mot en relief » agrandit et éclaire le mot chanté. « Dégradé » fait passer une lumière dessus. Pour les paroles synchronisées mot à mot.</string>
+    <string name="lyrics_style_word_pop">Mot en relief</string>
+    <string name="lyrics_style_gradient">Dégradé</string>
 </resources>

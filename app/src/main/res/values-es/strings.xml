@@ -867,8 +867,6 @@
     <string name="match_files_failed">El análisis se detuvo. Comprueba la conexión.</string>
     <string name="match_files_access">Toca para que Dial pueda leer tus archivos de música</string>
     <string name="match_files_none">No hay archivos por vincular. Cada archivo ya está vinculado.</string>
-    <string name="lyric_word_pop">Resaltar la palabra cantada</string>
-    <string name="lyric_word_pop_subtitle">La palabra se ilumina de una vez y crece un poco, en lugar de llenarse poco a poco. Para letras sincronizadas por palabra.</string>
     <string name="song_fix_compare_link">Usar como esta canción de YT Music</string>
     <string name="song_fix_compare_link_about">Muestra sus me gusta y comentarios, y abre sus páginas de álbum y artista. Se sigue reproduciendo el archivo.</string>
     <string name="match_review">Coincidencias por revisar</string>

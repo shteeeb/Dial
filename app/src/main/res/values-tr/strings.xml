@@ -879,8 +879,6 @@
     <string name="match_files_failed">Tarama durdu. Bağlantıyı denetleyin.</string>
     <string name="match_files_access">Dial uygulamasının müzik dosyalarınızı okuması için dokunun</string>
     <string name="match_files_none">Eşleştirilecek dosya yok. Her dosya eşleşti.</string>
-    <string name="lyric_word_pop">Söylenen kelimeyi vurgula</string>
-    <string name="lyric_word_pop_subtitle">Kelime yavaş yavaş dolmak yerine bir anda parlar ve biraz büyür. Kelime kelime eşitlenmiş şarkı sözleri için.</string>
     <string name="song_fix_compare_link">Bu YT Music şarkısı olarak kullan</string>
     <string name="song_fix_compare_link_about">Beğenilerini ve yorumlarını gösterir, albüm ve sanatçı sayfalarını açar. Dosya çalmaya devam eder.</string>
     <string name="match_review">Denetlenecek eşleşmeler</string>

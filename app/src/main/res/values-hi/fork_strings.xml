@@ -437,4 +437,8 @@
     <string name="shuffling_playlist">शफ़ल: %1$s</string>
     <string name="pin_to_playlists_page">प्लेलिस्ट पेज पर पिन करें</string>
     <string name="unpin_from_playlists_page">प्लेलिस्ट पेज से अनपिन करें</string>
+    <string name="lyrics_style">बोल की शैली</string>
+    <string name="lyrics_style_subtitle">वर्ड पॉप गाए जा रहे शब्द को बड़ा और चमकीला करता है। ग्रेडिएंट उस पर रोशनी चलाता है। शब्द-दर-शब्द सिंक वाले बोल के लिए।</string>
+    <string name="lyrics_style_word_pop">वर्ड पॉप</string>
+    <string name="lyrics_style_gradient">ग्रेडिएंट</string>
 </resources>

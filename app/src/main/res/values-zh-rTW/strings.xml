@@ -852,8 +852,6 @@
     <string name="match_files_failed">掃描已停止。請檢查網路連線。</string>
     <string name="match_files_access">點選即可允許 Dial 讀取你的音樂檔案</string>
     <string name="match_files_none">沒有要配對的檔案。每個檔案都已配對。</string>
-    <string name="lyric_word_pop">放大正在唱的字詞</string>
-    <string name="lyric_word_pop_subtitle">字詞會一次亮起並稍微放大，而不是由左至右逐漸亮起。適用於逐字同步的歌詞。</string>
     <string name="song_fix_compare_link">作為 YT Music 上的這首歌</string>
     <string name="song_fix_compare_link_about">顯示這首歌的喜歡數和留言，並開啟它的專輯和藝人頁面。仍然播放這個檔案。</string>
     <string name="match_review">待確認的配對</string>

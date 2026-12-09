@@ -901,8 +901,6 @@
     <string name="match_files_failed">Skanowanie zostało zatrzymane. Sprawdź połączenie.</string>
     <string name="match_files_access">Dotknij, aby Dial mógł odczytać Twoje pliki muzyczne</string>
     <string name="match_files_none">Brak plików do dopasowania. Każdy plik jest dopasowany.</string>
-    <string name="lyric_word_pop">Wyróżnij śpiewane słowo</string>
-    <string name="lyric_word_pop_subtitle">Słowo rozświetla się od razu i lekko się powiększa, zamiast wypełniać się stopniowo. Dla tekstów zsynchronizowanych słowo po słowie.</string>
     <string name="song_fix_compare_link">Użyj jako tego utworu z YT Music</string>
     <string name="song_fix_compare_link_about">Pokazuje jego polubienia i komentarze oraz otwiera strony albumu i wykonawcy. Nadal odtwarzany jest plik.</string>
     <string name="match_review">Dopasowania do sprawdzenia</string>

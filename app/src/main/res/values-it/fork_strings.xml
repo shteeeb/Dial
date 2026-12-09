@@ -437,4 +437,8 @@
     <string name="shuffling_playlist">Riproduzione casuale: %1$s</string>
     <string name="pin_to_playlists_page">Fissa nella pagina delle playlist</string>
     <string name="unpin_from_playlists_page">Rimuovi dalla pagina delle playlist</string>
+    <string name="lyrics_style">Stile dei testi</string>
+    <string name="lyrics_style_subtitle">Parola in risalto ingrandisce e illumina la parola cantata. Sfumatura vi fa scorrere sopra una luce. Per i testi sincronizzati parola per parola.</string>
+    <string name="lyrics_style_word_pop">Parola in risalto</string>
+    <string name="lyrics_style_gradient">Sfumatura</string>
 </resources>

@@ -437,4 +437,8 @@
     <string name="shuffling_playlist">Trộn bài: %1$s</string>
     <string name="pin_to_playlists_page">Ghim vào trang danh sách phát</string>
     <string name="unpin_from_playlists_page">Bỏ ghim khỏi trang danh sách phát</string>
+    <string name="lyrics_style">Kiểu lời bài hát</string>
+    <string name="lyrics_style_subtitle">Nổi từ làm từ đang hát to và sáng hơn. Chuyển màu cho ánh sáng chạy qua từ đó. Dành cho lời đồng bộ theo từng từ.</string>
+    <string name="lyrics_style_word_pop">Nổi từ</string>
+    <string name="lyrics_style_gradient">Chuyển màu</string>
 </resources>

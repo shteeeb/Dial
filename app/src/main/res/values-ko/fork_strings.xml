@@ -437,4 +437,8 @@
     <string name="shuffling_playlist">셔플: %1$s</string>
     <string name="pin_to_playlists_page">재생목록 페이지에 고정</string>
     <string name="unpin_from_playlists_page">재생목록 페이지에서 고정 해제</string>
+    <string name="lyrics_style">가사 스타일</string>
+    <string name="lyrics_style_subtitle">워드 팝은 부르는 단어를 더 크고 밝게 표시합니다. 그라데이션은 단어 위로 빛이 지나갑니다. 단어 단위 동기화 가사에 적용됩니다.</string>
+    <string name="lyrics_style_word_pop">워드 팝</string>
+    <string name="lyrics_style_gradient">그라데이션</string>
 </resources>

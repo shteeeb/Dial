@@ -869,8 +869,6 @@
     <string name="match_files_failed">स्कैन रुक गया। कनेक्शन जाँचें।</string>
     <string name="match_files_access">Dial को आपकी संगीत फ़ाइलें पढ़ने देने के लिए टैप करें</string>
     <string name="match_files_none">मिलाने के लिए कोई फ़ाइल नहीं। हर फ़ाइल मिल चुकी है।</string>
-    <string name="lyric_word_pop">गाया जा रहा शब्द उभारें</string>
-    <string name="lyric_word_pop_subtitle">शब्द एक साथ चमकता है और थोड़ा बड़ा होता है, धीरे-धीरे भरने के बजाय। शब्द-दर-शब्द सिंक किए गए बोलों के लिए।</string>
     <string name="song_fix_compare_link">इस YT Music गाने के रूप में इस्तेमाल करें</string>
     <string name="song_fix_compare_link_about">इसके लाइक और टिप्पणियाँ दिखती हैं, और इसके एल्बम और कलाकार पेज खुलते हैं। फ़ाइल ही चलती है।</string>
     <string name="match_review">जाँचने वाले मिलान</string>

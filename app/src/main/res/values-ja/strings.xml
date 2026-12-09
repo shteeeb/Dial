@@ -967,8 +967,6 @@
     <string name="match_files_failed">スキャンが停止しました。接続を確認してください。</string>
     <string name="match_files_access">タップして Dial に音楽ファイルの読み取りを許可</string>
     <string name="match_files_none">照合するファイルはありません。すべてのファイルが一致済みです。</string>
-    <string name="lyric_word_pop">歌われている単語を強調</string>
-    <string name="lyric_word_pop_subtitle">単語が少しずつ塗られる代わりに、一度に光って少し大きくなります。単語単位で同期された歌詞用です。</string>
     <string name="song_fix_compare_link">この YT Music の曲として使う</string>
     <string name="song_fix_compare_link_about">高評価数とコメントを表示し、アルバムとアーティストのページを開きます。再生はこのファイルのままです。</string>
     <string name="match_review">確認が必要な一致</string>

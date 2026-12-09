@@ -437,4 +437,8 @@
     <string name="shuffling_playlist">ערבוב: %1$s</string>
     <string name="pin_to_playlists_page">הצמדה לדף הפלייליסטים</string>
     <string name="unpin_from_playlists_page">ביטול ההצמדה לדף הפלייליסטים</string>
+    <string name="lyrics_style">סגנון מילות השיר</string>
+    <string name="lyrics_style_subtitle">״מילה קופצת״ מגדילה ומאירה את המילה המושרת. ״מעבר צבע״ מעביר אור לאורכה. למילים מסונכרנות לפי מילה.</string>
+    <string name="lyrics_style_word_pop">מילה קופצת</string>
+    <string name="lyrics_style_gradient">מעבר צבע</string>
 </resources>

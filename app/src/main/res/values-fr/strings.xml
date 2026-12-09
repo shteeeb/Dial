@@ -870,8 +870,6 @@
     <string name="match_files_failed">L’analyse s’est arrêtée. Vérifiez la connexion.</string>
     <string name="match_files_access">Touchez pour que Dial puisse lire vos fichiers audio</string>
     <string name="match_files_none">Aucun fichier à associer. Chaque fichier est associé.</string>
-    <string name="lyric_word_pop">Mettre en avant le mot chanté</string>
-    <string name="lyric_word_pop_subtitle">Le mot s’illumine d’un coup et grossit un peu, au lieu de se remplir progressivement. Pour les paroles synchronisées mot à mot.</string>
     <string name="song_fix_compare_link">Utiliser comme ce titre YT Music</string>
     <string name="song_fix_compare_link_about">Affiche ses mentions J’aime et commentaires, et ouvre ses pages d’album et d’artiste. Le fichier est toujours lu.</string>
     <string name="match_review">Correspondances à vérifier</string>

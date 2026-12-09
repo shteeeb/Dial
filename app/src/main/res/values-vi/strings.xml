@@ -286,8 +286,6 @@
     <string name="match_files_failed">Quá trình quét đã dừng. Hãy kiểm tra kết nối.</string>
     <string name="match_files_access">Nhấn để cho Dial đọc tệp nhạc của bạn</string>
     <string name="match_files_none">Không có tệp nào cần khớp. Mọi tệp đều đã khớp.</string>
-    <string name="lyric_word_pop">Làm nổi từ đang hát</string>
-    <string name="lyric_word_pop_subtitle">Từ sáng lên ngay một lần và lớn hơn một chút, thay vì được tô dần. Dành cho lời bài hát đồng bộ theo từng từ.</string>
     <string name="song_fix_compare_link">Dùng như bài hát này trên YT Music</string>
     <string name="song_fix_compare_link_about">Hiện lượt thích và bình luận, và mở trang album và nghệ sĩ của bài. Tệp vẫn được phát.</string>
     <string name="match_review">Kết quả khớp cần kiểm tra</string>

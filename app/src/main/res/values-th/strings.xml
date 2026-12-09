@@ -977,8 +977,6 @@
     <string name="match_files_failed">การสแกนหยุดแล้ว โปรดตรวจสอบการเชื่อมต่อ</string>
     <string name="match_files_access">แตะเพื่อให้ Dial อ่านไฟล์เพลงของคุณได้</string>
     <string name="match_files_none">ไม่มีไฟล์ที่ต้องจับคู่ ทุกไฟล์จับคู่แล้ว</string>
-    <string name="lyric_word_pop">เน้นคำที่กำลังร้อง</string>
-    <string name="lyric_word_pop_subtitle">คำจะสว่างขึ้นทั้งคำในครั้งเดียวและขยายเล็กน้อย แทนการค่อยๆ เติมสี สำหรับเนื้อเพลงที่ซิงค์ทีละคำ</string>
     <string name="song_fix_compare_link">ใช้เป็นเพลงนี้ใน YT Music</string>
     <string name="song_fix_compare_link_about">แสดงยอดถูกใจและความคิดเห็น และเปิดหน้าอัลบั้มและศิลปินของเพลงนี้ ไฟล์ยังคงเล่นอยู่</string>
     <string name="match_review">รายการจับคู่ที่ต้องตรวจ</string>

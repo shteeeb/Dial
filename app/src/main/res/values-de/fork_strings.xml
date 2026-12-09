@@ -437,4 +437,8 @@
     <string name="shuffling_playlist">Zufallswiedergabe: %1$s</string>
     <string name="pin_to_playlists_page">An die Playlist-Seite anheften</string>
     <string name="unpin_from_playlists_page">Von der Playlist-Seite lösen</string>
+    <string name="lyrics_style">Songtext-Stil</string>
+    <string name="lyrics_style_subtitle">„Wort-Pop“ macht das gesungene Wort größer und heller. „Verlauf“ lässt ein Licht darüber laufen. Für wortgenaue Songtexte.</string>
+    <string name="lyrics_style_word_pop">Wort-Pop</string>
+    <string name="lyrics_style_gradient">Verlauf</string>
 </resources>

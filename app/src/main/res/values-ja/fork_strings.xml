@@ -437,4 +437,8 @@
     <string name="shuffling_playlist">シャッフル: %1$s</string>
     <string name="pin_to_playlists_page">プレイリストページに固定</string>
     <string name="unpin_from_playlists_page">プレイリストページから固定解除</string>
+    <string name="lyrics_style">歌詞のスタイル</string>
+    <string name="lyrics_style_subtitle">「ワードポップ」は歌っている単語を大きく明るくします。「グラデーション」は単語の上を光が流れます。単語単位で同期する歌詞が対象です。</string>
+    <string name="lyrics_style_word_pop">ワードポップ</string>
+    <string name="lyrics_style_gradient">グラデーション</string>
 </resources>

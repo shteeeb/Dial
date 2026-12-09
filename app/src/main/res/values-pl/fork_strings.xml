@@ -437,4 +437,8 @@
     <string name="shuffling_playlist">Losowo: %1$s</string>
     <string name="pin_to_playlists_page">Przypnij do strony playlist</string>
     <string name="unpin_from_playlists_page">Odepnij od strony playlist</string>
+    <string name="lyrics_style">Styl tekstu</string>
+    <string name="lyrics_style_subtitle">Wyskakujące słowo powiększa i rozjaśnia śpiewane słowo. Gradient przesuwa po nim światło. Dla tekstów zsynchronizowanych co do słowa.</string>
+    <string name="lyrics_style_word_pop">Wyskakujące słowo</string>
+    <string name="lyrics_style_gradient">Gradient</string>
 </resources>

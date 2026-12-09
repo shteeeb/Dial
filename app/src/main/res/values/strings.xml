@@ -420,8 +420,6 @@
     <string name="match_files_failed">The scan stopped. Check the connection.</string>
     <string name="match_files_access">Tap to let Dial read your music files</string>
     <string name="match_files_none">No files to match. Each file has a match.</string>
-    <string name="lyric_word_pop">Pop Active Word</string>
-    <string name="lyric_word_pop_subtitle">Highlights and expands the active word instead of using a sweep effect. Applies to word-synced lyrics.</string>
     <string name="song_fix_compare_link">Use as this YT Music song</string>
     <string name="song_fix_compare_link_about">Shows its likes and comments, and opens its album and artist pages. The file still plays.</string>
     <string name="match_review">Matches to Check</string>

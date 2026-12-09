@@ -466,4 +466,8 @@
     <string name="shuffling_playlist">Shuffle: %1$s</string>
     <string name="pin_to_playlists_page">Pin to playlists page</string>
     <string name="unpin_from_playlists_page">Unpin from playlists page</string>
+    <string name="lyrics_style">Lyrics Style</string>
+    <string name="lyrics_style_subtitle">Word Pop makes the word that is sung bigger and brighter. Gradient moves a light across it. For word-synced lyrics.</string>
+    <string name="lyrics_style_word_pop">Word Pop</string>
+    <string name="lyrics_style_gradient">Gradient</string>
 </resources>

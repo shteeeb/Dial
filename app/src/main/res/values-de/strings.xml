@@ -869,8 +869,6 @@
     <string name="match_files_failed">Der Scan wurde angehalten. Prüfe die Verbindung.</string>
     <string name="match_files_access">Tippe, damit Dial deine Musikdateien lesen kann</string>
     <string name="match_files_none">Keine Dateien abzugleichen. Jede Datei ist zugeordnet.</string>
-    <string name="lyric_word_pop">Gesungenes Wort hervorheben</string>
-    <string name="lyric_word_pop_subtitle">Das Wort leuchtet sofort ganz auf und wird etwas größer, statt nach und nach gefüllt zu werden. Für wortgenau synchronisierte Songtexte.</string>
     <string name="song_fix_compare_link">Als diesen YT Music-Song verwenden</string>
     <string name="song_fix_compare_link_about">Zeigt seine Likes und Kommentare und öffnet seine Album- und Künstlerseiten. Die Datei wird weiter abgespielt.</string>
     <string name="match_review">Zu prüfende Treffer</string>

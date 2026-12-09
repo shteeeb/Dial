@@ -893,8 +893,6 @@
     <string name="match_files_failed">Сканирование остановлено. Проверьте подключение.</string>
     <string name="match_files_access">Нажмите, чтобы Dial мог читать ваши музыкальные файлы</string>
     <string name="match_files_none">Нет файлов для сопоставления. Каждый файл уже сопоставлен.</string>
-    <string name="lyric_word_pop">Выделять поющееся слово</string>
-    <string name="lyric_word_pop_subtitle">Слово загорается сразу целиком и немного увеличивается, а не заполняется постепенно. Для текстов с синхронизацией по словам.</string>
     <string name="song_fix_compare_link">Использовать как этот трек YT Music</string>
     <string name="song_fix_compare_link_about">Показывает его лайки и комментарии и открывает страницы альбома и исполнителя. Воспроизводится по-прежнему файл.</string>
     <string name="match_review">Совпадения для проверки</string>
