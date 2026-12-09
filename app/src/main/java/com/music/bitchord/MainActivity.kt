@@ -5389,24 +5389,7 @@ private fun BitChordApp(
                                     type = BrowseType.PLAYLIST,
                                 )
                             },
-                            // Pinned under the same id its page opens with, so
-                            // the dial tile opens it the way this row does.
-                            onToggleSpeedDial = { playlist ->
-                                val pinned = CustomizationSettings.toggleSpeedDial(
-                                    ShelfItem(
-                                        title = playlist.name,
-                                        subtitle = playlist.owner ?: context.getString(R.string.spotify),
-                                        thumbnailUrl = playlist.imageUrl,
-                                        videoId = null,
-                                        browseId = SPOTIFY_PAGE_PREFIX + playlist.id,
-                                    ),
-                                )
-                                showQueueNotice(
-                                    context.getString(
-                                        if (pinned) R.string.added_to_speed_dial else R.string.removed_from_speed_dial,
-                                    ),
-                                )
-                            },
+                            onMenu = onBrowseLongPress,
                             isInSpeedDial = { playlist -> (SPOTIFY_PAGE_PREFIX + playlist.id) in speedDialPinnedIds },
                             onOpenLogin = { showSpotifyLogin = true },
                             onOpenTokenSetup = { showSpotifyCanvasAuth = true },
@@ -6224,22 +6207,13 @@ private fun BitChordApp(
                         TAB_PLAYLISTS -> {
                             val columns = com.music.bitchord.data.settings.CustomizationSettings.playlistsGridColumns
                                 .collectAsStateWithLifecycle().value
-                            val toggleCardSpeedDial: (ShelfItem) -> Unit = { item ->
-                                val pinned = CustomizationSettings.toggleSpeedDial(item)
-                                showQueueNotice(
-                                    context.getString(
-                                        if (pinned) R.string.added_to_speed_dial else R.string.removed_from_speed_dial,
-                                    ),
-                                )
-                            }
                             com.music.bitchord.ui.components.PlaylistsPageSwitch(
                                 spotify = {
                                     com.music.bitchord.ui.screens.SpotifyPlaylistsGrid(
                                         gridState = playlistsSpotifyGridState,
                                         columns = columns,
                                         onItemClick = onLibraryItemClick,
-                                        onToggleSpeedDial = toggleCardSpeedDial,
-                                        isInSpeedDial = { it.browseId in speedDialPinnedIds },
+                                        onItemLongPress = onBrowseLongPress,
                                         contentPadding = listPadding,
                                     )
                                 },
@@ -6249,9 +6223,10 @@ private fun BitChordApp(
                                     localPlaylistItems,
                                 )
                                 if (libraryState is UiState.Success || items.isNotEmpty()) {
-                                    com.music.bitchord.ui.screens.OwnPlaylistsGrid(
-                                        items = items,
+                                    LibraryGridPage(
+                                        shelf = HomeShelf(YtMusicRepository.PLAYLISTS_SHELF, items),
                                         gridState = playlistsGridState,
+                                        // Two or three across on a phone: the page's own grid button.
                                         columns = columns,
                                         onItemClick = onLibraryItemClick,
                                         onItemLongPress = onBrowseLongPress,
@@ -6260,8 +6235,6 @@ private fun BitChordApp(
                                         } else {
                                             null
                                         },
-                                        onToggleSpeedDial = toggleCardSpeedDial,
-                                        isInSpeedDial = { it.browseId in speedDialPinnedIds },
                                         contentPadding = listPadding,
                                     )
                                 } else {
@@ -9074,6 +9047,10 @@ private fun BitChordApp(
             } else {
                 null
             }
+            // A Spotify card has no tracks in hand and no page on YouTube
+            // Music: nothing that needs either is offered on it.
+            val spotify = target.browseId?.startsWith(SPOTIFY_PAGE_PREFIX) == true
+            val spotifyCard = spotify && target.fromCard
             BrowseActionsSheet(
                 // The live answer, not the one the target was built with.
                 target = target.copy(
@@ -9092,16 +9069,16 @@ private fun BitChordApp(
                 onMultiSelect = com.music.bitchord.ui.components.ListSelection.startHandler
                     ?.takeIf { !target.fromCard }
                     ?.let { start -> { browseActions = null; start() } },
-                onPlayNext = act(playSongsNext),
-                onAddToQueue = act(addSongsToQueue),
-                onPlay = act { songs -> play(songs, 0) }.takeIf { target.fromCard },
+                onPlayNext = act(playSongsNext).takeUnless { spotifyCard },
+                onAddToQueue = act(addSongsToQueue).takeUnless { spotifyCard },
+                onPlay = act { songs -> play(songs, 0) }.takeIf { target.fromCard && !spotify },
                 onShuffle = act { songs ->
                     // As on a release page: shuffle goes on before the queue
                     // is built, so it is built shuffled rather than played
                     // out of order.
                     QueueShuffle.enableForNextQueue()
                     play(songs, songs.indices.random())
-                }.takeIf { target.fromCard },
+                }.takeIf { target.fromCard && !spotify },
                 onOpen = target.browseId
                     ?.takeIf { target.fromCard }
                     ?.let { id ->
@@ -9138,7 +9115,7 @@ private fun BitChordApp(
                                 )
                             },
                     )
-                }.takeIf { downloadable },
+                }.takeIf { downloadable && !spotifyCard },
                 // The same link a share off YouTube Music's own overflow
                 // gives — built from the browse id rather than fetched,
                 // since nothing about it depends on the tracks or the
@@ -9186,6 +9163,13 @@ private fun BitChordApp(
                     }
                 },
                 isPinned = pinnableId != null && pinnableId in pinnedPlaylists,
+                pinLabel = if (spotify) {
+                    stringResource(
+                        if (pinnableId in pinnedPlaylists) R.string.unpin_from_playlists_page else R.string.pin_to_playlists_page,
+                    )
+                } else {
+                    null
+                },
                 onTogglePin = pinnableId?.let { id ->
                     {
                         // A Spotify playlist saves its looks with the pin.
@@ -9239,7 +9223,7 @@ private fun BitChordApp(
                 // Local to this device: YouTube Music's own cover upload isn't
                 // something the app's API can do, so any playlist can take one.
                 // One row at a time: Remove takes its place once a cover is set.
-                onSetCustomCover = pinnableId?.takeIf { customCover == null }?.let { id ->
+                onSetCustomCover = pinnableId?.takeIf { customCover == null && !spotify }?.let { id ->
                     {
                         browseActions = null
                         coverDialogFor = id
@@ -9280,7 +9264,7 @@ private fun BitChordApp(
                 },
                 onStartRadio = act { songs ->
                     songs.firstOrNull()?.let(startRadio)
-                }.takeIf { target.fromCard && remote },
+                }.takeIf { target.fromCard && remote && !spotify },
                 aiMixActive = aiMixActive,
                 onAiMix = act { songs ->
                     if (songs.isNotEmpty()) {
@@ -9288,7 +9272,7 @@ private fun BitChordApp(
                         play(songs, 0)
                         showQueueNotice(context.getString(R.string.ai_mix_started))
                     }
-                },
+                }.takeUnless { spotifyCard },
                 favorite = artistFollow?.subscribed,
                 favoritePending = artistId != null && signedIn && !artistFollowAsked,
                 onToggleFavorite = artistId?.let { id ->

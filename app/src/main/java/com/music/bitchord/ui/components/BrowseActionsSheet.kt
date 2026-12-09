@@ -146,8 +146,9 @@ data class BrowseTarget(
 @Composable
 fun BrowseActionsSheet(
     target: BrowseTarget,
-    onPlayNext: () -> Unit,
-    onAddToQueue: () -> Unit,
+    /** Null, with [onAddToQueue], where there are no tracks to queue: a Spotify playlist's card. */
+    onPlayNext: (() -> Unit)?,
+    onAddToQueue: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onPlay: (() -> Unit)? = null,
     onShuffle: (() -> Unit)? = null,
@@ -169,6 +170,8 @@ fun BrowseActionsSheet(
      */
     isPinned: Boolean = false,
     onTogglePin: (() -> Unit)? = null,
+    /** What the pin row says, where it is not just "Pin" or "Unpin". */
+    pinLabel: String? = null,
     /** Adds the release to the Home speed dial, or takes it off. Null hides the row. */
     onToggleSpeedDial: (() -> Unit)? = null,
     inSpeedDial: Boolean = false,
@@ -321,16 +324,12 @@ fun BrowseActionsSheet(
                     onClick = it,
                 )
             }
-            ActionRow(
-                Icons.AutoMirrored.Rounded.PlaylistPlay,
-                stringResource(R.string.play_next),
-                onClick = onPlayNext,
-            )
-            ActionRow(
-                Icons.AutoMirrored.Rounded.QueueMusic,
-                stringResource(R.string.add_to_queue),
-                onClick = onAddToQueue,
-            )
+            onPlayNext?.let {
+                ActionRow(Icons.AutoMirrored.Rounded.PlaylistPlay, stringResource(R.string.play_next), onClick = it)
+            }
+            onAddToQueue?.let {
+                ActionRow(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(R.string.add_to_queue), onClick = it)
+            }
             onToggleDialLabel?.let {
                 ActionRow(
                     if (dialLabelHidden) Icons.Rounded.Title else Icons.Rounded.FormatClear,
@@ -395,7 +394,7 @@ fun BrowseActionsSheet(
             onTogglePin?.let {
                 ActionRow(
                     BitChordIcons.Pin,
-                    stringResource(if (isPinned) R.string.unpin else R.string.pin),
+                    pinLabel ?: stringResource(if (isPinned) R.string.unpin else R.string.pin),
                     onClick = it,
                 )
             }

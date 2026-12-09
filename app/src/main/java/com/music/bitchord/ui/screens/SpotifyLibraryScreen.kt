@@ -24,8 +24,6 @@ import org.jetbrains.compose.resources.painterResource
 import com.music.bitchord.sharedui.resources.spotify_logo
 import com.music.bitchord.sharedui.resources.Res
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
@@ -62,22 +60,21 @@ import com.music.bitchord.data.spotify.SpotifyPlaylistsState
 import com.music.bitchord.data.spotify.SpotifyPlaylistsStore
 import com.music.bitchord.ui.components.PlaylistsSpotify
 import com.music.bitchord.ui.components.PullToRefresh
-import com.music.bitchord.ui.components.DialToast
+import com.music.bitchord.ui.components.menuAnchor
 import com.music.bitchord.data.YtMusicRepository
-import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import com.music.bitchord.data.spotify.SpotifyTrack
 
 /**
  * The signed-in Spotify account's playlists. A tap opens one as an ordinary
  * playlist page ([onOpenPlaylist]) — this screen is only the way in. Holding
- * a row, or its overflow, offers pinning it to the speed dial
- * ([onToggleSpeedDial]), with [isInSpeedDial] saying which way the row reads.
+ * a row, or its overflow, opens the app's usual card menu ([onMenu]);
+ * [isInSpeedDial] marks the rows already on the speed dial.
  */
 @Composable
 fun SpotifyLibraryScreen(
     onOpenPlaylist: (SpotifyPlaylist) -> Unit,
-    onToggleSpeedDial: (SpotifyPlaylist) -> Unit,
+    onMenu: (ShelfItem) -> Unit,
     isInSpeedDial: (SpotifyPlaylist) -> Boolean,
     onOpenLogin: () -> Unit,
     onOpenTokenSetup: () -> Unit,
@@ -91,6 +88,7 @@ fun SpotifyLibraryScreen(
     val playlists = read.playlists
     val loading = read.loading
     val error = read.error
+    val spotify = stringResource(R.string.spotify)
 
     LazyColumn(
         state = listState,
@@ -159,7 +157,7 @@ fun SpotifyLibraryScreen(
                     onClick = { onOpenPlaylist(item) },
                     launchKey = SPOTIFY_PAGE_PREFIX + item.id,
                     inSpeedDial = isInSpeedDial(item),
-                    onToggleSpeedDial = { onToggleSpeedDial(item) },
+                    onMenu = { onMenu(item.toShelfItem(spotify)) },
                 )
             }
         }
@@ -177,8 +175,8 @@ private fun rememberSpotifyPlaylists(cookie: String): SpotifyPlaylistsState {
 
 /**
  * The Spotify account's playlists in the Playlists page's own grid, with its
- * column choice: what the page's Spotify button shows. Holding a card offers
- * [SpotifyPlaylistMenu]. The kept list is up at once; a playlist added or removed
+ * column choice: what the page's Spotify button shows. Holding a card opens
+ * the app's usual card menu ([onItemLongPress]). The kept list is up at once; a playlist added or removed
  * since then fades in or out when the fresh read lands. A pull down reads
  * again.
  */
@@ -188,8 +186,7 @@ fun SpotifyPlaylistsGrid(
     gridState: LazyGridState,
     columns: Int,
     onItemClick: (ShelfItem) -> Unit,
-    onToggleSpeedDial: (ShelfItem) -> Unit,
-    isInSpeedDial: (ShelfItem) -> Boolean,
+    onItemLongPress: (ShelfItem) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -214,8 +211,6 @@ fun SpotifyPlaylistsGrid(
         }
         return
     }
-    var held by remember { mutableStateOf<String?>(null) }
-    val pinned by AppSettings.pinnedPlaylists.collectAsStateWithLifecycle()
     PullToRefresh(
         refreshing = read.pulled,
         onRefresh = { SpotifyPlaylistsStore.refresh(byPull = true) },
@@ -226,112 +221,10 @@ fun SpotifyPlaylistsGrid(
             shelf = HomeShelf(spotify, items),
             gridState = gridState,
             onItemClick = onItemClick,
-            onItemLongPress = { held = it.browseId },
+            onItemLongPress = onItemLongPress,
             contentPadding = contentPadding,
             columns = columns,
-            itemMenu = { item ->
-                SpotifyPlaylistMenu(
-                    expanded = held == item.browseId,
-                    onDismiss = { held = null },
-                    inSpeedDial = isInSpeedDial(item),
-                    onToggleSpeedDial = { onToggleSpeedDial(item) },
-                    pinned = item.browseId in pinned,
-                    playlist = item.toSpotifyPlaylist(),
-                )
-            },
         )
-    }
-}
-
-/**
- * The Playlists page's own grid ([items], see [rememberOwnPlaylists]). A held
- * card of a pinned Spotify playlist offers [SpotifyPlaylistMenu]; any other
- * card opens its usual menu ([onItemLongPress]).
- */
-@Composable
-fun OwnPlaylistsGrid(
-    items: List<ShelfItem>,
-    gridState: LazyGridState,
-    columns: Int,
-    onItemClick: (ShelfItem) -> Unit,
-    onItemLongPress: (ShelfItem) -> Unit,
-    onNewPlaylist: (() -> Unit)?,
-    onToggleSpeedDial: (ShelfItem) -> Unit,
-    isInSpeedDial: (ShelfItem) -> Boolean,
-    contentPadding: PaddingValues,
-) {
-    var held by remember { mutableStateOf<String?>(null) }
-    val pinned by AppSettings.pinnedPlaylists.collectAsStateWithLifecycle()
-    LibraryGridPage(
-        shelf = HomeShelf(YtMusicRepository.PLAYLISTS_SHELF, items),
-        gridState = gridState,
-        onItemClick = onItemClick,
-        onItemLongPress = { item ->
-            if (item.toSpotifyPlaylist() != null) held = item.browseId else onItemLongPress(item)
-        },
-        onNewPlaylist = onNewPlaylist,
-        contentPadding = contentPadding,
-        // Two or three across on a phone: the page's own grid button.
-        columns = columns,
-        itemMenu = { item ->
-            item.toSpotifyPlaylist()?.let { playlist ->
-                SpotifyPlaylistMenu(
-                    expanded = held == item.browseId,
-                    onDismiss = { held = null },
-                    inSpeedDial = isInSpeedDial(item),
-                    onToggleSpeedDial = { onToggleSpeedDial(item) },
-                    pinned = item.browseId in pinned,
-                    playlist = playlist,
-                )
-            }
-        },
-    )
-}
-
-/** A held Spotify playlist's menu: the speed dial, and the pin to the Playlists page. */
-@Composable
-private fun SpotifyPlaylistMenu(
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-    inSpeedDial: Boolean,
-    onToggleSpeedDial: () -> Unit,
-    pinned: Boolean,
-    playlist: SpotifyPlaylist?,
-) {
-    val context = LocalContext.current
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        DropdownMenuItem(
-            text = {
-                Text(stringResource(if (inSpeedDial) R.string.remove_from_speed_dial else R.string.add_to_speed_dial))
-            },
-            leadingIcon = { Icon(BitChordIcons.Pin, contentDescription = null) },
-            onClick = {
-                onDismiss()
-                onToggleSpeedDial()
-            },
-        )
-        if (playlist != null) {
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        stringResource(
-                            if (pinned) R.string.unpin_from_playlists_page else R.string.pin_to_playlists_page,
-                        ),
-                    )
-                },
-                leadingIcon = { Icon(BitChordIcons.Pin, contentDescription = null) },
-                onClick = {
-                    onDismiss()
-                    if (!AppSettings.togglePinnedSpotifyPlaylist(playlist) && !pinned) {
-                        DialToast.makeText(
-                            context,
-                            context.getString(R.string.pinned_playlist_limit, AppSettings.MAX_PINNED_PLAYLISTS),
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    }
-                },
-            )
-        }
     }
 }
 
@@ -343,18 +236,17 @@ private fun LibraryRow(
     imageUrl: String?,
     onClick: () -> Unit,
     inSpeedDial: Boolean,
-    onToggleSpeedDial: () -> Unit,
+    onMenu: () -> Unit,
     /** The page a tap opens, by key, for it to grow out of the row's picture. */
     launchKey: String? = null,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
     val launch = rememberCardLaunch(launchKey, imageUrl, 8.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(
                 onClick = launching(launch, onClick),
-                onLongClick = { menuOpen = true },
+                onLongClick = onMenu,
             )
             .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -393,30 +285,12 @@ private fun LibraryRow(
                 modifier = Modifier.size(18.dp),
             )
         }
-        Box {
-            IconButton(onClick = { menuOpen = true }) {
-                Icon(
-                    imageVector = Icons.Rounded.MoreVert,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(
-                                if (inSpeedDial) R.string.remove_from_speed_dial else R.string.add_to_speed_dial,
-                            ),
-                        )
-                    },
-                    leadingIcon = { Icon(BitChordIcons.Pin, contentDescription = null) },
-                    onClick = {
-                        menuOpen = false
-                        onToggleSpeedDial()
-                    },
-                )
-            }
+        IconButton(onClick = onMenu, modifier = Modifier.menuAnchor()) {
+            Icon(
+                imageVector = Icons.Rounded.MoreVert,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
