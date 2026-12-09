@@ -7,6 +7,7 @@ import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.isPodcast
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.spotify.SpotifyPlaylist
+import com.music.bitchord.data.spotify.isSpotifyDj
 import kotlin.random.Random
 
 /** The library shelf that holds the shows the account follows. */
@@ -65,6 +66,6 @@ fun pinnedSpotifyCards(
     spotify: String,
 ): List<ShelfItem> {
     if (pinned.none { it.startsWith(SPOTIFY_PAGE_PREFIX) }) return emptyList()
-    val byId = (saved + latest).associateBy { SPOTIFY_PAGE_PREFIX + it.id }
+    val byId = (saved + latest).filterNot(::isSpotifyDj).associateBy { SPOTIFY_PAGE_PREFIX + it.id }
     return pinned.mapNotNull { byId[it]?.toShelfItem(spotify) }
 }

@@ -59,7 +59,8 @@ class SpotifyPlaylistsHolder(
                 switchTo(cookie)
                 val kept = withContext(disk) {
                     LibraryDiskCache.keepOnlySpotify(dir, cookie.ifBlank { null })
-                    if (cookie.isBlank()) null else LibraryDiskCache.readSpotify(dir, cookie)
+                    // A list kept by an older version can still hold the DJ.
+                    if (cookie.isBlank()) null else LibraryDiskCache.readSpotify(dir, cookie)?.filterNot(::isSpotifyDj)
                 } ?: return@collect
                 _state.update {
                     if (it.account == cookie && it.playlists.isEmpty()) {

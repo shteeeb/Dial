@@ -3,10 +3,13 @@ package com.music.bitchord
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.spotify.SpotifyPlaylist
+import com.music.bitchord.data.spotify.isSpotifyDj
 import com.music.bitchord.ui.screens.musicPlaylists
 import com.music.bitchord.ui.screens.randomPlaylist
 import com.music.bitchord.ui.screens.toShelfItem
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 import kotlin.random.Random
@@ -64,6 +67,14 @@ class PlaylistPageItemsTest {
     @Test
     fun `an empty page gives no pick`() {
         assertNull(randomPlaylist(emptyList(), null))
+    }
+
+    @Test
+    fun `Spotify's DJ is not a playlist to show`() {
+        assertTrue(isSpotifyDj(SpotifyPlaylist("37i9dQZF1EYkqdzj48dyYq", "DJ", "Spotify", null)))
+        assertTrue(isSpotifyDj(SpotifyPlaylist("other", "DJ", "Spotify", null)))
+        assertFalse(isSpotifyDj(SpotifyPlaylist("mine", "DJ", "Me", null)))
+        assertFalse(isSpotifyDj(SpotifyPlaylist("mix", "DJ set", "Spotify", null)))
     }
 
     @Test
