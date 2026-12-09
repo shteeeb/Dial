@@ -2,13 +2,16 @@ package com.music.bitchord.ui.components
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,9 +24,12 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.CustomizationSettings
 import com.music.bitchord.data.settings.GridSize
 import com.music.bitchord.data.settings.rememberPlaylistsGridSize
+import com.music.bitchord.data.spotify.SpotifyPlaylistsStore
 import com.music.bitchord.sharedui.resources.Res
 import com.music.bitchord.sharedui.resources.spotify_logo
 import com.music.bitchord.ui.icons.BitChordIcons
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /**
  * The Playlists page's top right, where the ⋯ goes on the other pages: the
@@ -48,6 +54,22 @@ object PlaylistsSpotify {
 
     /** Chosen, and Spotify still signed in. */
     val isShowing: Boolean get() = chosen && AppSettings.spotifySpdcToken.value.isNotBlank()
+
+    /** The drag of a pull-down on the Spotify view; the page's heading shows it. */
+    @OptIn(ExperimentalMaterial3Api::class)
+    val pull = PullToRefreshState()
+
+    /** How far the Spotify view is pulled down; 0 when it is not up. */
+    @OptIn(ExperimentalMaterial3Api::class)
+    fun pullFraction(): Float = if (isShowing) pull.distanceFraction else 0f
+}
+
+/** Whether a pull-down refresh of the Spotify view is running. */
+@Composable
+fun playlistsSpotifyRefreshing(): Boolean {
+    val pulled by remember { SpotifyPlaylistsStore.state.map { it.pulled }.distinctUntilChanged() }
+        .collectAsStateWithLifecycle(false)
+    return pulled && PlaylistsSpotify.chosen && spotifySignedIn()
 }
 
 /** The Playlists page's heading: [label], or "Spotify" while Spotify's playlists are up. */

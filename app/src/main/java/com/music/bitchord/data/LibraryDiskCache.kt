@@ -9,6 +9,7 @@ import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.ShelfLayout
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.LibrarySource
+import com.music.bitchord.data.spotify.SpotifyPlaylist
 import com.music.bitchord.ui.screens.LibrarySuggestion
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -44,7 +45,9 @@ import java.util.zip.GZIPOutputStream
  * from, and the ids of every liked song, for the like mark on a row (the
  * Library page holds only the first page of those). Beside them, one file for
  * each library source holds the six cards at the head of the Library page, so
- * a cold start shows them at once. The cache folder is the device's own: Android does not back it up or
+ * a cold start shows them at once. And one file holds the Spotify account's
+ * playlists, for the Playlists page's Spotify view (see [SpotifyPlaylistsStore]
+ * in `data.spotify`). The cache folder is the device's own: Android does not back it up or
  * move it to another phone, and Cloud Sync only reads settings, so neither
  * carries a copy anywhere. It is also the folder the system empties first when
  * storage runs low, which costs one slower launch.
@@ -99,6 +102,26 @@ object LibraryDiskCache {
 
     internal fun writeTop(dir: File, listener: String?, source: LibrarySource, cards: List<LibrarySuggestion>) =
         writeFile(topFile(dir, listener, source)) { encodeTop(cards) }
+
+    private const val SPOTIFY_FILE_PREFIX = "spotify_playlists_"
+
+    /** [account] is the Spotify session cookie; only a hash of it is in the name. */
+    internal fun spotifyFile(dir: File, account: String): File =
+        File(dir, "$SPOTIFY_FILE_PREFIX${hashOf(account)}.json.gz")
+
+    internal fun readSpotify(dir: File, account: String): List<SpotifyPlaylist>? =
+        readFile(spotifyFile(dir, account), ::decodeSpotify)
+
+    internal fun writeSpotify(dir: File, account: String, playlists: List<SpotifyPlaylist>) =
+        writeFile(spotifyFile(dir, account)) { encodeSpotify(playlists) }
+
+    /** Deletes every Spotify list but [account]'s: all of them when it is null, at sign-out. */
+    internal fun keepOnlySpotify(dir: File, account: String?) {
+        val kept = account?.let { spotifyFile(dir, it).name }
+        dir.listFiles().orEmpty()
+            .filter { it.name.startsWith(SPOTIFY_FILE_PREFIX) && it.name != kept }
+            .forEach { runCatching { it.delete() } }
+    }
 
     /** Forgets what is held for [listener]: when the account signs out. */
     fun clear(context: Context, listener: String?) = clear(context.cacheDir, listener)
@@ -210,6 +233,42 @@ object LibraryDiskCache {
     internal fun decodeTop(bytes: ByteArray): List<LibrarySuggestion>? {
         val root = parse(bytes, "top") ?: return null
         return root["cards"]!!.jsonArray.map { cardFrom(it.jsonObject) }.takeUnless { it.isEmpty() }
+    }
+
+    internal fun encodeSpotify(playlists: List<SpotifyPlaylist>): ByteArray = gzip(
+        buildJsonObject {
+            put("v", VERSION)
+            put("kind", "spotify")
+            put(
+                "playlists",
+                buildJsonArray {
+                    playlists.forEach { playlist ->
+                        add(
+                            buildJsonObject {
+                                put("id", playlist.id)
+                                put("n", playlist.name)
+                                playlist.owner?.let { put("o", it) }
+                                playlist.imageUrl?.let { put("i", it) }
+                            },
+                        )
+                    }
+                },
+            )
+        },
+    )
+
+    /** The playlists in [bytes]; null when it is not a file this version wrote, or is damaged, or empty. */
+    internal fun decodeSpotify(bytes: ByteArray): List<SpotifyPlaylist>? {
+        val root = parse(bytes, "spotify") ?: return null
+        return root["playlists"]!!.jsonArray.map {
+            val o = it.jsonObject
+            SpotifyPlaylist(
+                id = o.str("id")?.takeIf { id -> id.isNotEmpty() } ?: error("playlist without id"),
+                name = o.str("n").orEmpty(),
+                owner = o.str("o"),
+                imageUrl = o.str("i"),
+            )
+        }.takeUnless { it.isEmpty() }
     }
 
     private fun cardJson(card: LibrarySuggestion): JsonObject = buildJsonObject {

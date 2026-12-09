@@ -159,6 +159,8 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             CoroutineScope(Dispatchers.IO).launch { Innertube.ensureSessionScope() }
         }
         AppSettings.init(this, authStore)
+        // The Spotify playlists kept from last time, for the Playlists page's Spotify view.
+        com.music.bitchord.data.spotify.SpotifyPlaylistsStore.init(this)
         // A folder-art rename cut short last time goes on (see FolderArt); nothing when none is due.
         com.music.bitchord.data.canvas.FolderArt.reconcile(this)
         // A hold on the player's Play button opens Audio Effects.

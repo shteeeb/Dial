@@ -7221,9 +7221,19 @@ private fun BitChordApp(
                             source = if (playlists) LibrarySource.ALL else librarySource,
                             accent = com.music.bitchord.ui.components.LocalLogoTint.current
                                 ?: com.music.bitchord.ui.components.pageAccent(),
-                            refreshing = !playlists &&
-                                (libraryRedealing || MainViewModel.Feed.LIBRARY in refreshing),
-                            pullFraction = { if (playlists) 0f else libraryPull.distanceFraction },
+                            // The Playlists page is pulled only while it shows Spotify.
+                            refreshing = if (playlists) {
+                                com.music.bitchord.ui.components.playlistsSpotifyRefreshing()
+                            } else {
+                                libraryRedealing || MainViewModel.Feed.LIBRARY in refreshing
+                            },
+                            pullFraction = {
+                                if (playlists) {
+                                    com.music.bitchord.ui.components.PlaylistsSpotify.pullFraction()
+                                } else {
+                                    libraryPull.distanceFraction
+                                }
+                            },
                             title = if (playlists) {
                                 com.music.bitchord.ui.components.playlistsHeading(playlistsLabel)
                             } else {

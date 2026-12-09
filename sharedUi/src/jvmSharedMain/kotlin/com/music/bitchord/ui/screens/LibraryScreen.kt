@@ -428,6 +428,7 @@ fun LibraryGridPage(
     // more deliberate signal than a pin and is left to reorder the whole grid,
     // pinned cards included.
     val sortedShelf = shelf.pinnedFirst(pinnedPlaylists).sortedForLibrary(librarySort)
+    val reduceAnimation by com.music.bitchord.ui.player.PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     BoxWithConstraints(modifier.fillMaxSize()) {
         val grid = libraryGrid(maxWidth - PAGE_GUTTER * 2)
         val count = columns?.let { playlistGridColumns(it, grid.columns) } ?: grid.columns
@@ -451,8 +452,9 @@ fun LibraryGridPage(
                 }
             }
             items(sortedShelf.items, key = { it.browseId ?: it.title }) { item ->
-                // A change of columns flows the cards to their new places.
-                Box(Modifier.fillMaxWidth().animateItem()) {
+                // A change of columns flows the cards to their new places; a new
+                // card fades in and a removed one fades out.
+                Box(Modifier.fillMaxWidth().then(if (reduceAnimation) Modifier else Modifier.animateItem())) {
                     ShelfCard(
                         item = item,
                         onClick = { onItemClick(item) },

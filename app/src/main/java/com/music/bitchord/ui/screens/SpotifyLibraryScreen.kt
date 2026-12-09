@@ -38,7 +38,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -59,8 +58,11 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.spotify.SpotifyLibrary
 import com.music.bitchord.data.spotify.SpotifyPlaylist
+import com.music.bitchord.data.spotify.SpotifyPlaylistsState
+import com.music.bitchord.data.spotify.SpotifyPlaylistsStore
+import com.music.bitchord.ui.components.PlaylistsSpotify
+import com.music.bitchord.ui.components.PullToRefresh
 import com.music.bitchord.data.spotify.SpotifyTrack
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * The signed-in Spotify account's playlists. A tap opens one as an ordinary
@@ -160,52 +162,23 @@ fun SpotifyLibraryScreen(
     }
 }
 
-/** The account's Spotify playlists as they stand; [retry] reads them again. */
-private class SpotifyPlaylistsRead(
-    val playlists: List<SpotifyPlaylist>,
-    val loading: Boolean,
-    val error: String?,
-    val retry: () -> Unit,
-)
-
+/** The account's Spotify playlists from [SpotifyPlaylistsStore], read again each time a view of them opens. */
 @Composable
-private fun rememberSpotifyPlaylists(cookie: String): SpotifyPlaylistsRead {
-    // Starts as the list last read for this account: back from a playlist's
-    // page, its row is there at once for the page to shrink into.
-    var playlists by remember {
-        mutableStateOf(lastPlaylists?.takeIf { it.first == cookie }?.second ?: emptyList())
-    }
-    var loading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var attempt by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(cookie, attempt) {
-        if (cookie.isBlank()) {
-            playlists = emptyList()
-            error = null
-            return@LaunchedEffect
-        }
-        loading = playlists.isEmpty()
-        error = null
-        runCatching { SpotifyLibrary.playlists() }
-            .onSuccess {
-                playlists = it
-                lastPlaylists = cookie to it
-            }
-            .onFailure {
-                if (it is CancellationException) throw it
-                error = it.message
-            }
-        loading = false
-    }
-    return SpotifyPlaylistsRead(playlists, loading, error) { attempt++ }
+private fun rememberSpotifyPlaylists(cookie: String): SpotifyPlaylistsState {
+    val kept by SpotifyPlaylistsStore.state.collectAsStateWithLifecycle()
+    LaunchedEffect(cookie) { SpotifyPlaylistsStore.refresh() }
+    // For the moment between a new sign-in and the store's own change to it.
+    return kept.takeIf { it.account == cookie } ?: SpotifyPlaylistsState(account = cookie, loading = true)
 }
 
 /**
  * The Spotify account's playlists in the Playlists page's own grid, with its
  * column choice: what the page's Spotify button shows. Holding a card offers
- * the speed dial.
+ * the speed dial. The kept list is up at once; a playlist added or removed
+ * since then fades in or out when the fresh read lands. A pull down reads
+ * again.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun SpotifyPlaylistsGrid(
     gridState: LazyGridState,
@@ -242,40 +215,46 @@ fun SpotifyPlaylistsGrid(
                     modifier = Modifier.padding(horizontal = 20.dp),
                 ) {
                     Text(text = error, color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = read.retry) { Text(stringResource(R.string.retry)) }
+                    TextButton(onClick = { SpotifyPlaylistsStore.refresh() }) { Text(stringResource(R.string.retry)) }
                 }
             }
         }
         return
     }
     var held by remember { mutableStateOf<String?>(null) }
-    LibraryGridPage(
-        shelf = HomeShelf(spotify, items),
-        gridState = gridState,
-        onItemClick = onItemClick,
-        onItemLongPress = { held = it.browseId },
-        contentPadding = contentPadding,
+    PullToRefresh(
+        refreshing = read.pulled,
+        onRefresh = { SpotifyPlaylistsStore.refresh(byPull = true) },
+        state = PlaylistsSpotify.pull,
         modifier = modifier,
-        columns = columns,
-        itemMenu = { item ->
-            DropdownMenu(expanded = held == item.browseId, onDismissRequest = { held = null }) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(
-                                if (isInSpeedDial(item)) R.string.remove_from_speed_dial else R.string.add_to_speed_dial,
-                            ),
-                        )
-                    },
-                    leadingIcon = { Icon(BitChordIcons.Pin, contentDescription = null) },
-                    onClick = {
-                        held = null
-                        onToggleSpeedDial(item)
-                    },
-                )
-            }
-        },
-    )
+    ) {
+        LibraryGridPage(
+            shelf = HomeShelf(spotify, items),
+            gridState = gridState,
+            onItemClick = onItemClick,
+            onItemLongPress = { held = it.browseId },
+            contentPadding = contentPadding,
+            columns = columns,
+            itemMenu = { item ->
+                DropdownMenu(expanded = held == item.browseId, onDismissRequest = { held = null }) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                stringResource(
+                                    if (isInSpeedDial(item)) R.string.remove_from_speed_dial else R.string.add_to_speed_dial,
+                                ),
+                            )
+                        },
+                        leadingIcon = { Icon(BitChordIcons.Pin, contentDescription = null) },
+                        onClick = {
+                            held = null
+                            onToggleSpeedDial(item)
+                        },
+                    )
+                }
+            },
+        )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -363,6 +342,3 @@ private fun LibraryRow(
         }
     }
 }
-
-/** The playlists last read, and the sign-in they were read for. */
-private var lastPlaylists: Pair<String, List<SpotifyPlaylist>>? = null
