@@ -6311,7 +6311,6 @@ private fun BitChordApp(
                                 onOpenArtists = { openLibraryTab(1) },
                                 onOpenAlbums = { openLibraryTab(2) },
                                 onOpenSongs = { openLibraryTab(0) },
-                                onOpenSpotify = { showSpotify = true },
                                 extraLinks = libraryExtraLinks(),
                                 onLinkClick = onLibraryItemClick,
                                 onSignIn = { webSession = WebSessionMode.SIGN_IN },

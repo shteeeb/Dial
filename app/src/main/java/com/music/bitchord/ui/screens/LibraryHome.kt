@@ -91,8 +91,6 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.LibrarySource
 import com.music.bitchord.data.stats.ListeningStats
 import com.music.bitchord.data.stats.ReplayPeriod
-import com.music.bitchord.sharedui.resources.Res
-import com.music.bitchord.sharedui.resources.spotify_logo
 import com.music.bitchord.ui.components.LIBRARY_GRID_SPACING
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.PAGE_GUTTER
@@ -121,7 +119,7 @@ import com.music.bitchord.ui.components.menuSegmentBreak
 /**
  * The Library tab, laid out after Apple Music's: "Library" with the picked
  * library's mark beside it, a 3×2 grid of things to go back to, the menu —
- * Playlists, Artists, Albums, Songs, Spotify, and whichever extra folders
+ * Playlists, Artists, Albums, Songs, and whichever extra folders
  * ([extraLinks]) are set up — then rows of songs and cards ([feed]'s rows).
  *
  * Which library everything here reads from is [source]: YouTube Music, the
@@ -146,7 +144,6 @@ fun LibraryHomeScreen(
     onOpenArtists: () -> Unit,
     onOpenAlbums: () -> Unit,
     onOpenSongs: () -> Unit,
-    onOpenSpotify: () -> Unit,
     extraLinks: List<LibraryLink>,
     onLinkClick: (ShelfItem) -> Unit,
     onSignIn: () -> Unit,
@@ -189,7 +186,6 @@ fun LibraryHomeScreen(
                     add(MenuRow(stringResource(R.string.artists), Icons.Rounded.Mic, onClick = onOpenArtists))
                     add(MenuRow(stringResource(R.string.albums), Icons.Rounded.Album, onClick = onOpenAlbums))
                     add(MenuRow(stringResource(R.string.songs), Icons.Rounded.MusicNote, onClick = onOpenSongs))
-                    add(MenuRow(stringResource(R.string.spotify), icon = null, spotify = true, onClick = onOpenSpotify))
                     extraLinks.forEach { link ->
                         add(MenuRow(link.item.title, link.icon, onClick = { onLinkClick(link.item) }))
                     }
@@ -481,8 +477,7 @@ private fun CardPlaceholder(width: Dp) {
 
 private class MenuRow(
     val title: String,
-    val icon: ImageVector?,
-    val spotify: Boolean = false,
+    val icon: ImageVector,
     val onClick: () -> Unit,
 )
 
@@ -506,21 +501,12 @@ private fun LibraryMenuRows(rows: List<MenuRow>, accent: Color) {
                     }
                     .padding(horizontal = PAGE_GUTTER),
             ) {
-                if (row.spotify) {
-                    Icon(
-                        painter = org.jetbrains.compose.resources.painterResource(Res.drawable.spotify_logo),
-                        contentDescription = null,
-                        tint = accent,
-                        modifier = Modifier.size(MENU_ICON_SIZE),
-                    )
-                } else if (row.icon != null) {
-                    Icon(
-                        imageVector = row.icon,
-                        contentDescription = null,
-                        tint = accent,
-                        modifier = Modifier.size(MENU_ICON_SIZE),
-                    )
-                }
+                Icon(
+                    imageVector = row.icon,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(MENU_ICON_SIZE),
+                )
                 Spacer(Modifier.width(MENU_ICON_GAP))
                 Text(
                     text = row.title,

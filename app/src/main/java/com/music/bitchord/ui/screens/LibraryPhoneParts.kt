@@ -41,7 +41,7 @@ import com.music.bitchord.ui.components.ReplayCardRowSkeleton
 // sits on its "On device" shelf, and the way in to Replay at its head.
 
 /**
- * The Library menu's rows after Spotify: the song cache when Settings has it
+ * The Library menu's rows after Songs: the song cache when Settings has it
  * shown, and the two remote libraries once they are set up. The libraries
  * themselves — YouTube Music, the device, both — are picked from the logo at
  * the head of the page instead; see [LibrarySource].
