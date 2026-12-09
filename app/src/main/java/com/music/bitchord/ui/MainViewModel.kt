@@ -3473,6 +3473,42 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * The six cards at the head of the Library page as the last deal left them,
+     * to stand there until this run's deal is in. Cards only: no rows.
+     */
+    private val _libraryTop = MutableStateFlow<com.music.bitchord.ui.screens.LibraryFeed?>(null)
+    val libraryTop: StateFlow<com.music.bitchord.ui.screens.LibraryFeed?> = _libraryTop.asStateFlow()
+
+    /** Whose cards a deal that starts now deals; hand it back to [saveLibraryTop]. */
+    fun libraryTopOwner(): String? = listenerKey()
+
+    /** Reads the cards kept on disk for [source] into [libraryTop]. */
+    fun loadLibraryTop(source: com.music.bitchord.data.settings.LibrarySource) {
+        if (_activeAccountId.value == DeveloperOptions.PLACEHOLDER_ACCOUNT_ID) return
+        if (_libraryTop.value?.source == source) return
+        val listener = listenerKey()
+        viewModelScope.launch {
+            val cards = withContext(Dispatchers.IO) {
+                com.music.bitchord.data.LibraryDiskCache.readTop(getApplication(), listener, source)
+            } ?: return@launch
+            // Not over a deal that came in while the file was read.
+            if (listener == listenerKey() && _libraryTop.value?.source != source) {
+                _libraryTop.value = com.music.bitchord.ui.screens.LibraryFeed(source, cards, emptyList())
+            }
+        }
+    }
+
+    /** Keeps [feed]'s cards, dealt for [owner], for the next start. Not if the account changed under the deal. */
+    fun saveLibraryTop(owner: String?, feed: com.music.bitchord.ui.screens.LibraryFeed) {
+        if (_activeAccountId.value == DeveloperOptions.PLACEHOLDER_ACCOUNT_ID) return
+        if (feed.suggestions.isEmpty() || owner != listenerKey()) return
+        _libraryTop.value = com.music.bitchord.ui.screens.LibraryFeed(feed.source, feed.suggestions, emptyList())
+        viewModelScope.launch(Dispatchers.IO) {
+            com.music.bitchord.data.LibraryDiskCache.writeTop(getApplication(), owner, feed.source, feed.suggestions)
+        }
+    }
+
     /** The page the disk copy holds, so a page that came from it, or went to it, is not written again. */
     @Volatile
     private var libraryPageOnDisk: LibraryPage? = null
@@ -5793,6 +5829,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         ytLibraryFresh = false
         ytLibrarySongsOnDisk = null
         libraryPageOnDisk = null
+        _libraryTop.value = null
         ytLibraryRead?.cancel()
         ytLibraryRead = null
         _account.value = null
@@ -5854,6 +5891,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         ytLibraryReadAtMs = 0L
         ytLibrarySongsOnDisk = null
         libraryPageOnDisk = null
+        _libraryTop.value = null
         authStore.signOut()
         Innertube.cookie = null
         // The mirror image: verdicts reached with a session in hand say nothing

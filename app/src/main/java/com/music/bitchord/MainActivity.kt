@@ -4452,6 +4452,8 @@ private fun BitChordApp(
                 LaunchedEffect(librarySource, signedIn, libraryDeals) {
                     val source = librarySource
                     if (libraryFeed?.source != source) libraryFeed = null
+                    // The six cards kept from the last run stand until this deal is in.
+                    if (libraryFeed == null) viewModel.loadLibraryTop(source)
                     // The deal reads the whole library: every page of the
                     // account's songs and the device's files. It waits until
                     // the Library is opened, so a session that never opens it
@@ -4462,6 +4464,7 @@ private fun BitChordApp(
                             selectedTab == TAB_LIBRARY || selectedTab == TAB_PLAYLISTS
                         }.first { it }
                     }
+                    val topOwner = viewModel.libraryTopOwner()
                     try {
                         coroutineScope {
                             val songs = async {
@@ -4523,6 +4526,7 @@ private fun BitChordApp(
                                 )
                                 libraryFeed = initial
                                 libraryRedealing = false
+                                viewModel.saveLibraryTop(topOwner, initial)
                                 val allSongs = songs.await()
                                 if (allSongs.isNotEmpty()) {
                                     libraryFeed = initial.withRecentlyAdded(allSongs, libraryFeedLabels.recentlyAdded)
@@ -4536,7 +4540,7 @@ private fun BitChordApp(
                                     homeShelves = homeShelves.await(),
                                     labels = libraryFeedLabels,
                                     random = kotlin.random.Random(System.nanoTime()),
-                                )
+                                ).also { viewModel.saveLibraryTop(topOwner, it) }
                             }
                         }
                     } finally {
@@ -6263,10 +6267,11 @@ private fun BitChordApp(
                             // Its Songs / Artists / Albums page, listed while the
                             // Library is up, so the first tap slides in a full page.
                             LaunchedEffect(librarySource) { viewModel.warmLibrary(librarySource.browseId) }
+                            val keptTop by viewModel.libraryTop.collectAsStateWithLifecycle()
                             LibraryHomeScreen(
                                 source = librarySource,
                                 signedIn = signedIn,
-                                feed = libraryFeed?.takeIf { it.source == librarySource },
+                                feed = (libraryFeed ?: keptTop)?.takeIf { it.source == librarySource },
                                 accent = pageAccent(),
                                 listState = libraryListState,
                                 currentSong = player.song,

@@ -1,6 +1,9 @@
 package com.music.bitchord
 
 import com.music.bitchord.data.LibraryDiskCache
+import com.music.bitchord.data.model.BrowseType
+import com.music.bitchord.data.settings.LibrarySource
+import com.music.bitchord.ui.screens.LibrarySuggestion
 import com.music.bitchord.data.model.ArtistRef
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.LibraryPage
@@ -243,5 +246,37 @@ class LibraryDiskCacheTest {
         val out = ByteArrayOutputStream()
         GZIPOutputStream(out).use { it.write(text.toByteArray()) }
         return out.toByteArray()
+    }
+
+    @Test
+    fun `the top cards come back as they were written`() {
+        val local = Song(
+            "file1", "T", "A", null,
+            localUri = "content://media/1", localPath = "/music/1.flac",
+            localDateAddedSeconds = 1_700_000_000L, localDateModifiedSeconds = 1_700_000_001L,
+        )
+        val cards = listOf(
+            LibrarySuggestion(ShelfItem("Album", "Artist", "art", null, "MPREb_1")),
+            LibrarySuggestion(ShelfItem("Artist", "", "art", null, "UC1"), round = true),
+            LibrarySuggestion(ShelfItem("T Radio", "A", null, "vid", null), radio = true, seed = Song("vid", "T", "A", null)),
+            LibrarySuggestion(
+                ShelfItem("Local", "A", null, null, "local:group:album:Local|A"),
+                songs = listOf(local),
+                groupType = BrowseType.ALBUM,
+            ),
+        )
+        LibraryDiskCache.writeTop(folder.root, "x", LibrarySource.ALL, cards)
+        assertEquals(cards, LibraryDiskCache.readTop(folder.root, "x", LibrarySource.ALL))
+    }
+
+    @Test
+    fun `the top cards are held for each source and listener, and go at sign-out`() {
+        val cards = listOf(LibrarySuggestion(ShelfItem("Album", "Artist", null, null, "MPREb_1")))
+        LibraryDiskCache.writeTop(folder.root, "a", LibrarySource.ALL, cards)
+        LibraryDiskCache.writeTop(folder.root, "b", LibrarySource.ALL, cards)
+        assertNull(LibraryDiskCache.readTop(folder.root, "a", LibrarySource.LOCAL))
+        LibraryDiskCache.clear(folder.root, "a")
+        assertNull(LibraryDiskCache.readTop(folder.root, "a", LibrarySource.ALL))
+        assertEquals(cards, LibraryDiskCache.readTop(folder.root, "b", LibrarySource.ALL))
     }
 }

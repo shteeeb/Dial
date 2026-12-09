@@ -2,6 +2,12 @@ package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.components.cardPress
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import com.music.bitchord.ui.components.pageAccent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -55,8 +61,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +73,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -73,7 +83,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
 import com.music.bitchord.R
 import com.music.bitchord.data.AlbumArtChoices
 import com.music.bitchord.data.LibraryArtists
@@ -110,6 +122,9 @@ import com.music.bitchord.ui.components.thumbnailBorder
 import com.music.bitchord.ui.icons.BitChordIcons
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.random.Random
@@ -317,9 +332,11 @@ private fun SuggestionGrid(
     onClick: (LibrarySuggestion) -> Unit,
     onLongPress: (LibrarySuggestion) -> Unit,
 ) {
+    val cards = rememberCardsWithPictures(suggestions)
     // Nothing played yet and nothing saved: no grid at all, rather than six
     // grey squares that never fill in.
-    if (suggestions != null && suggestions.isEmpty()) return
+    if (cards != null && cards.isEmpty()) return
+    val still by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
@@ -332,19 +349,104 @@ private fun SuggestionGrid(
                 Row(horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING)) {
                     for (column in 0 until GRID_COLUMNS) {
                         val index = row * GRID_COLUMNS + column
-                        if (suggestions == null) {
-                            CardPlaceholder(cell)
-                        } else {
-                            val suggestion = suggestions.getOrNull(index)
-                            if (suggestion != null) {
-                                SuggestionCard(suggestion, cell, centered = true, onClick, onLongPress)
-                            } else {
-                                Spacer(Modifier.width(cell))
-                            }
+                        SwappingSlot(
+                            slot = GridSlot(loading = cards == null, card = cards?.getOrNull(index)),
+                            index = index,
+                            width = cell,
+                            still = still,
+                            onClick = onClick,
+                            onLongPress = onLongPress,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * [cards], held back a moment when they replace cards already up, until the
+ * new ones' pictures are read: the swap then brings in pictures, not grey
+ * squares.
+ */
+@Composable
+private fun rememberCardsWithPictures(cards: List<LibrarySuggestion>?): List<LibrarySuggestion>? {
+    var shown by remember { mutableStateOf(cards) }
+    val context = LocalContext.current
+    LaunchedEffect(cards) {
+        val old = shown
+        if (!old.isNullOrEmpty() && !cards.isNullOrEmpty()) {
+            val held = old.mapTo(HashSet()) { it.item.thumbnailUrl }
+            withTimeoutOrNull(PICTURE_WAIT_MS) {
+                coroutineScope {
+                    cards.filter { it.item.thumbnailUrl !in held }.forEach { card ->
+                        launch {
+                            SingletonImageLoader.get(context).execute(
+                                ImageRequest.Builder(context)
+                                    .data(card.item.thumbnailUrl.artworkAt(CARD_ART_PX))
+                                    .build(),
+                            )
                         }
                     }
                 }
             }
+        }
+        shown = cards
+    }
+    return shown
+}
+
+private const val PICTURE_WAIT_MS = 1_200L
+
+/** What one of the grid's six places holds: a card, a grey square while the cards are dealt, or nothing. */
+private data class GridSlot(val loading: Boolean, val card: LibrarySuggestion?)
+
+private const val SWAP_OUT_MS = 180
+private const val SWAP_IN_MS = 360
+
+/** How long after the one before it each place starts its swap. */
+private const val SWAP_STAGGER_MS = 60
+
+/**
+ * One place in the grid. A new card there fades and grows in as the old one
+ * shrinks away, each place a moment after the one before it. The same card
+ * dealt again stays as it is.
+ */
+@Composable
+private fun SwappingSlot(
+    slot: GridSlot,
+    index: Int,
+    width: Dp,
+    still: Boolean,
+    onClick: (LibrarySuggestion) -> Unit,
+    onLongPress: (LibrarySuggestion) -> Unit,
+) {
+    AnimatedContent(
+        targetState = slot,
+        contentKey = { it.card?.key ?: it.loading },
+        transitionSpec = {
+            if (still) {
+                EnterTransition.None togetherWith ExitTransition.None
+            } else {
+                val wait = index * SWAP_STAGGER_MS
+                val arrive = wait + SWAP_OUT_MS / 2
+                (
+                    fadeIn(tween(SWAP_IN_MS, delayMillis = arrive)) +
+                        scaleIn(tween(SWAP_IN_MS, delayMillis = arrive, easing = FastOutSlowInEasing), initialScale = .8f)
+                    ).togetherWith(
+                    fadeOut(tween(SWAP_OUT_MS, delayMillis = wait)) +
+                        scaleOut(tween(SWAP_OUT_MS, delayMillis = wait), targetScale = .88f),
+                ).using(SizeTransform(clip = false))
+            }
+        },
+        modifier = Modifier.width(width),
+        label = "librarySlot",
+    ) { shown ->
+        val card = shown.card
+        when {
+            card != null -> SuggestionCard(card, width, centered = true, onClick, onLongPress)
+            shown.loading -> CardPlaceholder(width)
+            else -> Spacer(Modifier.width(width))
         }
     }
 }

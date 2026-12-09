@@ -2,11 +2,14 @@ package com.music.bitchord.data
 
 import android.content.Context
 import com.music.bitchord.data.model.ArtistRef
+import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.LibraryPage
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.ShelfLayout
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.settings.LibrarySource
+import com.music.bitchord.ui.screens.LibrarySuggestion
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -21,9 +24,11 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.Locale
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
@@ -37,7 +42,9 @@ import java.util.zip.GZIPOutputStream
  * podcasts, and the first page of liked and added songs), the whole list of
  * the library's songs, which the Songs, Artists and Albums pages are built
  * from, and the ids of every liked song, for the like mark on a row (the
- * Library page holds only the first page of those). The cache folder is the device's own: Android does not back it up or
+ * Library page holds only the first page of those). Beside them, one file for
+ * each library source holds the six cards at the head of the Library page, so
+ * a cold start shows them at once. The cache folder is the device's own: Android does not back it up or
  * move it to another phone, and Cloud Sync only reads settings, so neither
  * carries a copy anywhere. It is also the folder the system empties first when
  * storage runs low, which costs one slower launch.
@@ -77,6 +84,22 @@ object LibraryDiskCache {
     fun writeSongs(context: Context, listener: String?, songs: List<Song>) =
         writeSongs(context.cacheDir, listener, songs)
 
+    internal fun topFile(dir: File, listener: String?, source: LibrarySource): File =
+        File(dir, "library_top_${source.name.lowercase(Locale.ROOT)}_${hashOf(listener)}.json.gz")
+
+    /** The Library page's top cards for [source], as the last deal left them; null when none are held. */
+    fun readTop(context: Context, listener: String?, source: LibrarySource): List<LibrarySuggestion>? =
+        readTop(context.cacheDir, listener, source)
+
+    fun writeTop(context: Context, listener: String?, source: LibrarySource, cards: List<LibrarySuggestion>) =
+        writeTop(context.cacheDir, listener, source, cards)
+
+    internal fun readTop(dir: File, listener: String?, source: LibrarySource): List<LibrarySuggestion>? =
+        readFile(topFile(dir, listener, source), ::decodeTop)
+
+    internal fun writeTop(dir: File, listener: String?, source: LibrarySource, cards: List<LibrarySuggestion>) =
+        writeFile(topFile(dir, listener, source)) { encodeTop(cards) }
+
     /** Forgets what is held for [listener]: when the account signs out. */
     fun clear(context: Context, listener: String?) = clear(context.cacheDir, listener)
 
@@ -102,6 +125,7 @@ object LibraryDiskCache {
         runCatching { likedFile(dir, listener).delete() }
         runCatching { pageFile(dir, listener).delete() }
         runCatching { songsFile(dir, listener).delete() }
+        LibrarySource.entries.forEach { source -> runCatching { topFile(dir, listener, source).delete() } }
     }
 
     private fun <T> readFile(file: File, decode: (ByteArray) -> T?): T? {
@@ -174,6 +198,38 @@ object LibraryDiskCache {
         return root["ids"]!!.jsonArray.mapTo(LinkedHashSet()) { it.jsonPrimitive.content.also { id -> require(id.isNotEmpty()) } }
     }
 
+    internal fun encodeTop(cards: List<LibrarySuggestion>): ByteArray = gzip(
+        buildJsonObject {
+            put("v", VERSION)
+            put("kind", "top")
+            put("cards", buildJsonArray { cards.forEach { add(cardJson(it)) } })
+        },
+    )
+
+    /** The cards in [bytes]; null when it is not a file this version wrote, or is damaged, or empty. */
+    internal fun decodeTop(bytes: ByteArray): List<LibrarySuggestion>? {
+        val root = parse(bytes, "top") ?: return null
+        return root["cards"]!!.jsonArray.map { cardFrom(it.jsonObject) }.takeUnless { it.isEmpty() }
+    }
+
+    private fun cardJson(card: LibrarySuggestion): JsonObject = buildJsonObject {
+        put("item", itemJson(card.item))
+        if (card.round) put("r", true)
+        if (card.radio) put("ra", true)
+        card.seed?.let { put("seed", songJson(it)) }
+        card.songs?.let { put("songs", songsJson(it)) }
+        card.groupType?.let { put("g", it.name) }
+    }
+
+    private fun cardFrom(o: JsonObject): LibrarySuggestion = LibrarySuggestion(
+        item = itemFrom(o["item"]!!.jsonObject),
+        round = o.bool("r") ?: false,
+        radio = o.bool("ra") ?: false,
+        seed = o["seed"]?.let { songFrom(it.jsonObject) },
+        songs = o["songs"]?.let { songsFrom(it) },
+        groupType = o.str("g")?.let { name -> BrowseType.entries.firstOrNull { it.name == name } },
+    )
+
     private fun gzip(root: JsonObject): ByteArray {
         val out = ByteArrayOutputStream()
         GZIPOutputStream(out).use { it.write(root.toString().toByteArray(Charsets.UTF_8)) }
@@ -221,6 +277,12 @@ object LibraryDiskCache {
         if (song.isVideoOrigin != song.isVideo) put("vo", song.isVideoOrigin)
         song.isExplicit?.let { put("x", it) }
         song.trackNumber?.let { put("tn", it) }
+        // A file on this device: only the top cards hold such songs.
+        song.localUri?.let { put("lu", it) }
+        song.localPath?.let { put("lp", it) }
+        song.downloadFormat?.let { put("df", it) }
+        song.localDateAddedSeconds?.let { put("la", it) }
+        song.localDateModifiedSeconds?.let { put("lm", it) }
     }
 
     private fun songFrom(o: JsonObject): Song {
@@ -242,6 +304,11 @@ object LibraryDiskCache {
             isVideoOrigin = o.bool("vo") ?: isVideo,
             isExplicit = o.bool("x"),
             trackNumber = o["tn"]?.jsonPrimitive?.intOrNull,
+            localUri = o.str("lu"),
+            localPath = o.str("lp"),
+            downloadFormat = o.str("df"),
+            localDateAddedSeconds = o["la"]?.jsonPrimitive?.longOrNull,
+            localDateModifiedSeconds = o["lm"]?.jsonPrimitive?.longOrNull,
         )
     }
 
