@@ -45,3 +45,13 @@ fun decodeSpotifyPins(text: String?): List<SpotifyPlaylist> {
         }
     }.getOrDefault(emptyList())
 }
+
+/**
+ * Whether [id] can join the [pinned] playlists, with [max] of each kind.
+ * Spotify playlists are counted apart, so a page whose pins are all taken by
+ * the others can still pin them.
+ */
+fun hasPinRoom(pinned: List<String>, id: String, max: Int): Boolean {
+    val spotify = id.startsWith(SPOTIFY_PAGE_PREFIX)
+    return pinned.count { it.startsWith(SPOTIFY_PAGE_PREFIX) == spotify } < max
+}

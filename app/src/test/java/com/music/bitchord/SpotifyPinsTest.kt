@@ -3,12 +3,15 @@ package com.music.bitchord
 import com.music.bitchord.data.spotify.SpotifyPlaylist
 import com.music.bitchord.data.spotify.decodeSpotifyPins
 import com.music.bitchord.data.spotify.encodeSpotifyPins
+import com.music.bitchord.data.spotify.hasPinRoom
 import com.music.bitchord.ui.screens.pinnedSpotifyCards
 import com.music.bitchord.ui.screens.toShelfItem
 import com.music.bitchord.ui.screens.toSpotifyPlaylist
 import com.music.bitchord.data.model.ShelfItem
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SpotifyPinsTest {
@@ -50,5 +53,15 @@ class SpotifyPinsTest {
     fun `only a Spotify card is a Spotify playlist`() {
         assertEquals(mix, mix.toShelfItem("Spotify").toSpotifyPlaylist())
         assertNull(ShelfItem("T", "", null, null, "VLPL1").toSpotifyPlaylist())
+    }
+
+    @Test
+    fun `Spotify pins have their own five places`() {
+        val others = List(5) { "VLPL$it" }
+        assertFalse(hasPinRoom(others, "VLPLsix", 5))
+        assertTrue(hasPinRoom(others, "spotify:playlist:a", 5))
+        val spotify = List(5) { "spotify:playlist:$it" }
+        assertFalse(hasPinRoom(others.take(2) + spotify, "spotify:playlist:six", 5))
+        assertTrue(hasPinRoom(others.take(2) + spotify, "VLPLthree", 5))
     }
 }

@@ -4,6 +4,7 @@ import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.spotify.SpotifyPlaylist
 import com.music.bitchord.data.spotify.decodeSpotifyPins
 import com.music.bitchord.data.spotify.encodeSpotifyPins
+import com.music.bitchord.data.spotify.hasPinRoom
 import com.music.bitchord.data.webdav.update
 import android.content.Context
 import android.content.SharedPreferences
@@ -1085,7 +1086,7 @@ object AppSettings {
      */
     val pinnedPlaylists = MutableStateFlow<List<String>>(emptyList())
 
-    /** How many playlists [pinnedPlaylists] can hold at once. */
+    /** How many playlists [pinnedPlaylists] can hold at once of each kind: Spotify's, and the rest. */
     const val MAX_PINNED_PLAYLISTS = 5
 
     /**
@@ -2868,7 +2869,7 @@ object AppSettings {
         val current = pinnedPlaylists.value
         val updated = when {
             browseId in current -> current - browseId
-            current.size >= MAX_PINNED_PLAYLISTS -> return false
+            !hasPinRoom(current, browseId, MAX_PINNED_PLAYLISTS) -> return false
             else -> current + browseId
         }
         pinnedPlaylists.value = updated
@@ -2876,7 +2877,7 @@ object AppSettings {
         return browseId in updated
     }
 
-    /** [togglePinnedPlaylist] for a Spotify playlist: the same list and limit, and its looks are saved too. */
+    /** [togglePinnedPlaylist] for a Spotify playlist: the same list, and its looks are saved too. */
     fun togglePinnedSpotifyPlaylist(playlist: SpotifyPlaylist): Boolean {
         val pinned = togglePinnedPlaylist(SPOTIFY_PAGE_PREFIX + playlist.id)
         val others = pinnedSpotifyPlaylists.value.filterNot { it.id == playlist.id }
