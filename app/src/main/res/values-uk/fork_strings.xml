@@ -440,4 +440,6 @@
     <string name="legal_notice_view_license">Переглянути ліцензію</string>
     <string name="legal_notice_credits">Подяки та повідомлення</string>
     <string name="shuffling_playlist">Перемішати: %1$s</string>
+    <string name="pin_to_playlists_page">Закріпити на сторінці плейлистів</string>
+    <string name="unpin_from_playlists_page">Відкріпити від сторінки плейлистів</string>
 </resources>

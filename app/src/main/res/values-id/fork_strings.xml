@@ -435,4 +435,6 @@
         <item quantity="other">%1$s hari</item>
     </plurals>
     <string name="shuffling_playlist">Acak: %1$s</string>
+    <string name="pin_to_playlists_page">Sematkan ke halaman playlist</string>
+    <string name="unpin_from_playlists_page">Lepas dari halaman playlist</string>
 </resources>

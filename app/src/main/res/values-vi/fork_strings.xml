@@ -435,4 +435,6 @@
         <item quantity="other">%1$s ngày</item>
     </plurals>
     <string name="shuffling_playlist">Trộn bài: %1$s</string>
+    <string name="pin_to_playlists_page">Ghim vào trang danh sách phát</string>
+    <string name="unpin_from_playlists_page">Bỏ ghim khỏi trang danh sách phát</string>
 </resources>

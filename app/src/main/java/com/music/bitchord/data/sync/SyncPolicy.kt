@@ -147,7 +147,7 @@ object SyncPolicy {
         "spotify_played_playlist", "spotify_played_keep", "replay_genres", "write_song_fix_to_file",
         "filter_non_music_audio", "hide_combined_duplicates", "show_cache_folder", "local_music_sort",
         "downloaded_music_sort", "library_sort", "detail_song_sorts", "home_recents_view_type",
-        "pinned_playlists",
+        "pinned_playlists", "pinned_spotify_playlists",
         // Scrobbling and Discord choices (not the sign-ins).
         "lastfm_endpoint", "lastfm_scrobble_enabled", "lastfm_now_playing", "lastfm_primary_artist_only",
         "scrobble_min_duration", "scrobble_delay_percent", "scrobble_delay_seconds",

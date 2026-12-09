@@ -435,4 +435,6 @@
         <item quantity="other">%1$s วัน</item>
     </plurals>
     <string name="shuffling_playlist">สุ่มเพลง: %1$s</string>
+    <string name="pin_to_playlists_page">ปักหมุดไว้ที่หน้าเพลย์ลิสต์</string>
+    <string name="unpin_from_playlists_page">เลิกปักหมุดจากหน้าเพลย์ลิสต์</string>
 </resources>

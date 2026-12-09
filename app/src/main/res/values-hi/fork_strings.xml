@@ -435,4 +435,6 @@
         <item quantity="other">%1$s दिन</item>
     </plurals>
     <string name="shuffling_playlist">शफ़ल: %1$s</string>
+    <string name="pin_to_playlists_page">प्लेलिस्ट पेज पर पिन करें</string>
+    <string name="unpin_from_playlists_page">प्लेलिस्ट पेज से अनपिन करें</string>
 </resources>

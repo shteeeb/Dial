@@ -478,6 +478,7 @@ import com.music.bitchord.ui.screens.ExploreScreen
 import com.music.bitchord.ui.screens.LocalMusicScreen
 import com.music.bitchord.ui.screens.HomeScreen
 import com.music.bitchord.ui.screens.LibraryGridPage
+import com.music.bitchord.ui.screens.toSpotifyPlaylist
 import com.music.bitchord.ui.screens.MoodGenrePlaylistsScreen
 import com.music.bitchord.ui.screens.SearchScreen
 import com.music.bitchord.data.settings.SongSort
@@ -6223,33 +6224,35 @@ private fun BitChordApp(
                         TAB_PLAYLISTS -> {
                             val columns = com.music.bitchord.data.settings.CustomizationSettings.playlistsGridColumns
                                 .collectAsStateWithLifecycle().value
+                            val toggleCardSpeedDial: (ShelfItem) -> Unit = { item ->
+                                val pinned = CustomizationSettings.toggleSpeedDial(item)
+                                showQueueNotice(
+                                    context.getString(
+                                        if (pinned) R.string.added_to_speed_dial else R.string.removed_from_speed_dial,
+                                    ),
+                                )
+                            }
                             com.music.bitchord.ui.components.PlaylistsPageSwitch(
                                 spotify = {
                                     com.music.bitchord.ui.screens.SpotifyPlaylistsGrid(
                                         gridState = playlistsSpotifyGridState,
                                         columns = columns,
                                         onItemClick = onLibraryItemClick,
-                                        onToggleSpeedDial = { item ->
-                                            val pinned = CustomizationSettings.toggleSpeedDial(item)
-                                            showQueueNotice(
-                                                context.getString(
-                                                    if (pinned) R.string.added_to_speed_dial else R.string.removed_from_speed_dial,
-                                                ),
-                                            )
-                                        },
+                                        onToggleSpeedDial = toggleCardSpeedDial,
                                         isInSpeedDial = { it.browseId in speedDialPinnedIds },
                                         contentPadding = listPadding,
                                     )
                                 },
                             ) {
-                                val accountPlaylists = com.music.bitchord.ui.screens.musicPlaylists(
+                                val items = com.music.bitchord.ui.screens.rememberOwnPlaylists(
                                     (libraryState as? UiState.Success)?.data?.shelves.orEmpty(),
+                                    localPlaylistItems,
                                 )
-                                val items = accountPlaylists + localPlaylistItems
-                                if (libraryState is UiState.Success || localPlaylistItems.isNotEmpty()) {
-                                    LibraryGridPage(
-                                        shelf = HomeShelf(YtMusicRepository.PLAYLISTS_SHELF, items),
+                                if (libraryState is UiState.Success || items.isNotEmpty()) {
+                                    com.music.bitchord.ui.screens.OwnPlaylistsGrid(
+                                        items = items,
                                         gridState = playlistsGridState,
+                                        columns = columns,
                                         onItemClick = onLibraryItemClick,
                                         onItemLongPress = onBrowseLongPress,
                                         onNewPlaylist = if (signedIn) {
@@ -6257,9 +6260,9 @@ private fun BitChordApp(
                                         } else {
                                             null
                                         },
+                                        onToggleSpeedDial = toggleCardSpeedDial,
+                                        isInSpeedDial = { it.browseId in speedDialPinnedIds },
                                         contentPadding = listPadding,
-                                        // Two or three across on a phone: the page's own grid button.
-                                        columns = columns,
                                     )
                                 } else {
                                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -9185,7 +9188,14 @@ private fun BitChordApp(
                 isPinned = pinnableId != null && pinnableId in pinnedPlaylists,
                 onTogglePin = pinnableId?.let { id ->
                     {
-                        val nowPinned = AppSettings.togglePinnedPlaylist(id)
+                        // A Spotify playlist saves its looks with the pin.
+                        val spotify = ShelfItem(target.title, target.subtitle, target.thumbnailUrl, null, id)
+                            .toSpotifyPlaylist()
+                        val nowPinned = if (spotify != null) {
+                            AppSettings.togglePinnedSpotifyPlaylist(spotify)
+                        } else {
+                            AppSettings.togglePinnedPlaylist(id)
+                        }
                         if (!nowPinned && id !in pinnedPlaylists) {
                             com.music.bitchord.ui.components.DialToast.makeText(
                                 context,

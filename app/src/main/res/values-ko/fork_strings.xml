@@ -435,4 +435,6 @@
         <item quantity="other">%1$s일</item>
     </plurals>
     <string name="shuffling_playlist">셔플: %1$s</string>
+    <string name="pin_to_playlists_page">재생목록 페이지에 고정</string>
+    <string name="unpin_from_playlists_page">재생목록 페이지에서 고정 해제</string>
 </resources>

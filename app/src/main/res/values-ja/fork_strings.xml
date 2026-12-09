@@ -435,4 +435,6 @@
         <item quantity="other">%1$s 日</item>
     </plurals>
     <string name="shuffling_playlist">シャッフル: %1$s</string>
+    <string name="pin_to_playlists_page">プレイリストページに固定</string>
+    <string name="unpin_from_playlists_page">プレイリストページから固定解除</string>
 </resources>

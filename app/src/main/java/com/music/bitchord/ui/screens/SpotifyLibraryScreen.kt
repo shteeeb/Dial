@@ -62,6 +62,10 @@ import com.music.bitchord.data.spotify.SpotifyPlaylistsState
 import com.music.bitchord.data.spotify.SpotifyPlaylistsStore
 import com.music.bitchord.ui.components.PlaylistsSpotify
 import com.music.bitchord.ui.components.PullToRefresh
+import com.music.bitchord.ui.components.DialToast
+import com.music.bitchord.data.YtMusicRepository
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 import com.music.bitchord.data.spotify.SpotifyTrack
 
 /**
@@ -174,7 +178,7 @@ private fun rememberSpotifyPlaylists(cookie: String): SpotifyPlaylistsState {
 /**
  * The Spotify account's playlists in the Playlists page's own grid, with its
  * column choice: what the page's Spotify button shows. Holding a card offers
- * the speed dial. The kept list is up at once; a playlist added or removed
+ * [SpotifyPlaylistMenu]. The kept list is up at once; a playlist added or removed
  * since then fades in or out when the fresh read lands. A pull down reads
  * again.
  */
@@ -211,6 +215,7 @@ fun SpotifyPlaylistsGrid(
         return
     }
     var held by remember { mutableStateOf<String?>(null) }
+    val pinned by AppSettings.pinnedPlaylists.collectAsStateWithLifecycle()
     PullToRefresh(
         refreshing = read.pulled,
         onRefresh = { SpotifyPlaylistsStore.refresh(byPull = true) },
@@ -225,24 +230,108 @@ fun SpotifyPlaylistsGrid(
             contentPadding = contentPadding,
             columns = columns,
             itemMenu = { item ->
-                DropdownMenu(expanded = held == item.browseId, onDismissRequest = { held = null }) {
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                stringResource(
-                                    if (isInSpeedDial(item)) R.string.remove_from_speed_dial else R.string.add_to_speed_dial,
-                                ),
-                            )
-                        },
-                        leadingIcon = { Icon(BitChordIcons.Pin, contentDescription = null) },
-                        onClick = {
-                            held = null
-                            onToggleSpeedDial(item)
-                        },
-                    )
-                }
+                SpotifyPlaylistMenu(
+                    expanded = held == item.browseId,
+                    onDismiss = { held = null },
+                    inSpeedDial = isInSpeedDial(item),
+                    onToggleSpeedDial = { onToggleSpeedDial(item) },
+                    pinned = item.browseId in pinned,
+                    playlist = item.toSpotifyPlaylist(),
+                )
             },
         )
+    }
+}
+
+/**
+ * The Playlists page's own grid ([items], see [rememberOwnPlaylists]). A held
+ * card of a pinned Spotify playlist offers [SpotifyPlaylistMenu]; any other
+ * card opens its usual menu ([onItemLongPress]).
+ */
+@Composable
+fun OwnPlaylistsGrid(
+    items: List<ShelfItem>,
+    gridState: LazyGridState,
+    columns: Int,
+    onItemClick: (ShelfItem) -> Unit,
+    onItemLongPress: (ShelfItem) -> Unit,
+    onNewPlaylist: (() -> Unit)?,
+    onToggleSpeedDial: (ShelfItem) -> Unit,
+    isInSpeedDial: (ShelfItem) -> Boolean,
+    contentPadding: PaddingValues,
+) {
+    var held by remember { mutableStateOf<String?>(null) }
+    val pinned by AppSettings.pinnedPlaylists.collectAsStateWithLifecycle()
+    LibraryGridPage(
+        shelf = HomeShelf(YtMusicRepository.PLAYLISTS_SHELF, items),
+        gridState = gridState,
+        onItemClick = onItemClick,
+        onItemLongPress = { item ->
+            if (item.toSpotifyPlaylist() != null) held = item.browseId else onItemLongPress(item)
+        },
+        onNewPlaylist = onNewPlaylist,
+        contentPadding = contentPadding,
+        // Two or three across on a phone: the page's own grid button.
+        columns = columns,
+        itemMenu = { item ->
+            item.toSpotifyPlaylist()?.let { playlist ->
+                SpotifyPlaylistMenu(
+                    expanded = held == item.browseId,
+                    onDismiss = { held = null },
+                    inSpeedDial = isInSpeedDial(item),
+                    onToggleSpeedDial = { onToggleSpeedDial(item) },
+                    pinned = item.browseId in pinned,
+                    playlist = playlist,
+                )
+            }
+        },
+    )
+}
+
+/** A held Spotify playlist's menu: the speed dial, and the pin to the Playlists page. */
+@Composable
+private fun SpotifyPlaylistMenu(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    inSpeedDial: Boolean,
+    onToggleSpeedDial: () -> Unit,
+    pinned: Boolean,
+    playlist: SpotifyPlaylist?,
+) {
+    val context = LocalContext.current
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        DropdownMenuItem(
+            text = {
+                Text(stringResource(if (inSpeedDial) R.string.remove_from_speed_dial else R.string.add_to_speed_dial))
+            },
+            leadingIcon = { Icon(BitChordIcons.Pin, contentDescription = null) },
+            onClick = {
+                onDismiss()
+                onToggleSpeedDial()
+            },
+        )
+        if (playlist != null) {
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        stringResource(
+                            if (pinned) R.string.unpin_from_playlists_page else R.string.pin_to_playlists_page,
+                        ),
+                    )
+                },
+                leadingIcon = { Icon(BitChordIcons.Pin, contentDescription = null) },
+                onClick = {
+                    onDismiss()
+                    if (!AppSettings.togglePinnedSpotifyPlaylist(playlist) && !pinned) {
+                        DialToast.makeText(
+                            context,
+                            context.getString(R.string.pinned_playlist_limit, AppSettings.MAX_PINNED_PLAYLISTS),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                },
+            )
+        }
     }
 }
 

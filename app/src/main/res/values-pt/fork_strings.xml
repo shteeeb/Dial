@@ -435,4 +435,6 @@
         <item quantity="other">%1$s dias</item>
     </plurals>
     <string name="shuffling_playlist">Aleatório: %1$s</string>
+    <string name="pin_to_playlists_page">Fixar na página de playlists</string>
+    <string name="unpin_from_playlists_page">Desafixar da página de playlists</string>
 </resources>

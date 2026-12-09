@@ -46,3 +46,25 @@ fun randomPlaylist(items: List<ShelfItem>, playing: String?, random: Random = Ra
     val playlists = items.filter { it.browseId != null && !it.isPodcast }
     return playlists.filter { it.browseId != playing }.ifEmpty { playlists }.randomOrNull(random)
 }
+
+/** The Spotify playlist behind a card, or null for any other card. Pure. */
+fun ShelfItem.toSpotifyPlaylist(): SpotifyPlaylist? {
+    val id = browseId?.takeIf { it.startsWith(SPOTIFY_PAGE_PREFIX) }?.removePrefix(SPOTIFY_PAGE_PREFIX) ?: return null
+    return SpotifyPlaylist(id, title, subtitle.takeIf { it.isNotBlank() }, thumbnailUrl)
+}
+
+/**
+ * The cards of the pinned Spotify playlists, in pin order. Each looks as
+ * Spotify's last list has it ([latest]), or else as it was [saved] when it was
+ * pinned. [pinned] also holds the other playlists' ids, which are passed over. Pure.
+ */
+fun pinnedSpotifyCards(
+    pinned: List<String>,
+    saved: List<SpotifyPlaylist>,
+    latest: List<SpotifyPlaylist>,
+    spotify: String,
+): List<ShelfItem> {
+    if (pinned.none { it.startsWith(SPOTIFY_PAGE_PREFIX) }) return emptyList()
+    val byId = (saved + latest).associateBy { SPOTIFY_PAGE_PREFIX + it.id }
+    return pinned.mapNotNull { byId[it]?.toShelfItem(spotify) }
+}

@@ -435,4 +435,6 @@
         <item quantity="other">%1$s ימים</item>
     </plurals>
     <string name="shuffling_playlist">ערבוב: %1$s</string>
+    <string name="pin_to_playlists_page">הצמדה לדף הפלייליסטים</string>
+    <string name="unpin_from_playlists_page">ביטול ההצמדה לדף הפלייליסטים</string>
 </resources>

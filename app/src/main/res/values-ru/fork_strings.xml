@@ -435,4 +435,6 @@
         <item quantity="other">%1$s дней</item>
     </plurals>
     <string name="shuffling_playlist">Вперемешку: %1$s</string>
+    <string name="pin_to_playlists_page">Закрепить на странице плейлистов</string>
+    <string name="unpin_from_playlists_page">Открепить от страницы плейлистов</string>
 </resources>

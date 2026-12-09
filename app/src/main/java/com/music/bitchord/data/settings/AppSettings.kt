@@ -1,5 +1,9 @@
 package com.music.bitchord.data.settings
 
+import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
+import com.music.bitchord.data.spotify.SpotifyPlaylist
+import com.music.bitchord.data.spotify.decodeSpotifyPins
+import com.music.bitchord.data.spotify.encodeSpotifyPins
 import com.music.bitchord.data.webdav.update
 import android.content.Context
 import android.content.SharedPreferences
@@ -1084,6 +1088,12 @@ object AppSettings {
     /** How many playlists [pinnedPlaylists] can hold at once. */
     const val MAX_PINNED_PLAYLISTS = 5
 
+    /**
+     * What the pinned Spotify playlists look like, for the Playlists page to
+     * draw them. [pinnedPlaylists] says which are pinned, in what order.
+     */
+    val pinnedSpotifyPlaylists = MutableStateFlow<List<SpotifyPlaylist>>(emptyList())
+
     // ── Scrobbling ──────────────────────────────────────────────────────
 
     /** One release gate shared by the settings UI and the playback service. */
@@ -1573,6 +1583,7 @@ object AppSettings {
             webdavPassword.value,
         )
         pinnedPlaylists.value = readPinnedPlaylists()
+        pinnedSpotifyPlaylists.value = decodeSpotifyPins(prefs.getString(KEY_PINNED_SPOTIFY_PLAYLISTS, null))
         discordToken.value = authStore.discordToken.orEmpty()
         discordUsername.value = prefs.getString(KEY_DISCORD_USERNAME, "").orEmpty()
         discordName.value = prefs.getString(KEY_DISCORD_NAME, "").orEmpty()
@@ -2865,6 +2876,16 @@ object AppSettings {
         return browseId in updated
     }
 
+    /** [togglePinnedPlaylist] for a Spotify playlist: the same list and limit, and its looks are saved too. */
+    fun togglePinnedSpotifyPlaylist(playlist: SpotifyPlaylist): Boolean {
+        val pinned = togglePinnedPlaylist(SPOTIFY_PAGE_PREFIX + playlist.id)
+        val others = pinnedSpotifyPlaylists.value.filterNot { it.id == playlist.id }
+        val updated = if (pinned) others + playlist else others
+        pinnedSpotifyPlaylists.value = updated
+        prefs.edit().putString(KEY_PINNED_SPOTIFY_PLAYLISTS, encodeSpotifyPins(updated)).apply()
+        return pinned
+    }
+
     private fun readDetailSongSorts(): Map<String, SongSort> =
         prefs.getString(KEY_DETAIL_SONG_SORTS, null)
             ?.split(",")
@@ -3129,6 +3150,7 @@ object AppSettings {
     private const val KEY_SMB_BASE_PATH = "smb_base_path"
     private const val KEY_SMB_USERNAME = "smb_username"
     private const val KEY_PINNED_PLAYLISTS = "pinned_playlists"
+    private const val KEY_PINNED_SPOTIFY_PLAYLISTS = "pinned_spotify_playlists"
 
     private const val KEY_LASTFM_ENABLED = "lastfm_enabled"
     private const val KEY_LASTFM_USERNAME = "lastfm_username"
