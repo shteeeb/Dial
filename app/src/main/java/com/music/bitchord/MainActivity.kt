@@ -4426,8 +4426,7 @@ private fun BitChordApp(
                     YtMusicRepository.PLAYLISTS_SHELF,
                     com.music.bitchord.ui.screens.libraryPlaylistItems(
                         source = librarySource,
-                        youTube = libraryShelves.firstOrNull { it.title == YtMusicRepository.PLAYLISTS_SHELF }
-                            ?.items.orEmpty(),
+                        youTube = com.music.bitchord.ui.screens.musicPlaylists(libraryShelves),
                         device = libraryDeviceCards,
                     ),
                 )
@@ -6176,9 +6175,10 @@ private fun BitChordApp(
                             },
                         )
                         TAB_PLAYLISTS -> {
-                            val playlistShelf = (libraryState as? UiState.Success)?.data?.shelves
-                                ?.firstOrNull { it.title == YtMusicRepository.PLAYLISTS_SHELF }
-                            val items = playlistShelf?.items.orEmpty() + localPlaylistItems
+                            val accountPlaylists = com.music.bitchord.ui.screens.musicPlaylists(
+                                (libraryState as? UiState.Success)?.data?.shelves.orEmpty(),
+                            )
+                            val items = accountPlaylists + localPlaylistItems
                             if (libraryState is UiState.Success || localPlaylistItems.isNotEmpty()) {
                                 LibraryGridPage(
                                     shelf = HomeShelf(YtMusicRepository.PLAYLISTS_SHELF, items),
