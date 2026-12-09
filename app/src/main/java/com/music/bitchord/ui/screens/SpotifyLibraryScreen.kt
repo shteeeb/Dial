@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import org.jetbrains.compose.resources.painterResource
@@ -37,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -51,11 +53,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.music.bitchord.R
 import com.music.bitchord.ui.icons.BitChordIcons
+import com.music.bitchord.data.model.HomeShelf
+import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.spotify.SpotifyLibrary
 import com.music.bitchord.data.spotify.SpotifyPlaylist
 import com.music.bitchord.data.spotify.SpotifyTrack
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * The signed-in Spotify account's playlists. A tap opens one as an ordinary
@@ -76,30 +81,10 @@ fun SpotifyLibraryScreen(
     listState: LazyListState = rememberLazyListState(),
 ) {
     val cookie by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
-    // Starts as the list last read for this account: back from a playlist's
-    // page, its row is there at once for the page to shrink into.
-    var playlists by remember {
-        mutableStateOf(lastPlaylists?.takeIf { it.first == cookie }?.second ?: emptyList())
-    }
-    var loading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(cookie) {
-        if (cookie.isBlank()) {
-            playlists = emptyList()
-            error = null
-            return@LaunchedEffect
-        }
-        loading = playlists.isEmpty()
-        error = null
-        runCatching { SpotifyLibrary.playlists() }
-            .onSuccess {
-                playlists = it
-                lastPlaylists = cookie to it
-            }
-            .onFailure { error = it.message }
-        loading = false
-    }
+    val read = rememberSpotifyPlaylists(cookie)
+    val playlists = read.playlists
+    val loading = read.loading
+    val error = read.error
 
     LazyColumn(
         state = listState,
@@ -173,6 +158,124 @@ fun SpotifyLibraryScreen(
             }
         }
     }
+}
+
+/** The account's Spotify playlists as they stand; [retry] reads them again. */
+private class SpotifyPlaylistsRead(
+    val playlists: List<SpotifyPlaylist>,
+    val loading: Boolean,
+    val error: String?,
+    val retry: () -> Unit,
+)
+
+@Composable
+private fun rememberSpotifyPlaylists(cookie: String): SpotifyPlaylistsRead {
+    // Starts as the list last read for this account: back from a playlist's
+    // page, its row is there at once for the page to shrink into.
+    var playlists by remember {
+        mutableStateOf(lastPlaylists?.takeIf { it.first == cookie }?.second ?: emptyList())
+    }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var attempt by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(cookie, attempt) {
+        if (cookie.isBlank()) {
+            playlists = emptyList()
+            error = null
+            return@LaunchedEffect
+        }
+        loading = playlists.isEmpty()
+        error = null
+        runCatching { SpotifyLibrary.playlists() }
+            .onSuccess {
+                playlists = it
+                lastPlaylists = cookie to it
+            }
+            .onFailure {
+                if (it is CancellationException) throw it
+                error = it.message
+            }
+        loading = false
+    }
+    return SpotifyPlaylistsRead(playlists, loading, error) { attempt++ }
+}
+
+/**
+ * The Spotify account's playlists in the Playlists page's own grid, with its
+ * column choice: what the page's Spotify button shows. Holding a card offers
+ * the speed dial.
+ */
+@Composable
+fun SpotifyPlaylistsGrid(
+    gridState: LazyGridState,
+    columns: Int,
+    onItemClick: (ShelfItem) -> Unit,
+    onToggleSpeedDial: (ShelfItem) -> Unit,
+    isInSpeedDial: (ShelfItem) -> Boolean,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    val cookie by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
+    val read = rememberSpotifyPlaylists(cookie)
+    val spotify = stringResource(R.string.spotify)
+    val items = remember(read.playlists, spotify) {
+        read.playlists.map { playlist ->
+            ShelfItem(
+                title = playlist.name,
+                subtitle = playlist.owner ?: spotify,
+                thumbnailUrl = playlist.imageUrl,
+                videoId = null,
+                // The id its page opens with, so a dial tile opens it too.
+                browseId = SPOTIFY_PAGE_PREFIX + playlist.id,
+            )
+        }
+    }
+    if (items.isEmpty()) {
+        Box(modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
+            val error = read.error
+            if (read.loading || error == null) {
+                CircularProgressIndicator()
+            } else {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                ) {
+                    Text(text = error, color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = read.retry) { Text(stringResource(R.string.retry)) }
+                }
+            }
+        }
+        return
+    }
+    var held by remember { mutableStateOf<String?>(null) }
+    LibraryGridPage(
+        shelf = HomeShelf(spotify, items),
+        gridState = gridState,
+        onItemClick = onItemClick,
+        onItemLongPress = { held = it.browseId },
+        contentPadding = contentPadding,
+        modifier = modifier,
+        columns = columns,
+        itemMenu = { item ->
+            DropdownMenu(expanded = held == item.browseId, onDismissRequest = { held = null }) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                if (isInSpeedDial(item)) R.string.remove_from_speed_dial else R.string.add_to_speed_dial,
+                            ),
+                        )
+                    },
+                    leadingIcon = { Icon(BitChordIcons.Pin, contentDescription = null) },
+                    onClick = {
+                        held = null
+                        onToggleSpeedDial(item)
+                    },
+                )
+            }
+        },
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)

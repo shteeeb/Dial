@@ -250,7 +250,9 @@ fun runNavShortcut(
         NavShortcut.HOME_FOR_YOU -> com.music.bitchord.ui.screens.HomeJump.request(com.music.bitchord.ui.screens.HomeJumpTarget.FOR_YOU)
         NavShortcut.PLAYLISTS_SPOTIFY -> onSpotify()
         NavShortcut.PLAYLISTS_NEW -> onNewPlaylist()
-        NavShortcut.PLAYLISTS_LIBRARY, NavShortcut.PLAYLISTS_PLAYLISTS -> Unit
+        NavShortcut.PLAYLISTS_LIBRARY -> Unit
+        // The Playlists page's own playlists, not Spotify's left up from before.
+        NavShortcut.PLAYLISTS_PLAYLISTS -> PlaylistsSpotify.chosen = false
         NavShortcut.PLAYLISTS_SONGS -> onLibraryTab(LIBRARY_TAB_SONGS)
         NavShortcut.PLAYLISTS_ARTISTS -> onLibraryTab(LIBRARY_TAB_ARTISTS)
         NavShortcut.PLAYLISTS_ALBUMS -> onLibraryTab(LIBRARY_TAB_ALBUMS)

@@ -2007,6 +2007,7 @@ private fun BitChordApp(
     val libraryShowAllGridState = rememberLazyGridState()
     val searchListState = rememberLazyListState()
     val playlistsGridState = rememberLazyGridState()
+    val playlistsSpotifyGridState = rememberLazyGridState()
     val playlistsListState = rememberLazyListState()
     val currentListState = when (selectedTab) {
         TAB_HOME -> homeListState
@@ -4381,6 +4382,15 @@ private fun BitChordApp(
         ) {
             selectedTab = TAB_LIBRARY
         }
+        // The Playlists page showing Spotify's: back is its own playlists first.
+        BackHandler(
+            enabled = detail == null && !showSettings && !showAccountScrobbling && !showSpotify &&
+                !showSources && !showListenTogether && !showEqualizer && !showStats &&
+                selectedMoodGenre == null && libraryShowAll == null && selectedTab == TAB_PLAYLISTS &&
+                com.music.bitchord.ui.components.PlaylistsSpotify.isShowing,
+        ) {
+            com.music.bitchord.ui.components.PlaylistsSpotify.chosen = false
+        }
         BackHandler(enabled = showUpdateDialog) { showUpdateDialog = false }
         BackHandler(enabled = showListenBrainzLogin) { showListenBrainzLogin = false }
         BackHandler(enabled = showLastfmLogin) { showLastfmLogin = false }
@@ -4704,7 +4714,9 @@ private fun BitChordApp(
                     pageKey == "history" -> pageKeyFor(history = false) to { showHistory = false }
                     pageKey == "spotify" -> pageKeyFor(spotify = false) to { showSpotify = false }
                     pageKey == "library_show_all" -> pageKeyFor(showAll = null) to { libraryShowAll = null }
-                    pageKey == "$TAB_KEY$TAB_PLAYLISTS" && playlistsUnder -> "$TAB_KEY$TAB_LIBRARY" to { selectedTab = TAB_LIBRARY }
+                    pageKey == "$TAB_KEY$TAB_PLAYLISTS" && playlistsUnder &&
+                        !com.music.bitchord.ui.components.PlaylistsSpotify.isShowing ->
+                        "$TAB_KEY$TAB_LIBRARY" to { selectedTab = TAB_LIBRARY }
                     detail != null -> pageKeyFor(top = detailStack.getOrNull(detailStack.size - 2)) to
                         { closeDetailPage(); Unit }
                     else -> null
@@ -6175,39 +6187,60 @@ private fun BitChordApp(
                             },
                         )
                         TAB_PLAYLISTS -> {
-                            val accountPlaylists = com.music.bitchord.ui.screens.musicPlaylists(
-                                (libraryState as? UiState.Success)?.data?.shelves.orEmpty(),
-                            )
-                            val items = accountPlaylists + localPlaylistItems
-                            if (libraryState is UiState.Success || localPlaylistItems.isNotEmpty()) {
-                                LibraryGridPage(
-                                    shelf = HomeShelf(YtMusicRepository.PLAYLISTS_SHELF, items),
-                                    gridState = playlistsGridState,
-                                    onItemClick = onLibraryItemClick,
-                                    onItemLongPress = onBrowseLongPress,
-                                    onNewPlaylist = if (signedIn) {
-                                        { creatingPlaylist = true }
-                                    } else {
-                                        null
-                                    },
-                                    contentPadding = listPadding,
-                                    // Two or three across on a phone: the page's own grid button.
-                                    columns = com.music.bitchord.data.settings.CustomizationSettings.playlistsGridColumns
-                                        .collectAsStateWithLifecycle().value,
+                            val columns = com.music.bitchord.data.settings.CustomizationSettings.playlistsGridColumns
+                                .collectAsStateWithLifecycle().value
+                            com.music.bitchord.ui.components.PlaylistsPageSwitch(
+                                spotify = {
+                                    com.music.bitchord.ui.screens.SpotifyPlaylistsGrid(
+                                        gridState = playlistsSpotifyGridState,
+                                        columns = columns,
+                                        onItemClick = onLibraryItemClick,
+                                        onToggleSpeedDial = { item ->
+                                            val pinned = CustomizationSettings.toggleSpeedDial(item)
+                                            showQueueNotice(
+                                                context.getString(
+                                                    if (pinned) R.string.added_to_speed_dial else R.string.removed_from_speed_dial,
+                                                ),
+                                            )
+                                        },
+                                        isInSpeedDial = { it.browseId in speedDialPinnedIds },
+                                        contentPadding = listPadding,
+                                    )
+                                },
+                            ) {
+                                val accountPlaylists = com.music.bitchord.ui.screens.musicPlaylists(
+                                    (libraryState as? UiState.Success)?.data?.shelves.orEmpty(),
                                 )
-                            } else {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    if (libraryState is UiState.Loading) {
-                                        CircularProgressIndicator()
-                                    } else {
-                                        TextButton(
-                                            onClick = if (signedIn) {
-                                                viewModel::loadLibrary
-                                            } else {
-                                                { webSession = WebSessionMode.SIGN_IN }
-                                            },
-                                        ) {
-                                            Text(stringResource(if (signedIn) R.string.retry else R.string.sign_in))
+                                val items = accountPlaylists + localPlaylistItems
+                                if (libraryState is UiState.Success || localPlaylistItems.isNotEmpty()) {
+                                    LibraryGridPage(
+                                        shelf = HomeShelf(YtMusicRepository.PLAYLISTS_SHELF, items),
+                                        gridState = playlistsGridState,
+                                        onItemClick = onLibraryItemClick,
+                                        onItemLongPress = onBrowseLongPress,
+                                        onNewPlaylist = if (signedIn) {
+                                            { creatingPlaylist = true }
+                                        } else {
+                                            null
+                                        },
+                                        contentPadding = listPadding,
+                                        // Two or three across on a phone: the page's own grid button.
+                                        columns = columns,
+                                    )
+                                } else {
+                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                        if (libraryState is UiState.Loading) {
+                                            CircularProgressIndicator()
+                                        } else {
+                                            TextButton(
+                                                onClick = if (signedIn) {
+                                                    viewModel::loadLibrary
+                                                } else {
+                                                    { webSession = WebSessionMode.SIGN_IN }
+                                                },
+                                            ) {
+                                                Text(stringResource(if (signedIn) R.string.retry else R.string.sign_in))
+                                            }
                                         }
                                     }
                                 }
@@ -6307,7 +6340,10 @@ private fun BitChordApp(
                                 onSongLongPress = openSongMenu,
                                 // The Playlists page itself: its tab when it is on the bar,
                                 // else the same page opened under the Library (see [NavParent]).
-                                onOpenPlaylists = { selectedTab = TAB_PLAYLISTS },
+                                onOpenPlaylists = {
+                                    com.music.bitchord.ui.components.PlaylistsSpotify.chosen = false
+                                    selectedTab = TAB_PLAYLISTS
+                                },
                                 onOpenArtists = { openLibraryTab(1) },
                                 onOpenAlbums = { openLibraryTab(2) },
                                 onOpenSongs = { openLibraryTab(0) },
@@ -6775,7 +6811,10 @@ private fun BitChordApp(
                         selectedMoodGenre != null -> ({ viewModel.closeMoodGenre(); Unit })
                         rootTab == TAB_PLAYLISTS &&
                             com.music.bitchord.ui.components.NavParent.playlistsUnderLibrary(selectedTab, barPages, TAB_PLAYLISTS) ->
-                            ({ selectedTab = TAB_LIBRARY })
+                            ({
+                                val spotify = com.music.bitchord.ui.components.PlaylistsSpotify
+                                if (spotify.isShowing) spotify.chosen = false else selectedTab = TAB_LIBRARY
+                            })
                         else -> null
                     },
                     modifier = Modifier.align(Alignment.TopCenter),
@@ -6975,9 +7014,9 @@ private fun BitChordApp(
                                 }
                             }
                             // The same place on the Playlists page: its grid's columns,
-                            // and Spotify's own playlists with Spotify signed in.
+                            // and the switch to Spotify's playlists with Spotify signed in.
                             if (rootTab == TAB_PLAYLISTS) {
-                                com.music.bitchord.ui.components.PlaylistsTopActions(onSpotify = { showSpotify = true })
+                                com.music.bitchord.ui.components.PlaylistsTopActions()
                             }
                             // The Podcasts page's Subscriptions (its library), left of its ⋯.
                             if (rootTab == TAB_PODCASTS && signedIn) {
@@ -7180,7 +7219,11 @@ private fun BitChordApp(
                             refreshing = !playlists &&
                                 (libraryRedealing || MainViewModel.Feed.LIBRARY in refreshing),
                             pullFraction = { if (playlists) 0f else libraryPull.distanceFraction },
-                            title = if (playlists) playlistsLabel else stringResource(R.string.library),
+                            title = if (playlists) {
+                                com.music.bitchord.ui.components.playlistsHeading(playlistsLabel)
+                            } else {
+                                stringResource(R.string.library)
+                            },
                         )
                     }
                 }

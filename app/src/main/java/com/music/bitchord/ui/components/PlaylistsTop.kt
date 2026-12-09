@@ -1,12 +1,17 @@
 package com.music.bitchord.ui.components
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
@@ -24,24 +29,57 @@ import com.music.bitchord.ui.icons.BitChordIcons
  * The Playlists page's top right, where the ⋯ goes on the other pages: the
  * grid's thumbnail size, one tap switching between small (three across on a
  * phone) and large (two across); the glyph shows the layout a tap gives. With
- * Spotify signed in, Spotify's own page of the account's playlists is here too.
+ * Spotify signed in, the Spotify button is here too: it shows the Spotify
+ * account's playlists on this same page, and a second tap goes back.
  */
+
+private val SPOTIFY_GREEN = Color(0xFF1DB954)
 
 /** Whether Spotify is signed in: its web player cookie is there. */
 @Composable
 fun spotifySignedIn(): Boolean = AppSettings.spotifySpdcToken.collectAsStateWithLifecycle().value.isNotBlank()
 
+/**
+ * Whether the Playlists page shows Spotify's playlists in place of its own.
+ * Held for the session only: the app starts on its own playlists.
+ */
+object PlaylistsSpotify {
+    var chosen by mutableStateOf(false)
+
+    /** Chosen, and Spotify still signed in. */
+    val isShowing: Boolean get() = chosen && AppSettings.spotifySpdcToken.value.isNotBlank()
+}
+
+/** The Playlists page's heading: [label], or "Spotify" while Spotify's playlists are up. */
+@Composable
+fun playlistsHeading(label: String): String =
+    if (PlaylistsSpotify.chosen && spotifySignedIn()) stringResource(R.string.spotify) else label
+
+/** The Playlists page's body: its own playlists or Spotify's, one fading into the other. */
+@Composable
+fun PlaylistsPageSwitch(spotify: @Composable () -> Unit, own: @Composable () -> Unit) {
+    val showSpotify = PlaylistsSpotify.chosen && spotifySignedIn()
+    Crossfade(targetState = showSpotify, label = "playlistsSource") { if (it) spotify() else own() }
+}
+
 /** The buttons themselves: Spotify (signed in only) left of the columns toggle. */
 @Composable
-fun PlaylistsTopActions(onSpotify: () -> Unit) {
+fun PlaylistsTopActions() {
     val ink = MaterialTheme.colorScheme.onSurface
     val haptics = com.music.bitchord.ui.haptics.rememberHaptics()
     if (spotifySignedIn()) {
-        IconButton(onClick = onSpotify) {
+        IconToggleButton(
+            checked = PlaylistsSpotify.chosen,
+            onCheckedChange = {
+                haptics.play(com.music.bitchord.ui.haptics.Haptic.Select)
+                PlaylistsSpotify.chosen = it
+            },
+        ) {
             Icon(
                 painter = org.jetbrains.compose.resources.painterResource(Res.drawable.spotify_logo),
                 contentDescription = stringResource(R.string.spotify),
-                tint = ink,
+                // Spotify's green while its playlists are the ones on screen.
+                tint = if (PlaylistsSpotify.chosen) SPOTIFY_GREEN else ink,
                 modifier = Modifier.size(22.dp),
             )
         }
@@ -52,7 +90,7 @@ fun PlaylistsTopActions(onSpotify: () -> Unit) {
         CustomizationSettings.setPlaylistsGridColumns(next.columns)
     }) {
         // The layout a tap gives: four big squares for large, nine small ones for small.
-        androidx.compose.animation.Crossfade(targetState = next, label = "gridSize") { target ->
+        Crossfade(targetState = next, label = "gridSize") { target ->
             Icon(
                 if (target == GridSize.LARGE) BitChordIcons.GridView else androidx.compose.material.icons.Icons.Rounded.Apps,
                 contentDescription = stringResource(

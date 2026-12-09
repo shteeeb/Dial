@@ -13,6 +13,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.clickable
 import com.music.bitchord.ui.components.longPressMenuClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -414,6 +415,8 @@ fun LibraryGridPage(
     /** The leading tile's words, where it is not New playlist (the podcasts' Add RSS Feed). */
     newLabel: String? = null,
     newSubtitle: String? = null,
+    /** A menu of a card's own, drawn anchored to it. */
+    itemMenu: (@Composable (ShelfItem) -> Unit)? = null,
 ) {
     // Re-read live rather than trusting [shelf] to already be sorted: this page
     // is opened from a snapshot (see `libraryShowAll` in MainActivity), and a
@@ -448,14 +451,17 @@ fun LibraryGridPage(
                 }
             }
             items(sortedShelf.items, key = { it.browseId ?: it.title }) { item ->
-                ShelfCard(
-                    item = item,
-                    onClick = { onItemClick(item) },
-                    onLongPress = { onItemLongPress(item) },
-                    // A change of columns flows the cards to their new places.
-                    modifier = Modifier.fillMaxWidth().animateItem(),
-                    isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
-                )
+                // A change of columns flows the cards to their new places.
+                Box(Modifier.fillMaxWidth().animateItem()) {
+                    ShelfCard(
+                        item = item,
+                        onClick = { onItemClick(item) },
+                        onLongPress = { onItemLongPress(item) },
+                        modifier = Modifier.fillMaxWidth(),
+                        isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
+                    )
+                    itemMenu?.invoke(item)
+                }
             }
         }
     }
