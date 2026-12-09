@@ -3199,6 +3199,36 @@ private fun BitChordApp(
         }
     }
 
+    // The Playlists page's Shuffle button: the picked playlist, played shuffled
+    // as a hold on its card and Shuffle would.
+    val shufflePlaylist: (ShelfItem) -> Unit = pick@{ item ->
+        val id = item.browseId ?: return@pick
+        showQueueNotice(context.getString(R.string.shuffling_playlist, item.title))
+        viewModel.collectSongsToShuffle(id, item.thumbnailUrl) { result ->
+            result.fold(
+                onSuccess = { found ->
+                    withBrowseSongs(
+                        BrowseTarget(
+                            browseId = id,
+                            title = item.title,
+                            subtitle = item.subtitle,
+                            thumbnailUrl = item.thumbnailUrl,
+                            type = BrowseType.PLAYLIST,
+                            songs = found,
+                        ),
+                    ) { songs ->
+                        QueueShuffle.enableForNextQueue()
+                        play(songs, songs.indices.random())
+                    }
+                },
+                onFailure = {
+                    val message = it.message ?: context.getString(R.string.couldnt_load_tracks)
+                    com.music.bitchord.ui.components.DialToast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                },
+            )
+        }
+    }
+
     // ---- Downloads ----
     // Two permissions, and never both on one device: writing to the shared
     // Music folder needs storage access below API 29 and none at all from
@@ -7270,14 +7300,13 @@ private fun BitChordApp(
                 // queue. Outside the page's backdrop layer so its glass samples
                 // the list beneath it, and lifted off the bars by their measured
                 // height — read at layout, so it rides the glass bar as it folds.
-                val libraryShuffleSongs = remember(libraryState) {
-                    (libraryState as? UiState.Success)?.data
-                        ?.let { (it.likedSongs + it.librarySongs).distinctBy { song -> song.videoId } }
-                        .orEmpty()
+                // On the Playlists page the button plays one of the playlists
+                // the page shows, picked at random.
+                val shuffleChoices = if (pageKey == "$TAB_KEY$TAB_PLAYLISTS") {
+                    com.music.bitchord.ui.screens.rememberPlaylistsOnPage(libraryShelves, localPlaylistItems)
+                } else {
+                    emptyList()
                 }
-                // Not on the Library page itself, nor the Playlists page its menu
-                // opens: the button belongs to the lists of songs, below.
-                val onLibraryPage = pageKey == "$TAB_KEY$TAB_PLAYLISTS"
                 // A library's Songs, Artists or Albums page shuffles what it
                 // holds: that library's songs, as the page has them.
                 val folderPage = detail?.takeIf { pageKey == it.browseId && it.browseId.isDeviceFolder() }
@@ -7293,7 +7322,7 @@ private fun BitChordApp(
                 val showLibraryShuffle = if (folderPage != null) {
                     folderSongs.isNotEmpty()
                 } else {
-                    onLibraryPage && (librarySource != LibrarySource.YOUTUBE_MUSIC || libraryShuffleSongs.isNotEmpty())
+                    shuffleChoices.isNotEmpty()
                 }
                 // Pops in as one of those pages comes up, and away as it goes;
                 // tucks away while the page scrolls down and is back on the
@@ -7321,25 +7350,15 @@ private fun BitChordApp(
                 ) {
                     LibraryShuffleButton(
                         onClick = {
-                            when {
-                                folderPage != null -> shuffleAll(
+                            if (folderPage != null) {
+                                shuffleAll(
                                     folderSongs,
                                     QueueSource(folderPage.title, PlaybackSourceType.BROWSE, folderPage.browseId),
                                 )
-                                librarySource == LibrarySource.YOUTUBE_MUSIC -> shuffleAll(
-                                    libraryShuffleSongs,
-                                    QueueSource(libraryLabel, PlaybackSourceType.BROWSE),
-                                )
-                                // The device's songs aren't in hand on the Library
-                                // page itself, so they are read on the tap.
-                                else -> viewModel.collectSongs(librarySource.browseId) { result ->
-                                    result.onSuccess { songs ->
-                                        shuffleAll(
-                                            songs,
-                                            QueueSource(libraryLabel, PlaybackSourceType.BROWSE, librarySource.browseId),
-                                        )
-                                    }
-                                }
+                            } else {
+                                com.music.bitchord.ui.screens
+                                    .randomPlaylist(shuffleChoices, player.song?.playbackSourceId)
+                                    ?.let(shufflePlaylist)
                             }
                         },
                         hazeState = hazeState,

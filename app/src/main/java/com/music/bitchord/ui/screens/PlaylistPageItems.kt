@@ -5,6 +5,9 @@ import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.PODCAST_SHOW_PREFIX
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.isPodcast
+import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
+import com.music.bitchord.data.spotify.SpotifyPlaylist
+import kotlin.random.Random
 
 /** The library shelf that holds the shows the account follows. */
 private const val PODCASTS_SHELF = "Podcasts"
@@ -22,4 +25,24 @@ fun musicPlaylists(shelves: List<HomeShelf>): List<ShelfItem> {
         .mapTo(HashSet()) { "VL" + it.removePrefix(PODCAST_SHOW_PREFIX) }
     return shelves.firstOrNull { it.title == YtMusicRepository.PLAYLISTS_SHELF }?.items.orEmpty()
         .filterNot { it.isPodcast || it.browseId in followedShows }
+}
+
+/** A Spotify playlist as a card of the Playlists page; [spotify] stands in for an owner it does not name. Pure. */
+fun SpotifyPlaylist.toShelfItem(spotify: String): ShelfItem = ShelfItem(
+    title = name,
+    subtitle = owner ?: spotify,
+    thumbnailUrl = imageUrl,
+    videoId = null,
+    // The id its page opens with, so a dial tile opens it too.
+    browseId = SPOTIFY_PAGE_PREFIX + id,
+)
+
+/**
+ * The playlist the page's Shuffle button plays: one of [items] at random, and
+ * not the one that is [playing] when there is another. A podcast list is never
+ * picked. Null when there is nothing to pick. Pure.
+ */
+fun randomPlaylist(items: List<ShelfItem>, playing: String?, random: Random = Random): ShelfItem? {
+    val playlists = items.filter { it.browseId != null && !it.isPodcast }
+    return playlists.filter { it.browseId != playing }.ifEmpty { playlists }.randomOrNull(random)
 }

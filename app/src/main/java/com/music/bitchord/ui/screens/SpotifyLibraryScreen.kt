@@ -192,18 +192,7 @@ fun SpotifyPlaylistsGrid(
     val cookie by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
     val read = rememberSpotifyPlaylists(cookie)
     val spotify = stringResource(R.string.spotify)
-    val items = remember(read.playlists, spotify) {
-        read.playlists.map { playlist ->
-            ShelfItem(
-                title = playlist.name,
-                subtitle = playlist.owner ?: spotify,
-                thumbnailUrl = playlist.imageUrl,
-                videoId = null,
-                // The id its page opens with, so a dial tile opens it too.
-                browseId = SPOTIFY_PAGE_PREFIX + playlist.id,
-            )
-        }
-    }
+    val items = remember(read.playlists, spotify) { read.playlists.map { it.toShelfItem(spotify) } }
     if (items.isEmpty()) {
         Box(modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
             val error = read.error

@@ -434,4 +434,5 @@
         <item quantity="one">%1$s일</item>
         <item quantity="other">%1$s일</item>
     </plurals>
+    <string name="shuffling_playlist">셔플: %1$s</string>
 </resources>

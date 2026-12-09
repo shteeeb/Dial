@@ -434,4 +434,5 @@
         <item quantity="one">%1$s ngày</item>
         <item quantity="other">%1$s ngày</item>
     </plurals>
+    <string name="shuffling_playlist">Trộn bài: %1$s</string>
 </resources>

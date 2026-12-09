@@ -434,4 +434,5 @@
         <item quantity="one">יום %1$s</item>
         <item quantity="other">%1$s ימים</item>
     </plurals>
+    <string name="shuffling_playlist">ערבוב: %1$s</string>
 </resources>

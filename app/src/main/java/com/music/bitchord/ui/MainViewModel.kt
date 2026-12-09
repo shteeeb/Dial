@@ -5357,6 +5357,35 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private var shuffleRequest = 0
+
+    /**
+     * The songs of a playlist the Playlists page's Shuffle button picked: this
+     * device's own, a Spotify one, or any [collectSongs] reads. A new request
+     * drops the answer of the one before it.
+     */
+    fun collectSongsToShuffle(
+        browseId: String,
+        artworkFallback: String?,
+        onResult: (Result<List<Song>>) -> Unit,
+    ) {
+        val request = ++shuffleRequest
+        val deliver: (Result<List<Song>>) -> Unit = { if (request == shuffleRequest) onResult(it) }
+        val onDevice = com.music.bitchord.data.spotify.LocalPlaylistStore.getPlaylist(browseId)
+        when {
+            onDevice != null -> deliver(runCatching { onDevice.songs.ifEmpty { error(text(R.string.no_tracks_here)) } })
+            browseId.startsWith(SPOTIFY_PAGE_PREFIX) -> viewModelScope.launch {
+                deliver(
+                    runCatching {
+                        com.music.bitchord.data.spotify.spotifyShuffleSongs(browseId)
+                            .ifEmpty { error(text(R.string.spotify_empty_tracks)) }
+                    },
+                )
+            }
+            else -> collectSongs(browseId, artworkFallback, deliver)
+        }
+    }
+
     /**
      * The pages [openSongGroup] has built, by id, so an album card on a library
      * artist's page can open the album's page through [openDetail] as any

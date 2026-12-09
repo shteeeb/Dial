@@ -434,4 +434,5 @@
         <item quantity="one">%1$s Tag</item>
         <item quantity="other">%1$s Tage</item>
     </plurals>
+    <string name="shuffling_playlist">Zufallswiedergabe: %1$s</string>
 </resources>

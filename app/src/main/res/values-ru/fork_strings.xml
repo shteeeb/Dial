@@ -434,4 +434,5 @@
         <item quantity="one">%1$s день</item>
         <item quantity="other">%1$s дней</item>
     </plurals>
+    <string name="shuffling_playlist">Вперемешку: %1$s</string>
 </resources>

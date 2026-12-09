@@ -434,4 +434,5 @@
         <item quantity="one">%1$s วัน</item>
         <item quantity="other">%1$s วัน</item>
     </plurals>
+    <string name="shuffling_playlist">สุ่มเพลง: %1$s</string>
 </resources>

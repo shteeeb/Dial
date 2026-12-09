@@ -434,4 +434,5 @@
         <item quantity="one">%1$s dia</item>
         <item quantity="other">%1$s dias</item>
     </plurals>
+    <string name="shuffling_playlist">Aleatório: %1$s</string>
 </resources>

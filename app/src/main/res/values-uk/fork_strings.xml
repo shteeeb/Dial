@@ -439,4 +439,5 @@
     <string name="legal_notice_attribution_prefix">Форки мають зберігати це зазначення авторства.</string>
     <string name="legal_notice_view_license">Переглянути ліцензію</string>
     <string name="legal_notice_credits">Подяки та повідомлення</string>
+    <string name="shuffling_playlist">Перемішати: %1$s</string>
 </resources>
