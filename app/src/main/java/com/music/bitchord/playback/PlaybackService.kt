@@ -2095,6 +2095,9 @@ class PlaybackService : MediaLibraryService() {
         if (song.isEpisode) return null
         return kotlinx.coroutines.withTimeoutOrNull(LOOP_MIX_LYRICS_TIMEOUT_MS) {
             song.localUri?.let { EmbeddedLyrics.forUri(this@PlaybackService, it) }
+                ?: withContext(Dispatchers.IO) {
+                    com.music.bitchord.data.lyrics.LyricsDiskCache.kept(song.videoId, durationMs)?.result?.lines
+                }
                 ?: LyricsRepository.lyrics(
                     videoId = song.videoId,
                     title = song.title,

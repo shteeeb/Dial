@@ -48,6 +48,8 @@ import com.music.bitchord.data.spotify.SpotifyLibrary
 import com.music.bitchord.data.spotify.SpotifyTrack
 import com.music.bitchord.data.lyrics.EmbeddedLyrics
 import com.music.bitchord.data.lyrics.LyricLine
+import com.music.bitchord.data.AccountCaches
+import com.music.bitchord.data.lyrics.LyricsDiskCache
 import com.music.bitchord.data.lyrics.LyricsRepository
 import com.music.bitchord.data.lyrics.LyricsSource
 import com.music.bitchord.data.settings.AppSettings
@@ -738,6 +740,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 lyricsFor = null
                 return@launch
             }
+            // Then what was found for this song before: shown at once, with
+            // nothing asked. One that is getting old is shown too, and looked
+            // up again behind it.
+            val rules = lyricsRules()
+            val kept = withContext(Dispatchers.IO) { LyricsDiskCache.kept(videoId, durationMs) }
+                ?.takeIf { it.stillWanted(rules, sources, preferred) }
+            if (kept != null) {
+                providerFinished(generation, kept.result.source, kept.result)
+                showLyricsResult(kept.result)
+                if (System.currentTimeMillis() - kept.savedAtMs < LyricsDiskCache.REFRESH_AFTER_MS) return@launch
+            }
             // Skipping: a newer ask cancels this job before the race starts.
             if (skipping) delay(LYRICS_DEBOUNCE_MS)
             // Not on screen: wait for the player to open, or for the track to
@@ -757,9 +770,38 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 onSourceCancelled = { source -> providerCancelled(generation, source) },
             )
             val selected = selectedLyricsSource?.let(lyricsProviderResults::get) ?: found
+            // A second look that finds nothing leaves the kept lyrics up.
+            if (selected == null && kept != null) return@launch
             _lyrics.value = selected?.lines
             _lyricsSource.value = selected?.source
             _lyricsChecked.value = true
+            selected?.let(::keepLyrics)
+        }
+    }
+
+    /** The settings that pick which provider's answer is taken: see [LyricsDiskCache.Kept.rules]. */
+    private fun lyricsRules(): String {
+        val sources = AppSettings.lyricsSources.value
+        val order = AppSettings.lyricsSourceOrder.value.filter { it in sources }
+        return "${order.joinToString(",")}|${AppSettings.prioritizeSyllableSync.value}"
+    }
+
+    /**
+     * Whether kept lyrics are the ones a lookup now would be after: picked
+     * under the same settings, from a source still switched on, not too short
+     * while short ones are passed over, and not another than the one picked.
+     */
+    private fun LyricsDiskCache.Kept.stillWanted(rules: String, sources: Set<LyricsSource>, preferred: LyricsSource?): Boolean =
+        this.rules == rules && result.source in sources &&
+            !(AppSettings.ignoreShortLyrics.value && result.isShort) &&
+            (preferred == null || preferred == result.source)
+
+    /** Keeps [result] as the playing track's lyrics, for the next time it plays. */
+    private fun keepLyrics(result: LyricsRepository.Result) {
+        val request = currentLyricsRequest ?: return
+        val rules = lyricsRules()
+        viewModelScope.launch(AccountCaches.disk) {
+            LyricsDiskCache.keep(request.videoId, request.durationMs, rules, result)
         }
     }
 
@@ -780,7 +822,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             LyricsProviderState.FOUND, LyricsProviderState.TOO_SHORT -> {
                 selectedLyricsSource = source
                 AppSettings.setPreferredLyricsSource(source)
-                lyricsProviderResults[source]?.let(::showLyricsResult)
+                lyricsProviderResults[source]?.let {
+                    showLyricsResult(it)
+                    keepLyrics(it)
+                }
             }
             LyricsProviderState.FETCHING -> {
                 // Apply it as soon as the already-running automatic attempt completes.
@@ -807,6 +852,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val marking = !_lyricsInstrumental.value
         AppSettings.setInstrumental(videoId, marking)
         if (marking) {
+            viewModelScope.launch(AccountCaches.disk) { LyricsDiskCache.remove(videoId) }
             lyricsJob?.cancel()
             manualLyricsJobs.values.forEach(Job::cancel)
             manualLyricsJobs.clear()
@@ -829,7 +875,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 lyricsProviderResults[source]
                     ?.takeUnless { AppSettings.ignoreShortLyrics.value && it.isShort }
             }
-            ?.let(::showLyricsResult)
+            ?.let {
+                showLyricsResult(it)
+                keepLyrics(it)
+            }
     }
 
     private fun fetchLyricsProvider(
@@ -854,6 +903,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 },
                 onSourceCancelled = { provider -> providerCancelled(generation, provider) },
             )
+            // The one the listener picked, now that it is in.
+            if (generation == lyricsGeneration && selectedLyricsSource == source) {
+                lyricsProviderResults[source]?.let(::keepLyrics)
+            }
         }
     }
 
@@ -2690,6 +2743,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             awaitHomeSettled()
             ensureExplore()
         }
+        viewModelScope.launch {
+            // The lyrics folder is brought back inside its limits once a start, out of Home's way.
+            awaitHomeSettled()
+            withContext(AccountCaches.disk) { LyricsDiskCache.prune() }
+        }
         if (_signedIn.value) {
             // The playlists come with the Library's read (see [takePlaylists]).
             loadLibrary()
@@ -3426,7 +3484,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     private fun loadTopPicks(identity: String?, rebuild: Boolean) {
         topPicksJob?.cancel()
-        val file = com.music.bitchord.data.AccountCaches.topPicksFile(getApplication<Application>().filesDir)
+        val file = AccountCaches.topPicksFile(getApplication<Application>().filesDir)
         val slot = topPicksSlot()
         topPicksJob = viewModelScope.launch {
             val stored = withContext(Dispatchers.IO) {
@@ -3453,7 +3511,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             _topPicks.value = picks
             topPicksSlotShown = slot
-            withContext(com.music.bitchord.data.AccountCaches.disk) {
+            withContext(AccountCaches.disk) {
                 // Not for an account that has left since the row was built.
                 if (identity == listenerKey()) runCatching {
                     file.writeText(TopPicks.encode(TopPicks.Stored(identity, slot, picks, AppleArtistPhotos.snapshot())))
@@ -3693,7 +3751,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (_activeAccountId.value == DeveloperOptions.PLACEHOLDER_ACCOUNT_ID) return
         if (feed.suggestions.isEmpty() || owner != listenerKey()) return
         _libraryTop.value = com.music.bitchord.ui.screens.LibraryFeed(feed.source, feed.suggestions, emptyList())
-        viewModelScope.launch(com.music.bitchord.data.AccountCaches.disk) {
+        viewModelScope.launch(AccountCaches.disk) {
             com.music.bitchord.data.LibraryDiskCache.writeTop(getApplication(), owner, feed.source, feed.suggestions)
         }
     }
@@ -3782,7 +3840,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             return page
         }
         val app = getApplication<Application>()
-        val meta = withContext(com.music.bitchord.data.AccountCaches.disk) {
+        val meta = withContext(AccountCaches.disk) {
             com.music.bitchord.data.LibraryDiskCache.readMeta(app, identity)
         }
         val fresh = com.music.bitchord.data.LibraryFreshness
@@ -3842,7 +3900,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     ) {
         if (!libraryCacheAllowed()) return
         val app = getApplication<Application>()
-        viewModelScope.launch(com.music.bitchord.data.AccountCaches.disk) {
+        viewModelScope.launch(AccountCaches.disk) {
             if (identity == listenerKey()) com.music.bitchord.data.LibraryDiskCache.updateMeta(app, identity, change)
         }
     }
@@ -3856,7 +3914,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun useKeptLikes(identity: String?, head: List<String>): Boolean {
         if (!libraryCacheAllowed()) return false
         val app = getApplication<Application>()
-        val (meta, kept) = withContext(com.music.bitchord.data.AccountCaches.disk) {
+        val (meta, kept) = withContext(AccountCaches.disk) {
             com.music.bitchord.data.LibraryDiskCache.readMeta(app, identity) to
                 com.music.bitchord.data.LibraryDiskCache.readLiked(app, identity)
         }
@@ -3919,7 +3977,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun writeLikedCache(identity: String?, ids: Set<String>) {
         if (!libraryCacheAllowed() || ids == likedOnDisk) return
         likedOnDisk = ids
-        viewModelScope.launch(com.music.bitchord.data.AccountCaches.disk) {
+        viewModelScope.launch(AccountCaches.disk) {
             com.music.bitchord.data.LibraryDiskCache.writeLiked(getApplication(), identity, ids)
         }
     }
@@ -6108,8 +6166,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _googleAccounts.value = authStore.sessions
         keys.forEach { listenerCache.remove(it) }
         val app = getApplication<Application>()
-        viewModelScope.launch(com.music.bitchord.data.AccountCaches.disk) {
-            keys.forEach { com.music.bitchord.data.AccountCaches.clearFor(app, it) }
+        viewModelScope.launch(AccountCaches.disk) {
+            keys.forEach { AccountCaches.clearFor(app, it) }
         }
         if (fallback == null) { signOut(); return }
         if (active) forgetShownDials()
@@ -6235,9 +6293,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // What the caches hold is this account's: it goes with it.
         val leaving = listenerKey()
         val app = getApplication<Application>()
-        viewModelScope.launch(com.music.bitchord.data.AccountCaches.disk) {
-            com.music.bitchord.data.AccountCaches.clearFor(app, leaving)
-            com.music.bitchord.data.AccountCaches.clearDeviceWide(app)
+        viewModelScope.launch(AccountCaches.disk) {
+            AccountCaches.clearFor(app, leaving)
+            AccountCaches.clearDeviceWide(app)
         }
         listenerCache.clear()
         ytLibraryCache = null
@@ -6351,7 +6409,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun saveYtLibrary(identity: String?, songs: List<Song>) {
         if (!libraryCacheAllowed() || songs === ytLibrarySongsOnDisk) return
         ytLibrarySongsOnDisk = songs
-        viewModelScope.launch(com.music.bitchord.data.AccountCaches.disk) {
+        viewModelScope.launch(AccountCaches.disk) {
             com.music.bitchord.data.LibraryDiskCache.writeSongs(getApplication(), identity, songs)
         }
     }
@@ -6394,7 +6452,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (identity != listenerKey()) return
         if (head != null) {
             val app = getApplication<Application>()
-            val meta = withContext(com.music.bitchord.data.AccountCaches.disk) {
+            val meta = withContext(AccountCaches.disk) {
                 com.music.bitchord.data.LibraryDiskCache.readMeta(app, identity)
             }
             if (com.music.bitchord.data.LibraryFreshness.wholeUnchanged(meta, head, System.currentTimeMillis())) return
@@ -6688,7 +6746,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (home !is UiState.Success || pending != 0 || recents) return@collectLatest
                 delay(HOME_CACHE_WRITE_DELAY_MS)
                 val listener = listenerKey()
-                withContext(com.music.bitchord.data.AccountCaches.disk) {
+                withContext(AccountCaches.disk) {
                     com.music.bitchord.data.HomeDiskCache.write(getApplication(), listener, home.data)
                 }
             }
@@ -6717,7 +6775,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (page === libraryPageOnDisk || !libraryCacheAllowed()) return@collectLatest
                 delay(LIBRARY_CACHE_WRITE_DELAY_MS)
                 val listener = listenerKey()
-                withContext(com.music.bitchord.data.AccountCaches.disk) {
+                withContext(AccountCaches.disk) {
                     com.music.bitchord.data.LibraryDiskCache.writePage(getApplication(), listener, page)
                 }
                 libraryPageOnDisk = page

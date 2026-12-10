@@ -3,6 +3,7 @@ package com.music.bitchord.data
 import android.content.Context
 import com.music.bitchord.data.canvas.CanvasRepository
 import com.music.bitchord.data.canvas.VideoLookupStore
+import com.music.bitchord.data.lyrics.LyricsDiskCache
 import com.music.bitchord.data.mixes.MixesDialStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -56,5 +57,6 @@ object AccountCaches {
     fun clearDeviceWide(context: Context) {
         CanvasRepository.forgetAll(context.cacheDir)
         VideoLookupStore.forgetAll(context.cacheDir)
+        LyricsDiskCache.clear()
     }
 }

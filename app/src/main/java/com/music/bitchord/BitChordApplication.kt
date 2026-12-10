@@ -107,6 +107,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         com.music.bitchord.data.ContentCountry.chosen = { AppSettings.contentCountry.value }
         migrateScriptOnlyAppLocale()
         LyricsTranslation.cacheDir = cacheDir
+        com.music.bitchord.data.lyrics.LyricsDiskCache.dir = java.io.File(cacheDir, "lyrics")
         // The Spotify web player's query hashes are kept here until the web player changes.
         com.music.bitchord.data.spotify.SpotifyQueryHashes.cacheDir = cacheDir
         // PlaybackService shares this process, so seeding the cookie here means
