@@ -2735,7 +2735,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // old one. Home is fetched again in place, Explore from the start.
             AppSettings.contentCountry.drop(1).collect {
                 YtMusicRepository.onContentCountryChanged()
-                refresh(Feed.HOME)
+                // The mixes were the old country's too.
+                refresh(Feed.HOME, pulled = true)
                 loadExplore()
             }
         }
@@ -2884,7 +2885,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * state — a refresh that swapped the page for a spinner would be a worse
      * experience than the stale content it replaces.
      */
-    fun refresh(feed: Feed) {
+    fun refresh(feed: Feed, pulled: Boolean = false) {
         if (feed in _refreshing.value) return
         if (feed == Feed.LIBRARY && !_signedIn.value) return
         val identity = listenerKey()
@@ -2898,7 +2899,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             // The pull deals the dial again, once its feed is in,
                             // and the dial's unpinned tiles pop in afresh.
                             com.music.bitchord.ui.screens.SpeedDialIntro.deal += 1
-                            _mixesPulledAtMs.value = System.currentTimeMillis()
+                            // Only the listener's pull: the app's own refreshes (the
+                            // AI music lists coming in, once a start) keep the mixes.
+                            if (pulled) _mixesPulledAtMs.value = System.currentTimeMillis()
                             _dialRound.value += 1
                         }
                     }

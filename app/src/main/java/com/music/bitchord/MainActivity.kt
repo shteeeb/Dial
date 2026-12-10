@@ -5025,7 +5025,7 @@ private fun BitChordApp(
                             onRetry = if (homeFeed.filtered) HomeCategory::reload else viewModel::loadHome,
                             refreshing = MainViewModel.Feed.HOME in refreshing,
                             onRefresh = {
-                                viewModel.refresh(MainViewModel.Feed.HOME)
+                                viewModel.refresh(MainViewModel.Feed.HOME, pulled = true)
                                 HomeCategory.reload()
                             },
                             pullState = homePull,
