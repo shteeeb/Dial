@@ -1782,4 +1782,5 @@
     <string name="sync_likes_pick_failed">Música vinculada. O Dial não conseguiu adicioná-la à biblioteca. Use Verificar de novo para tentar outra vez.</string>
     <string name="hide_liked_icon">Ocultar ícone de curtida</string>
     <string name="hide_liked_icon_subtitle">Oculta o polegar para cima nas músicas curtidas nas listas</string>
+    <string name="playlists_filter_spotify_subtitle">Suas playlists do Spotify</string>
 </resources>

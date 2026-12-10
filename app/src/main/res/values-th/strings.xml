@@ -1763,4 +1763,5 @@
     <string name="sync_likes_pick_failed">ลิงก์เพลงแล้ว Dial เพิ่มลงคลังเพลงไม่ได้ ใช้สแกนใหม่เพื่อลองอีกครั้ง</string>
     <string name="hide_liked_icon">ซ่อนไอคอนถูกใจ</string>
     <string name="hide_liked_icon_subtitle">ซ่อนเครื่องหมายนิ้วโป้งบนเพลงที่ถูกใจในรายการ</string>
+    <string name="playlists_filter_spotify_subtitle">เพลย์ลิสต์ Spotify ของคุณ</string>
 </resources>

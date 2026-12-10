@@ -782,52 +782,36 @@ fun LibraryMenu(
                     else -> true
                 }
         }.forEach { source ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .groupedRow()
-                    .heightIn(min = 52.dp)
-                    .clickable(role = Role.Button) { onSelect(source) }
-                    .padding(start = 18.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
-            ) {
-                LibrarySourceIcon(
-                    source = source,
-                    tint = if (source == selected) accent else LocalContentColor.current,
-                    modifier = Modifier.size(26.dp),
-                )
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f, fill = false).padding(end = 16.dp)) {
-                    Text(source.label(), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        text = if (source == LibrarySource.PLEX) {
-                            plex?.serverName ?: stringResource(R.string.plex_library_subtitle)
-                        } else if (source == LibrarySource.JELLYFIN) {
-                            jellyfin?.serverName ?: stringResource(R.string.jellyfin_library_subtitle)
-                        } else {
-                            stringResource(
-                                when (source) {
-                                    LibrarySource.YOUTUBE_MUSIC -> if (signedIn) {
-                                        R.string.library_source_youtube_music_subtitle
-                                    } else {
-                                        R.string.library_source_youtube_music_signed_out
-                                    }
-                                    LibrarySource.LOCAL -> R.string.library_source_local_subtitle
-                                    LibrarySource.ALL, LibrarySource.PLEX, LibrarySource.JELLYFIN -> R.string.library_source_all_subtitle
-                                },
-                            )
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = LocalContentColor.current.copy(alpha = .7f),
+            SourceMenuRow(
+                icon = {
+                    LibrarySourceIcon(
+                        source = source,
+                        tint = if (source == selected) accent else LocalContentColor.current,
+                        modifier = Modifier.size(26.dp),
                     )
-                }
-                Spacer(Modifier.weight(1f))
-                Box(Modifier.size(22.dp)) {
-                    if (source == selected) {
-                        Icon(Icons.Rounded.Check, contentDescription = null, tint = accent)
-                    }
-                }
-            }
+                },
+                label = source.label(),
+                subtitle = if (source == LibrarySource.PLEX) {
+                    plex?.serverName ?: stringResource(R.string.plex_library_subtitle)
+                } else if (source == LibrarySource.JELLYFIN) {
+                    jellyfin?.serverName ?: stringResource(R.string.jellyfin_library_subtitle)
+                } else {
+                    stringResource(
+                        when (source) {
+                            LibrarySource.YOUTUBE_MUSIC -> if (signedIn) {
+                                R.string.library_source_youtube_music_subtitle
+                            } else {
+                                R.string.library_source_youtube_music_signed_out
+                            }
+                            LibrarySource.LOCAL -> R.string.library_source_local_subtitle
+                            LibrarySource.ALL, LibrarySource.PLEX, LibrarySource.JELLYFIN -> R.string.library_source_all_subtitle
+                        },
+                    )
+                },
+                selected = source == selected,
+                accent = accent,
+                onClick = { onSelect(source) },
+            )
         }
         // Grouped (the Google theme), the gap between groups is the break.
         if (com.music.bitchord.ui.components.LocalSegmentGroups.current != null) {
@@ -851,6 +835,44 @@ fun LibraryMenu(
             Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(26.dp))
             Spacer(Modifier.width(14.dp))
             Text(stringResource(R.string.view_song_history), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+/** A library to pick in a filter menu: its mark, name and a line about it, with a check on the one picked. */
+@Composable
+internal fun SourceMenuRow(
+    icon: @Composable () -> Unit,
+    label: String,
+    subtitle: String,
+    selected: Boolean,
+    accent: Color,
+    onClick: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .groupedRow()
+            .heightIn(min = 52.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 18.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
+    ) {
+        icon()
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f, fill = false).padding(end = 16.dp)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalContentColor.current.copy(alpha = .7f),
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        Box(Modifier.size(22.dp)) {
+            if (selected) {
+                Icon(Icons.Rounded.Check, contentDescription = null, tint = accent)
+            }
         }
     }
 }

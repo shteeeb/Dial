@@ -1577,4 +1577,5 @@
     <string name="sync_likes_pick_failed">Пісню пов\'язано. Dial не зміг додати її до вашої бібліотеки. Спробуйте «Сканувати знову».</string>
     <string name="hide_liked_icon">Сховати значок вподобання</string>
     <string name="hide_liked_icon_subtitle">Ховає значок «великий палець вгору» біля вподобаних пісень у списках</string>
+    <string name="playlists_filter_spotify_subtitle">Ваші плейлисти Spotify</string>
 </resources>

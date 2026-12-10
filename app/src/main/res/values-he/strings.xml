@@ -1782,4 +1782,5 @@
     <string name="sync_likes_pick_failed">השיר קושר. Dial לא הצליח להוסיף אותו לספרייה. אפשר לנסות שוב עם סריקה חוזרת.</string>
     <string name="hide_liked_icon">הסתר סמל לייק</string>
     <string name="hide_liked_icon_subtitle">מסתיר את סימן האגודל למעלה ליד שירים שסומנו בלייק ברשימות</string>
+    <string name="playlists_filter_spotify_subtitle">הפלייליסטים שלך ב-Spotify</string>
 </resources>

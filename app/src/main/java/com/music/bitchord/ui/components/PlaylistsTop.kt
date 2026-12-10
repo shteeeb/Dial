@@ -2,10 +2,10 @@ package com.music.bitchord.ui.components
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.runtime.Composable
@@ -14,46 +14,76 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.jellyfin.JellyfinStore
+import com.music.bitchord.data.plex.PlexStore
 import com.music.bitchord.data.settings.CustomizationSettings
 import com.music.bitchord.data.settings.GridSize
+import com.music.bitchord.data.settings.LibrarySource
 import com.music.bitchord.data.settings.rememberPlaylistsGridSize
 import com.music.bitchord.data.spotify.SpotifyPlaylistsStore
-import com.music.bitchord.sharedui.resources.Res
-import com.music.bitchord.sharedui.resources.spotify_logo
 import com.music.bitchord.ui.icons.BitChordIcons
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /**
  * The Playlists page's top right, where the ⋯ goes on the other pages: the
- * grid's thumbnail size, one tap switching between small (three across on a
- * phone) and large (two across); the glyph shows the layout a tap gives. With
- * Spotify signed in, the Spotify button is here too: it shows the Spotify
- * account's playlists on this same page, and a second tap goes back.
+ * filter that picks whose playlists the page shows, then the grid's thumbnail
+ * size, one tap switching between small (three across on a phone) and large
+ * (two across); the glyph shows the layout a tap gives.
  */
 
-private val SPOTIFY_GREEN = Color(0xFF1DB954)
+/** Whose playlists the Playlists page shows, in the order the filter lists them. */
+enum class PlaylistsFilter { ALL, YOUTUBE_MUSIC, SPOTIFY, PLEX, JELLYFIN, LOCAL }
+
+/** The filters offered: Spotify once signed in, Plex and Jellyfin once connected, the rest always. Pure. */
+internal fun playlistsFilterChoices(spotify: Boolean, plex: Boolean, jellyfin: Boolean): List<PlaylistsFilter> =
+    PlaylistsFilter.entries.filter {
+        when (it) {
+            PlaylistsFilter.SPOTIFY -> spotify
+            PlaylistsFilter.PLEX -> plex
+            PlaylistsFilter.JELLYFIN -> jellyfin
+            PlaylistsFilter.ALL, PlaylistsFilter.YOUTUBE_MUSIC, PlaylistsFilter.LOCAL -> true
+        }
+    }
+
+/** [chosen], or All where its account is not among the [choices] any more. Pure. */
+internal fun effectivePlaylistsFilter(chosen: PlaylistsFilter, choices: List<PlaylistsFilter>): PlaylistsFilter =
+    if (chosen in choices) chosen else PlaylistsFilter.ALL
 
 /** Whether Spotify is signed in: its web player cookie is there. */
 @Composable
 fun spotifySignedIn(): Boolean = AppSettings.spotifySpdcToken.collectAsStateWithLifecycle().value.isNotBlank()
 
 /**
- * Whether the Playlists page shows Spotify's playlists in place of its own.
- * Held for the session only: the app starts on its own playlists.
+ * The Playlists page's filter. Held for the session only: the app starts on All.
  */
-object PlaylistsSpotify {
-    var chosen by mutableStateOf(false)
+object PlaylistsSource {
+    var chosen by mutableStateOf(PlaylistsFilter.ALL)
 
-    /** Chosen, and Spotify still signed in. */
-    val isShowing: Boolean get() = chosen && AppSettings.spotifySpdcToken.value.isNotBlank()
+    /** Whether the filter's menu is open. */
+    var menuOpen by mutableStateOf(false)
+
+    /** What the page shows now, for code outside composition; in it, [rememberPlaylistsFilter]. */
+    val showing: PlaylistsFilter
+        get() = effectivePlaylistsFilter(
+            chosen,
+            playlistsFilterChoices(
+                spotify = AppSettings.spotifySpdcToken.value.isNotBlank(),
+                plex = PlexStore.choice.value != null,
+                jellyfin = JellyfinStore.choice.value != null,
+            ),
+        )
+
+    val isFiltered: Boolean get() = showing != PlaylistsFilter.ALL
+
+    /** Back to All. */
+    fun reset() {
+        chosen = PlaylistsFilter.ALL
+    }
 
     /** The drag of a pull-down on the Spotify view; the page's heading shows it. */
     @OptIn(ExperimentalMaterial3Api::class)
@@ -61,50 +91,84 @@ object PlaylistsSpotify {
 
     /** How far the Spotify view is pulled down; 0 when it is not up. */
     @OptIn(ExperimentalMaterial3Api::class)
-    fun pullFraction(): Float = if (isShowing) pull.distanceFraction else 0f
+    fun pullFraction(): Float = if (showing == PlaylistsFilter.SPOTIFY) pull.distanceFraction else 0f
 }
+
+/** The filters the menu offers now. */
+@Composable
+fun rememberPlaylistsFilterChoices(): List<PlaylistsFilter> {
+    val spotify = spotifySignedIn()
+    val plex by PlexStore.choice.collectAsStateWithLifecycle()
+    val jellyfin by JellyfinStore.choice.collectAsStateWithLifecycle()
+    return playlistsFilterChoices(spotify, plex != null, jellyfin != null)
+}
+
+/** What the Playlists page shows now. */
+@Composable
+fun rememberPlaylistsFilter(): PlaylistsFilter =
+    effectivePlaylistsFilter(PlaylistsSource.chosen, rememberPlaylistsFilterChoices())
 
 /** Whether a pull-down refresh of the Spotify view is running. */
 @Composable
 fun playlistsSpotifyRefreshing(): Boolean {
     val pulled by remember { SpotifyPlaylistsStore.state.map { it.pulled }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(false)
-    return pulled && PlaylistsSpotify.chosen && spotifySignedIn()
+    return pulled && rememberPlaylistsFilter() == PlaylistsFilter.SPOTIFY
 }
 
-/** The Playlists page's heading: [label], or "Spotify" while Spotify's playlists are up. */
+/** The Playlists page's heading: [label], or the name of the one service the page shows. */
 @Composable
-fun playlistsHeading(label: String): String =
-    if (PlaylistsSpotify.chosen && spotifySignedIn()) stringResource(R.string.spotify) else label
-
-/** The Playlists page's body: its own playlists or Spotify's, one fading into the other. */
-@Composable
-fun PlaylistsPageSwitch(spotify: @Composable () -> Unit, own: @Composable () -> Unit) {
-    val showSpotify = PlaylistsSpotify.chosen && spotifySignedIn()
-    Crossfade(targetState = showSpotify, label = "playlistsSource") { if (it) spotify() else own() }
+fun playlistsHeading(label: String): String = when (rememberPlaylistsFilter()) {
+    PlaylistsFilter.SPOTIFY -> stringResource(R.string.spotify)
+    PlaylistsFilter.PLEX -> stringResource(R.string.plex)
+    PlaylistsFilter.JELLYFIN -> stringResource(R.string.jellyfin)
+    // "YouTube Music" is too long beside the buttons: its mark says it.
+    PlaylistsFilter.ALL, PlaylistsFilter.YOUTUBE_MUSIC, PlaylistsFilter.LOCAL -> label
 }
 
-/** The buttons themselves: Spotify (signed in only) left of the columns toggle. */
+/** The mark beside the heading, as the Library's heading has it. Spotify keeps the app's own. */
+@Composable
+fun playlistsHeadingMark(): LibrarySource = when (rememberPlaylistsFilter()) {
+    PlaylistsFilter.YOUTUBE_MUSIC -> LibrarySource.YOUTUBE_MUSIC
+    PlaylistsFilter.LOCAL -> LibrarySource.LOCAL
+    PlaylistsFilter.PLEX -> LibrarySource.PLEX
+    PlaylistsFilter.JELLYFIN -> LibrarySource.JELLYFIN
+    PlaylistsFilter.ALL, PlaylistsFilter.SPOTIFY -> LibrarySource.ALL
+}
+
+/** The Playlists page's body for the filter picked, one fading into the next. */
+@Composable
+fun PlaylistsPageSwitch(
+    spotify: @Composable () -> Unit,
+    server: @Composable (LibrarySource) -> Unit,
+    own: @Composable (PlaylistsFilter) -> Unit,
+) {
+    Crossfade(targetState = rememberPlaylistsFilter(), label = "playlistsSource") { filter ->
+        when (filter) {
+            PlaylistsFilter.SPOTIFY -> spotify()
+            PlaylistsFilter.PLEX -> server(LibrarySource.PLEX)
+            PlaylistsFilter.JELLYFIN -> server(LibrarySource.JELLYFIN)
+            PlaylistsFilter.ALL, PlaylistsFilter.YOUTUBE_MUSIC, PlaylistsFilter.LOCAL -> own(filter)
+        }
+    }
+}
+
+/** The buttons themselves: the filter left of the columns toggle. */
 @Composable
 fun PlaylistsTopActions() {
     val ink = MaterialTheme.colorScheme.onSurface
     val haptics = com.music.bitchord.ui.haptics.rememberHaptics()
-    if (spotifySignedIn()) {
-        IconToggleButton(
-            checked = PlaylistsSpotify.chosen,
-            onCheckedChange = {
-                haptics.play(com.music.bitchord.ui.haptics.Haptic.Select)
-                PlaylistsSpotify.chosen = it
-            },
-        ) {
-            Icon(
-                painter = org.jetbrains.compose.resources.painterResource(Res.drawable.spotify_logo),
-                contentDescription = stringResource(R.string.spotify),
-                // Spotify's green while its playlists are the ones on screen.
-                tint = if (PlaylistsSpotify.chosen) SPOTIFY_GREEN else ink,
-                modifier = Modifier.size(22.dp),
-            )
-        }
+    val filtered = rememberPlaylistsFilter() != PlaylistsFilter.ALL
+    IconButton(onClick = {
+        haptics.play(com.music.bitchord.ui.haptics.Haptic.Select)
+        PlaylistsSource.menuOpen = true
+    }) {
+        Icon(
+            androidx.compose.material.icons.Icons.Rounded.FilterList,
+            contentDescription = stringResource(R.string.choose_library),
+            // In the page's accent while only some of the playlists are on screen.
+            tint = if (filtered) pageAccent() else ink,
+        )
     }
     val next = rememberPlaylistsGridSize().other
     IconButton(onClick = {

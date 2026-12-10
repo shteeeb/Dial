@@ -1778,4 +1778,5 @@
     <string name="sync_likes_pick_failed">Titre associé. Dial n’a pas pu l’ajouter à votre bibliothèque. Utilisez Réanalyser pour réessayer.</string>
     <string name="hide_liked_icon">Masquer l\'icône J\'aime</string>
     <string name="hide_liked_icon_subtitle">Masque le pouce levé sur les titres aimés dans les listes</string>
+    <string name="playlists_filter_spotify_subtitle">Vos playlists Spotify</string>
 </resources>

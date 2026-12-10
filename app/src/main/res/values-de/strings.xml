@@ -1777,4 +1777,5 @@
     <string name="sync_likes_pick_failed">Song verknüpft. Dial konnte ihn nicht zur Bibliothek hinzufügen. Nutze Erneut prüfen für einen neuen Versuch.</string>
     <string name="hide_liked_icon">Gefällt-mir-Symbol ausblenden</string>
     <string name="hide_liked_icon_subtitle">Blendet den Daumen hoch bei gemochten Songs in Listen aus</string>
+    <string name="playlists_filter_spotify_subtitle">Deine Spotify-Playlists</string>
 </resources>

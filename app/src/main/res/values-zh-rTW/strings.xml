@@ -1757,4 +1757,5 @@
     <string name="sync_likes_pick_failed">歌曲已連結。Dial 無法將它新增到資料庫。請使用重新掃描再試一次。</string>
     <string name="hide_liked_icon">隱藏按讚圖示</string>
     <string name="hide_liked_icon_subtitle">在清單中隱藏已按讚歌曲上的大拇指標記</string>
+    <string name="playlists_filter_spotify_subtitle">你的 Spotify 播放清單</string>
 </resources>

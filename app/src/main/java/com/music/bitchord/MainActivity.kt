@@ -4423,14 +4423,14 @@ private fun BitChordApp(
         ) {
             selectedTab = TAB_LIBRARY
         }
-        // The Playlists page showing Spotify's: back is its own playlists first.
+        // The Playlists page filtered to one service: back is all of its playlists first.
         BackHandler(
             enabled = detail == null && !showSettings && !showAccountScrobbling && !showSpotify &&
                 !showSources && !showListenTogether && !showEqualizer && !showStats &&
                 selectedMoodGenre == null && libraryShowAll == null && selectedTab == TAB_PLAYLISTS &&
-                com.music.bitchord.ui.components.PlaylistsSpotify.isShowing,
+                com.music.bitchord.ui.components.PlaylistsSource.isFiltered,
         ) {
-            com.music.bitchord.ui.components.PlaylistsSpotify.chosen = false
+            com.music.bitchord.ui.components.PlaylistsSource.reset()
         }
         BackHandler(enabled = showUpdateDialog) { showUpdateDialog = false }
         BackHandler(enabled = showListenBrainzLogin) { showListenBrainzLogin = false }
@@ -4760,7 +4760,7 @@ private fun BitChordApp(
                     pageKey == "spotify" -> pageKeyFor(spotify = false) to { showSpotify = false }
                     pageKey == "library_show_all" -> pageKeyFor(showAll = null) to { libraryShowAll = null }
                     pageKey == "$TAB_KEY$TAB_PLAYLISTS" && playlistsUnder &&
-                        !com.music.bitchord.ui.components.PlaylistsSpotify.isShowing ->
+                        !com.music.bitchord.ui.components.PlaylistsSource.isFiltered ->
                         "$TAB_KEY$TAB_LIBRARY" to { selectedTab = TAB_LIBRARY }
                     detail != null -> pageKeyFor(top = detailStack.getOrNull(detailStack.size - 2)) to
                         { closeDetailPage(); Unit }
@@ -6231,20 +6231,39 @@ private fun BitChordApp(
                                         contentPadding = listPadding,
                                     )
                                 },
-                            ) {
+                                server = { source ->
+                                    com.music.bitchord.ui.screens.ServerPlaylistsGrid(
+                                        source = source,
+                                        columns = columns,
+                                        onItemClick = onLibraryItemClick,
+                                        onItemLongPress = onBrowseLongPress,
+                                        contentPadding = listPadding,
+                                    )
+                                },
+                            ) { filter ->
                                 val items = com.music.bitchord.ui.screens.rememberOwnPlaylists(
                                     (libraryState as? UiState.Success)?.data?.shelves.orEmpty(),
                                     localPlaylistItems,
+                                    filter,
                                 )
-                                if (libraryState is UiState.Success || items.isNotEmpty()) {
+                                val local = filter == com.music.bitchord.ui.components.PlaylistsFilter.LOCAL
+                                if (local && items.isEmpty()) {
+                                    com.music.bitchord.ui.screens.NoPlaylists(listPadding)
+                                } else if (libraryState is UiState.Success || items.isNotEmpty()) {
                                     LibraryGridPage(
                                         shelf = HomeShelf(YtMusicRepository.PLAYLISTS_SHELF, items),
-                                        gridState = playlistsGridState,
+                                        // All keeps its place; a filtered list has its own.
+                                        gridState = if (filter == com.music.bitchord.ui.components.PlaylistsFilter.ALL) {
+                                            playlistsGridState
+                                        } else {
+                                            rememberLazyGridState()
+                                        },
                                         // Two or three across on a phone: the page's own grid button.
                                         columns = columns,
                                         onItemClick = onLibraryItemClick,
                                         onItemLongPress = onBrowseLongPress,
-                                        onNewPlaylist = if (signedIn) {
+                                        // A new playlist is made on YouTube Music.
+                                        onNewPlaylist = if (signedIn && !local) {
                                             { creatingPlaylist = true }
                                         } else {
                                             null
@@ -6366,7 +6385,7 @@ private fun BitChordApp(
                                 // The Playlists page itself: its tab when it is on the bar,
                                 // else the same page opened under the Library (see [NavParent]).
                                 onOpenPlaylists = {
-                                    com.music.bitchord.ui.components.PlaylistsSpotify.chosen = false
+                                    com.music.bitchord.ui.components.PlaylistsSource.reset()
                                     selectedTab = TAB_PLAYLISTS
                                 },
                                 onOpenArtists = { openLibraryTab(1) },
@@ -6839,8 +6858,8 @@ private fun BitChordApp(
                         rootTab == TAB_PLAYLISTS &&
                             com.music.bitchord.ui.components.NavParent.playlistsUnderLibrary(selectedTab, barPages, TAB_PLAYLISTS) ->
                             ({
-                                val spotify = com.music.bitchord.ui.components.PlaylistsSpotify
-                                if (spotify.isShowing) spotify.chosen = false else selectedTab = TAB_LIBRARY
+                                val source = com.music.bitchord.ui.components.PlaylistsSource
+                                if (source.isFiltered) source.reset() else selectedTab = TAB_LIBRARY
                             })
                         else -> null
                     },
@@ -7045,8 +7064,8 @@ private fun BitChordApp(
                                     )
                                 }
                             }
-                            // The same place on the Playlists page: its grid's columns,
-                            // and the switch to Spotify's playlists with Spotify signed in.
+                            // The same place on the Playlists page: its filter and
+                            // its grid's columns.
                             if (rootTab == TAB_PLAYLISTS) {
                                 com.music.bitchord.ui.components.PlaylistsTopActions()
                             }
@@ -7245,7 +7264,7 @@ private fun BitChordApp(
                         label = "tabHeading",
                     ) { playlists ->
                         com.music.bitchord.ui.screens.LibraryHeading(
-                            source = if (playlists) LibrarySource.ALL else librarySource,
+                            source = if (playlists) com.music.bitchord.ui.components.playlistsHeadingMark() else librarySource,
                             accent = com.music.bitchord.ui.components.LocalLogoTint.current
                                 ?: com.music.bitchord.ui.components.pageAccent(),
                             // The Playlists page is pulled only while it shows Spotify.
@@ -7256,7 +7275,7 @@ private fun BitChordApp(
                             },
                             pullFraction = {
                                 if (playlists) {
-                                    com.music.bitchord.ui.components.PlaylistsSpotify.pullFraction()
+                                    com.music.bitchord.ui.components.PlaylistsSource.pullFraction()
                                 } else {
                                     libraryPull.distanceFraction
                                 }
@@ -9752,6 +9771,8 @@ private fun BitChordApp(
             // A show page's episode filter; see [EpisodeFilterMenu].
             com.music.bitchord.ui.components.EpisodeFilterMenuHost(hazeState)
         }
+
+        com.music.bitchord.ui.screens.PlaylistsFilterMenu(signedIn = signedIn, hazeState = hazeState)
 
         run {
             BackHandler(enabled = libraryMenuOpen) { libraryMenuOpen = false }

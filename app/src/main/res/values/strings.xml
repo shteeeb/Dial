@@ -1630,4 +1630,5 @@
     <string name="sync_likes_pick_failed">Song linked. Dial could not add it to your library. Use Rescan to try again.</string>
     <string name="hide_liked_icon">Hide like icon</string>
     <string name="hide_liked_icon_subtitle">Hides the thumbs-up mark on liked songs in song lists.</string>
+    <string name="playlists_filter_spotify_subtitle">Your Spotify playlists</string>
 </resources>

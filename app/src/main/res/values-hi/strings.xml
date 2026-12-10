@@ -1777,4 +1777,5 @@
     <string name="sync_likes_pick_failed">गाना लिंक हुआ। Dial इसे आपकी लाइब्रेरी में नहीं जोड़ सका। फिर से कोशिश करने के लिए फिर से स्कैन करें का उपयोग करें।</string>
     <string name="hide_liked_icon">पसंद आइकन छिपाएं</string>
     <string name="hide_liked_icon_subtitle">सूचियों में पसंद किए गए गानों पर अंगूठे का निशान छिपाता है</string>
+    <string name="playlists_filter_spotify_subtitle">आपकी Spotify प्लेलिस्ट</string>
 </resources>

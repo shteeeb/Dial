@@ -1805,4 +1805,5 @@
     <string name="sync_likes_pick_failed">Трек связан. Dial не смог добавить его в библиотеку. Нажмите «Повторить поиск», чтобы попробовать снова.</string>
     <string name="hide_liked_icon">Скрыть значок лайка</string>
     <string name="hide_liked_icon_subtitle">Скрывает значок «палец вверх» у понравившихся песен в списках</string>
+    <string name="playlists_filter_spotify_subtitle">Ваши плейлисты Spotify</string>
 </resources>

@@ -1749,4 +1749,5 @@
     <string name="sync_likes_pick_failed">Canción vinculada. Dial no pudo añadirla a tu biblioteca. Usa Volver a buscar para intentarlo de nuevo.</string>
     <string name="hide_liked_icon">Ocultar icono de me gusta</string>
     <string name="hide_liked_icon_subtitle">Oculta la marca de pulgar arriba en las canciones que te gustan en las listas</string>
+    <string name="playlists_filter_spotify_subtitle">Tus listas de Spotify</string>
 </resources>

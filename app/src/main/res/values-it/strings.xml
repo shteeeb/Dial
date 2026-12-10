@@ -1716,4 +1716,5 @@
     <string name="sync_likes_pick_failed">Brano collegato. Dial non è riuscito ad aggiungerlo alla libreria. Usa Rianalizza per riprovare.</string>
     <string name="hide_liked_icon">Nascondi icona Mi piace</string>
     <string name="hide_liked_icon_subtitle">Nasconde il pollice in su sui brani piaciuti negli elenchi</string>
+    <string name="playlists_filter_spotify_subtitle">Le tue playlist di Spotify</string>
 </resources>

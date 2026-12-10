@@ -1811,4 +1811,5 @@
     <string name="sync_likes_pick_failed">Utwór połączony. Dial nie mógł dodać go do biblioteki. Użyj Skanuj ponownie, aby spróbować jeszcze raz.</string>
     <string name="hide_liked_icon">Ukryj ikonę polubienia</string>
     <string name="hide_liked_icon_subtitle">Ukrywa kciuk w górę przy polubionych utworach na listach</string>
+    <string name="playlists_filter_spotify_subtitle">Twoje playlisty Spotify</string>
 </resources>

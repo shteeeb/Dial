@@ -1734,4 +1734,5 @@
     <string name="sync_likes_pick_failed">Şarkı bağlandı. Dial onu kitaplığınıza ekleyemedi. Tekrar denemek için Yeniden tara’yı kullanın.</string>
     <string name="hide_liked_icon">Beğeni simgesini gizle</string>
     <string name="hide_liked_icon_subtitle">Listelerde beğenilen şarkılardaki başparmak işaretini gizler</string>
+    <string name="playlists_filter_spotify_subtitle">Spotify çalma listelerin</string>
 </resources>

@@ -58,7 +58,7 @@ import com.music.bitchord.data.spotify.SpotifyLibrary
 import com.music.bitchord.data.spotify.SpotifyPlaylist
 import com.music.bitchord.data.spotify.SpotifyPlaylistsState
 import com.music.bitchord.data.spotify.SpotifyPlaylistsStore
-import com.music.bitchord.ui.components.PlaylistsSpotify
+import com.music.bitchord.ui.components.PlaylistsSource
 import com.music.bitchord.ui.components.PullToRefresh
 import com.music.bitchord.ui.components.menuAnchor
 import com.music.bitchord.data.YtMusicRepository
@@ -175,7 +175,7 @@ private fun rememberSpotifyPlaylists(cookie: String): SpotifyPlaylistsState {
 
 /**
  * The Spotify account's playlists in the Playlists page's own grid, with its
- * column choice: what the page's Spotify button shows. Holding a card opens
+ * column choice: what the page's Spotify filter shows. Holding a card opens
  * the app's usual card menu ([onItemLongPress]). The kept list is up at once; a playlist added or removed
  * since then fades in or out when the fresh read lands. A pull down reads
  * again.
@@ -214,7 +214,7 @@ fun SpotifyPlaylistsGrid(
     PullToRefresh(
         refreshing = read.pulled,
         onRefresh = { SpotifyPlaylistsStore.refresh(byPull = true) },
-        state = PlaylistsSpotify.pull,
+        state = PlaylistsSource.pull,
         modifier = modifier,
     ) {
         LibraryGridPage(
