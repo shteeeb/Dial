@@ -170,6 +170,19 @@ object JellyfinApi {
         call(JellyfinHttp.client, Request.Builder().url(account().base + path).post(ByteArray(0).toRequestBody(null)).build())
     }
 
+    /** A change on the server: [method] on [path], with [json] as the body where there is one. Blocking. */
+    fun send(method: String, path: String, json: String? = null): String {
+        val body = when {
+            json != null -> json.toRequestBody("application/json".toMediaType())
+            method == "DELETE" -> null
+            else -> ByteArray(0).toRequestBody(null)
+        }
+        return call(JellyfinHttp.client, Request.Builder().url(account().base + path).method(method, body).build())
+    }
+
+    /** The signed-in user's id. */
+    fun userId(): String = account().userId
+
     private fun account(): JellyfinStore.Account =
         JellyfinStore.account?.takeIf { it.token.isNotBlank() } ?: throw IOException("Not signed in to Jellyfin")
 

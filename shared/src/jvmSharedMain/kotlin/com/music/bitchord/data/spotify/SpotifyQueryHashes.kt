@@ -49,6 +49,7 @@ object SpotifyQueryHashes {
     const val REMOVE_FROM_LIBRARY = "removeFromLibrary"
     const val ADD_TO_PLAYLIST = "addToPlaylist"
     const val REMOVE_FROM_PLAYLIST = "removeFromPlaylist"
+    const val MOVE_IN_PLAYLIST = "moveItemsInPlaylist"
     const val PROFILE_ATTRIBUTES = "profileAttributes"
     const val ACCOUNT_ATTRIBUTES = "accountAttributes"
     const val ARTIST_OVERVIEW = "queryArtistOverview"
@@ -84,6 +85,8 @@ object SpotifyQueryHashes {
      * the web player looks for them only after the feature asks for one.
      */
     val ON_DEMAND: Map<String, String> = mapOf(
+        // Playlist sync. The web player keeps it in the same document as adding and removing.
+        MOVE_IN_PLAYLIST to "b907ad6b088d5bf7680fa81198996d58398c2d55dfcdf59fcc959e0be98a418a",
         ARTIST_OVERVIEW to "eafb1620d783ece118e72fbfede2b0064483e029d3c1aafafa1c2de0e25a89e7",
         GET_ALBUM to "0b6ce3511e1b02e4a40fa95440f992acbe85080eb308af9194322d708fc1914f",
         GET_TRACK to "e7b1bf4e95cb3d733d48b442f93006e9712fd504e8b88d7a82e6e3bac9306a6b",

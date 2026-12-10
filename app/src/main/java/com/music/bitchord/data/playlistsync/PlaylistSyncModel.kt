@@ -1,0 +1,168 @@
+package com.music.bitchord.data.playlistsync
+
+import com.music.bitchord.data.jellyfin.JellyfinConfig
+import com.music.bitchord.data.plex.PlexConfig
+import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
+import kotlinx.serialization.Serializable
+
+/** A service a playlist can be copied to and kept the same on. [label] is its own name, in every language. */
+@Serializable
+enum class SyncService(val label: String) {
+    YOUTUBE_MUSIC("YouTube Music"),
+    SPOTIFY("Spotify"),
+    PLEX("Plex"),
+    JELLYFIN("Jellyfin"),
+}
+
+/** A song as the sync names it: enough to find it on another service. */
+@Serializable
+data class SyncSong(
+    val videoId: String,
+    val title: String,
+    val artist: String,
+    val album: String? = null,
+    val durationSec: Int? = null,
+)
+
+/** One copy of a YouTube Music playlist on another service. */
+@Serializable
+data class PlaylistCopy(
+    val service: SyncService,
+    val playlistId: String,
+    /** Which server the copy is on, for Plex and Jellyfin; blank for a service with one place. */
+    val server: String = "",
+    /**
+     * The YouTube Music video id of each song the sync matched, to that song's
+     * id on the service. Only these are ever taken out or moved there.
+     */
+    val tracks: Map<String, String> = emptyMap(),
+)
+
+/** A YouTube Music playlist and the copies kept the same as it. */
+@Serializable
+data class PlaylistLink(
+    /** The playlist's id, without the "VL" a page id starts with. */
+    val youTubeId: String,
+    val name: String,
+    val copies: List<PlaylistCopy>,
+)
+
+/** Something done to a synced playlist in Dial that is still to be done to one of its copies. */
+@Serializable
+data class PlaylistChange(
+    val youTubeId: String,
+    val service: SyncService,
+    val added: List<SyncSong> = emptyList(),
+    /** Video ids that are no longer in the playlist. */
+    val removed: List<String> = emptyList(),
+    /** Every video id of the playlist in its new order; empty where the order did not change. */
+    val order: List<String> = emptyList(),
+    val tries: Int = 0,
+)
+
+/** A row of a playlist on a service: [entryId] names its place, [trackId] its song. */
+data class RemoteEntry(val entryId: String, val trackId: String)
+
+/** [entry] moved to just after [after], or to the top where that is null. */
+data class EntryMove(val entry: RemoteEntry, val after: RemoteEntry?)
+
+fun youTubeKey(browseId: String): String = browseId.removePrefix("VL")
+
+fun List<PlaylistLink>.linkOf(youTubeBrowseId: String): PlaylistLink? =
+    youTubeKey(youTubeBrowseId).let { key -> firstOrNull { it.youTubeId == key } }
+
+/** The link the playlist page [browseId] is part of, as the original or as a copy. */
+fun List<PlaylistLink>.linkTouching(browseId: String): PlaylistLink? {
+    fun copyOn(service: SyncService, id: String) =
+        firstOrNull { link -> link.copies.any { it.service == service && it.playlistId == id } }
+    if (browseId.startsWith(SPOTIFY_PAGE_PREFIX)) {
+        return copyOn(SyncService.SPOTIFY, browseId.removePrefix(SPOTIFY_PAGE_PREFIX))
+    }
+    PlexConfig.playlistKeyOf(browseId)?.let { return copyOn(SyncService.PLEX, it) }
+    JellyfinConfig.playlistIdOf(browseId)?.let { return copyOn(SyncService.JELLYFIN, it) }
+    return if (browseId.startsWith("VL")) linkOf(browseId) else null
+}
+
+/** These links with [copy] added to the playlist [youTubeId], in place of any copy on the same service. */
+fun List<PlaylistLink>.withCopy(youTubeId: String, name: String, copy: PlaylistCopy): List<PlaylistLink> {
+    val key = youTubeKey(youTubeId)
+    val old = linkOf(key)
+    val copies = old?.copies.orEmpty().filterNot { it.service == copy.service } + copy
+    return filterNot { it.youTubeId == key } + PlaylistLink(key, name, copies)
+}
+
+/** These links without the copy of [youTubeId] on [service]; a link with no copy left goes. */
+fun List<PlaylistLink>.withoutCopy(youTubeId: String, service: SyncService): List<PlaylistLink> {
+    val key = youTubeKey(youTubeId)
+    return mapNotNull { link ->
+        if (link.youTubeId != key) {
+            link
+        } else {
+            link.copy(copies = link.copies.filterNot { it.service == service }).takeIf { it.copies.isNotEmpty() }
+        }
+    }
+}
+
+/** The ids to add to a playlist that holds [held]: each once, in order, none it has already. */
+fun idsToAdd(matched: List<String>, held: Collection<String>): List<String> {
+    val there = held.toHashSet()
+    return matched.distinct().filterNot { it in there }
+}
+
+/**
+ * The rows to take out of a copy when the videos [removed] leave the playlist:
+ * only songs the sync matched, and none that a video still in it is matched to.
+ */
+fun entriesToRemove(entries: List<RemoteEntry>, tracks: Map<String, String>, removed: Collection<String>): List<RemoteEntry> {
+    val gone = removed.toHashSet()
+    val kept = tracks.filterKeys { it !in gone }.values.toHashSet()
+    val targets = gone.mapNotNull { tracks[it] }.toHashSet() - kept
+    return entries.filter { it.trackId in targets }
+}
+
+/**
+ * [entries] with the songs the sync matched put in the order of [order] (video
+ * ids). Every other row keeps its place.
+ */
+fun reordered(entries: List<RemoteEntry>, tracks: Map<String, String>, order: List<String>): List<RemoteEntry> {
+    val rank = HashMap<String, Int>()
+    order.forEachIndexed { index, videoId -> tracks[videoId]?.let { rank.getOrPut(it) { index } } }
+    val ranked = entries.filter { it.trackId in rank }.sortedBy { rank.getValue(it.trackId) }.iterator()
+    return entries.map { if (it.trackId in rank) ranked.next() else it }
+}
+
+/**
+ * The fewest single moves that turn [current] into [wanted], to be made one at
+ * a time in this order. Both hold the same rows.
+ */
+fun movesBetween(current: List<RemoteEntry>, wanted: List<RemoteEntry>): List<EntryMove> {
+    val place = wanted.withIndex().associate { (index, entry) -> entry to index }
+    val stay = longestRising(current.mapNotNull { place[it] }).toHashSet()
+    return wanted.mapIndexedNotNull { index, entry ->
+        if (index in stay) null else EntryMove(entry, wanted.getOrNull(index - 1))
+    }
+}
+
+/** The longest rising run (not necessarily unbroken) in [values], which are all different. */
+private fun longestRising(values: List<Int>): List<Int> {
+    // ends[n] is where the best run of length n + 1 ends: the lowest value it can end on.
+    val ends = ArrayList<Int>()
+    val before = IntArray(values.size) { -1 }
+    values.forEachIndexed { i, value ->
+        var low = 0
+        var high = ends.size
+        while (low < high) {
+            val mid = (low + high) / 2
+            if (values[ends[mid]] < value) low = mid + 1 else high = mid
+        }
+        if (low > 0) before[i] = ends[low - 1]
+        if (low == ends.size) ends.add(i) else ends[low] = i
+    }
+    val run = ArrayList<Int>()
+    var at = ends.lastOrNull() ?: -1
+    while (at >= 0) {
+        run.add(values[at])
+        at = before[at]
+    }
+    return run.asReversed()
+}

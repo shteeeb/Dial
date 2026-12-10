@@ -284,9 +284,9 @@ object SpotifyPlayedSync {
      * web player's way takes two steps, making it and putting it in the
      * library, and it only counts once both are done.
      */
-    private fun createViaWeb(headers: Map<String, String>): Pair<String?, String> {
+    private fun createViaWeb(headers: Map<String, String>, name: String = SpotifyPlayedList.NAME): Pair<String?, String> {
         val user = username(headers) ?: return null to "no username"
-        val (code, body) = send("POST", SpotifyPlayedList.WEB_CREATE_URL, SpotifyPlayedList.webCreateBody(), headers)
+        val (code, body) = send("POST", SpotifyPlayedList.WEB_CREATE_URL, SpotifyPlayedList.webCreateBody(name), headers)
         val id = body?.let(SpotifyPlayedList::webCreatedId) ?: return null to "http $code"
         val (listCode, listed) = send(
             "POST",
@@ -306,9 +306,15 @@ object SpotifyPlayedSync {
         return if (name == null && !isRetry) username(headers, isRetry = true) else name
     }
 
+    /** A new, private, empty playlist called [name]: its id, or null when Spotify would not make one. */
+    internal fun createPlaylist(name: String, headers: Map<String, String>): String? =
+        createViaWeb(headers, name).first
+            ?: send("POST", SpotifyPlayedList.CREATE_URL, SpotifyPlayedList.createBody(name, ""), headers)
+                .second?.let(SpotifyPlayedList::createdId)
+
     // ---- HTTP -----------------------------------------------------------
 
-    private fun pathfinder(body: String, headers: Map<String, String>): Pair<Int, String?> =
+    internal fun pathfinder(body: String, headers: Map<String, String>): Pair<Int, String?> =
         send("POST", SpotifyCanvasQuery.ENDPOINT, body, headers + ("App-platform" to "WebPlayer"))
 
     /** The status of a request and, when it went through, what it answered. */

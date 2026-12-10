@@ -139,6 +139,17 @@ object PlexApi {
         throw IOException("Plex did not answer")
     }
 
+    /**
+     * A change on the chosen server: [method] on [path], with no body. Sent
+     * once, as a second try could make the change twice. Blocking.
+     */
+    fun send(method: String, path: String): String {
+        val token = PlexStore.serverToken ?: throw IOException("Not signed in to Plex")
+        val body = if (method == "DELETE") null else ByteArray(0).toRequestBody(null)
+        val request = Request.Builder().url(PlexLink.base() + path).plexHeaders(token).method(method, body).build()
+        return call(Http.client, request)
+    }
+
     /** The file of track [ratingKey], asked of the server. Blocking. */
     fun partKeyOf(ratingKey: String): String? =
         PlexJson.parseTracks(get("/library/metadata/$ratingKey")).items.firstOrNull()?.partKey

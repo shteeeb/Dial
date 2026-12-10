@@ -267,6 +267,28 @@ object SpotifyLibrary {
             parsePlaylistHead(gql(SpotifyQueryHashes.FETCH_PLAYLIST, variables, authHeaders()))
         }
 
+    /** Every entry of a playlist, in order, as uid to song uri: what changing a playlist names its rows by. */
+    suspend fun playlistEntries(playlistId: String): List<Pair<String, String>> = withContext(Dispatchers.IO) {
+        val headers = authHeaders()
+        val collected = mutableListOf<Pair<String, String>>()
+        var offset = 0
+        while (true) {
+            val variables = buildJsonObject {
+                put("uri", "spotify:playlist:$playlistId")
+                put("offset", offset)
+                put("limit", ENTRY_PAGE)
+                put("enableWatchFeedEntrypoint", false)
+            }
+            val (total, entries) = parsePlaylistHead(gql(SpotifyQueryHashes.FETCH_PLAYLIST, variables, headers))
+            collected += entries
+            offset += ENTRY_PAGE
+            if (offset >= total) break
+        }
+        collected
+    }
+
+    private const val ENTRY_PAGE = 100
+
     private suspend fun libraryPlaylists(): List<SpotifyPlaylist> {
         val headers = authHeaders()
         val collected = mutableListOf<SpotifyPlaylist>()
