@@ -208,7 +208,8 @@ private fun DeletePlaylistAlert(hazeState: HazeState, asked: PlaylistDeletion) {
                     Text(
                         text = other.name,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        // The glass behind can be bright: the quieter text colour is lost on it.
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                     )
                 }
                 Spacer(Modifier.width(12.dp))
