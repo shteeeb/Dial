@@ -228,6 +228,7 @@ fun rememberSongFixChoices(song: Song, onClose: () -> Unit): List<SongMenuChoice
                     label = context.getString(R.string.song_fix_album_art),
                 ) {
                     close()
+                    CanvasRepository.forget(song)
                     CanvasAudioFixes.useAlbumArt(song.videoId)
                 },
             )
@@ -333,6 +334,7 @@ fun SongFixHost(
                 current = CanvasAudioFixes.pairedVideo(open.song.videoId) ?: VideoCanvases.pictureFor(open.song.videoId),
                 search = YtMusicRepository::searchVideos,
             ) { video ->
+                CanvasRepository.forget(open.song)
                 CanvasAudioFixes.pairVideo(open.song.videoId, video.videoId)
                 dismiss()
                 onNotice(context.getString(R.string.song_fix_video_paired))

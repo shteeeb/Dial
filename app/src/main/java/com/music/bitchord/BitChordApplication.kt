@@ -131,6 +131,8 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             // The canvases saved with downloaded songs, read ahead of that cache.
             com.music.bitchord.data.canvas.CanvasDownloads.init(this)
         }
+        // The clip each song was found to have, read on its own thread: nothing waits for it.
+        com.music.bitchord.data.canvas.CanvasRepository.restore(this)
         // Migration-safe: an old single cookie becomes the first encrypted
         // session, while newer installs restore the profile the listener chose.
         val restoredSession = authStore.activeSession

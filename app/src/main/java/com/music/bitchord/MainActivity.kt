@@ -7848,6 +7848,7 @@ private fun BitChordApp(
                                     label = context.getString(R.string.canvas_fix_wrong_canvas),
                                 ) {
                                     songActions = null
+                                    com.music.bitchord.data.canvas.CanvasRepository.forget(song)
                                     CanvasAudioFixes.hideCanvas(song.videoId)
                                     saved()
                                 },
@@ -7896,6 +7897,7 @@ private fun BitChordApp(
                                 ) {
                                     songActions = null
                                     CanvasAudioFixes.reset(*listOfNotNull(song.videoId, sourceVideo).toTypedArray())
+                                    com.music.bitchord.data.canvas.CanvasRepository.forget(song)
                                     VideoCanvases.forget(song.videoId)
                                     showQueueNotice(context.getString(R.string.canvas_fix_reset_done))
                                 },
