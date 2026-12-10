@@ -2629,8 +2629,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     private var libraryStale = false
 
+    /** Whether the Library tab has been opened since the app started: its read then waits for nothing. */
+    private val libraryOpened = MutableStateFlow(false)
+
     /** Call when the library tab becomes visible. */
     fun onLibraryShown() {
+        libraryOpened.value = true
         loadPlaylists()
         if (!libraryStale) return
         libraryStale = false
@@ -3618,7 +3622,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // The copy the last read left on disk, shown at once; the read of
             // the account then lands on it (see [fetchLibrary]).
             showLibraryFromDisk(identity)
-            fetchLibrary(identity)
+            // With a copy on screen, the read of the account waits for Home,
+            // which is what the start shows; opening the tab asks at once.
+            if (_library.value is UiState.Success) awaitHomeSettled(libraryOpened)
+            if (identity == listenerKey()) fetchLibrary(identity)
         }
     }
 
