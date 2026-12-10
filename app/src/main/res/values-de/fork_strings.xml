@@ -485,4 +485,22 @@
     <string name="glass_quality_high">Hoch</string>
     <string name="glass_extra_layers">Zusätzliche Glasebenen</string>
     <string name="glass_extra_layers_subtitle">Auch kleine Tasten sind aus Glas. Wenn dies aus ist, haben sie eine einfache Farbe, und Dial kann flüssiger laufen.</string>
+    <string name="sync_details">Sync-Details</string>
+    <string name="sync_page_title">Playlist-Synchronisierung</string>
+    <string name="sync_not_found_on">Nicht gefunden bei %1$s (%2$d)</string>
+    <string name="sync_synced_count">Synchronisiert (%1$d)</string>
+    <string name="sync_missing_hint">Tippe auf einen Titel, um ihn zu suchen und zu verknüpfen.</string>
+    <string name="sync_search_again">Erneut suchen</string>
+    <string name="sync_searching">Suche: %1$d von %2$d</string>
+    <string name="sync_found_again">Gefundene Titel: %1$d</string>
+    <string name="sync_found_none">Keine neuen Treffer</string>
+    <string name="sync_linked">Titel verknüpft</string>
+    <string name="sync_already_linked">Titel ist schon verknüpft</string>
+    <string name="sync_link_failed">Verknüpfen fehlgeschlagen</string>
+    <string name="sync_pick_title">Titel bei %1$s wählen</string>
+    <string name="sync_search_hint">%1$s durchsuchen</string>
+    <string name="sync_search_none">%1$s hat nichts gefunden. Versuche andere Wörter.</string>
+    <string name="sync_search_failed">Dial kann %1$s nicht durchsuchen. Versuche es erneut.</string>
+    <string name="sync_read_failed">Dial kann die Playlist nicht lesen.</string>
+    <string name="sync_change_services">Dienste ändern</string>
 </resources>

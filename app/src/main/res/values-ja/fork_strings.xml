@@ -485,4 +485,22 @@
     <string name="glass_quality_high">高</string>
     <string name="glass_extra_layers">追加のガラスレイヤー</string>
     <string name="glass_extra_layers_subtitle">小さいボタンもガラスになります。オフにすると単色になり、Dial の動きがなめらかになることがあります。</string>
+    <string name="sync_details">同期の詳細</string>
+    <string name="sync_page_title">プレイリストの同期</string>
+    <string name="sync_not_found_on">%1$sで見つからない曲（%2$d）</string>
+    <string name="sync_synced_count">同期済み（%1$d）</string>
+    <string name="sync_missing_hint">曲をタップすると、検索してリンクできます。</string>
+    <string name="sync_search_again">もう一度検索</string>
+    <string name="sync_searching">検索中: %1$d / %2$d</string>
+    <string name="sync_found_again">見つかった曲: %1$d</string>
+    <string name="sync_found_none">新しい一致はありません</string>
+    <string name="sync_linked">曲をリンクしました</string>
+    <string name="sync_already_linked">その曲はリンク済みです</string>
+    <string name="sync_link_failed">曲をリンクできませんでした</string>
+    <string name="sync_pick_title">%1$sの曲を選択</string>
+    <string name="sync_search_hint">%1$sを検索</string>
+    <string name="sync_search_none">%1$sで見つかりませんでした。別の言葉を試してください。</string>
+    <string name="sync_search_failed">%1$sを検索できません。もう一度お試しください。</string>
+    <string name="sync_read_failed">プレイリストを読み込めません。</string>
+    <string name="sync_change_services">サービスを変更</string>
 </resources>

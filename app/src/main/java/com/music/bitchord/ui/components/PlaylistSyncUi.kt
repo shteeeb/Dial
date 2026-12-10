@@ -70,11 +70,10 @@ fun syncMenuRow(browseId: String?, title: String, youTubeSignedIn: Boolean, onDo
     if (browseId == null) return null
     if (browseId.startsWith(SPOTIFY_PAGE_PREFIX)) {
         if (spotifyToken.isBlank()) return null
-        val link = links.linkTouching(browseId)
-        if (link != null) {
-            return SyncMenuRow(stringResource(R.string.sync_stop)) {
+        if (links.linkTouching(browseId) != null) {
+            return SyncMenuRow(stringResource(R.string.sync_details)) {
                 onDone()
-                PlaylistSync.stop(link.youTubeId, SyncService.SPOTIFY)
+                PlaylistSync.page.value = PlaylistSync.Page(title, spotifyId = browseId.removePrefix(SPOTIFY_PAGE_PREFIX))
             }
         }
         if (!youTubeSignedIn) return null
@@ -84,6 +83,12 @@ fun syncMenuRow(browseId: String?, title: String, youTubeSignedIn: Boolean, onDo
         }
     }
     if (!youTubeSignedIn || !canSyncFromYouTube(browseId)) return null
+    if (links.linkOf(browseId) != null) {
+        return SyncMenuRow(stringResource(R.string.sync_details)) {
+            onDone()
+            PlaylistSync.page.value = PlaylistSync.Page(title, youTubeId = youTubeKey(browseId))
+        }
+    }
     return SyncMenuRow(stringResource(R.string.sync_playlist)) {
         onDone()
         PlaylistSync.choosing.value = PlaylistSync.Choosing(browseId, title)
@@ -139,19 +144,19 @@ internal fun syncableSpotifyId(browseId: String?): String? =
 
 /**
  * The sync button of the Spotify playlist page [browseId], called [title]; null
- * where it has none. A tap starts the same sync the page's menu does; once
- * synced, it asks whether to stop.
+ * where it has none. A tap starts the same sync the page's menu does; while it
+ * runs and once synced, it opens the sync page.
  */
 @Composable
 fun rememberPageSync(browseId: String?, title: String): PageSyncButton? {
     val links by PlaylistLinks.links.collectAsStateWithLifecycle()
-    val progress by PlaylistSync.progress.collectAsStateWithLifecycle()
+    val copyingPage by PlaylistSync.copyingPage.collectAsStateWithLifecycle()
     val signIn by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val spotifyId = syncableSpotifyId(browseId)
     if (spotifyId == null || signIn.isBlank()) return null
     val link = links.linkTouching(SPOTIFY_PAGE_PREFIX + spotifyId)
-    val copying = progress?.let { it.service == SyncService.YOUTUBE_MUSIC && it.name == title } == true
+    val copying = copyingPage?.spotifyId == spotifyId
     val state = when {
         link != null -> PageSyncState.ON
         copying -> PageSyncState.COPYING
@@ -159,8 +164,7 @@ fun rememberPageSync(browseId: String?, title: String): PageSyncButton? {
     }
     return PageSyncButton(state) {
         when {
-            link != null -> PlaylistSync.stopping.value = PlaylistSync.Stopping(link.youTubeId, SyncService.SPOTIFY, title)
-            copying -> DialToast.makeText(context, R.string.sync_busy, Toast.LENGTH_SHORT, ToastGlyph.SYNC).show()
+            link != null || copying -> PlaylistSync.page.value = PlaylistSync.Page(title, spotifyId = spotifyId)
             !PlaylistSync.target(SyncService.YOUTUBE_MUSIC).connected ->
                 DialToast.makeText(context, R.string.sync_likes_sign_in, Toast.LENGTH_SHORT, ToastGlyph.INFO).show()
             else -> PlaylistSync.copyFromSpotify(spotifyId, title)
@@ -173,8 +177,9 @@ fun canSyncFromYouTube(browseId: String): Boolean =
     browseId.startsWith("VL") && browseId != "VLLM" && !browseId.startsWith("VLRD")
 
 /**
- * The windows of playlist sync: where to sync to, whether to merge, how far a
- * copy has got, whether to stop a sync, and what to delete.
+ * The sync page and the windows of playlist sync: where to sync to, whether to
+ * merge, how far a copy without a page has got, whether to stop a sync, and
+ * what to delete.
  */
 @Composable
 fun PlaylistSyncHost(hazeState: HazeState) {
@@ -183,6 +188,11 @@ fun PlaylistSyncHost(hazeState: HazeState) {
     val progress by PlaylistSync.progress.collectAsStateWithLifecycle()
     val deleting by PlaylistSync.deleting.collectAsStateWithLifecycle()
     val stopping by PlaylistSync.stopping.collectAsStateWithLifecycle()
+    val page by PlaylistSync.page.collectAsStateWithLifecycle()
+    val copyingPage by PlaylistSync.copyingPage.collectAsStateWithLifecycle()
+
+    // First, so that every window below opens over it.
+    PlaylistSyncPage(page)
 
     stopping?.let { asked ->
         key(asked) {
@@ -216,7 +226,7 @@ fun PlaylistSyncHost(hazeState: HazeState) {
     var hidden by remember { mutableStateOf(false) }
     LaunchedEffect(progress == null) { if (progress == null) hidden = false }
     val running = progress
-    if (running != null && !hidden && question == null) {
+    if (running != null && copyingPage == null && !hidden && question == null) {
         BackHandler { hidden = true }
         SyncProgressAlert(hazeState, running, onHide = { hidden = true })
     }

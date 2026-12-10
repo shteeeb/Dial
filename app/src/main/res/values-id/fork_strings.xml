@@ -485,4 +485,22 @@
     <string name="glass_quality_high">Tinggi</string>
     <string name="glass_extra_layers">Lapisan kaca tambahan</string>
     <string name="glass_extra_layers_subtitle">Tombol kecil juga berupa kaca. Jika dimatikan, tombol memakai warna polos dan Dial dapat berjalan lebih lancar.</string>
+    <string name="sync_details">Detail sinkronisasi</string>
+    <string name="sync_page_title">Sinkronisasi playlist</string>
+    <string name="sync_not_found_on">Tidak ditemukan di %1$s (%2$d)</string>
+    <string name="sync_synced_count">Tersinkron (%1$d)</string>
+    <string name="sync_missing_hint">Ketuk lagu untuk mencari dan menautkannya.</string>
+    <string name="sync_search_again">Cari lagi</string>
+    <string name="sync_searching">Mencari: %1$d dari %2$d</string>
+    <string name="sync_found_again">Lagu ditemukan: %1$d</string>
+    <string name="sync_found_none">Tidak ada kecocokan baru</string>
+    <string name="sync_linked">Lagu ditautkan</string>
+    <string name="sync_already_linked">Lagu itu sudah ditautkan</string>
+    <string name="sync_link_failed">Gagal menautkan lagu</string>
+    <string name="sync_pick_title">Pilih lagu di %1$s</string>
+    <string name="sync_search_hint">Cari di %1$s</string>
+    <string name="sync_search_none">%1$s tidak menemukan apa pun. Coba kata lain.</string>
+    <string name="sync_search_failed">Dial tidak bisa mencari di %1$s. Coba lagi.</string>
+    <string name="sync_read_failed">Dial tidak bisa membaca playlist.</string>
+    <string name="sync_change_services">Ubah layanan</string>
 </resources>

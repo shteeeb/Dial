@@ -490,4 +490,22 @@
     <string name="glass_quality_high">Висока</string>
     <string name="glass_extra_layers">Додаткові шари скла</string>
     <string name="glass_extra_layers_subtitle">Маленькі кнопки теж скляні. Якщо вимкнути, вони матимуть суцільний колір, а Dial може працювати плавніше.</string>
+    <string name="sync_details">Відомості про синхронізацію</string>
+    <string name="sync_page_title">Синхронізація плейлиста</string>
+    <string name="sync_not_found_on">Не знайдено в %1$s (%2$d)</string>
+    <string name="sync_synced_count">Синхронізовано (%1$d)</string>
+    <string name="sync_missing_hint">Торкніться пісні, щоб знайти й прив’язати її.</string>
+    <string name="sync_search_again">Шукати знову</string>
+    <string name="sync_searching">Пошук: %1$d з %2$d</string>
+    <string name="sync_found_again">Знайдено пісень: %1$d</string>
+    <string name="sync_found_none">Нових збігів немає</string>
+    <string name="sync_linked">Пісню прив’язано</string>
+    <string name="sync_already_linked">Цю пісню вже прив’язано</string>
+    <string name="sync_link_failed">Не вдалося прив’язати пісню</string>
+    <string name="sync_pick_title">Виберіть пісню в %1$s</string>
+    <string name="sync_search_hint">Пошук у %1$s</string>
+    <string name="sync_search_none">%1$s нічого не знайшов. Спробуйте інші слова.</string>
+    <string name="sync_search_failed">Dial не може шукати в %1$s. Спробуйте ще раз.</string>
+    <string name="sync_read_failed">Dial не може прочитати плейлист.</string>
+    <string name="sync_change_services">Змінити сервіси</string>
 </resources>

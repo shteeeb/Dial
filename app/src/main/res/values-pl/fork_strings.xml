@@ -485,4 +485,22 @@
     <string name="glass_quality_high">Wysoka</string>
     <string name="glass_extra_layers">Dodatkowe warstwy szkła</string>
     <string name="glass_extra_layers_subtitle">Małe przyciski też są ze szkła. Po wyłączeniu mają jednolity kolor, a Dial może działać płynniej.</string>
+    <string name="sync_details">Szczegóły synchronizacji</string>
+    <string name="sync_page_title">Synchronizacja playlisty</string>
+    <string name="sync_not_found_on">Nie znaleziono w %1$s (%2$d)</string>
+    <string name="sync_synced_count">Zsynchronizowane (%1$d)</string>
+    <string name="sync_missing_hint">Dotknij utworu, aby go wyszukać i połączyć.</string>
+    <string name="sync_search_again">Szukaj ponownie</string>
+    <string name="sync_searching">Szukanie: %1$d z %2$d</string>
+    <string name="sync_found_again">Znalezione utwory: %1$d</string>
+    <string name="sync_found_none">Brak nowych dopasowań</string>
+    <string name="sync_linked">Utwór połączony</string>
+    <string name="sync_already_linked">Ten utwór jest już połączony</string>
+    <string name="sync_link_failed">Nie udało się połączyć utworu</string>
+    <string name="sync_pick_title">Wybierz utwór w %1$s</string>
+    <string name="sync_search_hint">Szukaj w %1$s</string>
+    <string name="sync_search_none">%1$s nic nie znalazł. Spróbuj innych słów.</string>
+    <string name="sync_search_failed">Dial nie może wyszukiwać w %1$s. Spróbuj ponownie.</string>
+    <string name="sync_read_failed">Dial nie może odczytać playlisty.</string>
+    <string name="sync_change_services">Zmień usługi</string>
 </resources>

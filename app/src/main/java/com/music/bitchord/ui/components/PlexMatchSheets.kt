@@ -138,6 +138,9 @@ fun PlexMatchPickSheet(
 @Composable
 fun MatchPickSheet(
     song: Song,
+    /** The service searched where it is not YouTube Music, by name, and how to search it. */
+    service: String? = null,
+    search: (suspend (String) -> Result<List<Song>>)? = null,
     onPicked: suspend (Song) -> Unit,
 ) {
     val accent = LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary
@@ -150,12 +153,12 @@ fun MatchPickSheet(
     var saving by remember { mutableStateOf(false) }
     LaunchedEffect(asked) {
         found = null
-        found = YtMusicRepository.search(asked, SearchFilter.SONGS).map { rows -> rows.tracks() }
+        found = search?.invoke(asked) ?: YtMusicRepository.search(asked, SearchFilter.SONGS).map { rows -> rows.tracks() }
     }
 
     Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
         Text(
-            text = stringResource(R.string.plex_pick_title),
+            text = if (service == null) stringResource(R.string.plex_pick_title) else stringResource(R.string.sync_pick_title, service),
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(horizontal = PAGE_GUTTER),
@@ -169,7 +172,7 @@ fun MatchPickSheet(
         PillTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = stringResource(R.string.plex_search_hint),
+            placeholder = if (service == null) stringResource(R.string.plex_search_hint) else stringResource(R.string.sync_search_hint, service),
             modifier = Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 8.dp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { if (query.isNotBlank()) asked = query.trim() }),
@@ -183,9 +186,11 @@ fun MatchPickSheet(
                 CircularProgressIndicator(color = accent, modifier = Modifier.size(28.dp))
             }
             result.isFailure || result.getOrNull().isNullOrEmpty() -> Text(
-                text = stringResource(
-                    if (result.isFailure) R.string.link_to_youtube_music_failed else R.string.plex_search_none,
-                ),
+                text = if (service == null) {
+                    stringResource(if (result.isFailure) R.string.link_to_youtube_music_failed else R.string.plex_search_none)
+                } else {
+                    stringResource(if (result.isFailure) R.string.sync_search_failed else R.string.sync_search_none, service)
+                },
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

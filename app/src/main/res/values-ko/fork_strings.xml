@@ -485,4 +485,22 @@
     <string name="glass_quality_high">높음</string>
     <string name="glass_extra_layers">추가 유리 레이어</string>
     <string name="glass_extra_layers_subtitle">작은 버튼도 유리 효과를 사용합니다. 끄면 버튼이 단색이 되고 Dial이 더 부드럽게 작동할 수 있습니다.</string>
+    <string name="sync_details">동기화 세부정보</string>
+    <string name="sync_page_title">재생목록 동기화</string>
+    <string name="sync_not_found_on">%1$s에서 찾지 못한 곡 (%2$d)</string>
+    <string name="sync_synced_count">동기화됨 (%1$d)</string>
+    <string name="sync_missing_hint">곡을 탭하면 검색해서 연결할 수 있습니다.</string>
+    <string name="sync_search_again">다시 검색</string>
+    <string name="sync_searching">검색 중: %1$d / %2$d</string>
+    <string name="sync_found_again">찾은 곡: %1$d</string>
+    <string name="sync_found_none">새로 일치하는 곡 없음</string>
+    <string name="sync_linked">곡을 연결했습니다</string>
+    <string name="sync_already_linked">이미 연결된 곡입니다</string>
+    <string name="sync_link_failed">곡을 연결하지 못했습니다</string>
+    <string name="sync_pick_title">%1$s 곡 선택</string>
+    <string name="sync_search_hint">%1$s 검색</string>
+    <string name="sync_search_none">%1$s에서 찾지 못했습니다. 다른 단어로 검색해 보세요.</string>
+    <string name="sync_search_failed">%1$s을(를) 검색할 수 없습니다. 다시 시도하세요.</string>
+    <string name="sync_read_failed">재생목록을 읽을 수 없습니다.</string>
+    <string name="sync_change_services">서비스 변경</string>
 </resources>

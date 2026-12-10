@@ -485,4 +485,22 @@
     <string name="glass_quality_high">Alta</string>
     <string name="glass_extra_layers">Livelli di vetro aggiuntivi</string>
     <string name="glass_extra_layers_subtitle">Anche i pulsanti piccoli sono di vetro. Se disattivato, hanno un colore pieno e Dial può essere più fluido.</string>
+    <string name="sync_details">Dettagli sincronizzazione</string>
+    <string name="sync_page_title">Sincronizzazione playlist</string>
+    <string name="sync_not_found_on">Non trovati su %1$s (%2$d)</string>
+    <string name="sync_synced_count">Sincronizzati (%1$d)</string>
+    <string name="sync_missing_hint">Tocca un brano per cercarlo e collegarlo.</string>
+    <string name="sync_search_again">Cerca di nuovo</string>
+    <string name="sync_searching">Ricerca: %1$d di %2$d</string>
+    <string name="sync_found_again">Brani trovati: %1$d</string>
+    <string name="sync_found_none">Nessuna nuova corrispondenza</string>
+    <string name="sync_linked">Brano collegato</string>
+    <string name="sync_already_linked">Quel brano è già collegato</string>
+    <string name="sync_link_failed">Impossibile collegare il brano</string>
+    <string name="sync_pick_title">Scegli il brano su %1$s</string>
+    <string name="sync_search_hint">Cerca su %1$s</string>
+    <string name="sync_search_none">%1$s non ha trovato nulla. Prova altre parole.</string>
+    <string name="sync_search_failed">Dial non riesce a cercare su %1$s. Riprova.</string>
+    <string name="sync_read_failed">Dial non riesce a leggere la playlist.</string>
+    <string name="sync_change_services">Cambia servizi</string>
 </resources>

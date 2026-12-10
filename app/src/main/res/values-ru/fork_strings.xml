@@ -485,4 +485,22 @@
     <string name="glass_quality_high">Высокое</string>
     <string name="glass_extra_layers">Дополнительные слои стекла</string>
     <string name="glass_extra_layers_subtitle">Маленькие кнопки тоже стеклянные. Если выключить, они будут однотонными, а Dial может работать плавнее.</string>
+    <string name="sync_details">Сведения о синхронизации</string>
+    <string name="sync_page_title">Синхронизация плейлиста</string>
+    <string name="sync_not_found_on">Не найдено в %1$s (%2$d)</string>
+    <string name="sync_synced_count">Синхронизировано (%1$d)</string>
+    <string name="sync_missing_hint">Нажмите на трек, чтобы найти и привязать его.</string>
+    <string name="sync_search_again">Искать снова</string>
+    <string name="sync_searching">Поиск: %1$d из %2$d</string>
+    <string name="sync_found_again">Найдено треков: %1$d</string>
+    <string name="sync_found_none">Новых совпадений нет</string>
+    <string name="sync_linked">Трек привязан</string>
+    <string name="sync_already_linked">Этот трек уже привязан</string>
+    <string name="sync_link_failed">Не удалось привязать трек</string>
+    <string name="sync_pick_title">Выберите трек в %1$s</string>
+    <string name="sync_search_hint">Поиск в %1$s</string>
+    <string name="sync_search_none">%1$s ничего не нашёл. Попробуйте другие слова.</string>
+    <string name="sync_search_failed">Dial не может выполнить поиск в %1$s. Повторите попытку.</string>
+    <string name="sync_read_failed">Dial не может прочитать плейлист.</string>
+    <string name="sync_change_services">Изменить сервисы</string>
 </resources>

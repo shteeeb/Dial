@@ -485,4 +485,22 @@
     <string name="glass_quality_high">Alta</string>
     <string name="glass_extra_layers">Capas de cristal adicionales</string>
     <string name="glass_extra_layers_subtitle">Los botones pequeños también son de cristal. Si se desactiva, tienen un color liso y Dial puede ir más fluido.</string>
+    <string name="sync_details">Detalles de sincronización</string>
+    <string name="sync_page_title">Sincronización de la playlist</string>
+    <string name="sync_not_found_on">No encontradas en %1$s (%2$d)</string>
+    <string name="sync_synced_count">Sincronizadas (%1$d)</string>
+    <string name="sync_missing_hint">Toca una canción para buscarla y vincularla.</string>
+    <string name="sync_search_again">Buscar de nuevo</string>
+    <string name="sync_searching">Buscando: %1$d de %2$d</string>
+    <string name="sync_found_again">Canciones encontradas: %1$d</string>
+    <string name="sync_found_none">No hay coincidencias nuevas</string>
+    <string name="sync_linked">Canción vinculada</string>
+    <string name="sync_already_linked">Esa canción ya está vinculada</string>
+    <string name="sync_link_failed">No se pudo vincular</string>
+    <string name="sync_pick_title">Elige la canción en %1$s</string>
+    <string name="sync_search_hint">Buscar en %1$s</string>
+    <string name="sync_search_none">%1$s no encontró nada. Prueba otras palabras.</string>
+    <string name="sync_search_failed">Dial no puede buscar en %1$s. Inténtalo de nuevo.</string>
+    <string name="sync_read_failed">Dial no puede leer la playlist.</string>
+    <string name="sync_change_services">Cambiar servicios</string>
 </resources>

@@ -485,4 +485,22 @@
     <string name="glass_quality_high">Cao</string>
     <string name="glass_extra_layers">Thêm lớp kính</string>
     <string name="glass_extra_layers_subtitle">Các nút nhỏ cũng dùng hiệu ứng kính. Khi tắt, chúng có màu trơn và Dial có thể chạy mượt hơn.</string>
+    <string name="sync_details">Chi tiết đồng bộ</string>
+    <string name="sync_page_title">Đồng bộ danh sách phát</string>
+    <string name="sync_not_found_on">Không tìm thấy trên %1$s (%2$d)</string>
+    <string name="sync_synced_count">Đã đồng bộ (%1$d)</string>
+    <string name="sync_missing_hint">Chạm vào một bài hát để tìm và liên kết.</string>
+    <string name="sync_search_again">Tìm lại</string>
+    <string name="sync_searching">Đang tìm: %1$d / %2$d</string>
+    <string name="sync_found_again">Số bài tìm thấy: %1$d</string>
+    <string name="sync_found_none">Không có kết quả khớp mới</string>
+    <string name="sync_linked">Đã liên kết bài hát</string>
+    <string name="sync_already_linked">Bài hát đó đã được liên kết</string>
+    <string name="sync_link_failed">Không thể liên kết bài hát</string>
+    <string name="sync_pick_title">Chọn bài hát trên %1$s</string>
+    <string name="sync_search_hint">Tìm trên %1$s</string>
+    <string name="sync_search_none">%1$s không tìm thấy gì. Hãy thử từ khác.</string>
+    <string name="sync_search_failed">Dial không thể tìm trên %1$s. Hãy thử lại.</string>
+    <string name="sync_read_failed">Dial không thể đọc danh sách phát.</string>
+    <string name="sync_change_services">Đổi dịch vụ</string>
 </resources>

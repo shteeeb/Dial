@@ -485,4 +485,22 @@
     <string name="glass_quality_high">ज़्यादा</string>
     <string name="glass_extra_layers">अतिरिक्त ग्लास परतें</string>
     <string name="glass_extra_layers_subtitle">छोटे बटन भी ग्लास के होते हैं। इसे बंद करने पर उनका रंग सादा रहता है और Dial ज़्यादा आसानी से चल सकता है।</string>
+    <string name="sync_details">सिंक का विवरण</string>
+    <string name="sync_page_title">प्लेलिस्ट सिंक</string>
+    <string name="sync_not_found_on">%1$s पर नहीं मिले (%2$d)</string>
+    <string name="sync_synced_count">सिंक हुए (%1$d)</string>
+    <string name="sync_missing_hint">गाना खोजने और जोड़ने के लिए उस पर टैप करें।</string>
+    <string name="sync_search_again">फिर से खोजें</string>
+    <string name="sync_searching">खोज जारी: %2$d में से %1$d</string>
+    <string name="sync_found_again">मिले गाने: %1$d</string>
+    <string name="sync_found_none">कोई नया मिलान नहीं</string>
+    <string name="sync_linked">गाना जोड़ा गया</string>
+    <string name="sync_already_linked">वह गाना पहले से जुड़ा है</string>
+    <string name="sync_link_failed">गाना नहीं जोड़ा जा सका</string>
+    <string name="sync_pick_title">%1$s का गाना चुनें</string>
+    <string name="sync_search_hint">%1$s में खोजें</string>
+    <string name="sync_search_none">%1$s को कुछ नहीं मिला। दूसरे शब्द आज़माएँ।</string>
+    <string name="sync_search_failed">Dial %1$s में खोज नहीं सकता। फिर से कोशिश करें।</string>
+    <string name="sync_read_failed">Dial प्लेलिस्ट नहीं पढ़ सकता।</string>
+    <string name="sync_change_services">सेवाएँ बदलें</string>
 </resources>

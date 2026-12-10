@@ -485,4 +485,22 @@
     <string name="glass_quality_high">Haute</string>
     <string name="glass_extra_layers">Couches de verre supplémentaires</string>
     <string name="glass_extra_layers_subtitle">Les petits boutons sont aussi en verre. Si l\'option est désactivée, ils ont une couleur unie et Dial peut être plus fluide.</string>
+    <string name="sync_details">Détails de la synchro</string>
+    <string name="sync_page_title">Synchronisation de la playlist</string>
+    <string name="sync_not_found_on">Introuvables sur %1$s (%2$d)</string>
+    <string name="sync_synced_count">Synchronisés (%1$d)</string>
+    <string name="sync_missing_hint">Touchez un titre pour le chercher et l’associer.</string>
+    <string name="sync_search_again">Chercher à nouveau</string>
+    <string name="sync_searching">Recherche : %1$d sur %2$d</string>
+    <string name="sync_found_again">Titres trouvés : %1$d</string>
+    <string name="sync_found_none">Aucune nouvelle correspondance</string>
+    <string name="sync_linked">Titre associé</string>
+    <string name="sync_already_linked">Ce titre est déjà associé</string>
+    <string name="sync_link_failed">Impossible d’associer le titre</string>
+    <string name="sync_pick_title">Choisissez le titre sur %1$s</string>
+    <string name="sync_search_hint">Rechercher sur %1$s</string>
+    <string name="sync_search_none">%1$s n’a rien trouvé. Essayez d’autres mots.</string>
+    <string name="sync_search_failed">Dial ne peut pas chercher sur %1$s. Réessayez.</string>
+    <string name="sync_read_failed">Dial ne peut pas lire la playlist.</string>
+    <string name="sync_change_services">Modifier les services</string>
 </resources>

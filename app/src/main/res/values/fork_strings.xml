@@ -514,4 +514,22 @@
     <string name="glass_quality_high">High</string>
     <string name="glass_extra_layers">Extra glass layers</string>
     <string name="glass_extra_layers_subtitle">Small buttons are also glass. When this is off, they have a plain color, and Dial can run more smoothly.</string>
+    <string name="sync_details">Sync details</string>
+    <string name="sync_page_title">Playlist sync</string>
+    <string name="sync_not_found_on">Not found on %1$s (%2$d)</string>
+    <string name="sync_synced_count">Synced (%1$d)</string>
+    <string name="sync_missing_hint">Tap a song to search for it and link it.</string>
+    <string name="sync_search_again">Search again</string>
+    <string name="sync_searching">Searching: %1$d of %2$d</string>
+    <string name="sync_found_again">Songs found: %1$d</string>
+    <string name="sync_found_none">No new matches</string>
+    <string name="sync_linked">Song linked</string>
+    <string name="sync_already_linked">That song is already linked</string>
+    <string name="sync_link_failed">Could not link the song</string>
+    <string name="sync_pick_title">Pick the %1$s song</string>
+    <string name="sync_search_hint">Search %1$s</string>
+    <string name="sync_search_none">%1$s found nothing. Try other words.</string>
+    <string name="sync_search_failed">Dial cannot search %1$s. Try again.</string>
+    <string name="sync_read_failed">Dial cannot read the playlist.</string>
+    <string name="sync_change_services">Change services</string>
 </resources>

@@ -485,4 +485,22 @@
     <string name="glass_quality_high">高</string>
     <string name="glass_extra_layers">額外的玻璃圖層</string>
     <string name="glass_extra_layers_subtitle">小按鈕也使用玻璃效果。關閉後，它們會使用單色，Dial 可執行得更流暢。</string>
+    <string name="sync_details">同步詳情</string>
+    <string name="sync_page_title">播放清單同步</string>
+    <string name="sync_not_found_on">在 %1$s 上找不到（%2$d）</string>
+    <string name="sync_synced_count">已同步（%1$d）</string>
+    <string name="sync_missing_hint">輕觸歌曲即可搜尋並連結。</string>
+    <string name="sync_search_again">重新搜尋</string>
+    <string name="sync_searching">正在搜尋：%1$d/%2$d</string>
+    <string name="sync_found_again">找到歌曲：%1$d</string>
+    <string name="sync_found_none">沒有新的相符項目</string>
+    <string name="sync_linked">已連結歌曲</string>
+    <string name="sync_already_linked">該歌曲已連結</string>
+    <string name="sync_link_failed">無法連結歌曲</string>
+    <string name="sync_pick_title">選擇 %1$s 上的歌曲</string>
+    <string name="sync_search_hint">搜尋 %1$s</string>
+    <string name="sync_search_none">%1$s 找不到任何內容。請換其他字詞。</string>
+    <string name="sync_search_failed">Dial 無法搜尋 %1$s。請再試一次。</string>
+    <string name="sync_read_failed">Dial 無法讀取播放清單。</string>
+    <string name="sync_change_services">變更服務</string>
 </resources>

@@ -485,4 +485,22 @@
     <string name="glass_quality_high">גבוהה</string>
     <string name="glass_extra_layers">שכבות זכוכית נוספות</string>
     <string name="glass_extra_layers_subtitle">גם הכפתורים הקטנים עשויים זכוכית. כשהאפשרות כבויה, יש להם צבע אחיד ו-Dial יכול לפעול בצורה חלקה יותר.</string>
+    <string name="sync_details">פרטי הסנכרון</string>
+    <string name="sync_page_title">סנכרון פלייליסט</string>
+    <string name="sync_not_found_on">לא נמצאו ב-%1$s (%2$d)</string>
+    <string name="sync_synced_count">מסונכרנים (%1$d)</string>
+    <string name="sync_missing_hint">הקישו על שיר כדי לחפש ולקשר אותו.</string>
+    <string name="sync_search_again">חיפוש חוזר</string>
+    <string name="sync_searching">מחפש: %1$d מתוך %2$d</string>
+    <string name="sync_found_again">שירים שנמצאו: %1$d</string>
+    <string name="sync_found_none">אין התאמות חדשות</string>
+    <string name="sync_linked">השיר קושר</string>
+    <string name="sync_already_linked">השיר הזה כבר מקושר</string>
+    <string name="sync_link_failed">לא ניתן לקשר את השיר</string>
+    <string name="sync_pick_title">בחרו את השיר ב-%1$s</string>
+    <string name="sync_search_hint">חיפוש ב-%1$s</string>
+    <string name="sync_search_none">%1$s לא מצא דבר. נסו מילים אחרות.</string>
+    <string name="sync_search_failed">Dial לא יכול לחפש ב-%1$s. נסו שוב.</string>
+    <string name="sync_read_failed">Dial לא יכול לקרוא את הפלייליסט.</string>
+    <string name="sync_change_services">שינוי שירותים</string>
 </resources>

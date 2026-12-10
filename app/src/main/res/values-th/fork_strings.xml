@@ -485,4 +485,22 @@
     <string name="glass_quality_high">สูง</string>
     <string name="glass_extra_layers">ชั้นกระจกเพิ่มเติม</string>
     <string name="glass_extra_layers_subtitle">ปุ่มเล็กใช้เอฟเฟกต์กระจกด้วย เมื่อปิด ปุ่มจะเป็นสีเรียบ และ Dial อาจทำงานลื่นขึ้น</string>
+    <string name="sync_details">รายละเอียดการซิงค์</string>
+    <string name="sync_page_title">การซิงค์เพลย์ลิสต์</string>
+    <string name="sync_not_found_on">ไม่พบใน %1$s (%2$d)</string>
+    <string name="sync_synced_count">ซิงค์แล้ว (%1$d)</string>
+    <string name="sync_missing_hint">แตะเพลงเพื่อค้นหาและลิงก์</string>
+    <string name="sync_search_again">ค้นหาอีกครั้ง</string>
+    <string name="sync_searching">กำลังค้นหา: %1$d จาก %2$d</string>
+    <string name="sync_found_again">พบเพลง: %1$d</string>
+    <string name="sync_found_none">ไม่มีรายการตรงกันใหม่</string>
+    <string name="sync_linked">ลิงก์เพลงแล้ว</string>
+    <string name="sync_already_linked">เพลงนั้นลิงก์อยู่แล้ว</string>
+    <string name="sync_link_failed">ลิงก์เพลงไม่ได้</string>
+    <string name="sync_pick_title">เลือกเพลงใน %1$s</string>
+    <string name="sync_search_hint">ค้นหาใน %1$s</string>
+    <string name="sync_search_none">%1$s ไม่พบอะไรเลย ลองใช้คำอื่น</string>
+    <string name="sync_search_failed">Dial ค้นหาใน %1$s ไม่ได้ ลองอีกครั้ง</string>
+    <string name="sync_read_failed">Dial อ่านเพลย์ลิสต์ไม่ได้</string>
+    <string name="sync_change_services">เปลี่ยนบริการ</string>
 </resources>

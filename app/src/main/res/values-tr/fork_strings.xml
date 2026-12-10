@@ -485,4 +485,22 @@
     <string name="glass_quality_high">Yüksek</string>
     <string name="glass_extra_layers">Ek cam katmanları</string>
     <string name="glass_extra_layers_subtitle">Küçük düğmeler de camdır. Kapalıyken düz renkli olurlar ve Dial daha akıcı çalışabilir.</string>
+    <string name="sync_details">Senkronizasyon ayrıntıları</string>
+    <string name="sync_page_title">Çalma listesi senkronizasyonu</string>
+    <string name="sync_not_found_on">%1$s üzerinde bulunamadı (%2$d)</string>
+    <string name="sync_synced_count">Senkronize (%1$d)</string>
+    <string name="sync_missing_hint">Bir şarkıyı arayıp bağlamak için dokunun.</string>
+    <string name="sync_search_again">Tekrar ara</string>
+    <string name="sync_searching">Aranıyor: %1$d / %2$d</string>
+    <string name="sync_found_again">Bulunan şarkı: %1$d</string>
+    <string name="sync_found_none">Yeni eşleşme yok</string>
+    <string name="sync_linked">Şarkı bağlandı</string>
+    <string name="sync_already_linked">Bu şarkı zaten bağlı</string>
+    <string name="sync_link_failed">Şarkı bağlanamadı</string>
+    <string name="sync_pick_title">%1$s şarkısını seçin</string>
+    <string name="sync_search_hint">%1$s üzerinde ara</string>
+    <string name="sync_search_none">%1$s hiçbir şey bulamadı. Başka sözcükler deneyin.</string>
+    <string name="sync_search_failed">Dial %1$s üzerinde arama yapamıyor. Tekrar deneyin.</string>
+    <string name="sync_read_failed">Dial çalma listesini okuyamıyor.</string>
+    <string name="sync_change_services">Hizmetleri değiştir</string>
 </resources>

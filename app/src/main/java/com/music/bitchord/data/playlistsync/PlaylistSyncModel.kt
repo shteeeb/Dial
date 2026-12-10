@@ -1,6 +1,7 @@
 package com.music.bitchord.data.playlistsync
 
 import com.music.bitchord.data.jellyfin.JellyfinConfig
+import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.plex.PlexConfig
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.spotify.SpotifyLibrary
@@ -158,6 +159,39 @@ suspend fun deleteInTurn(chosen: List<ServicePlaylist>, delete: suspend (Service
 /** Whether the Spotify playlist [id], made by [owner], is one the account [account] can delete. */
 fun ownsSpotifyPlaylist(id: String, owner: String?, account: String?): Boolean =
     id != SpotifyLibrary.LIKED_ID && !owner.isNullOrBlank() && owner == account
+
+/** What a copy and its YouTube Music playlist hold: the songs on both, and those on one side only. */
+data class SyncSides(
+    /** The songs the sync matched. */
+    val synced: List<Song>,
+    /** In the copy, with no match in the YouTube Music playlist. */
+    val notOnYouTube: List<Song>,
+    /** In the YouTube Music playlist, with no match in the copy. */
+    val notOnCopy: List<Song>,
+)
+
+/**
+ * Sorts the songs of the YouTube Music playlist ([youTube]) and of its copy
+ * ([remote], each row's videoId its id on the service; empty where the copy
+ * was not read) by what [tracks], the sync's matches, ties together.
+ */
+fun syncSides(tracks: Map<String, String>, youTube: List<Song>, remote: List<Song>): SyncSides {
+    val mine = youTube.distinctBy { it.videoId }
+    val theirs = remote.distinctBy { it.videoId }
+    val (matched, alone) = mine.partition { it.videoId in tracks }
+    val shown = matched.mapTo(HashSet()) { tracks.getValue(it.videoId) }
+    val held = tracks.values.toHashSet()
+    // A match YouTube Music does not list yet is shown as the copy has it.
+    val unlisted = theirs.filter { it.videoId in held && it.videoId !in shown }
+    return SyncSides(matched + unlisted, theirs.filterNot { it.videoId in held }, alone)
+}
+
+/** [tracks] with the video [videoId] tied to [remoteId]; null where either is tied to another song already. */
+fun withMatch(tracks: Map<String, String>, videoId: String, remoteId: String): Map<String, String>? = when {
+    tracks[videoId] == remoteId -> tracks
+    videoId in tracks || remoteId in tracks.values -> null
+    else -> tracks + (videoId to remoteId)
+}
 
 /** The ids to add to a playlist that holds [held]: each once, in order, none it has already. */
 fun idsToAdd(matched: List<String>, held: Collection<String>): List<String> {

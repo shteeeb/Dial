@@ -21,6 +21,7 @@ import com.music.bitchord.data.spotify.SpotifyLikeSync
 import com.music.bitchord.data.spotify.SpotifyPlayedList
 import com.music.bitchord.data.spotify.SpotifyPlayedSync
 import com.music.bitchord.data.spotify.SpotifyQueryHashes
+import com.music.bitchord.data.spotify.SpotifyTrack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -44,6 +45,12 @@ interface SyncTarget {
     /** This service's id for [song], or null where it is not surely there. */
     suspend fun find(song: SyncSong): String?
 
+    /** The songs this service's search answers [query] with, for a match to be picked from. */
+    suspend fun search(query: String): List<Song> = emptyList()
+
+    /** This service's id for a song [search] answered with. */
+    fun idOf(song: Song): String? = song.videoId
+
     /** A new playlist called [name] holding [trackIds]; its id. */
     suspend fun create(name: String, trackIds: List<String>): String
 
@@ -61,6 +68,19 @@ interface SyncTarget {
 }
 
 private const val BATCH = 50
+private const val SEARCH_LIMIT = 20
+
+/** A Spotify track as a list row; its id is the "spotify:track:" address a playlist holds. */
+fun SpotifyTrack.asSyncRow() = Song(
+    videoId = SPOTIFY_TRACK_PREFIX + id,
+    title = title,
+    artist = artist,
+    thumbnailUrl = imageUrl,
+    albumName = album,
+    durationText = durationMs.takeIf { it > 0 }?.let { "%d:%02d".format(it / 60000, it / 1000 % 60) },
+)
+
+const val SPOTIFY_TRACK_PREFIX = "spotify:track:"
 
 private fun SyncSong.target() = TrackMatcher.Target(title = title, artist = artist, durationSec = durationSec, album = album)
 
@@ -78,6 +98,15 @@ class YouTubeTarget(private val signedIn: () -> Boolean) : SyncTarget {
         val results = YtMusicRepository.search(query, SearchFilter.SONGS).getOrThrow()
         return TrackMatcher.best(results.filterIsInstance<SearchResult.Track>().map { it.song }, song.target())?.videoId
     }
+
+    override suspend fun search(query: String): List<Song> =
+        YtMusicRepository.search(query, SearchFilter.SONGS).getOrThrow().mapNotNull {
+            when (it) {
+                is SearchResult.Track -> it.song
+                is SearchResult.TopTrack -> it.song
+                is SearchResult.Browse -> null
+            }
+        }.distinctBy { it.videoId }
 
     override suspend fun create(name: String, trackIds: List<String>): String {
         val id = YtMusicRepository.createPlaylist(name, PlaylistPrivacy.PRIVATE, trackIds.take(BATCH)).getOrThrow()
@@ -126,6 +155,12 @@ class SpotifyTarget : SyncTarget {
         if (found.uri == null && !found.answered) throw IOException("Spotify would not search")
         found.uri
     }
+
+    override suspend fun search(query: String): List<Song> =
+        SpotifyLibrary.search(query, limit = SEARCH_LIMIT).tracks
+            .filter { it.id.isNotBlank() }
+            .map { it.asSyncRow() }
+            .distinctBy { it.videoId }
 
     override suspend fun create(name: String, trackIds: List<String>): String = withContext(Dispatchers.IO) {
         val id = SpotifyPlayedSync.createPlaylist(name, SpotifyLikeSync.headers(token()))
@@ -204,6 +239,13 @@ class PlexTarget : SyncTarget {
         return library.find(song)?.let { PlexConfig.ratingKeyOf(it.videoId) }
     }
 
+    override suspend fun search(query: String): List<Song> {
+        val library = finder ?: LibraryFinder(PlexLibrary.songs()).also { finder = it }
+        return library.search(query, SEARCH_LIMIT)
+    }
+
+    override fun idOf(song: Song): String? = PlexConfig.ratingKeyOf(song.videoId)
+
     override suspend fun create(name: String, trackIds: List<String>): String = withContext(Dispatchers.IO) {
         if (trackIds.isEmpty()) throw IOException("A Plex playlist cannot start empty")
         val made = PlexApi.send("POST", plexCreatePath(server, name, trackIds.take(BATCH)))
@@ -256,6 +298,13 @@ class JellyfinTarget : SyncTarget {
         return library.find(song)?.let { JellyfinConfig.itemIdOf(it.videoId) }
     }
 
+    override suspend fun search(query: String): List<Song> {
+        val library = finder ?: LibraryFinder(JellyfinLibrary.songs()).also { finder = it }
+        return library.search(query, SEARCH_LIMIT)
+    }
+
+    override fun idOf(song: Song): String? = JellyfinConfig.itemIdOf(song.videoId)
+
     override suspend fun create(name: String, trackIds: List<String>): String = withContext(Dispatchers.IO) {
         val made = JellyfinApi.send("POST", "/Playlists", jellyfinCreateBody(name, trackIds.take(BATCH), JellyfinApi.userId()))
         val id = jellyfinCreatedId(made) ?: throw IOException("Jellyfin did not say which playlist it made")
@@ -299,8 +348,18 @@ class JellyfinTarget : SyncTarget {
 }
 
 /** Finds a song in a server's own library: the same title first, then the app's matcher over those. */
-class LibraryFinder(songs: List<Song>) {
+class LibraryFinder(private val songs: List<Song>) {
     private val named = songs.map { plain(it.title) to it }
+
+    /** The songs whose title and artist hold every word of [query], at most [limit]. */
+    fun search(query: String, limit: Int): List<Song> {
+        val words = query.split(' ').map(::plain).filter { it.isNotEmpty() }
+        if (words.isEmpty()) return emptyList()
+        return songs.asSequence()
+            .filter { song -> plain(song.title + song.artist).let { text -> words.all { it in text } } }
+            .take(limit)
+            .toList()
+    }
 
     fun find(song: SyncSong): Song? {
         val wanted = plain(song.title.substringBefore('(').substringBefore('[').substringBefore(" - "))
