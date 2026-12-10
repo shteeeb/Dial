@@ -13,8 +13,15 @@ import java.io.File
  * show it straight away while a fresh one is fetched behind it.
  */
 object HomeDiskCache {
-    private fun file(context: Context, listener: String?): File =
-        File(context.cacheDir, "home_feed_${(listener ?: "guest").hashCode().toUInt()}.json")
+    private fun file(context: Context, listener: String?): File = file(context.cacheDir, listener)
+
+    internal fun file(dir: File, listener: String?): File =
+        File(dir, "home_feed_${(listener ?: "guest").hashCode().toUInt()}.json")
+
+    /** Forgets the feed held for [listener]: when the account signs out. */
+    internal fun clear(dir: File, listener: String?) {
+        runCatching { file(dir, listener).delete() }
+    }
 
     fun read(context: Context, listener: String?): List<HomeShelf>? = runCatching {
         val f = file(context, listener)
