@@ -613,7 +613,7 @@
     <string name="start_radio">Запустити радіо</string>
     <string name="ai_mix_enabled">(увімкнено)</string>
     <string name="ai_mix_stopped">AI Mix вимкнено</string>
-    <string name="ai_mix_started">AI Mix: 50-секундні семпли, змішані як сет ді-джея</string>
+    <string name="ai_mix_started">AI Mix увімкнено</string>
     <string name="shared_link">Спільне посилання</string>
     <string name="radio_started">Радіо %1$s запущено</string>
     <string name="saved_to_bitchord_folder">Збережено в Music/Dial</string>
