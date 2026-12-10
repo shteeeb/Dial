@@ -133,6 +133,8 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         }
         // The clip each song was found to have, read on its own thread: nothing waits for it.
         com.music.bitchord.data.canvas.CanvasRepository.restore(this)
+        // And the music video found to stand in for a song with no clip.
+        com.music.bitchord.data.canvas.VideoLookupStore.start(this)
         // Migration-safe: an old single cookie becomes the first encrypted
         // session, while newer installs restore the profile the listener chose.
         val restoredSession = authStore.activeSession

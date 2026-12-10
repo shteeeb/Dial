@@ -148,7 +148,8 @@ object CanvasRepository {
         }
     }
 
-    private fun online(): Boolean {
+    /** Whether there is a network that reaches the internet. True before [restore]. */
+    internal fun online(): Boolean {
         val connectivity = context?.getSystemService(ConnectivityManager::class.java) ?: return true
         val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork) ?: return false
         return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)

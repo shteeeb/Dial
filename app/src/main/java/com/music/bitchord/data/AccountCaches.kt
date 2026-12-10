@@ -2,6 +2,7 @@ package com.music.bitchord.data
 
 import android.content.Context
 import com.music.bitchord.data.canvas.CanvasRepository
+import com.music.bitchord.data.canvas.VideoLookupStore
 import com.music.bitchord.data.mixes.MixesDialStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -54,5 +55,6 @@ object AccountCaches {
     /** Deletes the caches that are not one account's own but show what was played. */
     fun clearDeviceWide(context: Context) {
         CanvasRepository.forgetAll(context.cacheDir)
+        VideoLookupStore.forgetAll(context.cacheDir)
     }
 }
