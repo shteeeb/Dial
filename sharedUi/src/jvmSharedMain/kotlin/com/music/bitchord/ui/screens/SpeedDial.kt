@@ -572,8 +572,7 @@ private fun SpeedDialShelfBody(
     // is swiped away and builds it afresh on the way back, so without this a
     // dealt tile would pop in again on every visit to its page.
     val entered = remember { HashSet<String>() }
-    // With Reduce animation, tiles are simply there: no entrance at the start,
-    // and none for a tile that changes.
+    // With Reduce animation, a tile that changes is swapped with no entrance.
     val still by com.music.bitchord.ui.player.PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     // The tiles whose art is in, for a sweep to wait on: it starts once every
     // tile on its page has its art, so all come in whole, rim and art as one.
@@ -799,11 +798,11 @@ private fun SpeedDialShelfBody(
                                 // they are, and none plays twice.
                                 val entering = remember(id) {
                                     val first = entered.add("$id#$dealt")
-                                    first && !still && page in pagerState.currentPage until pagerState.currentPage + pagesAcross && (
+                                    first && page in pagerState.currentPage until pagerState.currentPage + pagesAcross && (
                                         (intro && page == 0) ||
                                             sweep ||
-                                            (shownIds.isNotEmpty() && id !in shownIds) ||
-                                            dealt != firstDeal
+                                            (!still && shownIds.isNotEmpty() && id !in shownIds) ||
+                                            (!still && dealt != firstDeal)
                                         )
                                 }
                                 val appear = remember(id) { Animatable(if (entering) 0f else 1f) }
