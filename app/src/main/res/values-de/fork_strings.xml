@@ -476,4 +476,11 @@
     <string name="delete_also_on">Auch auf %1$s löschen</string>
     <string name="delete_done">Playlist gelöscht</string>
     <string name="delete_failed_on">Die Playlist konnte auf %1$s nicht gelöscht werden</string>
+    <string name="glass_quality">Glasqualität</string>
+    <string name="glass_quality_subtitle">Legt fest, wie scharf das Bild hinter dem Glas ist. Eine niedrigere Stufe kann Dial flüssiger machen.</string>
+    <string name="glass_quality_low">Niedrig</string>
+    <string name="glass_quality_medium">Mittel</string>
+    <string name="glass_quality_high">Hoch</string>
+    <string name="glass_extra_layers">Zusätzliche Glasebenen</string>
+    <string name="glass_extra_layers_subtitle">Auch kleine Tasten sind aus Glas. Wenn dies aus ist, haben sie eine einfache Farbe, und Dial kann flüssiger laufen.</string>
 </resources>

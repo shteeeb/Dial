@@ -505,4 +505,11 @@
     <string name="delete_also_on">Also delete it on %1$s</string>
     <string name="delete_done">Playlist deleted</string>
     <string name="delete_failed_on">Could not delete the playlist on %1$s</string>
+    <string name="glass_quality">Glass quality</string>
+    <string name="glass_quality_subtitle">Sets how sharp the picture behind the glass is. A lower setting can make Dial run more smoothly.</string>
+    <string name="glass_quality_low">Low</string>
+    <string name="glass_quality_medium">Medium</string>
+    <string name="glass_quality_high">High</string>
+    <string name="glass_extra_layers">Extra glass layers</string>
+    <string name="glass_extra_layers_subtitle">Small buttons are also glass. When this is off, they have a plain color, and Dial can run more smoothly.</string>
 </resources>

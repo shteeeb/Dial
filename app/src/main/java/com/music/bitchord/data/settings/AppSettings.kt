@@ -662,6 +662,16 @@ object AppSettings {
      * drawn again on every frame of a scroll.
      */
     val topBarBlur = MutableStateFlow(true)
+
+    /** How sharp the picture behind the glass is drawn: see [GlassQuality]. This device's alone. */
+    val glassQuality = MutableStateFlow(GlassQuality.HIGH)
+
+    /**
+     * The small controls are glass too: each one reads what is behind it for
+     * itself. Off in Settings, Performance, they are plain fills, and only the
+     * bars, the menus and the player's panel are glass. This device's alone.
+     */
+    val glassExtraLayers = MutableStateFlow(true)
     private var lowRamDevice = false
 
     /**
@@ -1454,6 +1464,8 @@ object AppSettings {
             if (performanceMode.value) com.music.bitchord.data.sync.SyncPolicy.PERFORMANCE_MODE_KEYS else emptySet()
         keepHome.value = prefs.getBoolean(KEY_KEEP_HOME, !lowRamDevice)
         topBarBlur.value = prefs.getBoolean(KEY_TOP_BAR_BLUR, true)
+        glassQuality.value = GlassQuality.fromSaved(prefs.getString(KEY_GLASS_QUALITY, null))
+        glassExtraLayers.value = prefs.getBoolean(KEY_GLASS_EXTRA_LAYERS, true)
         canvasOverCellular.value = prefs.getBoolean(KEY_CANVAS_OVER_CELLULAR, false)
         videoQualityWifi.value =
             VideoQuality.decode(
@@ -2124,6 +2136,16 @@ object AppSettings {
     fun setTopBarBlur(value: Boolean) {
         topBarBlur.value = value
         prefs.edit().putBoolean(KEY_TOP_BAR_BLUR, value).apply()
+    }
+
+    fun setGlassQuality(value: GlassQuality) {
+        glassQuality.value = value
+        prefs.edit().putString(KEY_GLASS_QUALITY, value.name).apply()
+    }
+
+    fun setGlassExtraLayers(value: Boolean) {
+        glassExtraLayers.value = value
+        prefs.edit().putBoolean(KEY_GLASS_EXTRA_LAYERS, value).apply()
     }
 
     fun setKeepHome(value: Boolean) {
@@ -3084,6 +3106,8 @@ object AppSettings {
     private const val KEY_PERFORMANCE_MODE = "performance_mode"
     private const val KEY_PERFORMANCE_MODE_SAVED = "performance_mode_saved"
     private const val KEY_KEEP_HOME = "keep_home"
+    private const val KEY_GLASS_QUALITY = "glass_quality"
+    private const val KEY_GLASS_EXTRA_LAYERS = "glass_extra_layers"
     private const val KEY_TOP_BAR_BLUR = "top_bar_blur"
     private const val KEY_STOP_ON_TASK_REMOVED = "stop_on_task_removed"
     private const val KEY_HIDE_VOLUME_BAR = "hide_volume_bar"

@@ -2053,6 +2053,14 @@ fun SettingsScreen(
             row(topBarBlurTitle, "blur", "progressive", "header", "top bar", "scroll", "stutter", "smooth") {
                 TopBarBlurRow(topBarBlurTitle)
             }
+            val glassQualityTitle = stringResource(R.string.glass_quality)
+            row(glassQualityTitle, "glass", "resolution", "quality", "blur", "stutter", "smooth") {
+                GlassQualityRow(glassQualityTitle)
+            }
+            val glassLayersTitle = stringResource(R.string.glass_extra_layers)
+            row(glassLayersTitle, "glass", "layers", "buttons", "blur", "stutter", "smooth") {
+                GlassExtraLayersRow(glassLayersTitle)
+            }
             val highPerformanceModeTitle = stringResource(R.string.high_performance_mode)
             row(highPerformanceModeTitle, "frame rate", "refresh rate", "hz", "battery", "smooth") {
                 HighPerformanceRow(highPerformanceModeTitle, selectedPerformanceRefreshRate)

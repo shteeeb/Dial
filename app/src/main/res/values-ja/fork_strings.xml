@@ -476,4 +476,11 @@
     <string name="delete_also_on">%1$sからも削除する</string>
     <string name="delete_done">プレイリストを削除しました</string>
     <string name="delete_failed_on">%1$sのプレイリストを削除できませんでした</string>
+    <string name="glass_quality">ガラスの品質</string>
+    <string name="glass_quality_subtitle">ガラスの後ろの画像の鮮明さを設定します。低くすると Dial の動きがなめらかになることがあります。</string>
+    <string name="glass_quality_low">低</string>
+    <string name="glass_quality_medium">中</string>
+    <string name="glass_quality_high">高</string>
+    <string name="glass_extra_layers">追加のガラスレイヤー</string>
+    <string name="glass_extra_layers_subtitle">小さいボタンもガラスになります。オフにすると単色になり、Dial の動きがなめらかになることがあります。</string>
 </resources>

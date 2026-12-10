@@ -476,4 +476,11 @@
     <string name="delete_also_on">ลบใน %1$s ด้วย</string>
     <string name="delete_done">ลบเพลย์ลิสต์แล้ว</string>
     <string name="delete_failed_on">ลบเพลย์ลิสต์ใน %1$s ไม่ได้</string>
+    <string name="glass_quality">คุณภาพกระจก</string>
+    <string name="glass_quality_subtitle">กำหนดความคมชัดของภาพหลังกระจก การตั้งค่าที่ต่ำกว่าอาจทำให้ Dial ทำงานลื่นขึ้น</string>
+    <string name="glass_quality_low">ต่ำ</string>
+    <string name="glass_quality_medium">กลาง</string>
+    <string name="glass_quality_high">สูง</string>
+    <string name="glass_extra_layers">ชั้นกระจกเพิ่มเติม</string>
+    <string name="glass_extra_layers_subtitle">ปุ่มเล็กใช้เอฟเฟกต์กระจกด้วย เมื่อปิด ปุ่มจะเป็นสีเรียบ และ Dial อาจทำงานลื่นขึ้น</string>
 </resources>

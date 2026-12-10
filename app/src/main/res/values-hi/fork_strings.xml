@@ -476,4 +476,11 @@
     <string name="delete_also_on">%1$s पर भी हटाएँ</string>
     <string name="delete_done">प्लेलिस्ट हटाई गई</string>
     <string name="delete_failed_on">%1$s पर प्लेलिस्ट नहीं हटाई जा सकी</string>
+    <string name="glass_quality">ग्लास की गुणवत्ता</string>
+    <string name="glass_quality_subtitle">यह तय करता है कि ग्लास के पीछे की तस्वीर कितनी साफ़ दिखे। कम सेटिंग से Dial ज़्यादा आसानी से चल सकता है।</string>
+    <string name="glass_quality_low">कम</string>
+    <string name="glass_quality_medium">मध्यम</string>
+    <string name="glass_quality_high">ज़्यादा</string>
+    <string name="glass_extra_layers">अतिरिक्त ग्लास परतें</string>
+    <string name="glass_extra_layers_subtitle">छोटे बटन भी ग्लास के होते हैं। इसे बंद करने पर उनका रंग सादा रहता है और Dial ज़्यादा आसानी से चल सकता है।</string>
 </resources>

@@ -476,4 +476,11 @@
     <string name="delete_also_on">Eliminarla también en %1$s</string>
     <string name="delete_done">Lista eliminada</string>
     <string name="delete_failed_on">No se pudo eliminar la lista en %1$s</string>
+    <string name="glass_quality">Calidad del cristal</string>
+    <string name="glass_quality_subtitle">Ajusta la nitidez de la imagen detrás del cristal. Un nivel más bajo puede hacer que Dial vaya más fluido.</string>
+    <string name="glass_quality_low">Baja</string>
+    <string name="glass_quality_medium">Media</string>
+    <string name="glass_quality_high">Alta</string>
+    <string name="glass_extra_layers">Capas de cristal adicionales</string>
+    <string name="glass_extra_layers_subtitle">Los botones pequeños también son de cristal. Si se desactiva, tienen un color liso y Dial puede ir más fluido.</string>
 </resources>

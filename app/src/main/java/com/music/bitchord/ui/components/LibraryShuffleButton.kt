@@ -83,7 +83,7 @@ private fun LibraryFloatingButton(
             .then(
                 when {
                     googleFill != null -> Modifier.background(googleFill)
-                    useLiquidGlass -> Modifier.liquidGlass(shape)
+                    useLiquidGlass -> Modifier.liquidGlass(shape, extra = true)
                     reduceDynamicBlur || hazeState == null -> Modifier.background(container)
                     else -> Modifier.optimizedHazeEffect(
                         state = hazeState,

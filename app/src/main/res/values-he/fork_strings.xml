@@ -476,4 +476,11 @@
     <string name="delete_also_on">למחוק גם ב-%1$s</string>
     <string name="delete_done">הפלייליסט נמחק</string>
     <string name="delete_failed_on">לא ניתן היה למחוק את הפלייליסט ב-%1$s</string>
+    <string name="glass_quality">איכות הזכוכית</string>
+    <string name="glass_quality_subtitle">קובע כמה חדה התמונה שמאחורי הזכוכית. הגדרה נמוכה יותר יכולה לגרום ל-Dial לפעול בצורה חלקה יותר.</string>
+    <string name="glass_quality_low">נמוכה</string>
+    <string name="glass_quality_medium">בינונית</string>
+    <string name="glass_quality_high">גבוהה</string>
+    <string name="glass_extra_layers">שכבות זכוכית נוספות</string>
+    <string name="glass_extra_layers_subtitle">גם הכפתורים הקטנים עשויים זכוכית. כשהאפשרות כבויה, יש להם צבע אחיד ו-Dial יכול לפעול בצורה חלקה יותר.</string>
 </resources>

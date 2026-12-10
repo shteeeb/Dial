@@ -476,4 +476,11 @@
     <string name="delete_also_on">Excluir também no %1$s</string>
     <string name="delete_done">Playlist excluída</string>
     <string name="delete_failed_on">Não foi possível excluir a playlist no %1$s</string>
+    <string name="glass_quality">Qualidade do vidro</string>
+    <string name="glass_quality_subtitle">Define a nitidez da imagem atrás do vidro. Um nível mais baixo pode deixar o Dial mais fluido.</string>
+    <string name="glass_quality_low">Baixa</string>
+    <string name="glass_quality_medium">Média</string>
+    <string name="glass_quality_high">Alta</string>
+    <string name="glass_extra_layers">Camadas de vidro extras</string>
+    <string name="glass_extra_layers_subtitle">Os botões pequenos também são de vidro. Quando desativado, eles têm uma cor lisa e o Dial pode ficar mais fluido.</string>
 </resources>

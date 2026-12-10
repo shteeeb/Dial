@@ -476,4 +476,11 @@
     <string name="delete_also_on">Удалить и в %1$s</string>
     <string name="delete_done">Плейлист удалён</string>
     <string name="delete_failed_on">Не удалось удалить плейлист в %1$s</string>
+    <string name="glass_quality">Качество стекла</string>
+    <string name="glass_quality_subtitle">Задаёт чёткость картинки за стеклом. При низком значении Dial может работать плавнее.</string>
+    <string name="glass_quality_low">Низкое</string>
+    <string name="glass_quality_medium">Среднее</string>
+    <string name="glass_quality_high">Высокое</string>
+    <string name="glass_extra_layers">Дополнительные слои стекла</string>
+    <string name="glass_extra_layers_subtitle">Маленькие кнопки тоже стеклянные. Если выключить, они будут однотонными, а Dial может работать плавнее.</string>
 </resources>

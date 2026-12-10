@@ -291,6 +291,25 @@ private fun clearGlassFill(veil: Color?, themeTint: Color, dark: Boolean): Color
     )
 }
 
+/** Whether the small controls are glass too: Settings, Performance. */
+@Composable
+internal fun extraGlassLayers(): Boolean {
+    val on by AppSettings.glassExtraLayers.collectAsStateWithLifecycle()
+    return on
+}
+
+/** The share of the screen's resolution the New style's glass is drawn at: Glass quality's. */
+@Composable
+private fun glassResolution(): Float {
+    val quality by AppSettings.glassQuality.collectAsStateWithLifecycle()
+    return quality.scaleFor(1f)
+}
+
+/** The fills that stand in for a small control's glass with Extra glass layers off. */
+private const val PLAIN_FILL = 0.85f
+private const val PLAIN_PAGE_BUTTON_FILL = 0.55f
+private const val PLAIN_PLAYER_BUTTON_LIFT = 0.12f
+
 /** This fill laid over [under]; itself when there is nothing under it. */
 private fun Color.over(under: Color): Color = if (under.alpha <= 0f) this else compositeOver(under)
 
@@ -562,6 +581,12 @@ fun Modifier.liquidGlass(
      * shadow in as it grows out of a pill that casts none.
      */
     shadowFade: () -> Float = { 1f },
+    /**
+     * A small control that is a glass layer of its own: a round button, a
+     * chip. With Extra glass layers off it is a plain fill with the glass's
+     * rim, and reads nothing behind it.
+     */
+    extra: Boolean = false,
 ): Modifier {
     if (!isGlassSupported()) return this
     val style = appStyle()
@@ -573,6 +598,27 @@ fun Modifier.liquidGlass(
         // The bars' accent tone where they wear one: see [solidControlFill].
         val solid = if (dark == null) solidControlFill() else if (dark) DARK_SURFACE else LIGHT_SURFACE
         return background(solid, shape)
+            .border(GLASS_EDGE_WIDTH, surfaceEdgeColor(!light), shape)
+    }
+    if (extra && !extraGlassLayers()) {
+        val fill = when {
+            // A caller's own tint stands, a clear one too: it lays its colour on top.
+            surfaceTint != null -> surfaceTint
+            // On the player's sleeve: a pale lift, as the clear button was.
+            playerButton -> (if (light) Color.Black else Color.White).copy(alpha = PLAIN_PLAYER_BUTTON_LIFT)
+            // Dense enough for an icon to be read with the page passing under it.
+            else -> (if (light) LIGHT_SURFACE else DARK_SURFACE)
+                .copy(alpha = if (pageButton) PLAIN_PAGE_BUTTON_FILL else PLAIN_FILL)
+        }.over(underlay)
+        return clip(shape)
+            .background(fill, shape)
+            .then(
+                if (style == AppStyle.GLASS) {
+                    HighlightElement(shapeProvider = ShapeProvider { shape }, highlight = { Highlight.Default })
+                } else {
+                    Modifier
+                },
+            )
             .border(GLASS_EDGE_WIDTH, surfaceEdgeColor(!light), shape)
     }
     val legible = carriesText && light
@@ -669,6 +715,7 @@ fun Modifier.liquidGlass(
                 else -> 1f
             },
             shadowFade = shadowFade,
+            resolution = glassResolution(),
         )
     }
     val density = LocalDensity.current

@@ -476,4 +476,11 @@
     <string name="delete_also_on">Usuń ją też w %1$s</string>
     <string name="delete_done">Usunięto playlistę</string>
     <string name="delete_failed_on">Nie udało się usunąć playlisty w %1$s</string>
+    <string name="glass_quality">Jakość szkła</string>
+    <string name="glass_quality_subtitle">Określa ostrość obrazu za szkłem. Niższe ustawienie może sprawić, że Dial będzie działać płynniej.</string>
+    <string name="glass_quality_low">Niska</string>
+    <string name="glass_quality_medium">Średnia</string>
+    <string name="glass_quality_high">Wysoka</string>
+    <string name="glass_extra_layers">Dodatkowe warstwy szkła</string>
+    <string name="glass_extra_layers_subtitle">Małe przyciski też są ze szkła. Po wyłączeniu mają jednolity kolor, a Dial może działać płynniej.</string>
 </resources>

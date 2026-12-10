@@ -476,4 +476,11 @@
     <string name="delete_also_on">%1$s üzerinde de sil</string>
     <string name="delete_done">Çalma listesi silindi</string>
     <string name="delete_failed_on">Çalma listesi %1$s üzerinde silinemedi</string>
+    <string name="glass_quality">Cam kalitesi</string>
+    <string name="glass_quality_subtitle">Camın arkasındaki görüntünün netliğini ayarlar. Düşük ayar Dial\'ın daha akıcı çalışmasını sağlayabilir.</string>
+    <string name="glass_quality_low">Düşük</string>
+    <string name="glass_quality_medium">Orta</string>
+    <string name="glass_quality_high">Yüksek</string>
+    <string name="glass_extra_layers">Ek cam katmanları</string>
+    <string name="glass_extra_layers_subtitle">Küçük düğmeler de camdır. Kapalıyken düz renkli olurlar ve Dial daha akıcı çalışabilir.</string>
 </resources>

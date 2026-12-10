@@ -44,6 +44,7 @@ class AppPlayerGlass(
             underlay = underlay,
             dark = darkGround,
             playerButton = button,
+            extra = button,
         )
     }
 }

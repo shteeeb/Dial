@@ -476,4 +476,11 @@
     <string name="delete_also_on">同时在 %1$s 上删除</string>
     <string name="delete_done">已删除播放列表</string>
     <string name="delete_failed_on">无法在 %1$s 上删除播放列表</string>
+    <string name="glass_quality">玻璃质量</string>
+    <string name="glass_quality_subtitle">设置玻璃后方画面的清晰度。较低的设置可让 Dial 运行得更流畅。</string>
+    <string name="glass_quality_low">低</string>
+    <string name="glass_quality_medium">中</string>
+    <string name="glass_quality_high">高</string>
+    <string name="glass_extra_layers">额外的玻璃图层</string>
+    <string name="glass_extra_layers_subtitle">小按钮也使用玻璃效果。关闭后，它们会使用纯色，Dial 可运行得更流畅。</string>
 </resources>

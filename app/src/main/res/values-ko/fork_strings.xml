@@ -476,4 +476,11 @@
     <string name="delete_also_on">%1$s에서도 삭제</string>
     <string name="delete_done">재생목록을 삭제했습니다</string>
     <string name="delete_failed_on">%1$s에서 재생목록을 삭제하지 못했습니다</string>
+    <string name="glass_quality">유리 품질</string>
+    <string name="glass_quality_subtitle">유리 뒤에 보이는 화면의 선명도를 설정합니다. 낮게 설정하면 Dial이 더 부드럽게 작동할 수 있습니다.</string>
+    <string name="glass_quality_low">낮음</string>
+    <string name="glass_quality_medium">중간</string>
+    <string name="glass_quality_high">높음</string>
+    <string name="glass_extra_layers">추가 유리 레이어</string>
+    <string name="glass_extra_layers_subtitle">작은 버튼도 유리 효과를 사용합니다. 끄면 버튼이 단색이 되고 Dial이 더 부드럽게 작동할 수 있습니다.</string>
 </resources>

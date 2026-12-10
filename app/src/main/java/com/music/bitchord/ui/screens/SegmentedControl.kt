@@ -124,8 +124,9 @@ internal fun SegmentedControl(
     val glassDensity = rememberFrostedGlassDensity()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     // The lens is liquid glass's own, and its shader needs Android 13.
+    // It is glass on glass, so it goes with Extra glass layers.
     val lens = LocalLiquidGlassEnabled.current && isGlassSupported() && appStyle() == AppStyle.GLASS &&
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && com.music.bitchord.ui.components.extraGlassLayers()
     // Solid: the track and the thumb are each one flat colour, no sheen, rim or shadow.
     // The Apple theme's selectors are flat too, as the Google theme's are.
     val solid = appStyle() == AppStyle.SOLID || com.music.bitchord.ui.components.appleTheme()

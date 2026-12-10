@@ -476,4 +476,11 @@
     <string name="delete_also_on">Eliminala anche su %1$s</string>
     <string name="delete_done">Playlist eliminata</string>
     <string name="delete_failed_on">Impossibile eliminare la playlist su %1$s</string>
+    <string name="glass_quality">Qualità del vetro</string>
+    <string name="glass_quality_subtitle">Regola la nitidezza dell\'immagine dietro il vetro. Un livello più basso può rendere Dial più fluido.</string>
+    <string name="glass_quality_low">Bassa</string>
+    <string name="glass_quality_medium">Media</string>
+    <string name="glass_quality_high">Alta</string>
+    <string name="glass_extra_layers">Livelli di vetro aggiuntivi</string>
+    <string name="glass_extra_layers_subtitle">Anche i pulsanti piccoli sono di vetro. Se disattivato, hanno un colore pieno e Dial può essere più fluido.</string>
 </resources>

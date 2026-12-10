@@ -2644,7 +2644,7 @@ private fun Modifier.headerGlass(shape: androidx.compose.foundation.shape.Corner
     return if (glass != null) {
         // The real thing, as on the bars: the page under the button, blurred
         // and bent at the rim.
-        this.liquidGlass(shape, backdrop = glass, exportedBackdrop = null, pageButton = true)
+        this.liquidGlass(shape, backdrop = glass, exportedBackdrop = null, pageButton = true, extra = true)
     } else {
         this.lightweightLiquidGlass(
             shape = shape,
@@ -3769,6 +3769,7 @@ private fun PlayPill(
             // In Frost too the fill is this button's own, over the blurred
             // page: the frost's fill under it left Play all but opaque.
             pageButton = true,
+            extra = true,
         )
     } else {
         Modifier.glassSheen(shape)
@@ -3892,7 +3893,7 @@ private fun CircleIconButton(
                 } else if (glass != null) {
                     // The real thing, as on the bars: the page under the
                     // button, blurred and bent at the rim.
-                    Modifier.liquidGlass(CircleShape, backdrop = glass, exportedBackdrop = null)
+                    Modifier.liquidGlass(CircleShape, backdrop = glass, exportedBackdrop = null, extra = true)
                 } else if (lightFill) {
                     Modifier.artistVeil(CircleShape)
                 } else {

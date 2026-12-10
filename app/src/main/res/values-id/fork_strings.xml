@@ -476,4 +476,11 @@
     <string name="delete_also_on">Hapus juga di %1$s</string>
     <string name="delete_done">Playlist dihapus</string>
     <string name="delete_failed_on">Tidak dapat menghapus playlist di %1$s</string>
+    <string name="glass_quality">Kualitas kaca</string>
+    <string name="glass_quality_subtitle">Mengatur ketajaman gambar di belakang kaca. Setelan yang lebih rendah dapat membuat Dial lebih lancar.</string>
+    <string name="glass_quality_low">Rendah</string>
+    <string name="glass_quality_medium">Sedang</string>
+    <string name="glass_quality_high">Tinggi</string>
+    <string name="glass_extra_layers">Lapisan kaca tambahan</string>
+    <string name="glass_extra_layers_subtitle">Tombol kecil juga berupa kaca. Jika dimatikan, tombol memakai warna polos dan Dial dapat berjalan lebih lancar.</string>
 </resources>

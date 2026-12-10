@@ -76,7 +76,7 @@ object SyncPolicy {
         "duplicates_kept_apart", "duplicates_play_stream", "duplicates_file_details",
         // Refresh rate and performance.
         "high_performance_mode", "performance_refresh_rate", "performance_mode", "performance_mode_saved",
-        "reduce_animation",
+        "reduce_animation", "glass_quality", "glass_extra_layers",
         // Screen size and layout of this device.
         "custom_tablet_layout", "custom_tablet_player_full_screen", "custom_speed_dial_rows", "custom_playlists_grid_columns",
         "custom_library_grid_columns", "custom_library_grid_columns_songs", "custom_library_grid_columns_artists",

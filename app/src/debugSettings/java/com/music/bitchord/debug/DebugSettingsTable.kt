@@ -75,6 +75,8 @@ internal object DebugSettingsTable {
         bool("high_performance_mode", { com.music.bitchord.data.settings.AppSettings.highPerformanceMode.value }, com.music.bitchord.data.settings.AppSettings::setHighPerformanceMode),
         bool("performance_mode", { com.music.bitchord.data.settings.AppSettings.performanceMode.value }, com.music.bitchord.data.settings.AppSettings::setPerformanceMode),
         bool("top_bar_blur", { com.music.bitchord.data.settings.AppSettings.topBarBlur.value }, com.music.bitchord.data.settings.AppSettings::setTopBarBlur),
+        enumKey("glass_quality", com.music.bitchord.data.settings.GlassQuality.entries, { com.music.bitchord.data.settings.AppSettings.glassQuality.value }, com.music.bitchord.data.settings.AppSettings::setGlassQuality),
+        bool("glass_extra_layers", { com.music.bitchord.data.settings.AppSettings.glassExtraLayers.value }, com.music.bitchord.data.settings.AppSettings::setGlassExtraLayers),
         bool("keep_home", { com.music.bitchord.data.settings.AppSettings.keepHome.value }, com.music.bitchord.data.settings.AppSettings::setKeepHome),
         bool("hide_ai_music", { com.music.bitchord.data.settings.AppSettings.hideAiMusic.value }, com.music.bitchord.data.settings.AppSettings::setHideAiMusic),
         bool("disable_haptics", { com.music.bitchord.data.settings.AppSettings.disableHaptics.value }, com.music.bitchord.data.settings.AppSettings::setDisableHaptics),

@@ -476,4 +476,11 @@
     <string name="delete_also_on">Xóa cả trên %1$s</string>
     <string name="delete_done">Đã xóa danh sách phát</string>
     <string name="delete_failed_on">Không thể xóa danh sách phát trên %1$s</string>
+    <string name="glass_quality">Chất lượng kính</string>
+    <string name="glass_quality_subtitle">Đặt độ nét của hình ảnh phía sau lớp kính. Mức thấp hơn có thể giúp Dial chạy mượt hơn.</string>
+    <string name="glass_quality_low">Thấp</string>
+    <string name="glass_quality_medium">Trung bình</string>
+    <string name="glass_quality_high">Cao</string>
+    <string name="glass_extra_layers">Thêm lớp kính</string>
+    <string name="glass_extra_layers_subtitle">Các nút nhỏ cũng dùng hiệu ứng kính. Khi tắt, chúng có màu trơn và Dial có thể chạy mượt hơn.</string>
 </resources>
