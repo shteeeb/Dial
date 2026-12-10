@@ -453,4 +453,22 @@
     <string name="playlist_kind_local">Yerel çalma listesi</string>
     <string name="playlist_kind_downloaded">İndirilen çalma listesi</string>
     <string name="playlist_kind_synced">Eşitlenen çalma listesi</string>
+    <string name="sync_playlist">Çalma listesini eşitle</string>
+    <string name="sync_to_youtube">Çalma listesini YouTube ile eşitle</string>
+    <string name="sync_stop">Eşitlemeyi durdur</string>
+    <string name="sync_merge_title">Birleştirilsin mi?</string>
+    <string name="sync_merge_text">%1$s üzerinde “%2$s” adlı bir çalma listesi zaten var. Eksik şarkılar ona eklensin mi?</string>
+    <string name="sync_hint">Dial bu çalma listesini seçtiğiniz her hizmete kopyalar. Listeyi Dial’da değiştirdiğinizde Dial kopyaları da değiştirir.</string>
+    <string name="sync_no_destinations">Bu çalma listesini eşitlemek için Spotify, Plex veya Jellyfin’de oturum açın.</string>
+    <string name="sync_on">Eşitlendi</string>
+    <string name="sync_progress">%1$s: %3$d şarkıdan %2$d</string>
+    <string name="sync_started">Eşitleme başladı</string>
+    <string name="sync_done">%1$s: eşitleme bitti. Şarkı: %2$d.</string>
+    <string name="sync_done_missing">%1$s: eşitleme bitti. Şarkı: %2$d. Bulunamayan: %3$d.</string>
+    <string name="sync_failed">%1$s ile eşitlenemedi</string>
+    <string name="sync_nothing_found">%1$s üzerinde bu şarkıların hiçbiri yok</string>
+    <string name="sync_busy">Bir eşitleme sürüyor. Bitince yeniden deneyin.</string>
+    <string name="sync_stopped">Eşitleme durduruldu. Kopya olduğu gibi kalır.</string>
+    <string name="sync_update_failed">%1$s kopyası güncellenemedi. Dial yeniden deneyecek.</string>
+    <string name="sync_update_dropped">%1$s kopyası güncellenemedi. Dial denemeyi bıraktı.</string>
 </resources>

@@ -453,4 +453,22 @@
     <string name="playlist_kind_local">Playlist local</string>
     <string name="playlist_kind_downloaded">Playlist baixada</string>
     <string name="playlist_kind_synced">Playlist sincronizada</string>
+    <string name="sync_playlist">Sincronizar playlist</string>
+    <string name="sync_to_youtube">Sincronizar playlist com o YouTube</string>
+    <string name="sync_stop">Parar de sincronizar</string>
+    <string name="sync_merge_title">Mesclar?</string>
+    <string name="sync_merge_text">O %1$s já tem uma playlist chamada “%2$s”. Quer adicionar a ela as músicas que faltam?</string>
+    <string name="sync_hint">O Dial copia esta playlist para cada serviço que você selecionar. Quando você muda a playlist no Dial, o Dial também muda as cópias.</string>
+    <string name="sync_no_destinations">Para sincronizar esta playlist, entre no Spotify, Plex ou Jellyfin.</string>
+    <string name="sync_on">Sincronizada</string>
+    <string name="sync_progress">%1$s: %2$d de %3$d músicas</string>
+    <string name="sync_started">Sincronização iniciada</string>
+    <string name="sync_done">%1$s: sincronização concluída. Músicas: %2$d.</string>
+    <string name="sync_done_missing">%1$s: sincronização concluída. Músicas: %2$d. Não encontradas: %3$d.</string>
+    <string name="sync_failed">Não foi possível sincronizar com o %1$s</string>
+    <string name="sync_nothing_found">O %1$s não tem nenhuma destas músicas</string>
+    <string name="sync_busy">Há uma sincronização em andamento. Tente de novo quando terminar.</string>
+    <string name="sync_stopped">Sincronização parada. A cópia fica como está.</string>
+    <string name="sync_update_failed">Não foi possível atualizar a cópia no %1$s. O Dial vai tentar de novo.</string>
+    <string name="sync_update_dropped">Não foi possível atualizar a cópia no %1$s. O Dial parou de tentar.</string>
 </resources>

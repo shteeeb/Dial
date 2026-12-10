@@ -9078,6 +9078,12 @@ private fun BitChordApp(
                     browseMenuOrigin = null
                 },
                 startRenaming = browseRenameInSheet,
+                sync = com.music.bitchord.ui.components.syncMenuRow(
+                    browseId = target.browseId?.takeIf { target.type == BrowseType.PLAYLIST },
+                    title = target.title,
+                    youTubeSignedIn = signedIn,
+                    onDone = { browseActions = null },
+                ),
                 onEditPlaylist = target.browseId
                     ?.takeIf { !target.fromCard && target.type == BrowseType.PLAYLIST && viewModel.playlistEditable(it) }
                     ?.let { id ->
@@ -9980,6 +9986,7 @@ private fun BitChordApp(
         // ---- Options windows opened with GlassAlert, from Settings and Home ----
         com.music.bitchord.ui.components.GlassAlertHost(hazeState)
         com.music.bitchord.ui.components.DownloadSourceHost(hazeState)
+        com.music.bitchord.ui.components.PlaylistSyncHost(hazeState)
 
         if (showAppLanguage) {
             BackHandler { showAppLanguage = false }

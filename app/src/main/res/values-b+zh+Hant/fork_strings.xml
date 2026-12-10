@@ -453,4 +453,22 @@
     <string name="playlist_kind_local">本機播放清單</string>
     <string name="playlist_kind_downloaded">已下載的播放清單</string>
     <string name="playlist_kind_synced">同步播放清單</string>
+    <string name="sync_playlist">同步播放清單</string>
+    <string name="sync_to_youtube">將播放清單同步到 YouTube</string>
+    <string name="sync_stop">停止同步</string>
+    <string name="sync_merge_title">要合併嗎？</string>
+    <string name="sync_merge_text">%1$s 已有名為「%2$s」的播放清單。要把缺少的歌曲加進去嗎？</string>
+    <string name="sync_hint">Dial 會把這個播放清單複製到你選取的各項服務。你在 Dial 中修改播放清單時，Dial 也會修改這些副本。</string>
+    <string name="sync_no_destinations">若要同步此播放清單，請登入 Spotify、Plex 或 Jellyfin。</string>
+    <string name="sync_on">已同步</string>
+    <string name="sync_progress">%1$s：%2$d / %3$d 首歌曲</string>
+    <string name="sync_started">已開始同步</string>
+    <string name="sync_done">%1$s：同步完成。歌曲：%2$d。</string>
+    <string name="sync_done_missing">%1$s：同步完成。歌曲：%2$d。找不到：%3$d。</string>
+    <string name="sync_failed">無法同步到 %1$s</string>
+    <string name="sync_nothing_found">%1$s 上沒有這些歌曲</string>
+    <string name="sync_busy">正在同步中。請等完成後再試一次。</string>
+    <string name="sync_stopped">已停止同步。副本保持原樣。</string>
+    <string name="sync_update_failed">無法更新 %1$s 上的副本。Dial 會再試一次。</string>
+    <string name="sync_update_dropped">無法更新 %1$s 上的副本。Dial 已停止嘗試。</string>
 </resources>

@@ -453,4 +453,22 @@
     <string name="playlist_kind_local">Playlista lokalna</string>
     <string name="playlist_kind_downloaded">Pobrana playlista</string>
     <string name="playlist_kind_synced">Zsynchronizowana playlista</string>
+    <string name="sync_playlist">Synchronizuj playlistę</string>
+    <string name="sync_to_youtube">Synchronizuj playlistę z YouTube</string>
+    <string name="sync_stop">Zakończ synchronizację</string>
+    <string name="sync_merge_title">Scalić?</string>
+    <string name="sync_merge_text">%1$s ma już playlistę o nazwie „%2$s”. Czy dodać do niej brakujące utwory?</string>
+    <string name="sync_hint">Dial kopiuje tę playlistę do każdej wybranej usługi. Gdy zmienisz playlistę w Dial, Dial zmieni też kopie.</string>
+    <string name="sync_no_destinations">Aby zsynchronizować tę playlistę, zaloguj się do Spotify, Plex lub Jellyfin.</string>
+    <string name="sync_on">Zsynchronizowana</string>
+    <string name="sync_progress">%1$s: %2$d z %3$d utworów</string>
+    <string name="sync_started">Rozpoczęto synchronizację</string>
+    <string name="sync_done">%1$s: synchronizacja zakończona. Utwory: %2$d.</string>
+    <string name="sync_done_missing">%1$s: synchronizacja zakończona. Utwory: %2$d. Nie znaleziono: %3$d.</string>
+    <string name="sync_failed">Nie udało się zsynchronizować z %1$s</string>
+    <string name="sync_nothing_found">%1$s nie ma żadnego z tych utworów</string>
+    <string name="sync_busy">Trwa synchronizacja. Spróbuj ponownie po jej zakończeniu.</string>
+    <string name="sync_stopped">Synchronizacja zakończona. Kopia zostaje bez zmian.</string>
+    <string name="sync_update_failed">Nie udało się zaktualizować kopii w %1$s. Dial spróbuje ponownie.</string>
+    <string name="sync_update_dropped">Nie udało się zaktualizować kopii w %1$s. Dial przestał próbować.</string>
 </resources>

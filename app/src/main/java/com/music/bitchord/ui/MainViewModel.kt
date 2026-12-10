@@ -15,6 +15,7 @@ import com.music.bitchord.data.AppUpdateChecker
 import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.LikeState
 import com.music.bitchord.data.YtMusicRepository
+import com.music.bitchord.data.playlistsync.PlaylistSync
 import com.music.bitchord.data.AccountPlanState
 import com.music.bitchord.data.TopPicks
 import com.music.bitchord.data.AppleArtistPhotos
@@ -1769,6 +1770,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * (a first playlist has no shelf to add to), and one left empty is dropped —
      * see [LibraryScreen], which draws the create tile with or without a shelf.
      */
+    /** A playlist sync made on YouTube Music: on the Playlists page at once, as one made by hand is. */
+    private fun showSyncedPlaylist(playlistId: String, title: String) {
+        val made = UserPlaylist(playlistId = playlistId, title = title, subtitle = "", thumbnailUrl = null)
+        libraryStale = true
+        if (_playlists.value.any { it.playlistId == playlistId }) return
+        setPlaylistOwned(made.browseId, true)
+        _playlists.value = listOf(made) + _playlists.value
+        editPlaylistShelf { items ->
+            listOf(ShelfItem(made.title, made.subtitle, null, null, made.browseId)) +
+                items.filterNot { it.browseId == made.browseId }
+        }
+    }
+
     private fun editPlaylistShelf(edit: (List<ShelfItem>) -> List<ShelfItem>) {
         val page = (_library.value as? UiState.Success)?.data ?: return
         val existing = page.shelves.firstOrNull { it.title == YtMusicRepository.PLAYLISTS_SHELF }
@@ -1913,6 +1927,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
                 libraryStale = true
+                PlaylistSync.changed(playlist.browseId, added = fresh)
                 // The playlist's page may be open behind the picker — it is
                 // reachable from a row's own menu on it — so the tracks go
                 // into it for the same reason [addSuggestedSong] does.
@@ -2082,6 +2097,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             ).fold(
                 onSuccess = {
                     libraryStale = true
+                    // Not where the playlist still has the song in another row.
+                    if ((before?.count { it.videoId == song.videoId } ?: 1) <= 1) {
+                        PlaylistSync.changed(browseId, removed = listOf(song.videoId))
+                    }
                     // "Removed from playlist", with Undo: the song back where it was.
                     val successor = before?.let { removedSuccessor(it, setVideoId) }
                     val at = before?.indexOfFirst { it.setVideoId == setVideoId } ?: -1
@@ -2149,6 +2168,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             }
                         }
                     }
+                    PlaylistSync.changed(
+                        browseId,
+                        added = listOf(song),
+                        order = (_detailStack.value.firstOrNull { it.browseId == browseId }?.songs as? UiState.Success)
+                            ?.data?.map { it.videoId }.orEmpty(),
+                    )
                 },
                 onFailure = { failure ->
                     com.music.bitchord.data.TrackLog.w("PlaylistEdit", "undo failed: ${failure.message}")
@@ -2245,6 +2270,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             YtMusicRepository.addToPlaylist(playlistId, listOf(song.videoId), playlistMakers(browseId)).fold(
                 onSuccess = { added ->
                     libraryStale = true
+                    PlaylistSync.changed(browseId, added = listOf(song))
                     _detailStack.value = _detailStack.value.map { page ->
                         if (page.browseId != browseId) {
                             page
@@ -2351,6 +2377,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             ).fold(
                 onSuccess = {
                     libraryStale = true
+                    PlaylistSync.changed(playlist.browseId, order = reordered.map { it.videoId })
                     _detailStack.value = _detailStack.value.map { page ->
                         if (page.browseId != playlist.browseId || page.songs !is UiState.Success) {
                             page
@@ -2421,6 +2448,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 left = left.removalsSaved()
                 libraryStale = true
+                val stayed = left.original.mapTo(HashSet()) { it.song.videoId }
+                PlaylistSync.changed(browseId, removed = draft.removed.map { it.song.videoId }.filterNot { it in stayed })
                 showPlaylistRows(browseId, left.original)
             }
             if (left.reordered) {
@@ -2432,6 +2461,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 )
                 if (moved.isFailure) return@launch onDone(left)
                 libraryStale = true
+                PlaylistSync.changed(browseId, order = left.entries.map { it.song.videoId })
             }
             showPlaylistRows(browseId, left.entries)
             onDone(null)
@@ -2454,6 +2484,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             YtMusicRepository.deletePlaylist(playlist.playlistId).fold(
                 onSuccess = {
+                    PlaylistSync.forget(playlist.browseId)
                     _playlists.value = _playlists.value
                         .filterNot { it.playlistId == playlist.playlistId }
                     // The card in the library tab, which is the surface the
@@ -2571,6 +2602,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
+        viewModelScope.launch {
+            PlaylistSync.madeOnYouTube.collect { (id, title) -> showSyncedPlaylist(id, title) }
+        }
         // The placeholder account switched off while it was the one in use:
         // back to the real account, if there is one.
         viewModelScope.launch {

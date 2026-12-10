@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.data.playlistsync.linkTouching
 import com.music.bitchord.ui.components.cardPress
 import com.music.bitchord.ui.components.compactRowPress
 import com.music.bitchord.ui.components.insetRowPress
@@ -4523,7 +4524,8 @@ private fun DetailPage.headerLines(trackCount: Int, playtime: String? = null): P
         stringResource(R.string.podcast).uppercase(Locale.getDefault())
     } else {
         // A playlist says where it is from, where its page would say "playlist".
-        val source = playlistKindOf(browseId)
+        val links by com.music.bitchord.data.playlistsync.PlaylistLinks.links.collectAsStateWithLifecycle()
+        val source = playlistKindOf(browseId, synced = links.linkTouching(browseId) != null)
             ?.takeIf { type == BrowseType.PLAYLIST && (kind == null || kind.equals("playlist", ignoreCase = true)) }
         listOfNotNull(
             source?.let { stringResource(it.label) } ?: kind ?: type.localizedLabel(),

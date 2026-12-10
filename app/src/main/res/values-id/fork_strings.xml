@@ -453,4 +453,22 @@
     <string name="playlist_kind_local">Playlist lokal</string>
     <string name="playlist_kind_downloaded">Playlist unduhan</string>
     <string name="playlist_kind_synced">Playlist tersinkron</string>
+    <string name="sync_playlist">Sinkronkan playlist</string>
+    <string name="sync_to_youtube">Sinkronkan playlist ke YouTube</string>
+    <string name="sync_stop">Berhenti menyinkronkan</string>
+    <string name="sync_merge_title">Gabungkan?</string>
+    <string name="sync_merge_text">%1$s sudah punya playlist bernama “%2$s”. Tambahkan lagu yang belum ada ke playlist itu?</string>
+    <string name="sync_hint">Dial menyalin playlist ini ke setiap layanan yang Anda pilih. Saat Anda mengubah playlist di Dial, Dial juga mengubah salinannya.</string>
+    <string name="sync_no_destinations">Untuk menyinkronkan playlist ini, masuk ke Spotify, Plex, atau Jellyfin.</string>
+    <string name="sync_on">Tersinkron</string>
+    <string name="sync_progress">%1$s: %2$d dari %3$d lagu</string>
+    <string name="sync_started">Sinkronisasi dimulai</string>
+    <string name="sync_done">%1$s: sinkronisasi selesai. Lagu: %2$d.</string>
+    <string name="sync_done_missing">%1$s: sinkronisasi selesai. Lagu: %2$d. Tidak ditemukan: %3$d.</string>
+    <string name="sync_failed">Tidak dapat menyinkronkan ke %1$s</string>
+    <string name="sync_nothing_found">%1$s tidak punya satu pun lagu ini</string>
+    <string name="sync_busy">Sinkronisasi sedang berjalan. Coba lagi setelah selesai.</string>
+    <string name="sync_stopped">Sinkronisasi dihentikan. Salinan tetap seperti adanya.</string>
+    <string name="sync_update_failed">Tidak dapat memperbarui salinan di %1$s. Dial akan mencoba lagi.</string>
+    <string name="sync_update_dropped">Tidak dapat memperbarui salinan di %1$s. Dial berhenti mencoba.</string>
 </resources>

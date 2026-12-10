@@ -453,4 +453,22 @@
     <string name="playlist_kind_local">Локальный плейлист</string>
     <string name="playlist_kind_downloaded">Скачанный плейлист</string>
     <string name="playlist_kind_synced">Синхронизируемый плейлист</string>
+    <string name="sync_playlist">Синхронизировать плейлист</string>
+    <string name="sync_to_youtube">Синхронизировать плейлист с YouTube</string>
+    <string name="sync_stop">Остановить синхронизацию</string>
+    <string name="sync_merge_title">Объединить?</string>
+    <string name="sync_merge_text">В %1$s уже есть плейлист «%2$s». Добавить в него недостающие треки?</string>
+    <string name="sync_hint">Dial копирует этот плейлист в каждый выбранный сервис. Когда вы меняете плейлист в Dial, Dial меняет и копии.</string>
+    <string name="sync_no_destinations">Чтобы синхронизировать этот плейлист, войдите в Spotify, Plex или Jellyfin.</string>
+    <string name="sync_on">Синхронизируется</string>
+    <string name="sync_progress">%1$s: %2$d из %3$d треков</string>
+    <string name="sync_started">Синхронизация началась</string>
+    <string name="sync_done">%1$s: синхронизация завершена. Треков: %2$d.</string>
+    <string name="sync_done_missing">%1$s: синхронизация завершена. Треков: %2$d. Не найдено: %3$d.</string>
+    <string name="sync_failed">Не удалось синхронизировать с %1$s</string>
+    <string name="sync_nothing_found">В %1$s нет ни одного из этих треков</string>
+    <string name="sync_busy">Синхронизация уже идёт. Повторите, когда она закончится.</string>
+    <string name="sync_stopped">Синхронизация остановлена. Копия остаётся как есть.</string>
+    <string name="sync_update_failed">Не удалось обновить копию в %1$s. Dial повторит попытку.</string>
+    <string name="sync_update_dropped">Не удалось обновить копию в %1$s. Dial прекратил попытки.</string>
 </resources>

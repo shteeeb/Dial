@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -208,6 +209,8 @@ fun BrowseActionsSheet(
     onMultiSelect: (() -> Unit)? = null,
     /** Edit Playlist, on a playlist the user can change: it stands where Multi-select does, and picks songs too. */
     onEditPlaylist: (() -> Unit)? = null,
+    /** Sync with other services, or stop; null hides it. */
+    sync: SyncMenuRow? = null,
     /**
      * [SongActionsPresentation.Menu] draws only the rows, compact, for the
      * popup a held card lifts into — [HeldContextMenu] shows the card itself,
@@ -400,6 +403,7 @@ fun BrowseActionsSheet(
                     onClick = it,
                 )
             }
+            sync?.let { ActionRow(Icons.Rounded.Sync, it.label, onClick = it.onClick) }
             onToggleSpeedDial?.let {
                 ActionRow(
                     BitChordIcons.Pin,

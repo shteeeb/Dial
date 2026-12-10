@@ -453,4 +453,22 @@
     <string name="playlist_kind_local">Lista local</string>
     <string name="playlist_kind_downloaded">Lista descargada</string>
     <string name="playlist_kind_synced">Lista sincronizada</string>
+    <string name="sync_playlist">Sincronizar lista</string>
+    <string name="sync_to_youtube">Sincronizar lista con YouTube</string>
+    <string name="sync_stop">Dejar de sincronizar</string>
+    <string name="sync_merge_title">¿Combinar?</string>
+    <string name="sync_merge_text">%1$s ya tiene una lista llamada “%2$s”. ¿Quieres añadirle las canciones que faltan?</string>
+    <string name="sync_hint">Dial copia esta lista a cada servicio que selecciones. Cuando cambias la lista en Dial, Dial también cambia las copias.</string>
+    <string name="sync_no_destinations">Para sincronizar esta lista, inicia sesión en Spotify, Plex o Jellyfin.</string>
+    <string name="sync_on">Sincronizada</string>
+    <string name="sync_progress">%1$s: %2$d de %3$d canciones</string>
+    <string name="sync_started">Sincronización iniciada</string>
+    <string name="sync_done">%1$s: sincronizada. Canciones: %2$d.</string>
+    <string name="sync_done_missing">%1$s: sincronizada. Canciones: %2$d. No encontradas: %3$d.</string>
+    <string name="sync_failed">No se pudo sincronizar con %1$s</string>
+    <string name="sync_nothing_found">%1$s no tiene ninguna de estas canciones</string>
+    <string name="sync_busy">Hay una sincronización en curso. Inténtalo cuando termine.</string>
+    <string name="sync_stopped">Sincronización detenida. La copia se queda como está.</string>
+    <string name="sync_update_failed">No se pudo actualizar la copia en %1$s. Dial volverá a intentarlo.</string>
+    <string name="sync_update_dropped">No se pudo actualizar la copia en %1$s. Dial dejó de intentarlo.</string>
 </resources>

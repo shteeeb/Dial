@@ -40,6 +40,7 @@ object SyncPolicy {
         "bitchord_original_versions",
         "bitchord_local_playlists",
         "bitchord_offline_playlists",
+        "dial_playlist_links",
         "song_audio_fx",
     )
 

@@ -482,4 +482,22 @@
     <string name="playlist_kind_local">Local Playlist</string>
     <string name="playlist_kind_downloaded">Downloaded Playlist</string>
     <string name="playlist_kind_synced">Synced Playlist</string>
+    <string name="sync_playlist">Sync playlist</string>
+    <string name="sync_to_youtube">Sync playlist to YouTube</string>
+    <string name="sync_stop">Stop syncing</string>
+    <string name="sync_merge_title">Merge?</string>
+    <string name="sync_merge_text">%1$s already has a playlist with the name “%2$s”. Do you want to add the missing songs to it?</string>
+    <string name="sync_hint">Dial copies this playlist to each service that you select. When you change the playlist in Dial, Dial changes the copies too.</string>
+    <string name="sync_no_destinations">To sync this playlist, sign in to Spotify, Plex, or Jellyfin.</string>
+    <string name="sync_on">Synced</string>
+    <string name="sync_progress">%1$s: %2$d of %3$d songs</string>
+    <string name="sync_started">Sync started</string>
+    <string name="sync_done">%1$s: sync done. Songs: %2$d.</string>
+    <string name="sync_done_missing">%1$s: sync done. Songs: %2$d. Not found: %3$d.</string>
+    <string name="sync_failed">Could not sync to %1$s</string>
+    <string name="sync_nothing_found">%1$s has none of these songs</string>
+    <string name="sync_busy">A sync is in progress. Try again when it is done.</string>
+    <string name="sync_stopped">Sync stopped. The copy stays as it is.</string>
+    <string name="sync_update_failed">Could not update the %1$s copy. Dial will try again.</string>
+    <string name="sync_update_dropped">Could not update the %1$s copy. Dial stopped trying.</string>
 </resources>

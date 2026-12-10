@@ -453,4 +453,22 @@
     <string name="playlist_kind_local">เพลย์ลิสต์ในเครื่อง</string>
     <string name="playlist_kind_downloaded">เพลย์ลิสต์ที่ดาวน์โหลด</string>
     <string name="playlist_kind_synced">เพลย์ลิสต์ที่ซิงค์</string>
+    <string name="sync_playlist">ซิงค์เพลย์ลิสต์</string>
+    <string name="sync_to_youtube">ซิงค์เพลย์ลิสต์ไปที่ YouTube</string>
+    <string name="sync_stop">หยุดซิงค์</string>
+    <string name="sync_merge_title">รวมกันไหม</string>
+    <string name="sync_merge_text">%1$s มีเพลย์ลิสต์ชื่อ “%2$s” อยู่แล้ว ต้องการเพิ่มเพลงที่ยังไม่มีเข้าไปไหม</string>
+    <string name="sync_hint">Dial จะคัดลอกเพลย์ลิสต์นี้ไปยังทุกบริการที่คุณเลือก เมื่อคุณแก้ไขเพลย์ลิสต์ใน Dial สำเนาก็จะเปลี่ยนตาม</string>
+    <string name="sync_no_destinations">หากต้องการซิงค์เพลย์ลิสต์นี้ ให้ลงชื่อเข้าใช้ Spotify, Plex หรือ Jellyfin</string>
+    <string name="sync_on">ซิงค์แล้ว</string>
+    <string name="sync_progress">%1$s: %2$d จาก %3$d เพลง</string>
+    <string name="sync_started">เริ่มซิงค์แล้ว</string>
+    <string name="sync_done">%1$s: ซิงค์เสร็จแล้ว เพลง: %2$d</string>
+    <string name="sync_done_missing">%1$s: ซิงค์เสร็จแล้ว เพลง: %2$d ไม่พบ: %3$d</string>
+    <string name="sync_failed">ซิงค์ไปที่ %1$s ไม่ได้</string>
+    <string name="sync_nothing_found">%1$s ไม่มีเพลงเหล่านี้เลย</string>
+    <string name="sync_busy">กำลังซิงค์อยู่ ลองอีกครั้งเมื่อเสร็จแล้ว</string>
+    <string name="sync_stopped">หยุดซิงค์แล้ว สำเนายังคงเดิม</string>
+    <string name="sync_update_failed">อัปเดตสำเนาใน %1$s ไม่ได้ Dial จะลองอีกครั้ง</string>
+    <string name="sync_update_dropped">อัปเดตสำเนาใน %1$s ไม่ได้ Dial หยุดลองแล้ว</string>
 </resources>

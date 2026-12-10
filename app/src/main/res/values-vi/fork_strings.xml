@@ -453,4 +453,22 @@
     <string name="playlist_kind_local">Danh sách phát trên máy</string>
     <string name="playlist_kind_downloaded">Danh sách phát đã tải xuống</string>
     <string name="playlist_kind_synced">Danh sách phát đã đồng bộ</string>
+    <string name="sync_playlist">Đồng bộ danh sách phát</string>
+    <string name="sync_to_youtube">Đồng bộ danh sách phát với YouTube</string>
+    <string name="sync_stop">Ngừng đồng bộ</string>
+    <string name="sync_merge_title">Gộp lại?</string>
+    <string name="sync_merge_text">%1$s đã có danh sách phát tên “%2$s”. Thêm các bài còn thiếu vào đó?</string>
+    <string name="sync_hint">Dial sao chép danh sách phát này sang từng dịch vụ bạn chọn. Khi bạn sửa danh sách phát trong Dial, Dial cũng sửa các bản sao.</string>
+    <string name="sync_no_destinations">Để đồng bộ danh sách phát này, hãy đăng nhập Spotify, Plex hoặc Jellyfin.</string>
+    <string name="sync_on">Đã đồng bộ</string>
+    <string name="sync_progress">%1$s: %2$d trên %3$d bài hát</string>
+    <string name="sync_started">Đã bắt đầu đồng bộ</string>
+    <string name="sync_done">%1$s: đồng bộ xong. Bài hát: %2$d.</string>
+    <string name="sync_done_missing">%1$s: đồng bộ xong. Bài hát: %2$d. Không tìm thấy: %3$d.</string>
+    <string name="sync_failed">Không đồng bộ được với %1$s</string>
+    <string name="sync_nothing_found">%1$s không có bài nào trong số này</string>
+    <string name="sync_busy">Đang đồng bộ. Hãy thử lại khi xong.</string>
+    <string name="sync_stopped">Đã ngừng đồng bộ. Bản sao được giữ nguyên.</string>
+    <string name="sync_update_failed">Không cập nhật được bản sao trên %1$s. Dial sẽ thử lại.</string>
+    <string name="sync_update_dropped">Không cập nhật được bản sao trên %1$s. Dial đã ngừng thử.</string>
 </resources>

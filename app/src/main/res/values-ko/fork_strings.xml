@@ -453,4 +453,22 @@
     <string name="playlist_kind_local">로컬 재생목록</string>
     <string name="playlist_kind_downloaded">다운로드한 재생목록</string>
     <string name="playlist_kind_synced">동기화된 재생목록</string>
+    <string name="sync_playlist">재생목록 동기화</string>
+    <string name="sync_to_youtube">재생목록을 YouTube에 동기화</string>
+    <string name="sync_stop">동기화 중지</string>
+    <string name="sync_merge_title">병합할까요?</string>
+    <string name="sync_merge_text">%1$s에 “%2$s” 재생목록이 이미 있습니다. 없는 곡을 추가할까요?</string>
+    <string name="sync_hint">Dial이 선택한 각 서비스에 이 재생목록을 복사합니다. Dial에서 재생목록을 바꾸면 복사본도 바뀝니다.</string>
+    <string name="sync_no_destinations">이 재생목록을 동기화하려면 Spotify, Plex 또는 Jellyfin에 로그인하세요.</string>
+    <string name="sync_on">동기화됨</string>
+    <string name="sync_progress">%1$s: %3$d곡 중 %2$d곡</string>
+    <string name="sync_started">동기화를 시작했습니다</string>
+    <string name="sync_done">%1$s: 동기화 완료. 곡: %2$d.</string>
+    <string name="sync_done_missing">%1$s: 동기화 완료. 곡: %2$d. 찾지 못함: %3$d.</string>
+    <string name="sync_failed">%1$s에 동기화할 수 없습니다</string>
+    <string name="sync_nothing_found">%1$s에는 이 곡들이 없습니다</string>
+    <string name="sync_busy">동기화가 진행 중입니다. 끝난 뒤에 다시 시도하세요.</string>
+    <string name="sync_stopped">동기화를 중지했습니다. 복사본은 그대로 남습니다.</string>
+    <string name="sync_update_failed">%1$s의 복사본을 업데이트할 수 없습니다. Dial이 다시 시도합니다.</string>
+    <string name="sync_update_dropped">%1$s의 복사본을 업데이트할 수 없습니다. Dial이 시도를 중지했습니다.</string>
 </resources>

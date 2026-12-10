@@ -453,4 +453,22 @@
     <string name="playlist_kind_local">ローカルプレイリスト</string>
     <string name="playlist_kind_downloaded">ダウンロードしたプレイリスト</string>
     <string name="playlist_kind_synced">同期プレイリスト</string>
+    <string name="sync_playlist">プレイリストを同期</string>
+    <string name="sync_to_youtube">プレイリストを YouTube に同期</string>
+    <string name="sync_stop">同期を停止</string>
+    <string name="sync_merge_title">統合しますか？</string>
+    <string name="sync_merge_text">%1$s には「%2$s」というプレイリストがすでにあります。足りない曲を追加しますか？</string>
+    <string name="sync_hint">Dial は、選択した各サービスにこのプレイリストをコピーします。Dial でプレイリストを変更すると、コピーも変更されます。</string>
+    <string name="sync_no_destinations">このプレイリストを同期するには、Spotify、Plex、Jellyfin のいずれかにログインしてください。</string>
+    <string name="sync_on">同期中</string>
+    <string name="sync_progress">%1$s: %3$d 曲中 %2$d 曲</string>
+    <string name="sync_started">同期を開始しました</string>
+    <string name="sync_done">%1$s: 同期が完了しました。曲数: %2$d。</string>
+    <string name="sync_done_missing">%1$s: 同期が完了しました。曲数: %2$d。見つからない曲: %3$d。</string>
+    <string name="sync_failed">%1$s に同期できませんでした</string>
+    <string name="sync_nothing_found">%1$s にはこれらの曲がありません</string>
+    <string name="sync_busy">同期の実行中です。完了してからもう一度お試しください。</string>
+    <string name="sync_stopped">同期を停止しました。コピーはそのまま残ります。</string>
+    <string name="sync_update_failed">%1$s のコピーを更新できませんでした。Dial はもう一度試します。</string>
+    <string name="sync_update_dropped">%1$s のコピーを更新できませんでした。Dial は再試行を停止しました。</string>
 </resources>
