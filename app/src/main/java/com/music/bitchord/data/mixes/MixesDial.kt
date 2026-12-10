@@ -256,7 +256,8 @@ object MixesDial {
         if (shelfPlaylists(loaded, FROM_THE_COMMUNITY).isNotEmpty()) return loaded
         val read = ArrayList<HomeShelf>()
         try {
-            var feed = YtMusicRepository.home().getOrNull()
+            // Home has just read this page; its answer is used, not asked again.
+            var feed = YtMusicRepository.homeRecent().getOrNull()
             var pages = 0
             while (feed != null) {
                 read += feed.shelves

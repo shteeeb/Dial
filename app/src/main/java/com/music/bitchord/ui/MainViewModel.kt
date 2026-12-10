@@ -1441,12 +1441,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun gatherLuckySeeds(): List<Song> = coroutineScope {
         val signedIn = _signedIn.value
+        // Home has just read the history, and the Library the first page of
+        // Liked Music: both are used, not asked for again.
         val recent = async {
-            if (signedIn) YtMusicRepository.history().getOrNull().orEmpty().take(LUCKY_RECENT_REACH) else emptyList()
+            if (signedIn) YtMusicRepository.recentHistory().getOrNull().orEmpty().take(LUCKY_RECENT_REACH) else emptyList()
         }
         val liked = async {
             if (signedIn) {
-                YtMusicRepository.browseSongs(YtMusicRepository.LIKED_MUSIC).getOrNull()?.songs.orEmpty()
+                (libraryLikedPage() ?: YtMusicRepository.browseSongs(YtMusicRepository.LIKED_MUSIC).getOrNull())
+                    ?.songs.orEmpty()
             } else {
                 emptyList()
             }
@@ -2677,9 +2680,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             ensureExplore()
         }
         if (_signedIn.value) {
+            // The playlists come with the Library's read (see [takePlaylists]).
             loadLibrary()
             loadAccount()
-            loadPlaylists()
         }
         viewModelScope.launch {
             // drop(1): the current value is just the count so far, not a play.
@@ -3700,6 +3703,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 } else if (identity == listenerKey()) {
                     likedSyncDone(identity)
                 }
+                takePlaylists(identity, page)
                 val whole = withAllSongs(identity, page, shown)
                 // What changed lands on what is shown: the same items stay as
                 // they are, the rest come and go (see [LibraryMerge]).
@@ -3712,9 +3716,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             },
             // A page already on screen (from disk, or the last read) stays when
             // a read fails: no connection is not an empty library.
-            onFailure = { if (shown != null) UiState.Success(shown) else UiState.Error(it.friendly()) },
+            onFailure = {
+                if (identity == listenerKey()) loadPlaylists(force = true)
+                if (shown != null) UiState.Success(shown) else UiState.Error(it.friendly())
+            },
         )
         if (identity == listenerKey()) _library.value = next
+    }
+
+    /**
+     * The Playlists shelf of a read of the Library is the list the "add to
+     * playlist" picker shows, so there is no second read for it.
+     */
+    private fun takePlaylists(identity: String?, page: LibraryPage) {
+        if (identity != listenerKey()) return
+        if (YtMusicRepository.PLAYLISTS_SHELF in page.failedParts) {
+            loadPlaylists(force = true)
+            return
+        }
+        val items = page.shelves.firstOrNull { it.title == YtMusicRepository.PLAYLISTS_SHELF }?.items.orEmpty()
+        _playlists.value = com.music.bitchord.data.innertube.InnertubeParser.parseUserPlaylists(items)
+        playlistsReadAtMs = android.os.SystemClock.elapsedRealtime()
+        playlistsReadFor = identity
     }
 
     /**
@@ -6169,7 +6192,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             loadHome()
             loadLibrary()
             loadAccount()
-            loadPlaylists(force = true)
         }
     }
 

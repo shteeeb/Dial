@@ -471,7 +471,7 @@ class PlaybackService : MediaLibraryService() {
         }
         val feed = try {
             withTimeoutOrNull(HOME_NETWORK_TIMEOUT_MS) {
-                YtMusicRepository.home().getOrNull()
+                YtMusicRepository.homeRecent().getOrNull()
             }
         } catch (_: Exception) {
             null

@@ -177,10 +177,30 @@ object YtMusicRepository {
      * it's empty and there's nothing more to fetch.
      */
     suspend fun home(): Result<HomeFeed> = call("home") {
+        homeReads.fresh(Innertube.identityKey) { readHome() }
+    }
+
+    /**
+     * [home] for a caller that only needs Home's shelves, not today's newest:
+     * an answer from the last minute, or the one on its way, is used. Not for
+     * the Home page itself.
+     */
+    suspend fun homeRecent(): Result<HomeFeed> = call("home:shared") {
+        homeReads.recent(Innertube.identityKey) { readHome() }
+    }
+
+    private suspend fun readHome(): HomeFeed {
         val home = Innertube.browse("FEmusic_home")
         InnertubeParser.parseHomeChips(home).takeIf { it.isNotEmpty() }?.let { _homeChips.value = it }
-        HomeFeed(AiMusicFilter.shelves(InnertubeParser.parseHome(home)), InnertubeParser.continuationToken(home))
+        return HomeFeed(AiMusicFilter.shelves(InnertubeParser.parseHome(home)), InnertubeParser.continuationToken(home))
     }
+
+    /** How long a read made at launch serves the others that want the same. */
+    private const val SHARE_MS = 60_000L
+    private val homeReads = SharedRead<String, HomeFeed>(SHARE_MS)
+    private val radioReads = SharedRead<Triple<String, String, Boolean>, RadioStation>(SHARE_MS, maxEntries = 8)
+    private val moodReads = SharedRead<String, List<MoodGenreSection>>(SHARE_MS)
+    private val mixedReads = SharedRead<String, List<ShelfItem>>(SHARE_MS)
 
     private val _homeChips = MutableStateFlow<List<HomeChip>>(emptyList())
 
@@ -427,6 +447,10 @@ object YtMusicRepository {
      */
     fun onContentCountryChanged() {
         moodGenreShelfCache.clear()
+        homeReads.clear()
+        radioReads.clear()
+        moodReads.clear()
+        mixedReads.clear()
     }
 
     /** Forgets the shared history, so the next read fetches it fresh. */
@@ -533,7 +557,9 @@ object YtMusicRepository {
 
     /** The server-defined mood and genre categories used by Explore. */
     suspend fun moodAndGenres(): Result<List<MoodGenreSection>> = call("moods-and-genres") {
-        InnertubeParser.parseMoodAndGenres(Innertube.browse("FEmusic_moods_and_genres"))
+        moodReads.recent(Innertube.identityKey) {
+            InnertubeParser.parseMoodAndGenres(Innertube.browse("FEmusic_moods_and_genres"))
+        }
     }
 
     /**
@@ -1019,11 +1045,14 @@ object YtMusicRepository {
      */
     suspend fun radioStation(videoId: String, preferVideo: Boolean = false): Result<RadioStation> =
         call("radio:$videoId:$preferVideo") {
-            val response = Innertube.next(videoId)
-            RadioStation(
-                songs = InnertubeParser.parseWatchQueue(response, preferVideo = preferVideo),
-                styles = InnertubeParser.parseRadioStyles(response),
-            )
+            // AutoPlay and the styles above the queue ask for the same song at once.
+            radioReads.recent(Triple(Innertube.identityKey, videoId, preferVideo)) {
+                val response = Innertube.next(videoId)
+                RadioStation(
+                    songs = InnertubeParser.parseWatchQueue(response, preferVideo = preferVideo),
+                    styles = InnertubeParser.parseRadioStyles(response),
+                )
+            }
         }.map { it.copy(songs = AiMusicFilter.songs(it.songs, keepVideoId = videoId)) }
 
     /**
@@ -1837,7 +1866,9 @@ object YtMusicRepository {
      */
     suspend fun mixedForYou(): Result<List<ShelfItem>> = call("mixedForYou") {
         if (Innertube.cookie == null) return@call emptyList()
-        InnertubeParser.parseTwoRowItemsDeep(Innertube.browse("FEmusic_mixed_for_you"))
+        mixedReads.recent(Innertube.identityKey) {
+            InnertubeParser.parseTwoRowItemsDeep(Innertube.browse("FEmusic_mixed_for_you"))
+        }
     }
 
     /**

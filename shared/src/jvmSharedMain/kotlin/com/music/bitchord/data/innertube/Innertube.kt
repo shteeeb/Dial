@@ -269,6 +269,10 @@ object Innertube {
     @Volatile
     private var channelOverride: ChannelSelection? = null
 
+    /** Who the next request asks as: for an answer that is kept a moment and must not cross accounts. */
+    val identityKey: String
+        get() = "${cookie.hashCode()}:${channelOverride?.pageId}:${channelOverride?.dataSyncId}"
+
     /**
      * Act as this channel from now on; both null goes back to the shell's
      * default. Takes effect on the next request — nothing is cached from it.
