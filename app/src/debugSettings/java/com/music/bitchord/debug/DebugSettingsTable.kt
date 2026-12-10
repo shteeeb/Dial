@@ -175,9 +175,13 @@ internal object DebugSettingsTable {
         bool("toast_demo_added", { false }) {
             if (it) {
                 com.music.bitchord.ui.components.DialToasts.show(
-                    "Added to playlist", glyph = com.music.bitchord.ui.components.ToastGlyph.ADDED,
+                    "Added to playlist", glyph = com.music.bitchord.ui.components.ToastGlyph.DONE,
                 )
             }
+        },
+        // One toast with the glyph of that name: DONE, STOPPED, SYNC and so on.
+        enumKey("toast_demo_glyph", com.music.bitchord.ui.components.ToastGlyph.entries, { com.music.bitchord.ui.components.ToastGlyph.NONE }) {
+            com.music.bitchord.ui.components.DialToasts.show("Glyph: ${it.name}", it)
         },
         bool("toast_demo_error", { false }) {
             if (it) com.music.bitchord.ui.components.DialToasts.show("Playback error", kind = com.music.bitchord.ui.components.ToastKind.STATUS, error = true)

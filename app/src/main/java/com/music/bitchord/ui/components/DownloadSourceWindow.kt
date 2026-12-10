@@ -173,7 +173,7 @@ fun DownloadSourceHost(hazeState: HazeState) {
     }
     val pick: (String, String) -> Unit = { configId, name ->
         Downloads.enqueueFrom(context, song, configId)
-        DialToasts.show(context.getString(R.string.downloading_from, name))
+        DialToasts.show(context.getString(R.string.downloading_from, name), ToastGlyph.DOWNLOAD)
         DownloadSourcePicker.close()
     }
 

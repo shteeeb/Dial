@@ -82,7 +82,7 @@ internal fun QuickThemesRow(title: String) {
                 ),
                 onClick = {
                     QuickThemes.saveAsCustom()
-                    com.music.bitchord.ui.components.DialToast.makeText(context, savedText, Toast.LENGTH_SHORT).show()
+                    com.music.bitchord.ui.components.DialToast.makeText(context, savedText, Toast.LENGTH_SHORT, com.music.bitchord.ui.components.ToastGlyph.DONE).show()
                 },
                 enabled = true,
                 shape = RoundedCornerShape(50),

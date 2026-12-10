@@ -19,10 +19,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -94,22 +99,52 @@ data class DialToastMessage(
 )
 
 /**
- * The mark a toast leads with, for what it says has happened: put in
- * (a filled green circle with a white check: added to a playlist) or taken
- * out (a red trash can: removed from one). None for the rest.
+ * The mark a toast leads with, for what it says has happened. None where no
+ * mark fits.
  */
-enum class ToastGlyph { NONE, ADDED, REMOVED }
+enum class ToastGlyph {
+    NONE,
+
+    /** Done, added, saved or switched on: a filled green circle with a white check. */
+    DONE,
+
+    /** Taken out or deleted: a red trash can. */
+    REMOVED,
+
+    /** Something that was going has stopped: a red square, as on a stop button. */
+    STOPPED,
+
+    /** It failed. The same as [DialToasts.show]'s `error`: the red "!" mark. */
+    ERROR,
+
+    /** An artist is blocked: a red circle with a line through it. */
+    BLOCKED,
+
+    /** A download starts. */
+    DOWNLOAD,
+
+    /** A job starts and runs on in the background. */
+    SYNC,
+
+    /** Shuffle starts. */
+    SHUFFLE,
+
+    /** A part of the song was skipped. */
+    SKIPPED,
+}
 
 /**
  * A glyph's colour on a toast whose container is [lightContainer]: iOS's
  * system green and red, the light-mode shade on a light container and the
  * dark-mode one on a dark container, so each reads on its own ground.
+ * Unspecified for the neutral glyphs, which take the colour of the words.
  * Pure, for the tests.
  */
 internal fun toastGlyphColor(glyph: ToastGlyph, lightContainer: Boolean): Color = when (glyph) {
-    ToastGlyph.ADDED -> if (lightContainer) Color(0xFF34C759) else Color(0xFF30D158)
-    ToastGlyph.REMOVED -> if (lightContainer) Color(0xFFFF3B30) else Color(0xFFFF453A)
-    ToastGlyph.NONE -> Color.Unspecified
+    ToastGlyph.DONE -> if (lightContainer) Color(0xFF34C759) else Color(0xFF30D158)
+    ToastGlyph.REMOVED, ToastGlyph.STOPPED, ToastGlyph.ERROR, ToastGlyph.BLOCKED ->
+        if (lightContainer) Color(0xFFFF3B30) else Color(0xFFFF453A)
+    ToastGlyph.NONE, ToastGlyph.DOWNLOAD, ToastGlyph.SYNC, ToastGlyph.SHUFFLE, ToastGlyph.SKIPPED -> Color.Unspecified
 }
 
 /**
@@ -150,10 +185,12 @@ object DialToasts {
         glyph: ToastGlyph = ToastGlyph.NONE,
     ): Boolean {
         if (!hostShown || text.isBlank()) return false
-        _current.value = replaceToast(_current.value, nextId++, text, kind, actionLabel, onAction, error, showAtTop)
-            .copy(glyph = glyph)
+        _current.value = replaceToast(_current.value, nextId++, text, kind, actionLabel, onAction, error, showAtTop, glyph)
         return true
     }
+
+    /** Shows [text] with [glyph] before it. */
+    fun show(text: String, glyph: ToastGlyph): Boolean = show(text, kind = ToastKind.CONFIRMATION, glyph = glyph)
 
     /** Takes [message] away, if it is still the one up. */
     fun dismiss(message: DialToastMessage) {
@@ -171,14 +208,16 @@ internal fun replaceToast(
     onAction: (() -> Unit)?,
     error: Boolean,
     atTop: Boolean = false,
+    glyph: ToastGlyph = ToastGlyph.NONE,
 ): DialToastMessage = DialToastMessage(
     id = id,
     text = text,
     kind = if (actionLabel != null && onAction != null) ToastKind.ACTION else kind,
     actionLabel = actionLabel,
     onAction = onAction,
-    error = error,
+    error = error || glyph == ToastGlyph.ERROR,
     atTop = atTop,
+    glyph = glyph,
 )
 
 /**
@@ -209,18 +248,25 @@ internal const val TOAST_EXIT_MS = 180
  * toast otherwise. A long toast is a status ([ToastKind.STATUS]).
  */
 object DialToast {
-    class Request(private val context: Context, private val text: CharSequence, private val duration: Int) {
+    class Request(
+        private val context: Context,
+        private val text: CharSequence,
+        private val duration: Int,
+        private val glyph: ToastGlyph,
+    ) {
         fun show() {
             val kind = if (duration == android.widget.Toast.LENGTH_LONG) ToastKind.STATUS else ToastKind.CONFIRMATION
-            if (!DialToasts.show(text.toString(), kind)) {
+            if (!DialToasts.show(text.toString(), kind, glyph = glyph)) {
                 android.widget.Toast.makeText(context, text, duration).show()
             }
         }
     }
 
-    fun makeText(context: Context, text: CharSequence, duration: Int): Request = Request(context, text, duration)
+    fun makeText(context: Context, text: CharSequence, duration: Int, glyph: ToastGlyph = ToastGlyph.NONE): Request =
+        Request(context, text, duration, glyph)
 
-    fun makeText(context: Context, resId: Int, duration: Int): Request = Request(context, context.getString(resId), duration)
+    fun makeText(context: Context, resId: Int, duration: Int, glyph: ToastGlyph = ToastGlyph.NONE): Request =
+        Request(context, context.getString(resId), duration, glyph)
 }
 
 /** The toast's colours: its container, its words, and its accent (icon and action). */
@@ -372,7 +418,7 @@ private fun ToastSurface(toast: DialToastMessage, atTop: Boolean, hazeState: dev
         var left = toastMillis(toast.kind) { ms ->
             accessibility?.calculateRecommendedTimeoutMillis(
                 ms,
-                containsIcons = toast.error,
+                containsIcons = toast.error || toast.glyph != ToastGlyph.NONE,
                 containsText = true,
                 containsControls = toast.actionLabel != null,
             ) ?: ms
@@ -491,7 +537,7 @@ private fun MaterialToast(
                 Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
             } else if (toast.glyph != ToastGlyph.NONE) {
-                ToastGlyphMark(toast.glyph, colors.container, 18.dp)
+                ToastGlyphMark(toast.glyph, colors, 18.dp)
                 Spacer(Modifier.width(8.dp))
             }
             Text(
@@ -612,7 +658,7 @@ private fun GlassToast(
             Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = colors.accent, modifier = Modifier.size(17.dp))
             Spacer(Modifier.width(8.dp))
         } else if (toast.glyph != ToastGlyph.NONE) {
-            ToastGlyphMark(toast.glyph, colors.container, 17.dp)
+            ToastGlyphMark(toast.glyph, colors, 17.dp)
             Spacer(Modifier.width(8.dp))
         }
         Text(
@@ -670,32 +716,34 @@ internal fun glassToastColors(dark: Boolean, accent: Color, error: Color? = null
     return ToastColors(ground, ink, mark)
 }
 
-/**
- * [glyph] drawn [size] across on a toast of [container]: the green circle,
- * filled, with a white check in it; or the red trash can.
- */
+/** [glyph] drawn [size] across on a toast in [colors]. */
 @Composable
-private fun ToastGlyphMark(glyph: ToastGlyph, container: Color, size: androidx.compose.ui.unit.Dp) {
-    val tint = toastGlyphColor(glyph, lightContainer = container.luminance() > 0.5f)
+private fun ToastGlyphMark(glyph: ToastGlyph, colors: ToastColors, size: androidx.compose.ui.unit.Dp) {
+    val tint = toastGlyphColor(glyph, lightContainer = colors.container.luminance() > 0.5f)
+        .takeIf { it != Color.Unspecified } ?: colors.ink
     when (glyph) {
-        ToastGlyph.ADDED -> Box(
+        ToastGlyph.DONE -> Box(
             Modifier.size(size).clip(CircleShape).background(tint),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                androidx.compose.material.icons.Icons.Rounded.Check,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(size * 0.72f),
-            )
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.72f))
         }
-        ToastGlyph.REMOVED -> Icon(
-            androidx.compose.material.icons.Icons.Rounded.Delete,
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(size + 1.dp),
-        )
-        ToastGlyph.NONE -> Unit
+        ToastGlyph.STOPPED -> Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(size * 0.78f).clip(RoundedCornerShape(3.dp)).background(tint))
+        }
+        else -> {
+            val icon = when (glyph) {
+                ToastGlyph.REMOVED -> Icons.Rounded.Delete
+                ToastGlyph.ERROR -> Icons.Rounded.ErrorOutline
+                ToastGlyph.BLOCKED -> Icons.Rounded.Block
+                ToastGlyph.DOWNLOAD -> Icons.Rounded.Download
+                ToastGlyph.SYNC -> Icons.Rounded.Sync
+                ToastGlyph.SHUFFLE -> Icons.Rounded.Shuffle
+                ToastGlyph.SKIPPED -> Icons.Rounded.SkipNext
+                ToastGlyph.NONE, ToastGlyph.DONE, ToastGlyph.STOPPED -> return
+            }
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size + 1.dp))
+        }
     }
 }
 

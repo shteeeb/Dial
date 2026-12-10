@@ -160,7 +160,7 @@ internal object DesktopPlayerHost : PlayerHost {
     /** The newest notice, for the window to show and clear. */
     val messages = MutableStateFlow<String?>(null)
 
-    override fun showMessage(message: String) {
+    override fun showMessage(message: String, failed: Boolean) {
         messages.value = message
     }
 

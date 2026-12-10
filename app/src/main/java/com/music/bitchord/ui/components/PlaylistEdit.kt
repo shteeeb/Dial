@@ -115,7 +115,7 @@ fun startPlaylistEdit(context: Context, viewModel: MainViewModel, browseId: Stri
             onSuccess = { session.draft = PlaylistDraft(playlistEntriesOf(it)) },
             onFailure = {
                 PlaylistEdit.end()
-                notice(context, R.string.playlist_edit_load_failed)
+                notice(context, R.string.playlist_edit_load_failed, ToastGlyph.ERROR)
             },
         )
     }
@@ -130,17 +130,17 @@ private fun save(context: Context, viewModel: MainViewModel, session: PlaylistEd
         session.saving = false
         if (left == null) {
             if (PlaylistEdit.session === session) PlaylistEdit.end()
-            notice(context, R.string.playlist_edit_saved)
+            notice(context, R.string.playlist_edit_saved, ToastGlyph.DONE)
         } else {
             // The edit stays on screen, to be saved again or cancelled.
             session.draft = left
-            notice(context, R.string.playlist_edit_failed)
+            notice(context, R.string.playlist_edit_failed, ToastGlyph.ERROR)
         }
     }
 }
 
-private fun notice(context: Context, text: Int) {
-    DialToast.makeText(context, context.getString(text), Toast.LENGTH_SHORT).show()
+private fun notice(context: Context, text: Int, glyph: ToastGlyph) {
+    DialToast.makeText(context, context.getString(text), Toast.LENGTH_SHORT, glyph).show()
 }
 
 /** The top bar's pill while editing: Cancel, or Save once something changed, and the ⋯ while rows are ticked. */

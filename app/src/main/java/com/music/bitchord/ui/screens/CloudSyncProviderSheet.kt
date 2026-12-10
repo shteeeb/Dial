@@ -589,6 +589,7 @@ private fun DriveStep(connected: Boolean, account: String, onConnected: () -> Un
                                     context,
                                     R.string.cloud_sync_drive_deleted,
                                     android.widget.Toast.LENGTH_SHORT,
+                                    com.music.bitchord.ui.components.ToastGlyph.REMOVED,
                                 ).show()
                             },
                             onFailure = { error = describe(context, it) },

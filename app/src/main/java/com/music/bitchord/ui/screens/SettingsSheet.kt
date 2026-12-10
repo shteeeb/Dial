@@ -56,6 +56,7 @@ import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.AutoAwesome
+import com.music.bitchord.ui.components.ToastGlyph
 import com.music.bitchord.data.settings.AppStyle
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Brightness4
@@ -2340,7 +2341,7 @@ fun SettingsScreen(
                         val loader = SingletonImageLoader.get(context)
                         loader.memoryCache?.clear()
                         loader.diskCache?.clear()
-                        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.image_cache_cleared), Toast.LENGTH_SHORT).show()
+                        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.image_cache_cleared), Toast.LENGTH_SHORT, ToastGlyph.REMOVED).show()
                     },
                 )
             }
@@ -2898,7 +2899,7 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     confirmClearSongCache = false
                     AudioCache.clear {
-                        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.song_cache_cleared), Toast.LENGTH_SHORT).show()
+                        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.song_cache_cleared), Toast.LENGTH_SHORT, ToastGlyph.REMOVED).show()
                     }
                 }) {
                     Text(stringResource(R.string.clear))
@@ -3109,7 +3110,7 @@ private fun AutoBackupRows(title: String) {
             subtitle = stringResource(R.string.auto_backup_now_subtitle, com.music.bitchord.data.stats.AutoBackup.KEEP),
             onClick = {
                 com.music.bitchord.data.stats.AutoBackup.backUpNow(context)
-                com.music.bitchord.ui.components.DialToast.makeText(context, R.string.auto_backup_started, android.widget.Toast.LENGTH_SHORT).show()
+                com.music.bitchord.ui.components.DialToast.makeText(context, R.string.auto_backup_started, android.widget.Toast.LENGTH_SHORT, ToastGlyph.SYNC).show()
             },
         )
     }
@@ -3190,7 +3191,7 @@ internal fun openEqualizer(context: Context, sessionId: Int) {
         putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC)
     }
     runCatching { context.startActivity(intent) }.onFailure {
-        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.no_equalizer), Toast.LENGTH_SHORT).show()
+        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.no_equalizer), Toast.LENGTH_SHORT, ToastGlyph.ERROR).show()
     }
 }
 
@@ -4857,6 +4858,7 @@ private fun SettingsColophon(version: String, onShowUpdate: () -> Unit) {
                     if (already) R.string.developer_options_already else R.string.developer_options_enabled,
                 ),
                 Toast.LENGTH_LONG,
+                if (already) ToastGlyph.NONE else ToastGlyph.DONE,
             ).show()
         }
     }

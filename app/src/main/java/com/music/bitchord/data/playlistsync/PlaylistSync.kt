@@ -1,6 +1,7 @@
 package com.music.bitchord.data.playlistsync
 
 import android.content.Context
+import com.music.bitchord.ui.components.ToastGlyph
 import com.music.bitchord.R
 import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.YtMusicRepository
@@ -84,9 +85,9 @@ object PlaylistSync {
         SyncService.JELLYFIN -> JellyfinTarget()
     }
 
-    private fun say(id: Int, vararg args: Any, error: Boolean = false) {
+    private fun say(id: Int, vararg args: Any, error: Boolean = false, glyph: ToastGlyph = ToastGlyph.NONE) {
         val context = app ?: return
-        DialToasts.show(context.getString(id, *args), error = error)
+        DialToasts.show(context.getString(id, *args), error = error, glyph = glyph)
     }
 
     // ---- Making a copy ---------------------------------------------------
@@ -94,7 +95,7 @@ object PlaylistSync {
     /** Copies the YouTube Music playlist at [browseId] to each of [services] and keeps the copies in step. */
     fun copyFromYouTube(browseId: String, name: String, services: List<SyncService>) = oneAtATime {
         if (services.isEmpty()) return@oneAtATime
-        say(R.string.sync_started)
+        say(R.string.sync_started, glyph = ToastGlyph.SYNC)
         val songs = YtMusicRepository.allSongs(browseId).getOrElse {
             TrackLog.w(TAG, "could not read \"$name\": ${it.message}")
             say(R.string.sync_failed, services.first().label, error = true)
@@ -115,7 +116,7 @@ object PlaylistSync {
     /** Copies a Spotify playlist to YouTube Music; what is then done to it there goes back to Spotify. */
     fun copyFromSpotify(spotifyId: String, name: String) = oneAtATime {
         val service = SyncService.YOUTUBE_MUSIC
-        say(R.string.sync_started)
+        say(R.string.sync_started, glyph = ToastGlyph.SYNC)
         guarded(service) {
             val tracks = SpotifyLibrary.tracks(spotifyId)
             val songs = tracks.map {
@@ -199,7 +200,7 @@ object PlaylistSync {
         if (missing > 0) {
             say(R.string.sync_done_missing, service.label, copied, missing)
         } else {
-            say(R.string.sync_done, service.label, copied)
+            say(R.string.sync_done, service.label, copied, glyph = ToastGlyph.DONE)
         }
     }
 
@@ -241,7 +242,7 @@ object PlaylistSync {
                 PlaylistLinks.update { it.withoutDeleted(result.gone) }
                 result.gone.forEach { deleted.emit(it) }
                 result.failed.forEach { say(R.string.delete_failed_on, it.service.label, error = true) }
-                if (result.failed.isEmpty()) say(R.string.delete_done)
+                if (result.failed.isEmpty()) say(R.string.delete_done, glyph = ToastGlyph.REMOVED)
             }
         }
     }
@@ -278,7 +279,7 @@ object PlaylistSync {
         val key = youTubeKey(browseId)
         PlaylistLinks.update { it.withoutCopy(key, service) }
         PlaylistLinks.updateQueue { queue -> queue.filterNot { it.youTubeId == key && it.service == service } }
-        say(R.string.sync_stopped)
+        say(R.string.sync_stopped, glyph = ToastGlyph.STOPPED)
     }
 
     /** The playlist was deleted in Dial: its copies are left alone. */

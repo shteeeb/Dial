@@ -814,7 +814,15 @@ class PlaybackService : MediaLibraryService() {
         scope = scope,
         localPlayer = { player },
         resolve = ::resolveForCast,
-        say = { message -> com.music.bitchord.ui.components.DialToast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show() },
+        // Every message from casting says that something failed.
+        say = { message ->
+            com.music.bitchord.ui.components.DialToast.makeText(
+                applicationContext,
+                message,
+                Toast.LENGTH_SHORT,
+                com.music.bitchord.ui.components.ToastGlyph.ERROR,
+            ).show()
+        },
     )
 
     /**
@@ -7520,6 +7528,7 @@ class PlaybackService : MediaLibraryService() {
             val label = getString(com.music.bitchord.ui.screens.sponsorBlockCategoryLabel(category))
             com.music.bitchord.ui.components.DialToasts.show(
                 text = getString(com.music.bitchord.R.string.sponsorblock_skipped, label),
+                glyph = com.music.bitchord.ui.components.ToastGlyph.SKIPPED,
                 actionLabel = getString(com.music.bitchord.R.string.undo),
                 onAction = undo,
             )

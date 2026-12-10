@@ -1,6 +1,7 @@
 package com.music.bitchord.data
 
 import android.content.Context
+import com.music.bitchord.ui.components.ToastGlyph
 import com.music.bitchord.R
 import com.music.bitchord.data.innertube.Innertube
 import com.music.bitchord.data.jellyfin.JellyfinLibrary
@@ -187,7 +188,11 @@ object LikesLibrarySync {
                     LikesToLibrary.Outcome.FAILED -> R.string.sync_likes_pick_failed
                 },
             )
-            com.music.bitchord.ui.components.DialToasts.show(text, error = outcome == LikesToLibrary.Outcome.FAILED)
+            val glyph = when (outcome) {
+                LikesToLibrary.Outcome.ADDED, LikesToLibrary.Outcome.ALREADY, LikesToLibrary.Outcome.DUPLICATE -> ToastGlyph.DONE
+                LikesToLibrary.Outcome.NOT_FOUND, LikesToLibrary.Outcome.FAILED -> ToastGlyph.NONE
+            }
+            com.music.bitchord.ui.components.DialToasts.show(text, error = outcome == LikesToLibrary.Outcome.FAILED, glyph = glyph)
         }
     }
 
@@ -219,7 +224,8 @@ object LikesLibrarySync {
             else -> null
         }
         message?.let {
-            com.music.bitchord.ui.components.DialToasts.show(it, error = end.end != LikesToLibrary.End.DONE)
+            val done = end.end == LikesToLibrary.End.DONE
+            com.music.bitchord.ui.components.DialToasts.show(it, error = !done, glyph = if (done) ToastGlyph.DONE else ToastGlyph.NONE)
         }
     }
 

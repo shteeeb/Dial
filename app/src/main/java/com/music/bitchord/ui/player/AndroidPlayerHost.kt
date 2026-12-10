@@ -318,8 +318,9 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
             LyricsTranslation.RomanizationResult.Unavailable -> LyricsRomanizationResult.Unavailable
         }
 
-    override fun showMessage(message: String) {
-        main.post { com.music.bitchord.ui.components.DialToast.makeText(app, message, Toast.LENGTH_SHORT).show() }
+    override fun showMessage(message: String, failed: Boolean) {
+        val glyph = if (failed) com.music.bitchord.ui.components.ToastGlyph.ERROR else com.music.bitchord.ui.components.ToastGlyph.NONE
+        main.post { com.music.bitchord.ui.components.DialToast.makeText(app, message, Toast.LENGTH_SHORT, glyph).show() }
     }
 
     override val castState: StateFlow<CastUi> by lazy {

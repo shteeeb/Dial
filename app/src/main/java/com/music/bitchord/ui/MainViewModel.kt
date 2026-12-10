@@ -1225,7 +1225,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     com.music.bitchord.ui.components.DialToasts.show(
                         text(if (now.inLibrary) R.string.song_added_to_library else R.string.song_removed_from_library),
                         glyph = if (now.inLibrary) {
-                            com.music.bitchord.ui.components.ToastGlyph.ADDED
+                            com.music.bitchord.ui.components.ToastGlyph.DONE
                         } else {
                             com.music.bitchord.ui.components.ToastGlyph.REMOVED
                         },
@@ -6424,8 +6424,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun text(id: Int): String = getApplication<Application>().getString(id)
 
+    /** Every use says that something could not be done. */
     private fun toast(message: String) =
-        com.music.bitchord.ui.components.DialToast.makeText(getApplication(), message, android.widget.Toast.LENGTH_SHORT).show()
+        com.music.bitchord.ui.components.DialToast.makeText(
+            getApplication(),
+            message,
+            android.widget.Toast.LENGTH_SHORT,
+            com.music.bitchord.ui.components.ToastGlyph.ERROR,
+        ).show()
 
 
     /**
@@ -7012,7 +7018,7 @@ private const val DIAL_HISTORY_SCAN = 400
 
 /** The mark an add's notice leads with: the green check where anything went in. Pure, for the tests. */
 internal fun playlistAddGlyph(notice: PlaylistAddNotice): com.music.bitchord.ui.components.ToastGlyph = when (notice) {
-    PlaylistAddNotice.ADDED_ONE, PlaylistAddNotice.ADDED_MANY -> com.music.bitchord.ui.components.ToastGlyph.ADDED
+    PlaylistAddNotice.ADDED_ONE, PlaylistAddNotice.ADDED_MANY -> com.music.bitchord.ui.components.ToastGlyph.DONE
     else -> com.music.bitchord.ui.components.ToastGlyph.NONE
 }
 

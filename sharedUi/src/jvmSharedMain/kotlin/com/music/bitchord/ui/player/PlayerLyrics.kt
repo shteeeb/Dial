@@ -3562,7 +3562,7 @@ internal fun rememberLyricsTranslation(
                         }
                         LyricsTranslationResult.Unavailable -> {
                             translationState = LyricsTranslationUiState.Idle
-                            PlayerPlatform.host.showMessage(translationUnavailableMessage)
+                            PlayerPlatform.host.showMessage(translationUnavailableMessage, failed = true)
                         }
                     }
                 }
@@ -3615,7 +3615,7 @@ internal fun rememberLyricsTranslation(
                         }
                         LyricsRomanizationResult.Unavailable -> {
                             romanizationState = LyricsTranslationUiState.Idle
-                            PlayerPlatform.host.showMessage(romanizationUnavailableMessage)
+                            PlayerPlatform.host.showMessage(romanizationUnavailableMessage, failed = true)
                         }
                     }
                 }

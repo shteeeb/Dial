@@ -47,6 +47,7 @@ internal fun EnableLoggingRow(title: String) {
                 context,
                 context.getString(if (saved) R.string.log_saved else R.string.log_save_failed),
                 Toast.LENGTH_SHORT,
+                if (saved) com.music.bitchord.ui.components.ToastGlyph.DONE else com.music.bitchord.ui.components.ToastGlyph.ERROR,
             ).show()
             if (saved) finished = null
         }

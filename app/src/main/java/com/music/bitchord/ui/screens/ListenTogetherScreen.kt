@@ -465,6 +465,7 @@ fun ListenTogetherScreen(
                             context,
                             context.getString(R.string.copy_code),
                             Toast.LENGTH_SHORT,
+                            com.music.bitchord.ui.components.ToastGlyph.DONE,
                         ).show()
                     },
                 )
