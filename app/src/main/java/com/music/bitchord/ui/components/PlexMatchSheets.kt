@@ -245,7 +245,9 @@ fun MatchPickSheet(
 internal fun MatchSpinner(accent: Color) {
     val second = googleSecondAccent()
     if (second != null) {
-        ContainedLoadingIndicator(container = second, indicator = lerp(second, Color.White, 0.85f))
+        // Near white as the queue's is, or darker where the accent is too pale for that.
+        val shape = com.music.bitchord.ui.player.readableOn(lerp(second, Color.White, 0.85f), second, 3f)
+        ContainedLoadingIndicator(container = second, indicator = shape)
     } else {
         CircularProgressIndicator(color = accent, modifier = Modifier.size(28.dp))
     }
