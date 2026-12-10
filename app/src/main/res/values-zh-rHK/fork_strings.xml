@@ -456,6 +456,8 @@
     <string name="sync_playlist">同步播放清單</string>
     <string name="sync_to_youtube">將播放清單同步到 YouTube</string>
     <string name="sync_stop">停止同步</string>
+    <string name="sync_stop_title">停止同步播放清單？</string>
+    <string name="sync_stop_text">要停止同步「%1$s」嗎？兩個播放清單都會保留。</string>
     <string name="sync_merge_title">要合併嗎？</string>
     <string name="sync_merge_text">%1$s 已有名為「%2$s」的播放清單。要把缺少的歌曲加進去嗎？</string>
     <string name="sync_hint">Dial 會把這個播放清單複製到你選取的各項服務。你在 Dial 中修改播放清單時，Dial 亦會修改這些副本。</string>

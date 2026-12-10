@@ -456,6 +456,8 @@
     <string name="sync_playlist">재생목록 동기화</string>
     <string name="sync_to_youtube">재생목록을 YouTube에 동기화</string>
     <string name="sync_stop">동기화 중지</string>
+    <string name="sync_stop_title">재생목록 동기화를 중지할까요?</string>
+    <string name="sync_stop_text">“%1$s” 동기화를 중지할까요? 두 재생목록은 모두 남습니다.</string>
     <string name="sync_merge_title">병합할까요?</string>
     <string name="sync_merge_text">%1$s에 “%2$s” 재생목록이 이미 있습니다. 없는 곡을 추가할까요?</string>
     <string name="sync_hint">Dial이 선택한 각 서비스에 이 재생목록을 복사합니다. Dial에서 재생목록을 바꾸면 복사본도 바뀝니다.</string>

@@ -456,6 +456,8 @@
     <string name="sync_playlist">סנכרון פלייליסט</string>
     <string name="sync_to_youtube">סנכרון הפלייליסט ל-YouTube</string>
     <string name="sync_stop">הפסקת הסנכרון</string>
+    <string name="sync_stop_title">להפסיק את סנכרון הפלייליסט?</string>
+    <string name="sync_stop_text">להפסיק לסנכרן את “%1$s”? שני הפלייליסטים יישארו.</string>
     <string name="sync_merge_title">למזג?</string>
     <string name="sync_merge_text">ב-%1$s כבר יש פלייליסט בשם “%2$s”. להוסיף אליו את השירים החסרים?</string>
     <string name="sync_hint">Dial מעתיק את הפלייליסט לכל שירות שבוחרים. כשמשנים את הפלייליסט ב-Dial, גם העותקים משתנים.</string>

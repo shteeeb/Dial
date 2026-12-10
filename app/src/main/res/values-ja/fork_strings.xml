@@ -456,6 +456,8 @@
     <string name="sync_playlist">プレイリストを同期</string>
     <string name="sync_to_youtube">プレイリストを YouTube に同期</string>
     <string name="sync_stop">同期を停止</string>
+    <string name="sync_stop_title">プレイリストの同期を停止しますか？</string>
+    <string name="sync_stop_text">「%1$s」の同期を停止しますか？両方のプレイリストは残ります。</string>
     <string name="sync_merge_title">統合しますか？</string>
     <string name="sync_merge_text">%1$s には「%2$s」というプレイリストがすでにあります。足りない曲を追加しますか？</string>
     <string name="sync_hint">Dial は、選択した各サービスにこのプレイリストをコピーします。Dial でプレイリストを変更すると、コピーも変更されます。</string>

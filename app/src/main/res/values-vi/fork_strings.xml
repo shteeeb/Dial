@@ -456,6 +456,8 @@
     <string name="sync_playlist">Đồng bộ danh sách phát</string>
     <string name="sync_to_youtube">Đồng bộ danh sách phát với YouTube</string>
     <string name="sync_stop">Ngừng đồng bộ</string>
+    <string name="sync_stop_title">Dừng đồng bộ playlist?</string>
+    <string name="sync_stop_text">Bạn muốn dừng đồng bộ “%1$s”? Cả hai playlist vẫn được giữ.</string>
     <string name="sync_merge_title">Gộp lại?</string>
     <string name="sync_merge_text">%1$s đã có danh sách phát tên “%2$s”. Thêm các bài còn thiếu vào đó?</string>
     <string name="sync_hint">Dial sao chép danh sách phát này sang từng dịch vụ bạn chọn. Khi bạn sửa danh sách phát trong Dial, Dial cũng sửa các bản sao.</string>

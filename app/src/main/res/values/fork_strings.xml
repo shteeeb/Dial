@@ -485,6 +485,8 @@
     <string name="sync_playlist">Sync playlist</string>
     <string name="sync_to_youtube">Sync playlist to YouTube</string>
     <string name="sync_stop">Stop syncing</string>
+    <string name="sync_stop_title">Stop playlist sync?</string>
+    <string name="sync_stop_text">Do you want to stop the sync of “%1$s”? Both playlists stay.</string>
     <string name="sync_merge_title">Merge?</string>
     <string name="sync_merge_text">%1$s already has a playlist with the name “%2$s”. Do you want to add the missing songs to it?</string>
     <string name="sync_hint">Dial copies this playlist to each service that you select. When you change the playlist in Dial, Dial changes the copies too.</string>

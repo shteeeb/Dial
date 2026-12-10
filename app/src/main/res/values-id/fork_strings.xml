@@ -456,6 +456,8 @@
     <string name="sync_playlist">Sinkronkan playlist</string>
     <string name="sync_to_youtube">Sinkronkan playlist ke YouTube</string>
     <string name="sync_stop">Berhenti menyinkronkan</string>
+    <string name="sync_stop_title">Hentikan sinkronisasi playlist?</string>
+    <string name="sync_stop_text">Hentikan sinkronisasi “%1$s”? Kedua playlist tetap ada.</string>
     <string name="sync_merge_title">Gabungkan?</string>
     <string name="sync_merge_text">%1$s sudah punya playlist bernama “%2$s”. Tambahkan lagu yang belum ada ke playlist itu?</string>
     <string name="sync_hint">Dial menyalin playlist ini ke setiap layanan yang Anda pilih. Saat Anda mengubah playlist di Dial, Dial juga mengubah salinannya.</string>

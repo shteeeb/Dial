@@ -456,6 +456,8 @@
     <string name="sync_playlist">ซิงค์เพลย์ลิสต์</string>
     <string name="sync_to_youtube">ซิงค์เพลย์ลิสต์ไปที่ YouTube</string>
     <string name="sync_stop">หยุดซิงค์</string>
+    <string name="sync_stop_title">หยุดซิงค์เพลย์ลิสต์หรือไม่</string>
+    <string name="sync_stop_text">ต้องการหยุดซิงค์ “%1$s” หรือไม่ เพลย์ลิสต์ทั้งสองจะยังอยู่</string>
     <string name="sync_merge_title">รวมกันไหม</string>
     <string name="sync_merge_text">%1$s มีเพลย์ลิสต์ชื่อ “%2$s” อยู่แล้ว ต้องการเพิ่มเพลงที่ยังไม่มีเข้าไปไหม</string>
     <string name="sync_hint">Dial จะคัดลอกเพลย์ลิสต์นี้ไปยังทุกบริการที่คุณเลือก เมื่อคุณแก้ไขเพลย์ลิสต์ใน Dial สำเนาก็จะเปลี่ยนตาม</string>

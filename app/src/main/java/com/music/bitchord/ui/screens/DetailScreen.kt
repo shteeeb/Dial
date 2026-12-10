@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.Check
 import com.music.bitchord.data.playlistsync.linkTouching
 import com.music.bitchord.ui.components.cardPress
 import com.music.bitchord.ui.components.compactRowPress
@@ -2166,6 +2168,7 @@ private fun ReleaseHeader(
                     searching = searching,
                     playRowShown = playRowShown,
                     savePageId = page.browseId,
+                    savePageTitle = page.title,
                     ownedByUser = ownedByUser,
                     modifier = Modifier
                         .onGloballyPositioned { row ->
@@ -2210,6 +2213,8 @@ private fun ReleaseActions(
     playRowShown: Boolean = true,
     /** The page whose save "+" stands right of Play; null where there is none (an artist). */
     savePageId: String? = null,
+    /** That page's name, for the sync button of a Spotify playlist. */
+    savePageTitle: String = "",
     /** A playlist of the user's own: with nothing to save, the circle stands greyed out. */
     ownedByUser: Boolean = false,
     /** The artist page whose favourite star stands right of Play, where a release's save does. */
@@ -2218,6 +2223,9 @@ private fun ReleaseActions(
     val context = LocalContext.current
     val starred = if (ArtistChrome.owns(starPageId)) ArtistChrome.subscribed else null
     val saved = if (ReleaseChrome.owns(savePageId)) ReleaseChrome.saved else null
+    // A Spotify playlist has nothing to save: its third button syncs it.
+    val spotifyPage = savePageId?.startsWith(SPOTIFY_PAGE_PREFIX) == true
+    val sync = com.music.bitchord.ui.components.rememberPageSync(savePageId, savePageTitle)
     // While the page loads, whether it is saved is not known yet: the save
     // circle's place is held wherever the page may offer saving, so the circle
     // has a placeholder as Shuffle and Play have. Not a page of this device.
@@ -2228,8 +2236,11 @@ private fun ReleaseActions(
     // button's place from the first frame. Left to the page's library state,
     // which some pages get only with the full page, the button popped in
     // beside Play a moment after the page opened.
-    val thirdComes = saveMayCome || starPageId != null ||
-        (savePageId != null && !savePageId.startsWith("local:"))
+    val thirdComes = if (spotifyPage) {
+        sync != null
+    } else {
+        saveMayCome || starPageId != null || (savePageId != null && !savePageId.startsWith("local:"))
+    }
     // Shuffle and Play shrink away while the search is open, and pop back
     // as it closes; the row keeps its height, the field takes it over.
     val rowFold by animateFloatAsState(
@@ -2280,7 +2291,7 @@ private fun ReleaseActions(
                 )
                 return@Box
             }
-            val hasSave = saved != null || ownedByUser || starred != null
+            val hasSave = saved != null || ownedByUser || starred != null || sync != null
             val firstShape = if (split) {
                 com.music.bitchord.ui.components.splitSegmentShape(first = true, last = false, inner = RELEASE_INNER_CORNER)
             } else {
@@ -2299,8 +2310,17 @@ private fun ReleaseActions(
             // The save button's place while it is not known whether the
             // release is saved: held by a bar, which then cross-fades into
             // the button where it stands.
-            val waitingForSave = saved == null && !ownedByUser && starred == null && thirdComes
-            val realSave: (@Composable (Modifier) -> Unit)? = if (saved != null) {
+            val waitingForSave = saved == null && !ownedByUser && starred == null && sync == null && thirdComes
+            val realSave: (@Composable (Modifier) -> Unit)? = if (sync != null) {
+                {
+                    SyncCircle(
+                        sync = sync,
+                        enabled = !searching,
+                        shape = lastShape,
+                        modifier = it.then(folding),
+                    )
+                }
+            } else if (saved != null) {
                 {
                     SaveCircle(
                         saved = saved,
@@ -2507,6 +2527,57 @@ private fun SaveCircle(
                 size = 22.dp,
                 contentDescription = description,
             )
+        }
+    }
+}
+
+/**
+ * The round sync button right of a Spotify playlist's Play: the sync arrows, a
+ * spinner while the copy is made, and a tick once it is synced.
+ */
+@Composable
+private fun SyncCircle(
+    sync: com.music.bitchord.ui.components.PageSyncButton,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    /** Its outline: a circle alone, a segment of the row's split button beside the others. */
+    shape: androidx.compose.foundation.shape.CornerBasedShape = CircleShape,
+) {
+    val haptics = rememberHaptics()
+    val dent = rememberPressDent()
+    val ink = com.music.bitchord.ui.components.LocalDetailButtonColors.current?.ink ?: MaterialTheme.colorScheme.onSurface
+    Box(
+        modifier = modifier
+            .pressSink(dent)
+            .headerGlass(shape)
+            .clip(shape)
+            .pressShade(dent)
+            .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
+                haptics.play(Haptic.Tap)
+                sync.onClick()
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.animation.Crossfade(targetState = sync.state, label = "pageSync") { state ->
+            if (state == com.music.bitchord.ui.components.PageSyncState.COPYING) {
+                androidx.compose.material3.CircularProgressIndicator(
+                    color = ink,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(20.dp),
+                )
+            } else {
+                val on = state == com.music.bitchord.ui.components.PageSyncState.ON
+                androidx.compose.material3.Icon(
+                    imageVector = if (on) {
+                        androidx.compose.material.icons.Icons.Rounded.Check
+                    } else {
+                        androidx.compose.material.icons.Icons.Rounded.Sync
+                    },
+                    contentDescription = stringResource(if (on) R.string.sync_stop else R.string.sync_playlist),
+                    tint = ink,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
         }
     }
 }

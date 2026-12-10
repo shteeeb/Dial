@@ -61,6 +61,11 @@ object PlaylistSync {
     /** For the Playlists page to show. */
     val madeOnYouTube = MutableSharedFlow<OnYouTube>(extraBufferCapacity = 4)
 
+    /** The sync of the playlist [name] with [service], waiting for a yes before it stops. */
+    data class Stopping(val youTubeId: String, val service: SyncService, val name: String)
+
+    val stopping = MutableStateFlow<Stopping?>(null)
+
     /** The delete that is waiting for its yes. */
     val deleting = MutableStateFlow<PlaylistDeletion?>(null)
 

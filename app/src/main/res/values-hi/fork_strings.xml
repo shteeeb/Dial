@@ -456,6 +456,8 @@
     <string name="sync_playlist">प्लेलिस्ट सिंक करें</string>
     <string name="sync_to_youtube">प्लेलिस्ट YouTube से सिंक करें</string>
     <string name="sync_stop">सिंक बंद करें</string>
+    <string name="sync_stop_title">प्लेलिस्ट सिंक बंद करें?</string>
+    <string name="sync_stop_text">क्या “%1$s” का सिंक बंद करना है? दोनों प्लेलिस्ट बनी रहेंगी।</string>
     <string name="sync_merge_title">मर्ज करें?</string>
     <string name="sync_merge_text">%1$s पर “%2$s” नाम की प्लेलिस्ट पहले से है। क्या उसमें बाकी गाने जोड़ें?</string>
     <string name="sync_hint">Dial यह प्लेलिस्ट आपकी चुनी हर सेवा में कॉपी करता है। जब आप Dial में प्लेलिस्ट बदलते हैं, तो Dial कॉपियाँ भी बदलता है।</string>

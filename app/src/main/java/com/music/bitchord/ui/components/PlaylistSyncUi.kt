@@ -1,5 +1,8 @@
 package com.music.bitchord.ui.components
 
+import com.music.bitchord.data.spotify.SpotifyLibrary
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -119,17 +122,86 @@ fun deleteWindowFor(browseId: String?, title: String, ownYouTube: Boolean, onDon
     }
 }
 
+/** What a playlist page's sync button shows. */
+enum class PageSyncState { OFF, COPYING, ON }
+
+/** A playlist page's sync button: how it stands, and what a tap does. */
+class PageSyncButton(val state: PageSyncState, val onClick: () -> Unit)
+
+/**
+ * The Spotify playlist behind the page [browseId] that can be synced, or null:
+ * any other page, and Liked Songs, which can be copied but not synced. Pure.
+ */
+internal fun syncableSpotifyId(browseId: String?): String? =
+    browseId?.takeIf { it.startsWith(SPOTIFY_PAGE_PREFIX) }
+        ?.removePrefix(SPOTIFY_PAGE_PREFIX)
+        ?.takeIf { it.isNotBlank() && it != SpotifyLibrary.LIKED_ID }
+
+/**
+ * The sync button of the Spotify playlist page [browseId], called [title]; null
+ * where it has none. A tap starts the same sync the page's menu does; once
+ * synced, it asks whether to stop.
+ */
+@Composable
+fun rememberPageSync(browseId: String?, title: String): PageSyncButton? {
+    val links by PlaylistLinks.links.collectAsStateWithLifecycle()
+    val progress by PlaylistSync.progress.collectAsStateWithLifecycle()
+    val signIn by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val spotifyId = syncableSpotifyId(browseId)
+    if (spotifyId == null || signIn.isBlank()) return null
+    val link = links.linkTouching(SPOTIFY_PAGE_PREFIX + spotifyId)
+    val copying = progress?.let { it.service == SyncService.YOUTUBE_MUSIC && it.name == title } == true
+    val state = when {
+        link != null -> PageSyncState.ON
+        copying -> PageSyncState.COPYING
+        else -> PageSyncState.OFF
+    }
+    return PageSyncButton(state) {
+        when {
+            link != null -> PlaylistSync.stopping.value = PlaylistSync.Stopping(link.youTubeId, SyncService.SPOTIFY, title)
+            copying -> DialToast.makeText(context, R.string.sync_busy, Toast.LENGTH_SHORT, ToastGlyph.SYNC).show()
+            !PlaylistSync.target(SyncService.YOUTUBE_MUSIC).connected ->
+                DialToast.makeText(context, R.string.sync_likes_sign_in, Toast.LENGTH_SHORT, ToastGlyph.INFO).show()
+            else -> PlaylistSync.copyFromSpotify(spotifyId, title)
+        }
+    }
+}
+
 /** A playlist of YouTube Music's with a settled list of songs: not Liked Music, and not an endless mix. */
 fun canSyncFromYouTube(browseId: String): Boolean =
     browseId.startsWith("VL") && browseId != "VLLM" && !browseId.startsWith("VLRD")
 
-/** The windows of playlist sync: where to sync to, whether to merge, how far a copy has got, and what to delete. */
+/**
+ * The windows of playlist sync: where to sync to, whether to merge, how far a
+ * copy has got, whether to stop a sync, and what to delete.
+ */
 @Composable
 fun PlaylistSyncHost(hazeState: HazeState) {
     val choosing by PlaylistSync.choosing.collectAsStateWithLifecycle()
     val question by PlaylistSync.question.collectAsStateWithLifecycle()
     val progress by PlaylistSync.progress.collectAsStateWithLifecycle()
     val deleting by PlaylistSync.deleting.collectAsStateWithLifecycle()
+    val stopping by PlaylistSync.stopping.collectAsStateWithLifecycle()
+
+    stopping?.let { asked ->
+        key(asked) {
+            val away = { PlaylistSync.stopping.value = null }
+            BackHandler { away() }
+            ConfirmationAlert(
+                hazeState = hazeState,
+                title = stringResource(R.string.sync_stop_title),
+                description = stringResource(R.string.sync_stop_text, asked.name),
+                confirmLabel = stringResource(R.string.yes),
+                dismissLabel = stringResource(R.string.no),
+                onConfirm = {
+                    away()
+                    PlaylistSync.stop(asked.youTubeId, asked.service)
+                },
+                onDismiss = away,
+            )
+        }
+    }
 
     deleting?.let { asked ->
         key(asked) {

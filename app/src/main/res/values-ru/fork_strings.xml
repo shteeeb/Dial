@@ -456,6 +456,8 @@
     <string name="sync_playlist">Синхронизировать плейлист</string>
     <string name="sync_to_youtube">Синхронизировать плейлист с YouTube</string>
     <string name="sync_stop">Остановить синхронизацию</string>
+    <string name="sync_stop_title">Остановить синхронизацию?</string>
+    <string name="sync_stop_text">Остановить синхронизацию «%1$s»? Оба плейлиста останутся.</string>
     <string name="sync_merge_title">Объединить?</string>
     <string name="sync_merge_text">В %1$s уже есть плейлист «%2$s». Добавить в него недостающие треки?</string>
     <string name="sync_hint">Dial копирует этот плейлист в каждый выбранный сервис. Когда вы меняете плейлист в Dial, Dial меняет и копии.</string>

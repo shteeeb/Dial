@@ -456,6 +456,8 @@
     <string name="sync_playlist">Çalma listesini eşitle</string>
     <string name="sync_to_youtube">Çalma listesini YouTube ile eşitle</string>
     <string name="sync_stop">Eşitlemeyi durdur</string>
+    <string name="sync_stop_title">Liste eşitlemesi durdurulsun mu?</string>
+    <string name="sync_stop_text">“%1$s” eşitlemesi durdurulsun mu? İki liste de kalır.</string>
     <string name="sync_merge_title">Birleştirilsin mi?</string>
     <string name="sync_merge_text">%1$s üzerinde “%2$s” adlı bir çalma listesi zaten var. Eksik şarkılar ona eklensin mi?</string>
     <string name="sync_hint">Dial bu çalma listesini seçtiğiniz her hizmete kopyalar. Listeyi Dial’da değiştirdiğinizde Dial kopyaları da değiştirir.</string>
