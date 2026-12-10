@@ -4,7 +4,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,6 +41,7 @@ import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.plex.PlexMatchScan
 import com.music.bitchord.ui.screens.SegmentedControl
+import com.music.bitchord.ui.screens.SyncSpinner
 import com.music.bitchord.ui.theme.LocalNowPlayingTint
 import kotlinx.coroutines.launch
 
@@ -199,41 +202,47 @@ fun MatchPickSheet(
             )
         }
         val result = found
-        when {
-            result == null || saving -> Box(
-                Modifier.fillMaxWidth().padding(vertical = 32.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator(color = accent, modifier = Modifier.size(28.dp))
-            }
-            result.isFailure || result.getOrNull().isNullOrEmpty() -> Text(
-                text = if (service == null) {
-                    stringResource(if (result.isFailure) R.string.link_to_youtube_music_failed else R.string.plex_search_none)
+        // One height for the spinner, a message and the list, so the window
+        // does not shrink and grow while a search runs.
+        Box(Modifier.fillMaxWidth().height(PICK_RESULTS_HEIGHT), contentAlignment = Alignment.Center) {
+            when {
+                result == null || saving -> if (googleTheme()) {
+                    SyncSpinner()
                 } else {
-                    stringResource(if (result.isFailure) R.string.sync_search_failed else R.string.sync_search_none, service)
-                },
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 32.dp),
-            )
-            else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
-                items(result.getOrThrow(), key = { it.videoId }) { track ->
-                    SongRow(
-                        song = track,
-                        onClick = {
-                            saving = true
-                            scope.launch { onPicked(track) }
-                        },
-                        activeTint = accent,
-                        showMore = false,
-                        rowBackground = Color.Transparent,
-                    )
+                    CircularProgressIndicator(color = accent, modifier = Modifier.size(28.dp))
+                }
+                result.isFailure || result.getOrNull().isNullOrEmpty() -> Text(
+                    text = if (service == null) {
+                        stringResource(if (result.isFailure) R.string.link_to_youtube_music_failed else R.string.plex_search_none)
+                    } else {
+                        stringResource(if (result.isFailure) R.string.sync_search_failed else R.string.sync_search_none, service)
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp),
+                )
+                else -> LazyColumn(Modifier.fillMaxSize()) {
+                    items(result.getOrThrow(), key = { it.videoId }) { track ->
+                        SongRow(
+                            song = track,
+                            onClick = {
+                                saving = true
+                                scope.launch { onPicked(track) }
+                            },
+                            activeTint = accent,
+                            showMore = false,
+                            rowBackground = Color.Transparent,
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+/** The room [MatchPickSheet] keeps for its results; less where the screen has less. */
+private val PICK_RESULTS_HEIGHT = 480.dp
 
 private fun List<SearchResult>.tracks(): List<Song> = mapNotNull {
     when (it) {
