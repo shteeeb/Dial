@@ -77,6 +77,7 @@
     <string name="recent_search_remove">最近の検索から「%1$s」を削除</string>
     <string name="storage_required_save">曲を保存するにはストレージへのアクセスが必要です</string>
     <string name="storage_required_read">ローカルの音声ファイルを読み込むにはストレージの権限が必要です</string>
+    <string name="storage_permission_toast">ストレージの権限が必要です</string>
     <string name="sharing_coming_soon">共有機能は近日公開予定です</string>
     <string name="already_downloaded">ダウンロード済み</string>
     <plurals name="downloading_song_count">
@@ -105,7 +106,7 @@
     <string name="login_failed">ログインに失敗しました</string>
     <string name="song_cache_cleared">曲のキャッシュを削除しました</string>
     <string name="image_cache_cleared">画像のキャッシュを削除しました</string>
-    <string name="no_equalizer">このデバイスにはシステムイコライザーがありません</string>
+    <string name="no_equalizer">システムイコライザーがありません</string>
     <string name="no_dolby_atmos">このデバイスにはDolby Atmosパネルがありません</string>
     <string name="dolby_atmos_open_failed">Dolby Atmosの設定を開けませんでした</string>
     <string name="update_available">アップデートが利用可能です：v%1$s</string>
@@ -331,7 +332,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">モバイルデータ</string>
     <string name="couldnt_load_tracks">これらのトラックを読み込めませんでした</string>
-    <string name="wifi_only_download_refusal">ダウンロードはWi-Fiのみに制限されています。モバイルデータを使うには設定でオフにしてください。</string>
+    <string name="wifi_only_download_refusal">ダウンロードにはWi-Fiが必要です</string>
     <string name="pinned_playlist_limit">ピン留めできるプレイリストは%1$d件までです</string>
     <string name="downloaded_playlist">ダウンロード済みのプレイリスト</string>
     <string name="library_sign_in_description">Googleアカウントにログインすると、高評価した曲、プレイリスト、YouTube Musicの履歴が表示されます。</string>
@@ -746,10 +747,11 @@
     <string name="listen_together_err_no_fragment">サーバーURLにフラグメントを含めないでください</string>
     <string name="listen_together_err_invalid_port">サーバーのポートは1〜65535の範囲で指定してください</string>
     <string name="listen_together_custom_server_connected">カスタムサーバーに接続しました</string>
-    <string name="listen_together_custom_server_unreachable_fallback">カスタムサーバーに接続できません。既定のサーバーを使用します。</string>
+    <string name="listen_together_custom_server_unreachable_fallback">既定のサーバーを使用中</string>
     <string name="listen_together_status_custom_online">カスタムサーバーに接続中 · %1$d ms</string>
     <string name="listen_together_status_custom_fallback">カスタムサーバーに接続できません · 既定のフォールバックを使用中（%1$d ms）</string>
     <string name="listen_together_status_all_offline">カスタムサーバーと既定のサーバーの両方がオフラインです</string>
+    <string name="listen_together_toast_all_offline">両方のサーバーがオフラインです</string>
     <string name="listen_together_top_bar_fallback">フォールバック · %1$s</string>
 
     <string name="vietnamese">ベトナム語</string>
@@ -1287,7 +1289,7 @@
     <plurals name="added_to_playlists_notice">
         <item quantity="other">%1$d件のプレイリストに追加しました</item>
     </plurals>
-    <string name="party_queue_full">キューがいっぱいです（パーティーの上限は%d曲）</string>
+    <string name="party_queue_full">キューが満杯です（最大%d曲）</string>
 
 
 
@@ -1345,7 +1347,7 @@
     <string name="spotify_import_fetching">Spotify のプレイリストを読み込んでいます…</string>
     <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
     <string name="spotify_import_invalid">Spotify のプレイリストのリンクではありません。</string>
-    <string name="spotify_import_local_fallback">YouTube Music に作成できなかったため、「%1$s」をこの端末に保存しました。</string>
+    <string name="spotify_import_local_fallback">この端末にのみ保存しました</string>
     <string name="spotify_import_matching">楽曲を照合中 %1$d / %2$d</string>
     <string name="spotify_import_none">それらの曲は YouTube Music で見つかりませんでした。</string>
     <string name="spotify_import_title">Spotify プレイリストをインポート</string>
@@ -1353,7 +1355,7 @@
     <string name="spotify_library_subtitle">あなたの Spotify プレイリスト</string>
     <string name="spotify_sign_in">Spotify でサインイン</string>
     <string name="spotify_use_spdc_token">sp_dc トークンを使用</string>
-    <string name="spotify_track_unavailable">その曲は YouTube Music で見つかりません</string>
+    <string name="spotify_track_unavailable">YouTube Musicにない曲です</string>
     <string name="chinese_simplified">中文（简体）</string>
     <string name="chinese_traditional">中文（繁體）</string>
     <string name="local_only">ローカル</string>
@@ -1398,9 +1400,9 @@
     <string name="playlist_sync_ask_text">タップしてダウンロード</string>
     <string name="playlist_sync_done_title">%1$s に追加：%2$d</string>
     <string name="playlist_updates_channel">プレイリストの更新</string>
-    <string name="no_audio_version">この動画の音声バージョンが見つかりませんでした</string>
-    <string name="no_video_version">この曲の動画バージョンが見つかりませんでした</string>
-    <string name="version_switch_in_party">一緒に聴くのメンバー全員に同じバージョンが再生されます</string>
+    <string name="no_audio_version">音声版がありません</string>
+    <string name="no_video_version">動画版がありません</string>
+    <string name="version_switch_in_party">全員が同じバージョンです</string>
     <string name="bit_perfect_output">ビットパーフェクト出力</string>
     <string name="bit_perfect_bypassed_footer">ビットパーフェクト出力の準備ができているため、淡色表示の設定はバイパスされ、Dolby Atmos 版はリクエストされません。DAC を取り外すかモードをオフにすると、再び機能します。</string>
     <string name="bit_perfect_sheet_warning">トラックを変更せずに DAC に送ります。イコライザー、音量の正規化、クロスフェード、オートミックス、再生速度、Dial の音量はバイパスされます。</string>
@@ -1457,9 +1459,9 @@
     <string name="canvas_fix_resync_detail">曲に合わせ直す</string>
     <string name="canvas_fix_reset">この曲の修正を取り消す</string>
     <string name="canvas_fix_saved">この曲に保存しました</string>
-    <string name="canvas_fix_resyncing">Canvasを曲に合わせています…</string>
-    <string name="canvas_fix_resynced">Canvasを曲に合わせました</string>
-    <string name="canvas_fix_resync_failed">Canvasをこの曲に合わせられませんでした</string>
+    <string name="canvas_fix_resyncing">Canvasを調整中…</string>
+    <string name="canvas_fix_resynced">Canvasを合わせました</string>
+    <string name="canvas_fix_resync_failed">Canvasを合わせられません</string>
     <string name="canvas_fix_reset_done">この曲の修正を取り消しました</string>
     <string name="speed_dials_setting">スピードダイヤル</string>
     <string name="glass_style">スタイル</string>
@@ -1468,7 +1470,7 @@
     <string name="song_fix_find_video">ミュージックビデオを探す</string>
     <string name="song_fix_find_video_detail">Canvasに使う動画を検索</string>
     <string name="song_fix_find_video_about">この曲のCanvasとして表示するミュージックビデオを選んでください。この曲に保存されます。</string>
-    <string name="song_fix_video_paired">ミュージックビデオをこの曲のCanvasに設定しました</string>
+    <string name="song_fix_video_paired">動画をCanvasに設定しました</string>
     <string name="song_fix_find_song">正しい曲を探す</string>
     <string name="song_fix_find_song_detail">音声が別の曲です</string>
     <string name="song_fix_find_song_about">ここで再生する曲を選んでください。今後はその曲が代わりに再生されます。</string>
@@ -1482,7 +1484,7 @@
     <string name="song_fix_source_none">一致なし</string>
     <string name="song_fix_source_youtube">YouTube</string>
     <string name="song_fix_source_youtube_detail">元のアップロード</string>
-    <string name="song_fix_source_picked">選んだソースに切り替え中</string>
+    <string name="song_fix_source_picked">ソースを切り替え中</string>
     <string name="song_fix_album_art">アニメーションのアルバムアートを使う</string>
     <string name="song_fix_album_art_detail">アルバムの動くカバーをCanvasに表示</string>
     <string name="song_fix_search_hint">検索</string>
@@ -1520,7 +1522,7 @@
     <string name="home_section_top_picks">あなたへのおすすめ</string>
     <string name="home_section_moods">気分で探す</string>
     <string name="home_section_feed">YouTube Music のおすすめ</string>
-    <string name="no_file_manager">このスマートフォンにはフォルダを開けるアプリがありません</string>
+    <string name="no_file_manager">フォルダを開けるアプリがありません</string>
     <string name="delete_download_question">ダウンロードしたファイルを削除しますか？</string>
     <string name="yes">はい</string>
     <string name="no">いいえ</string>
@@ -1531,7 +1533,7 @@
     <string name="top_bar_blur">上部バーの下をぼかす</string>
     <string name="canvas_cover_thumbnail">Canvas 再生中にタイトルの横にカバーを表示</string>
     <string name="canvas_cover_thumbnail_subtitle">Canvas の再生中にアルバムカバーを曲名の横に小さく表示します。</string>
-    <string name="downloads_kept_private">ダウンロードは Dial の中に保存され、ファイルマネージャーからは見えません。Music/Dial に保存するには、設定 &gt; ダウンロード で「互換性のあるダウンロードをエクスポート」をオンにしてください。</string>
+    <string name="downloads_kept_private">ダウンロードはDial内に保存されます</string>
     <string name="addon_disclaimer">Dial はサードパーティ製アドオンの提供、推奨、サポートを行いません。</string>
     <string name="ui_flip">UI の反転</string>
     <string name="ui_flip_subtitle">明るいカバーの上では文字とボタンが暗くなります</string>
@@ -1580,7 +1582,7 @@
     <string name="playlist_belongs_to_you">これはあなたのプレイリストです！</string>
     <string name="block_artist">アーティストをブロック</string>
     <string name="unblock_artist">アーティストのブロックを解除</string>
-    <string name="artist_blocked">%1$s をブロックしました：おすすめや自動再生に出なくなります</string>
+    <string name="artist_blocked">%1$sをブロックしました</string>
     <string name="artist_unblocked">%1$s のブロックを解除しました</string>
     <string name="download_canvases_subtitle">音楽フォルダに動画ファイルを保存するには、Dial にすべてのファイルへのアクセスを許可する必要があります。</string>
     <string name="app_icon_color_glass">ガラス</string>
@@ -1728,7 +1730,7 @@
     <string name="add_likes_to_library_subtitle">曲を高く評価すると、Dial が YouTube Music のライブラリにも追加します。評価を取り消すと、Dial がライブラリから削除します。</string>
     <string name="song_added_to_library">ライブラリに追加しました</string>
     <string name="song_removed_from_library">ライブラリから削除しました</string>
-    <string name="song_library_change_failed">ライブラリを変更できませんでした。もう一度お試しください。</string>
+    <string name="song_library_change_failed">ライブラリを変更できません</string>
     <string name="sync_likes_to_library">高く評価した曲をライブラリと同期</string>
     <string name="sync_likes_to_library_subtitle">YouTube Music、Spotify、Plex、Jellyfin で高く評価した曲を YouTube Music のライブラリに追加します。</string>
     <string name="sync_likes_confirm">Dial は YouTube Music、Spotify、Plex、Jellyfin で高く評価した曲を探します。次に、それらの曲を YouTube Music のライブラリに追加します。Dial は曲も評価も削除しません。Plex と Jellyfin では、照合スキャンで見つかった曲だけを使います。長いリストには数分以上かかることがあります。同期中にこの画面を閉じても問題ありません。</string>
@@ -1743,19 +1745,20 @@
     <string name="sync_likes_done">同期が完了しました。</string>
     <string name="sync_likes_cancelled">同期を停止しました。Dial が追加した曲はライブラリに残ります。</string>
     <string name="sync_likes_too_many_errors">エラーが多すぎるため、同期を停止しました。後でもう一度お試しください。</string>
+    <string name="sync_likes_toast_errors">エラー多発で同期を停止しました</string>
     <string name="sync_likes_sign_in">先に YouTube Music にログインしてください。</string>
-    <string name="sync_likes_toast_done">評価した曲の同期が完了しました。追加: %1$d</string>
+    <string name="sync_likes_toast_done">高評価を同期、%1$d曲追加</string>
     <string name="sync_likes_results_title">同期の結果</string>
     <string name="sync_likes_results_about">Dial はこれらの曲を追加できませんでした。曲をタップして YouTube Music で検索し、一致する曲を選んでください。再スキャンはこれらの曲だけを再確認します。</string>
     <string name="sync_likes_results_empty">表示する曲はありません。Dial は見つかったすべての曲を追加しました。</string>
     <string name="sync_likes_sync_again">すべての評価した曲をもう一度同期</string>
     <string name="sync_likes_missed_no_match">一致なし</string>
     <string name="sync_likes_missed_failed">失敗</string>
-    <string name="sync_likes_rescan_done">再スキャンが完了しました。追加: %1$d</string>
-    <string name="sync_likes_pick_added">曲をリンクして、ライブラリに追加しました。</string>
-    <string name="sync_likes_pick_already">曲をリンクしました。この曲はすでにライブラリにあります。</string>
-    <string name="sync_likes_pick_cannot_add">曲をリンクしました。YouTube Music はこの項目をライブラリに追加できません。</string>
-    <string name="sync_likes_pick_failed">曲をリンクしました。ライブラリに追加できませんでした。再スキャンでもう一度お試しください。</string>
+    <string name="sync_likes_rescan_done">再スキャン完了、%1$d曲追加</string>
+    <string name="sync_likes_pick_added">曲をリンクして追加しました</string>
+    <string name="sync_likes_pick_already">リンク済み、ライブラリにあります</string>
+    <string name="sync_likes_pick_cannot_add">リンク済み、追加できない曲です</string>
+    <string name="sync_likes_pick_failed">リンク済み、追加に失敗しました</string>
     <string name="hide_liked_icon">高評価アイコンを非表示</string>
     <string name="hide_liked_icon_subtitle">リスト内の高評価した曲の親指マークを非表示にします</string>
     <string name="playlists_filter_spotify_subtitle">Spotify のプレイリスト</string>

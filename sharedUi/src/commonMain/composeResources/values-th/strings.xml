@@ -58,8 +58,8 @@
     <string name="listen_together_you">คุณ</string>
     <string name="mixing">กำลังมิกซ์</string>
     <string name="lossless">ไม่สูญเสียคุณภาพ</string>
-    <string name="lyrics_already_in_language">เนื้อเพลงนี้เป็นภาษา %1$s อยู่แล้ว</string>
-    <string name="lyrics_already_romanized">เนื้อเพลงนี้ใช้อักษรละตินอยู่แล้ว</string>
+    <string name="lyrics_already_in_language">เนื้อเพลงเป็น%1$sอยู่แล้ว</string>
+    <string name="lyrics_already_romanized">เนื้อเพลงเป็นอักษรละตินอยู่แล้ว</string>
     <string name="lyrics_by">เนื้อเพลงโดย %1$s</string>
     <string-array name="lyrics_loading_lines">
         <item>กำลังดึงเนื้อเพลง</item>
@@ -84,12 +84,12 @@
     <string name="lyrics_provider_found">พบเนื้อเพลง · แตะเพื่อใช้</string>
     <string name="lyrics_provider_not_fetched">แตะเพื่อดึงข้อมูล</string>
     <string name="lyrics_provider_not_found">ไม่พบเนื้อเพลง</string>
-    <string name="lyrics_romanization_unavailable">ไม่สามารถแปลงเนื้อเพลงนี้เป็นอักษรโรมันได้</string>
+    <string name="lyrics_romanization_unavailable">ถอดเป็นอักษรโรมันไม่ได้</string>
     <string name="lyrics_romanized">คำอ่านแบบอักษรโรมัน</string>
     <string name="lyrics_saved_with_download">บันทึกเนื้อเพลงไว้พร้อมกับไฟล์ที่ดาวน์โหลดนี้</string>
     <string name="lyrics_share_pick_limit">การ์ดเต็มแล้ว</string>
     <string name="lyrics_translated_to">แปลเป็น %1$s แล้ว</string>
-    <string name="lyrics_translation_unavailable">ใช้งานการแปลไม่ได้ในขณะนี้</string>
+    <string name="lyrics_translation_unavailable">แปลไม่ได้</string>
     <string name="medium_quality">คุณภาพปานกลาง</string>
     <string name="mono">โมโน</string>
     <string name="more">เพิ่มเติม</string>

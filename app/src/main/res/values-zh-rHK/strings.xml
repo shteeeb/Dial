@@ -77,6 +77,7 @@
     <string name="recent_search_remove">從最近搜尋中移除“%1$s”</string>
     <string name="storage_required_save">需要儲存訪問許可權才能儲存歌曲</string>
     <string name="storage_required_read">需要儲存許可權才能讀取本地音訊檔案</string>
+    <string name="storage_permission_toast">需要儲存空間權限</string>
     <string name="sharing_coming_soon">分享功能即將推出</string>
     <string name="already_downloaded">已下載</string>
     <plurals name="downloading_song_count">
@@ -105,7 +106,7 @@
     <string name="login_failed">登入失敗</string>
     <string name="song_cache_cleared">歌曲快取已清除</string>
     <string name="image_cache_cleared">圖片快取已清除</string>
-    <string name="no_equalizer">此裝置沒有系統均衡器</string>
+    <string name="no_equalizer">沒有系統等化器</string>
     <string name="no_dolby_atmos">此裝置沒有杜比全景聲面板</string>
     <string name="dolby_atmos_open_failed">無法開啟杜比全景聲設定</string>
     <string name="update_available">有可用更新：v%1$s</string>
@@ -332,7 +333,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">移動資料</string>
     <string name="couldnt_load_tracks">無法載入這些曲目</string>
-    <string name="wifi_only_download_refusal">下載已限制為僅使用 Wi-Fi。請在設定中關閉此項以使用移動資料。</string>
+    <string name="wifi_only_download_refusal">下載需要 Wi-Fi</string>
     <string name="pinned_playlist_limit">最多隻能固定 %1$d 個播放列表</string>
     <string name="downloaded_playlist">已下載的播放列表</string>
     <string name="library_sign_in_description">登入 Google 賬號即可檢視你喜歡的歌曲、播放列表和 YouTube Music 歷史記錄。</string>
@@ -724,7 +725,7 @@
     <string name="listen_together_invite">邀請</string>
     <string name="listen_together_host_only">只有我能控制音樂</string>
     <string name="listen_together_host_only_subtitle">其他人一起收聽，並可在自己的裝置上暫停</string>
-    <string name="listen_together_host_only_notice">只有主持人可以控制音樂</string>
+    <string name="listen_together_host_only_notice">只有主持人能控制音樂</string>
     <string name="listen_together_leave">離開派對</string>
     <string name="listen_together_leave_subtitle">其他人繼續收聽</string>
     <string name="listen_together_reconnecting">正在重新連線…</string>
@@ -747,10 +748,11 @@
     <string name="listen_together_err_no_fragment">伺服器 URL 不能包含片段</string>
     <string name="listen_together_err_invalid_port">伺服器埠必須在 1 到 65535 之間</string>
     <string name="listen_together_custom_server_connected">已連線到自定義伺服器</string>
-    <string name="listen_together_custom_server_unreachable_fallback">無法連線自定義伺服器。正在使用預設備用伺服器。</string>
+    <string name="listen_together_custom_server_unreachable_fallback">正在使用預設伺服器</string>
     <string name="listen_together_status_custom_online">已連線到自定義伺服器 · %1$d 毫秒</string>
     <string name="listen_together_status_custom_fallback">無法連線自定義伺服器 · 正在使用預設備用（%1$d 毫秒）</string>
     <string name="listen_together_status_all_offline">自定義伺服器和預設伺服器均已離線</string>
+    <string name="listen_together_toast_all_offline">兩個伺服器都已離線</string>
     <string name="listen_together_top_bar_fallback">備用 · %1$s</string>
 
     <string name="vietnamese">越南語</string>
@@ -1287,7 +1289,7 @@
     <plurals name="added_to_playlists_notice">
         <item quantity="other">已新增到 %1$d 個播放列表</item>
     </plurals>
-    <string name="party_queue_full">佇列已滿（派對最多 %d 首歌曲）</string>
+    <string name="party_queue_full">佇列已滿（最多 %d 首）</string>
 
 
 
@@ -1345,14 +1347,14 @@
     <string name="spotify_import_fetching">正在讀取 Spotify 播放列表…</string>
     <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
     <string name="spotify_import_invalid">這不是 Spotify 播放列表連結。</string>
-    <string name="spotify_import_local_fallback">無法在 YouTube Music 上建立，因此“%1$s”已儲存到本裝置。</string>
+    <string name="spotify_import_local_fallback">僅儲存到本裝置</string>
     <string name="spotify_import_matching">正在匹配歌曲 %1$d / %2$d</string>
     <string name="spotify_import_none">這些歌曲都未在 YouTube Music 上找到。</string>
     <string name="spotify_import_title">匯入 Spotify 播放列表</string>
     <string name="spotify_import_unmatched">%1$d 首歌曲未在 YouTube Music 上找到</string>
     <string name="spotify_library_subtitle">你的 Spotify 播放列表</string>
     <string name="spotify_sign_in">使用 Spotify 登入</string>
-    <string name="spotify_track_unavailable">在 YouTube Music 上找不到該歌曲</string>
+    <string name="spotify_track_unavailable">YouTube Music 上沒有此歌曲</string>
     <string name="local_only">本機</string>
     <string name="nothing_on_device_for_artist">此裝置上還沒有該藝人的內容</string>
     <string name="artist_radio_title">%1$s 電台</string>
@@ -1397,9 +1399,9 @@
     <string name="playlist_sync_ask_text">輕觸即可下載</string>
     <string name="playlist_sync_done_title">已新增至 %1$s：%2$d</string>
     <string name="playlist_updates_channel">播放清單更新</string>
-    <string name="no_audio_version">找不到此影片的音訊版本</string>
-    <string name="no_video_version">找不到此歌曲的影片版本</string>
-    <string name="version_switch_in_party">「一起聽」中的所有成員都會聽到相同版本</string>
+    <string name="no_audio_version">沒有音訊版本</string>
+    <string name="no_video_version">沒有影片版本</string>
+    <string name="version_switch_in_party">所有人聽同一版本</string>
     <string name="bit_perfect_output">位元完美輸出</string>
     <string name="bit_perfect_bypassed_footer">位元完美輸出已就緒，因此變灰的設定會被略過，也不會要求 Dolby Atmos 版本。中斷 DAC 連線或關閉此模式後，它們會恢復運作。</string>
     <string name="bit_perfect_sheet_warning">將曲目原樣傳送到 DAC。均衡器、響度標準化、交叉淡入淡出、Automix、播放速度和 Dial 的音量都會被略過。</string>
@@ -1456,9 +1458,9 @@
     <string name="canvas_fix_resync_detail">重新與歌曲對齊</string>
     <string name="canvas_fix_reset">復原這首歌的修正</string>
     <string name="canvas_fix_saved">已為這首歌儲存</string>
-    <string name="canvas_fix_resyncing">正在將 Canvas 與歌曲對齊…</string>
-    <string name="canvas_fix_resynced">Canvas 已與歌曲對齊</string>
-    <string name="canvas_fix_resync_failed">無法將 Canvas 與這首歌對齊</string>
+    <string name="canvas_fix_resyncing">正在對齊 Canvas…</string>
+    <string name="canvas_fix_resynced">Canvas 已對齊</string>
+    <string name="canvas_fix_resync_failed">無法對齊 Canvas</string>
     <string name="canvas_fix_reset_done">已復原這首歌的修正</string>
     <string name="speed_dials_setting">快速撥號</string>
     <string name="glass_style">樣式</string>
@@ -1467,11 +1469,11 @@
     <string name="song_fix_find_video">尋找音樂影片</string>
     <string name="song_fix_find_video_detail">搜尋影片用作 Canvas</string>
     <string name="song_fix_find_video_about">選擇要作為這首歌 Canvas 顯示的音樂影片。會為這首歌保存。</string>
-    <string name="song_fix_video_paired">已將音樂影片設為這首歌的 Canvas</string>
+    <string name="song_fix_video_paired">已將影片設為 Canvas</string>
     <string name="song_fix_find_song">尋找正確的歌曲</string>
     <string name="song_fix_find_song_detail">音訊是另一首歌</string>
     <string name="song_fix_find_song_about">選擇這裡應播放的歌曲。今後會用它代替播放。</string>
-    <string name="song_fix_song_picked">正在播放你選擇的歌曲</string>
+    <string name="song_fix_song_picked">正在播放所選歌曲</string>
     <string name="song_fix_pick_source">從其他外掛播放</string>
     <string name="song_fix_pick_source_detail">此外掛的音訊不對</string>
     <string name="song_fix_pick_source_about">選擇這首歌的播放來源。今後會保持不變。</string>
@@ -1481,7 +1483,7 @@
     <string name="song_fix_source_none">無相符項目</string>
     <string name="song_fix_source_youtube">YouTube</string>
     <string name="song_fix_source_youtube_detail">原始上傳</string>
-    <string name="song_fix_source_picked">正在切換到你選擇的來源</string>
+    <string name="song_fix_source_picked">正在切換來源</string>
     <string name="song_fix_album_art">使用動態專輯封面</string>
     <string name="song_fix_album_art_detail">將專輯的動態封面顯示為 Canvas</string>
     <string name="song_fix_search_hint">搜尋</string>
@@ -1519,7 +1521,7 @@
     <string name="home_section_top_picks">為你精選</string>
     <string name="home_section_moods">尋找你的心情</string>
     <string name="home_section_feed">YouTube Music 推薦</string>
-    <string name="no_file_manager">這部手機上沒有可開啟此資料夾的應用程式</string>
+    <string name="no_file_manager">沒有應用程式能開啟此資料夾</string>
     <string name="delete_download_question">確定要刪除已下載的檔案嗎？</string>
     <string name="yes">是</string>
     <string name="no">否</string>
@@ -1530,7 +1532,7 @@
     <string name="top_bar_blur">頂端列下方模糊</string>
     <string name="canvas_cover_thumbnail">Canvas 播放時在標題旁顯示封面</string>
     <string name="canvas_cover_thumbnail_subtitle">Canvas 播放時，專輯封面會以小圖顯示在歌曲名稱旁。</string>
-    <string name="downloads_kept_private">下載內容保存在 Dial 內部，檔案管理員無法看到。若要儲存到 Music/Dial，請在 設定 &gt; 下載 中開啟「匯出相容的下載」。</string>
+    <string name="downloads_kept_private">下載內容保存在 Dial 內</string>
     <string name="addon_disclaimer">Dial 不提供、不認可，也不支援任何第三方外掛程式。</string>
     <string name="ui_flip">介面反轉</string>
     <string name="ui_flip_subtitle">在明亮的封面上，文字和按鈕會變暗</string>
@@ -1579,7 +1581,7 @@
     <string name="playlist_belongs_to_you">呢個播放清單係你嘅！</string>
     <string name="block_artist">封鎖藝人</string>
     <string name="unblock_artist">解除封鎖藝人</string>
-    <string name="artist_blocked">已封鎖 %1$s：唔會再喺推介同自動播放出現</string>
+    <string name="artist_blocked">已封鎖 %1$s</string>
     <string name="artist_unblocked">已解除封鎖 %1$s</string>
     <string name="download_canvases_subtitle">需要授予 Dial 完整檔案存取權，先可以將影片檔放入「音樂」資料夾。</string>
     <string name="app_icon_color_glass">玻璃</string>
@@ -1727,7 +1729,7 @@
     <string name="add_likes_to_library_subtitle">當你喜歡一首歌時，Dial 也會將其新增到你的 YouTube Music 資料庫。取消喜歡時，Dial 會將其移除。</string>
     <string name="song_added_to_library">已新增到資料庫</string>
     <string name="song_removed_from_library">已從資料庫中移除</string>
-    <string name="song_library_change_failed">無法變更你的資料庫，請再試一次。</string>
+    <string name="song_library_change_failed">無法變更音樂庫</string>
     <string name="sync_likes_to_library">將喜歡的歌曲同步到資料庫</string>
     <string name="sync_likes_to_library_subtitle">將你在 YouTube Music、Spotify、Plex 和 Jellyfin 上喜歡的歌曲新增到 YouTube Music 資料庫。</string>
     <string name="sync_likes_confirm">Dial 會尋找你在 YouTube Music、Spotify、Plex 和 Jellyfin 上喜歡的歌曲，然後將它們新增到你的 YouTube Music 資料庫。Dial 不會移除歌曲或喜歡。對於 Plex 和 Jellyfin，Dial 只使用比對掃描找到的歌曲。長清單可能需要很多分鐘。同步期間你可以關閉這個畫面。</string>
@@ -1742,19 +1744,20 @@
     <string name="sync_likes_done">同步已完成。</string>
     <string name="sync_likes_cancelled">你已停止同步。Dial 新增的歌曲會保留在資料庫中。</string>
     <string name="sync_likes_too_many_errors">錯誤過多，同步已停止。請稍後再試。</string>
+    <string name="sync_likes_toast_errors">同步停止：錯誤過多</string>
     <string name="sync_likes_sign_in">請先登入 YouTube Music。</string>
-    <string name="sync_likes_toast_done">喜歡的歌曲同步已完成。已新增：%1$d</string>
+    <string name="sync_likes_toast_done">喜歡的歌曲已同步，新增 %1$d 首</string>
     <string name="sync_likes_results_title">同步結果</string>
     <string name="sync_likes_results_about">Dial 無法新增這些歌曲。點按歌曲即可在 YouTube Music 中搜尋並選擇配對。重新掃描只會再次檢查這些歌曲。</string>
     <string name="sync_likes_results_empty">沒有可顯示的歌曲。Dial 已新增找到的所有歌曲。</string>
     <string name="sync_likes_sync_again">再次同步所有喜歡的歌曲</string>
     <string name="sync_likes_missed_no_match">無配對</string>
     <string name="sync_likes_missed_failed">失敗</string>
-    <string name="sync_likes_rescan_done">重新掃描已完成。已新增：%1$d</string>
-    <string name="sync_likes_pick_added">歌曲已連結並新增到你的資料庫。</string>
-    <string name="sync_likes_pick_already">歌曲已連結。它已在你的資料庫中。</string>
-    <string name="sync_likes_pick_cannot_add">歌曲已連結。YouTube Music 無法將這個項目新增到資料庫。</string>
-    <string name="sync_likes_pick_failed">歌曲已連結。Dial 無法將它新增到資料庫。請使用重新掃描再試一次。</string>
+    <string name="sync_likes_rescan_done">重新掃描完成，新增 %1$d 首</string>
+    <string name="sync_likes_pick_added">歌曲已連結並新增</string>
+    <string name="sync_likes_pick_already">已連結，音樂庫中已有</string>
+    <string name="sync_likes_pick_cannot_add">已連結，但無法新增</string>
+    <string name="sync_likes_pick_failed">已連結，但新增失敗</string>
     <string name="hide_liked_icon">隱藏讚好圖示</string>
     <string name="hide_liked_icon_subtitle">在清單中隱藏已讚好歌曲上的大拇指標記</string>
     <string name="playlists_filter_spotify_subtitle">你的 Spotify 播放清單</string>

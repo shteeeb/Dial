@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">지금 백업</string>
     <string name="cloud_sync_back_up_now_subtitle">지금 %1$s에 백업을 기록합니다</string>
     <string name="cloud_sync_backed_up">%1$s에 백업됨</string>
-    <string name="cloud_sync_backup_failed">백업 실패: %1$s</string>
+    <string name="cloud_sync_backup_failed">백업 실패</string>
     <string name="cloud_sync_restore">백업에서 복원</string>
     <string name="cloud_sync_restore_subtitle">%1$s의 백업을 최신순으로 표시합니다</string>
     <string name="cloud_sync_restore_title">%1$s의 백업</string>
     <string name="cloud_sync_restore_none">여기에 아직 백업이 없습니다.</string>
     <string name="cloud_sync_restore_loading">백업 찾는 중…</string>
     <string name="cloud_sync_restore_older">이전 백업</string>
-    <string name="cloud_sync_restored">%1$s의 백업을 복원했습니다</string>
-    <string name="cloud_sync_restore_failed">복원 실패: %1$s</string>
+    <string name="cloud_sync_restored">백업을 복원했습니다</string>
+    <string name="cloud_sync_restore_failed">복원 실패</string>
     <string name="cloud_sync_data_header">통계 및 파일</string>
     <string name="cloud_sync_import_warning">이 기기의 설정, 재생목록, 스피드 다이얼 고정 항목이 백업 파일로 대체됩니다. 다른 기기의 감상 기록은 해당 기기의 기록으로 유지되며 중복 집계되지 않습니다. 사본을 보관하려면 현재 데이터를 먼저 내보내세요.</string>
     <string name="cloud_sync_window_title">동기화 서비스</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">Google 로그인 실패(코드 %1$d): %2$s</string>
     <string name="cloud_sync_drive_delete">Google Drive에서 Dial 데이터 삭제</string>
     <string name="cloud_sync_drive_delete_confirm">백업을 포함해 Google Drive에 저장된 Dial의 모든 파일을 삭제할까요? 기기에 있는 데이터는 유지됩니다.</string>
-    <string name="cloud_sync_drive_deleted">Google Drive에서 Dial 데이터가 삭제되었습니다</string>
+    <string name="cloud_sync_drive_deleted">Google Drive 데이터를 삭제했습니다</string>
     <string name="cloud_sync_delete">삭제</string>
     <string name="cloud_sync_webdav_address">서버 주소</string>
     <string name="cloud_sync_webdav_user">사용자 이름</string>

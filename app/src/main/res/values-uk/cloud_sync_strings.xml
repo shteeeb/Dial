@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">Створити копію зараз</string>
     <string name="cloud_sync_back_up_now_subtitle">Записує резервну копію в %1$s зараз</string>
     <string name="cloud_sync_backed_up">Резервну копію збережено в %1$s</string>
-    <string name="cloud_sync_backup_failed">Резервне копіювання не вдалося: %1$s</string>
+    <string name="cloud_sync_backup_failed">Помилка копіювання</string>
     <string name="cloud_sync_restore">Відновити з резервної копії</string>
     <string name="cloud_sync_restore_subtitle">Показує резервні копії в %1$s, найновіші першими</string>
     <string name="cloud_sync_restore_title">Резервні копії в %1$s</string>
     <string name="cloud_sync_restore_none">Тут ще немає резервних копій.</string>
     <string name="cloud_sync_restore_loading">Пошук резервних копій…</string>
     <string name="cloud_sync_restore_older">Старіша резервна копія</string>
-    <string name="cloud_sync_restored">Відновлено резервну копію від %1$s</string>
-    <string name="cloud_sync_restore_failed">Відновлення не вдалося: %1$s</string>
+    <string name="cloud_sync_restored">Копію відновлено</string>
+    <string name="cloud_sync_restore_failed">Помилка відновлення</string>
     <string name="cloud_sync_data_header">Статистика та файли</string>
     <string name="cloud_sync_import_warning">Це замінює налаштування, плейлисти та закріплене в швидкому наборі на цьому пристрої даними з файлу резервної копії. Прослуховування з іншого пристрою, що є в ній, зберігається як дані того пристрою й ніколи не враховується двічі. Спершу експортуйте поточні дані, щоб зберегти копію.</string>
     <string name="cloud_sync_window_title">Служба синхронізації</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">Вхід через Google не вдався (код %1$d): %2$s</string>
     <string name="cloud_sync_drive_delete">Видалити дані Dial із Google Drive</string>
     <string name="cloud_sync_drive_delete_confirm">Видалити всі файли, які Dial зберігає у вашому Google Drive, разом із резервними копіями? Те, що на ваших пристроях, залишиться.</string>
-    <string name="cloud_sync_drive_deleted">Дані Dial видалено з Google Drive</string>
+    <string name="cloud_sync_drive_deleted">Дані з Google Drive видалено</string>
     <string name="cloud_sync_delete">Видалити</string>
     <string name="cloud_sync_webdav_address">Адреса сервера</string>
     <string name="cloud_sync_webdav_user">Ім\'я користувача</string>

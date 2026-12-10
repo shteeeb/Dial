@@ -83,6 +83,7 @@
     <string name="recent_search_remove">הסרת “%1$s” מהחיפושים האחרונים</string>
     <string name="storage_required_save">נדרשת גישה לאחסון כדי לשמור שירים</string>
     <string name="storage_required_read">נדרש אישור אחסון כדי לקרוא קובצי אודיו מקומיים</string>
+    <string name="storage_permission_toast">נדרשת הרשאת אחסון</string>
     <string name="sharing_coming_soon">שיתוף יגיע בקרוב</string>
     <string name="already_downloaded">כבר הורד</string>
     <plurals name="downloading_song_count">
@@ -112,7 +113,7 @@
     <string name="login_failed">ההתחברות נכשלה</string>
     <string name="song_cache_cleared">מטמון השירים נוקה</string>
     <string name="image_cache_cleared">מטמון התמונות נוקה</string>
-    <string name="no_equalizer">אין אקולייזר מערכת במכשיר זה</string>
+    <string name="no_equalizer">אין אקולייזר מערכת</string>
     <string name="no_dolby_atmos">אין פאנל Dolby Atmos במכשיר זה</string>
     <string name="dolby_atmos_open_failed">לא ניתן לפתוח את הגדרות Dolby Atmos</string>
     <string name="update_available">עדכון זמין: גרסה %1$s</string>
@@ -337,7 +338,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">נתונים סלולריים</string>
     <string name="couldnt_load_tracks">לא ניתן היה לטעון רצועות אלו</string>
-    <string name="wifi_only_download_refusal">הורדות מוגבלות ל-Wi-Fi. כבה זאת בהגדרות כדי להשתמש בנתונים סלולריים.</string>
+    <string name="wifi_only_download_refusal">ההורדות דורשות Wi-Fi</string>
     <string name="pinned_playlist_limit">ניתן לנעוץ רק %1$d רשימות השמעה</string>
     <string name="downloaded_playlist">רשימת השמעה שהורדה</string>
     <string name="library_sign_in_description">היכנס לחשבון הגוגל שלך כדי לראות את השירים שאהבת, רשימות ההשמעה והיסטוריית ה-YouTube Music.</string>
@@ -745,7 +746,7 @@
     <string name="listen_together_invite">הזמנה</string>
     <string name="listen_together_host_only">רק אני שולט/ת במוזיקה</string>
     <string name="listen_together_host_only_subtitle">כל השאר מאזינים יחד ויכולים להשהות במכשיר שלהם</string>
-    <string name="listen_together_host_only_notice">רק המארח/ת יכול/ה לשלוט במוזיקה</string>
+    <string name="listen_together_host_only_notice">רק המארח שולט במוזיקה</string>
     <string name="listen_together_leave">יציאה מהמסיבה</string>
     <string name="listen_together_leave_subtitle">האחרים ממשיכים להאזין</string>
     <string name="listen_together_reconnecting">מתחבר מחדש…</string>
@@ -768,10 +769,11 @@
     <string name="listen_together_err_no_fragment">כתובת השרת לא יכולה לכלול מקטעים</string>
     <string name="listen_together_err_invalid_port">פורט השרת חייב להיות בין 1 ל-65535</string>
     <string name="listen_together_custom_server_connected">מחובר לשרת המותאם אישית</string>
-    <string name="listen_together_custom_server_unreachable_fallback">אין גישה לשרת המותאם אישית. נעשה שימוש בשרת הגיבוי המוגדר כברירת מחדל.</string>
+    <string name="listen_together_custom_server_unreachable_fallback">משתמש בשרת ברירת המחדל</string>
     <string name="listen_together_status_custom_online">מחובר לשרת המותאם אישית · %1$d מ״ש</string>
     <string name="listen_together_status_custom_fallback">אין גישה לשרת המותאם אישית · שימוש בגיבוי ברירת המחדל (%1$d מ״ש)</string>
     <string name="listen_together_status_all_offline">גם השרת המותאם אישית וגם שרת ברירת המחדל לא מחוברים</string>
+    <string name="listen_together_toast_all_offline">שני השרתים לא זמינים</string>
     <string name="listen_together_top_bar_fallback">גיבוי · %1$s</string>
 
     <string name="vietnamese">וייטנאמית</string>
@@ -1311,7 +1313,7 @@
         <item quantity="one">נוסף לרשימת השמעה %1$d</item>
         <item quantity="other">נוסף ל-%1$d רשימות השמעה</item>
     </plurals>
-    <string name="party_queue_full">התור מלא (עד %d שירים במסיבה)</string>
+    <string name="party_queue_full">התור מלא (עד %d שירים)</string>
 
 
 
@@ -1369,7 +1371,7 @@
     <string name="spotify_import_fetching">קורא את הפלייליסט של Spotify…</string>
     <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
     <string name="spotify_import_invalid">זהו לא קישור לפלייליסט של Spotify.</string>
-    <string name="spotify_import_local_fallback">לא ניתן היה ליצור אותה ב-YouTube Music, ולכן „%1$s” נשמרה במכשיר זה.</string>
+    <string name="spotify_import_local_fallback">נשמר רק במכשיר הזה</string>
     <string name="spotify_import_matching">מתאים שירים %1$d מתוך %2$d</string>
     <string name="spotify_import_none">אף אחד מהשירים הללו לא נמצא ב-YouTube Music.</string>
     <string name="spotify_import_title">ייבוא פלייליסט מ-Spotify</string>
@@ -1377,7 +1379,7 @@
     <string name="spotify_library_subtitle">הפלייליסטים שלכם ב-Spotify</string>
     <string name="spotify_sign_in">התחברות עם Spotify</string>
     <string name="spotify_use_spdc_token">שימוש באסימון sp_dc</string>
-    <string name="spotify_track_unavailable">לא נמצא שיר כזה ב-YouTube Music</string>
+    <string name="spotify_track_unavailable">השיר לא ב-YouTube Music</string>
     <string name="chinese_simplified">中文（简体）</string>
     <string name="chinese_traditional">中文（繁體）</string>
     <string name="local_only">מקומי</string>
@@ -1422,9 +1424,9 @@
     <string name="playlist_sync_ask_text">יש להקיש כדי להוריד</string>
     <string name="playlist_sync_done_title">נוספו אל %1$s: %2$d</string>
     <string name="playlist_updates_channel">עדכוני רשימות השמעה</string>
-    <string name="no_audio_version">לא נמצאה גרסת שמע לסרטון זה</string>
-    <string name="no_video_version">לא נמצאה גרסת וידאו לשיר זה</string>
-    <string name="version_switch_in_party">כולם ב״האזנה משותפת״ שומעים את אותה הגרסה</string>
+    <string name="no_audio_version">אין גרסת שמע</string>
+    <string name="no_video_version">אין גרסת וידאו</string>
+    <string name="version_switch_in_party">אותה גרסה לכולם</string>
     <string name="bit_perfect_output">פלט Bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">פלט Bit-perfect מוכן, ולכן ההגדרות המעומעמות אינן פעילות ולא מתבקשות גרסאות Dolby Atmos. הן יפעלו שוב כשה-DAC ינותק או כשהמצב ייכבה.</string>
     <string name="bit_perfect_sheet_warning">שולח את הרצועה ל-DAC ללא שינוי. האקולייזר, נרמול העוצמה, ה-Crossfade, ה-Automix, מהירות ההשמעה ועוצמת הקול של Dial אינם פעילים.</string>
@@ -1481,9 +1483,9 @@
     <string name="canvas_fix_resync_detail">ליישר אותו שוב לשיר</string>
     <string name="canvas_fix_reset">ביטול התיקונים לשיר הזה</string>
     <string name="canvas_fix_saved">נשמר לשיר הזה</string>
-    <string name="canvas_fix_resyncing">מיישר את ה-Canvas לשיר…</string>
-    <string name="canvas_fix_resynced">ה-Canvas יושר לשיר</string>
-    <string name="canvas_fix_resync_failed">לא ניתן היה ליישר את ה-Canvas לשיר הזה</string>
+    <string name="canvas_fix_resyncing">מיישר את ה-Canvas…</string>
+    <string name="canvas_fix_resynced">ה-Canvas יושר</string>
+    <string name="canvas_fix_resync_failed">לא ניתן ליישר את ה-Canvas</string>
     <string name="canvas_fix_reset_done">התיקונים לשיר הזה בוטלו</string>
     <string name="speed_dials_setting">חיוג מהיר</string>
     <string name="glass_style">סגנון</string>
@@ -1492,11 +1494,11 @@
     <string name="song_fix_find_video">חיפוש קליפ</string>
     <string name="song_fix_find_video_detail">חיפוש סרטון לשימוש כ-Canvas</string>
     <string name="song_fix_find_video_about">בחרו את הקליפ שיוצג כ-Canvas של השיר הזה. הוא יישמר לשיר הזה.</string>
-    <string name="song_fix_video_paired">הקליפ הוגדר כ-Canvas של השיר</string>
+    <string name="song_fix_video_paired">הסרטון הוגדר כ-Canvas</string>
     <string name="song_fix_find_song">חיפוש השיר הנכון</string>
     <string name="song_fix_find_song_detail">האודיו הוא שיר אחר</string>
     <string name="song_fix_find_song_about">בחרו את השיר שצריך להתנגן כאן. מעכשיו הוא יתנגן במקומו.</string>
-    <string name="song_fix_song_picked">מתנגן השיר שבחרתם</string>
+    <string name="song_fix_song_picked">מנגן את השיר שבחרתם</string>
     <string name="song_fix_pick_source">ניגון מתוסף אחר</string>
     <string name="song_fix_pick_source_detail">האודיו של התוסף הזה שגוי</string>
     <string name="song_fix_pick_source_about">בחרו מאיפה השיר הזה מתנגן. כך זה יישאר מעכשיו.</string>
@@ -1506,7 +1508,7 @@
     <string name="song_fix_source_none">אין התאמה</string>
     <string name="song_fix_source_youtube">YouTube</string>
     <string name="song_fix_source_youtube_detail">ההעלאה המקורית</string>
-    <string name="song_fix_source_picked">עוברים למקור שבחרתם</string>
+    <string name="song_fix_source_picked">מחליף מקור</string>
     <string name="song_fix_album_art">שימוש בעטיפת אלבום מונפשת</string>
     <string name="song_fix_album_art_detail">הצגת העטיפה הנעה של האלבום כ-Canvas</string>
     <string name="song_fix_search_hint">חיפוש</string>
@@ -1544,7 +1546,7 @@
     <string name="home_section_top_picks">הבחירות המובילות בשבילך</string>
     <string name="home_section_moods">מצא את מצב הרוח שלך</string>
     <string name="home_section_feed">המלצות של YouTube Music</string>
-    <string name="no_file_manager">אין בטלפון הזה אפליקציה שיכולה לפתוח את התיקייה</string>
+    <string name="no_file_manager">אין אפליקציה לפתיחת התיקייה</string>
     <string name="delete_download_question">למחוק את הקובץ שהורד?</string>
     <string name="yes">כן</string>
     <string name="no">לא</string>
@@ -1555,7 +1557,7 @@
     <string name="top_bar_blur">טשטוש מתחת לסרגל העליון</string>
     <string name="canvas_cover_thumbnail">עטיפה ליד שם השיר מעל Canvas</string>
     <string name="canvas_cover_thumbnail_subtitle">עטיפת האלבום מוצגת בקטן ליד שם השיר בזמן ש-Canvas מתנגן.</string>
-    <string name="downloads_kept_private">ההורדות נשמרות בתוך Dial, ומנהלי קבצים לא רואים אותן. כדי לשמור אותן ב-Music/Dial, הפעל את ייצוא הורדות תואמות בהגדרות &gt; הורדות.</string>
+    <string name="downloads_kept_private">ההורדות נשמרות בתוך Dial</string>
     <string name="addon_disclaimer">Dial לא משיגה, לא ממליצה ולא נותנת תמיכה לתוספים של צד שלישי.</string>
     <string name="ui_flip">היפוך ממשק</string>
     <string name="ui_flip_subtitle">הטקסט והכפתורים נעשים כהים מעל עטיפה בהירה</string>
@@ -1604,7 +1606,7 @@
     <string name="playlist_belongs_to_you">הפלייליסט הזה שלך!</string>
     <string name="block_artist">חסימת אמן</string>
     <string name="unblock_artist">ביטול חסימת אמן</string>
-    <string name="artist_blocked">%1$s חסום: לא יופיע בהצעות או בהפעלה אוטומטית</string>
+    <string name="artist_blocked">%1$s חסום</string>
     <string name="artist_unblocked">החסימה של %1$s בוטלה</string>
     <string name="download_canvases_subtitle">נדרשת הרשאת גישה מלאה לקבצים ל-Dial כדי לשמור קובצי וידאו בתיקיית המוזיקה.</string>
     <string name="app_icon_color_glass">זכוכית</string>
@@ -1752,7 +1754,7 @@
     <string name="add_likes_to_library_subtitle">כשעושים לייק לשיר, Dial מוסיפה אותו גם לספרייה שלך ב-YouTube Music. כשמסירים את הלייק, Dial מסירה אותו.</string>
     <string name="song_added_to_library">נוסף לספרייה</string>
     <string name="song_removed_from_library">הוסר מהספרייה</string>
-    <string name="song_library_change_failed">לא ניתן לשנות את הספרייה. אפשר לנסות שוב.</string>
+    <string name="song_library_change_failed">לא ניתן לשנות את הספרייה</string>
     <string name="sync_likes_to_library">סנכרון לייקים לספרייה</string>
     <string name="sync_likes_to_library_subtitle">הוספת שירים שאהבת ב-YouTube Music, ב-Spotify, ב-Plex וב-Jellyfin לספריית YouTube Music שלך.</string>
     <string name="sync_likes_confirm">Dial מוצא את השירים שאהבת ב-YouTube Music, ב-Spotify, ב-Plex וב-Jellyfin. אחר כך Dial מוסיף אותם לספריית YouTube Music שלך. Dial לא מסיר שירים או לייקים. ב-Plex וב-Jellyfin, ‏Dial משתמש רק בשירים שסריקת ההתאמות מצאה. רשימה ארוכה יכולה לקחת הרבה דקות. אפשר לסגור את המסך הזה בזמן הסנכרון.</string>
@@ -1767,19 +1769,20 @@
     <string name="sync_likes_done">הסנכרון הסתיים.</string>
     <string name="sync_likes_cancelled">עצרת את הסנכרון. השירים ש-Dial הוסיף נשארים בספרייה.</string>
     <string name="sync_likes_too_many_errors">הסנכרון נעצר בגלל יותר מדי שגיאות. אפשר לנסות שוב מאוחר יותר.</string>
+    <string name="sync_likes_toast_errors">הסנכרון נעצר: יותר מדי שגיאות</string>
     <string name="sync_likes_sign_in">קודם צריך להתחבר ל-YouTube Music.</string>
-    <string name="sync_likes_toast_done">סנכרון הלייקים הסתיים. נוספו: %1$d.</string>
+    <string name="sync_likes_toast_done">הלייקים סונכרנו, נוספו %1$d</string>
     <string name="sync_likes_results_title">תוצאות הסנכרון</string>
     <string name="sync_likes_results_about">Dial לא הצליח להוסיף את השירים האלה. אפשר להקיש על שיר כדי לחפש ב-YouTube Music ולבחור את ההתאמה שלו. סריקה חוזרת בודקת רק את השירים האלה.</string>
     <string name="sync_likes_results_empty">אין שירים להצגה. Dial הוסיף את כל השירים שמצא.</string>
     <string name="sync_likes_sync_again">סנכרון של כל הלייקים שוב</string>
     <string name="sync_likes_missed_no_match">אין התאמה</string>
     <string name="sync_likes_missed_failed">נכשל</string>
-    <string name="sync_likes_rescan_done">הסריקה החוזרת הסתיימה. נוספו: %1$d.</string>
-    <string name="sync_likes_pick_added">השיר קושר ונוסף לספרייה שלך.</string>
-    <string name="sync_likes_pick_already">השיר קושר. הוא כבר בספרייה שלך.</string>
-    <string name="sync_likes_pick_cannot_add">השיר קושר. ל-YouTube Music אין אפשרות להוסיף את הפריט הזה לספרייה.</string>
-    <string name="sync_likes_pick_failed">השיר קושר. Dial לא הצליח להוסיף אותו לספרייה. אפשר לנסות שוב עם סריקה חוזרת.</string>
+    <string name="sync_likes_rescan_done">הסריקה הסתיימה, נוספו %1$d</string>
+    <string name="sync_likes_pick_added">השיר קושר ונוסף</string>
+    <string name="sync_likes_pick_already">קושר, כבר בספרייה</string>
+    <string name="sync_likes_pick_cannot_add">קושר, אך לא ניתן להוסיף</string>
+    <string name="sync_likes_pick_failed">קושר, אך ההוספה נכשלה</string>
     <string name="hide_liked_icon">הסתר סמל לייק</string>
     <string name="hide_liked_icon_subtitle">מסתיר את סימן האגודל למעלה ליד שירים שסומנו בלייק ברשימות</string>
     <string name="playlists_filter_spotify_subtitle">הפלייליסטים שלך ב-Spotify</string>

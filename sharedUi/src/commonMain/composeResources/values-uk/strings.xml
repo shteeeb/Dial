@@ -72,8 +72,8 @@
     <string name="listen_together_you">Ви</string>
     <string name="mixing">Міксування</string>
     <string name="lossless">Lossless</string>
-    <string name="lyrics_already_in_language">Цей текст пісні вже доступний мовою %1$s</string>
-    <string name="lyrics_already_romanized">У цьому тексті пісні вже використано латинські символи</string>
+    <string name="lyrics_already_in_language">Текст уже мовою: %1$s</string>
+    <string name="lyrics_already_romanized">Текст уже латиницею</string>
     <string name="lyrics_by">Текст пісні від %1$s</string>
     <string-array name="lyrics_loading_lines">
         <item>Отримання тексту пісні</item>
@@ -109,12 +109,12 @@
     <string name="lyrics_provider_found">Текст пісні знайдено · Натисніть, щоб використати</string>
     <string name="lyrics_provider_not_fetched">Натисніть, щоб отримати</string>
     <string name="lyrics_provider_not_found">Текст пісні не знайдено</string>
-    <string name="lyrics_romanization_unavailable">Романізація для цього тексту пісні недоступна</string>
+    <string name="lyrics_romanization_unavailable">Романізація недоступна</string>
     <string name="lyrics_romanized">Вимова в латинській транскрипції</string>
     <string name="lyrics_saved_with_download">Текст пісні збережено разом із цим завантаженням</string>
     <string name="lyrics_share_pick_limit">Картку заповнено</string>
     <string name="lyrics_translated_to">Перекладено на %1$s</string>
-    <string name="lyrics_translation_unavailable">Переклад наразі недоступний</string>
+    <string name="lyrics_translation_unavailable">Переклад недоступний</string>
     <string name="medium_quality">Середня якість</string>
     <string name="mono">Моно</string>
     <string name="more">Більше</string>

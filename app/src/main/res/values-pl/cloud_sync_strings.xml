@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">Utwórz kopię teraz</string>
     <string name="cloud_sync_back_up_now_subtitle">Zapisuje teraz kopię zapasową w %1$s</string>
     <string name="cloud_sync_backed_up">Zapisano kopię zapasową w %1$s</string>
-    <string name="cloud_sync_backup_failed">Tworzenie kopii nie powiodło się: %1$s</string>
+    <string name="cloud_sync_backup_failed">Kopia nieudana</string>
     <string name="cloud_sync_restore">Przywróć z kopii zapasowej</string>
     <string name="cloud_sync_restore_subtitle">Lista kopii zapasowych w %1$s, od najnowszych</string>
     <string name="cloud_sync_restore_title">Kopie zapasowe w %1$s</string>
     <string name="cloud_sync_restore_none">Nie ma tu jeszcze żadnych kopii zapasowych.</string>
     <string name="cloud_sync_restore_loading">Szukanie kopii zapasowych…</string>
     <string name="cloud_sync_restore_older">Starsza kopia</string>
-    <string name="cloud_sync_restored">Przywrócono kopię zapasową z %1$s</string>
-    <string name="cloud_sync_restore_failed">Przywracanie nie powiodło się: %1$s</string>
+    <string name="cloud_sync_restored">Kopia przywrócona</string>
+    <string name="cloud_sync_restore_failed">Przywracanie nieudane</string>
     <string name="cloud_sync_data_header">Statystyki i pliki</string>
     <string name="cloud_sync_import_warning">Spowoduje to zastąpienie ustawień, playlist i przypięć szybkiego wyboru na tym urządzeniu danymi z kopii zapasowej. Historia słuchania z innego urządzenia pozostaje przypisana do tamtego urządzenia i nie jest liczona podwójnie. Najpierw wyeksportuj obecne dane, aby zachować kopię.</string>
     <string name="cloud_sync_window_title">Dostawca synchronizacji</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">Logowanie Google nie powiodło się (kod %1$d): %2$s</string>
     <string name="cloud_sync_drive_delete">Usuń dane Dial z Google Drive</string>
     <string name="cloud_sync_drive_delete_confirm">Usunąć wszystkie pliki przechowywane przez Dial na Twoim Google Drive, w tym kopie zapasowe? Dane na Twoich urządzeniach pozostaną nienaruszone.</string>
-    <string name="cloud_sync_drive_deleted">Dane Dial zostały usunięte z Google Drive</string>
+    <string name="cloud_sync_drive_deleted">Dane z Google Drive usunięte</string>
     <string name="cloud_sync_delete">Usuń</string>
     <string name="cloud_sync_webdav_address">Adres serwera</string>
     <string name="cloud_sync_webdav_user">Nazwa użytkownika</string>

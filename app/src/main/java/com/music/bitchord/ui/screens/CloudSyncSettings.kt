@@ -364,7 +364,7 @@ internal fun CloudSyncGroups(search: SettingsSearch) {
                         busy = false
                         val text = result.fold(
                             onSuccess = { context.getString(R.string.cloud_sync_backed_up, where) },
-                            onFailure = { context.getString(R.string.cloud_sync_backup_failed, it.message.orEmpty()) },
+                            onFailure = { context.getString(R.string.cloud_sync_backup_failed) },
                         )
                         val glyph = if (result.isSuccess) ToastGlyph.DONE else ToastGlyph.ERROR
                         DialToast.makeText(context, text, android.widget.Toast.LENGTH_SHORT, glyph).show()
@@ -529,12 +529,9 @@ private fun RestoreSheet(where: String, onDismiss: () -> Unit) {
                         val result = CloudSync.restore(row.entry.name)
                         val text = result.fold(
                             onSuccess = {
-                                context.getString(
-                                    R.string.cloud_sync_restored,
-                                    DateUtils.formatDateTime(context, row.entry.madeAt, DateUtils.FORMAT_SHOW_DATE),
-                                )
+                                context.getString(R.string.cloud_sync_restored)
                             },
-                            onFailure = { context.getString(R.string.cloud_sync_restore_failed, it.message.orEmpty()) },
+                            onFailure = { context.getString(R.string.cloud_sync_restore_failed) },
                         )
                         restoring = false
                         val glyph = if (result.isSuccess) ToastGlyph.DONE else ToastGlyph.ERROR

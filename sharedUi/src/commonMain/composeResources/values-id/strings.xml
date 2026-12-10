@@ -58,8 +58,8 @@
     <string name="listen_together_you">Kamu</string>
     <string name="mixing">Mixing</string>
     <string name="lossless">Lossless</string>
-    <string name="lyrics_already_in_language">Lirik ini sudah dalam %1$s</string>
-    <string name="lyrics_already_romanized">Lirik ini sudah memakai huruf Latin</string>
+    <string name="lyrics_already_in_language">Lirik sudah dalam %1$s</string>
+    <string name="lyrics_already_romanized">Lirik sudah berhuruf Latin</string>
     <string name="lyrics_by">Lirik oleh %1$s</string>
     <string-array name="lyrics_loading_lines">
         <item>Mengambil lirik</item>
@@ -84,12 +84,12 @@
     <string name="lyrics_provider_found">Lirik ditemukan · Ketuk untuk memakai</string>
     <string name="lyrics_provider_not_fetched">Ketuk untuk mengambil</string>
     <string name="lyrics_provider_not_found">Lirik tidak ditemukan</string>
-    <string name="lyrics_romanization_unavailable">Romanisasi tidak tersedia untuk lirik ini</string>
+    <string name="lyrics_romanization_unavailable">Romanisasi tidak tersedia</string>
     <string name="lyrics_romanized">Pelafalan romanisasi</string>
     <string name="lyrics_saved_with_download">Lirik disimpan bersama unduhan ini</string>
     <string name="lyrics_share_pick_limit">Kartu sudah penuh</string>
     <string name="lyrics_translated_to">Diterjemahkan ke %1$s</string>
-    <string name="lyrics_translation_unavailable">Terjemahan tidak tersedia saat ini</string>
+    <string name="lyrics_translation_unavailable">Terjemahan tidak tersedia</string>
     <string name="medium_quality">Kualitas Sedang</string>
     <string name="mono">Mono</string>
     <string name="more">Lainnya</string>

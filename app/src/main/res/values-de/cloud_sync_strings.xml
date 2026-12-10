@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">Jetzt sichern</string>
     <string name="cloud_sync_back_up_now_subtitle">Schreibt jetzt eine Sicherung in %1$s</string>
     <string name="cloud_sync_backed_up">In %1$s gesichert</string>
-    <string name="cloud_sync_backup_failed">Sicherung fehlgeschlagen: %1$s</string>
+    <string name="cloud_sync_backup_failed">Backup fehlgeschlagen</string>
     <string name="cloud_sync_restore">Aus Sicherung wiederherstellen</string>
     <string name="cloud_sync_restore_subtitle">Listet Sicherungen in %1$s auf, neueste zuerst</string>
     <string name="cloud_sync_restore_title">Sicherungen in %1$s</string>
     <string name="cloud_sync_restore_none">Hier gibt es noch keine Sicherungen.</string>
     <string name="cloud_sync_restore_loading">Suche nach Sicherungen…</string>
     <string name="cloud_sync_restore_older">Ältere Sicherung</string>
-    <string name="cloud_sync_restored">Sicherung vom %1$s wiederhergestellt</string>
-    <string name="cloud_sync_restore_failed">Wiederherstellung fehlgeschlagen: %1$s</string>
+    <string name="cloud_sync_restored">Backup wiederhergestellt</string>
+    <string name="cloud_sync_restore_failed">Wiederherstellung fehlgeschlagen</string>
     <string name="cloud_sync_data_header">Statistiken &amp; Dateien</string>
     <string name="cloud_sync_import_warning">Dadurch werden Einstellungen, Playlists und Schnellwahl-Pins auf diesem Gerät durch die Sicherungsdatei ersetzt. Hördaten eines anderen Geräts bleiben jenem Gerät zugeordnet und werden nie doppelt gezählt. Exportiere zuerst deine aktuellen Daten, um eine Kopie zu behalten.</string>
     <string name="cloud_sync_window_title">Synchronisierungsanbieter</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">Google-Anmeldung fehlgeschlagen (Code %1$d): %2$s</string>
     <string name="cloud_sync_drive_delete">Dial-Daten aus Google Drive löschen</string>
     <string name="cloud_sync_drive_delete_confirm">Alle Dateien löschen, die Dial in deinem Google Drive speichert, einschließlich Sicherungen? Die Daten auf deinen Geräten bleiben erhalten.</string>
-    <string name="cloud_sync_drive_deleted">Dial-Daten wurden aus Google Drive gelöscht</string>
+    <string name="cloud_sync_drive_deleted">Google-Drive-Daten gelöscht</string>
     <string name="cloud_sync_delete">Löschen</string>
     <string name="cloud_sync_webdav_address">Serveradresse</string>
     <string name="cloud_sync_webdav_user">Benutzername</string>

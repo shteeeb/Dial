@@ -58,8 +58,8 @@
     <string name="listen_together_you">Tu</string>
     <string name="mixing">Mixaggio</string>
     <string name="lossless">Lossless</string>
-    <string name="lyrics_already_in_language">Questo testo è già in %1$s</string>
-    <string name="lyrics_already_romanized">Questo testo usa già caratteri latini</string>
+    <string name="lyrics_already_in_language">Testo già in %1$s</string>
+    <string name="lyrics_already_romanized">Testo già in caratteri latini</string>
     <string name="lyrics_by">Testi di %1$s</string>
     <string-array name="lyrics_loading_lines">
         <item>Recupero dei testi</item>
@@ -84,12 +84,12 @@
     <string name="lyrics_provider_found">Testo trovato · Tocca per usarlo</string>
     <string name="lyrics_provider_not_fetched">Tocca per recuperare</string>
     <string name="lyrics_provider_not_found">Testo non trovato</string>
-    <string name="lyrics_romanization_unavailable">La traslitterazione non è disponibile per questo testo</string>
+    <string name="lyrics_romanization_unavailable">Romanizzazione non disponibile</string>
     <string name="lyrics_romanized">Pronuncia traslitterata</string>
     <string name="lyrics_saved_with_download">Testi salvati con questo download</string>
     <string name="lyrics_share_pick_limit">La scheda è piena</string>
     <string name="lyrics_translated_to">Tradotto in %1$s</string>
-    <string name="lyrics_translation_unavailable">La traduzione non è disponibile al momento</string>
+    <string name="lyrics_translation_unavailable">Traduzione non disponibile</string>
     <string name="medium_quality">Qualità media</string>
     <string name="mono">Mono</string>
     <string name="more">Altro</string>

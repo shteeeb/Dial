@@ -2316,7 +2316,7 @@ private fun ReleaseActions(
                         saved = false,
                         greyed = true,
                         onToggle = {
-                            com.music.bitchord.ui.components.DialToast.makeText(context, R.string.playlist_belongs_to_you, Toast.LENGTH_SHORT).show()
+                            com.music.bitchord.ui.components.DialToast.makeText(context, R.string.playlist_belongs_to_you, Toast.LENGTH_SHORT, com.music.bitchord.ui.components.ToastGlyph.INFO).show()
                         },
                         enabled = !searching,
                         shape = lastShape,

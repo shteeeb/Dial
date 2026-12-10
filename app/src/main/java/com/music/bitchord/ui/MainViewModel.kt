@@ -7019,6 +7019,7 @@ private const val DIAL_HISTORY_SCAN = 400
 /** The mark an add's notice leads with: the green check where anything went in. Pure, for the tests. */
 internal fun playlistAddGlyph(notice: PlaylistAddNotice): com.music.bitchord.ui.components.ToastGlyph = when (notice) {
     PlaylistAddNotice.ADDED_ONE, PlaylistAddNotice.ADDED_MANY -> com.music.bitchord.ui.components.ToastGlyph.DONE
+    PlaylistAddNotice.ALREADY_THERE -> com.music.bitchord.ui.components.ToastGlyph.INFO
     else -> com.music.bitchord.ui.components.ToastGlyph.NONE
 }
 

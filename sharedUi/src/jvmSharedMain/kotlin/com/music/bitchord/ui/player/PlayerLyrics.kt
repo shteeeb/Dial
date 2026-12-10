@@ -3530,7 +3530,7 @@ internal fun rememberLyricsTranslation(
             LyricsTranslationUiState.Loading -> Unit
             LyricsTranslationUiState.SameLanguage -> {
                 haptics.play(Haptic.Tap)
-                PlayerPlatform.host.showMessage(alreadyInLanguageMessage)
+                PlayerPlatform.host.showMessage(alreadyInLanguageMessage, PlayerMessageTone.INFO)
             }
             LyricsTranslationUiState.Idle -> {
                 val source = lyrics.orEmpty()
@@ -3558,11 +3558,11 @@ internal fun rememberLyricsTranslation(
                         }
                         is LyricsTranslationResult.SameLanguage -> {
                             translationState = LyricsTranslationUiState.SameLanguage
-                            PlayerPlatform.host.showMessage(alreadyInLanguageMessage)
+                            PlayerPlatform.host.showMessage(alreadyInLanguageMessage, PlayerMessageTone.INFO)
                         }
                         LyricsTranslationResult.Unavailable -> {
                             translationState = LyricsTranslationUiState.Idle
-                            PlayerPlatform.host.showMessage(translationUnavailableMessage, failed = true)
+                            PlayerPlatform.host.showMessage(translationUnavailableMessage, PlayerMessageTone.FAILED)
                         }
                     }
                 }
@@ -3583,7 +3583,7 @@ internal fun rememberLyricsTranslation(
             LyricsTranslationUiState.Loading -> Unit
             LyricsTranslationUiState.SameLanguage -> {
                 haptics.play(Haptic.Tap)
-                PlayerPlatform.host.showMessage(alreadyRomanizedMessage)
+                PlayerPlatform.host.showMessage(alreadyRomanizedMessage, PlayerMessageTone.INFO)
             }
             LyricsTranslationUiState.Idle -> {
                 val source = lyrics.orEmpty()
@@ -3611,11 +3611,11 @@ internal fun rememberLyricsTranslation(
                         }
                         LyricsRomanizationResult.AlreadyRomanized -> {
                             romanizationState = LyricsTranslationUiState.SameLanguage
-                            PlayerPlatform.host.showMessage(alreadyRomanizedMessage)
+                            PlayerPlatform.host.showMessage(alreadyRomanizedMessage, PlayerMessageTone.INFO)
                         }
                         LyricsRomanizationResult.Unavailable -> {
                             romanizationState = LyricsTranslationUiState.Idle
-                            PlayerPlatform.host.showMessage(romanizationUnavailableMessage, failed = true)
+                            PlayerPlatform.host.showMessage(romanizationUnavailableMessage, PlayerMessageTone.FAILED)
                         }
                     }
                 }

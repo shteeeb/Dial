@@ -58,8 +58,8 @@
     <string name="listen_together_you">Sen</string>
     <string name="mixing">Miksleniyor</string>
     <string name="lossless">Kayıpsız</string>
-    <string name="lyrics_already_in_language">Bu sözler zaten %1$s dilinde</string>
-    <string name="lyrics_already_romanized">Bu sözler zaten Latin harfleri kullanıyor</string>
+    <string name="lyrics_already_in_language">Sözler zaten %1$s dilinde</string>
+    <string name="lyrics_already_romanized">Sözler zaten Latin harfli</string>
     <string name="lyrics_by">Sözler: %1$s</string>
     <string-array name="lyrics_loading_lines">
         <item>Sözler alınıyor</item>
@@ -84,12 +84,12 @@
     <string name="lyrics_provider_found">Sözler bulundu · Kullanmak için dokun</string>
     <string name="lyrics_provider_not_fetched">Getirmek için dokun</string>
     <string name="lyrics_provider_not_found">Sözler bulunamadı</string>
-    <string name="lyrics_romanization_unavailable">Bu sözler için Latin harflerine çevirme kullanılamıyor</string>
+    <string name="lyrics_romanization_unavailable">Latin harfine çevrilemiyor</string>
     <string name="lyrics_romanized">Latin harfleriyle okunuş</string>
     <string name="lyrics_saved_with_download">Sözler bu indirmeyle kaydedildi</string>
     <string name="lyrics_share_pick_limit">Kart dolu</string>
     <string name="lyrics_translated_to">%1$s diline çevrildi</string>
-    <string name="lyrics_translation_unavailable">Çeviri şu anda kullanılamıyor</string>
+    <string name="lyrics_translation_unavailable">Çeviri kullanılamıyor</string>
     <string name="medium_quality">Orta Kalite</string>
     <string name="mono">Mono</string>
     <string name="more">Daha fazla</string>

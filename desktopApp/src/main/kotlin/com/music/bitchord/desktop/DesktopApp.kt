@@ -837,7 +837,7 @@ fun BitChordDesktopApp() {
 
     fun partyTrackChangeBlocked(): Boolean {
         if (!DesktopListenTogether.state.value.controlsLocked) return false
-        DesktopPlayerHost.showMessage("Only the party host can change playback")
+        DesktopPlayerHost.showMessage("Only the host can control music")
         return true
     }
 
@@ -1020,7 +1020,7 @@ fun BitChordDesktopApp() {
         if (party.controlsLocked) return
         if (party.inParty && liveQueue.upcoming.size >= DesktopPartySync.MAX_PARTY_UPCOMING_QUEUE) {
             DesktopPlayerHost.showMessage(
-                "Queue is full (maximum ${DesktopPartySync.MAX_PARTY_UPCOMING_QUEUE} songs in party)",
+                "Queue is full (${DesktopPartySync.MAX_PARTY_UPCOMING_QUEUE} songs max)",
             )
             return
         }
@@ -3243,7 +3243,7 @@ fun BitChordDesktopApp() {
                             onNext = ::playNext,
                             onPrevious = ::playPrevious,
                             onBlockedControl = {
-                                DesktopPlayerHost.showMessage("Only the party host can change playback")
+                                DesktopPlayerHost.showMessage("Only the host can control music")
                             },
                             onSeek = ::seekPlayer,
                             onSeekFraction = { fraction ->

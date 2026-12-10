@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">גיבוי כעת</string>
     <string name="cloud_sync_back_up_now_subtitle">שומר גיבוי אל %1$s כעת</string>
     <string name="cloud_sync_backed_up">גובה אל %1$s</string>
-    <string name="cloud_sync_backup_failed">הגיבוי נכשל: %1$s</string>
+    <string name="cloud_sync_backup_failed">הגיבוי נכשל</string>
     <string name="cloud_sync_restore">שחזור מגיבוי</string>
     <string name="cloud_sync_restore_subtitle">מציג את הגיבויים ב-%1$s, מהחדש לישן</string>
     <string name="cloud_sync_restore_title">גיבויים ב-%1$s</string>
     <string name="cloud_sync_restore_none">אין כאן גיבויים עדיין.</string>
     <string name="cloud_sync_restore_loading">מחפש גיבויים…</string>
     <string name="cloud_sync_restore_older">גיבוי ישן יותר</string>
-    <string name="cloud_sync_restored">שוחזר הגיבוי מתאריך %1$s</string>
-    <string name="cloud_sync_restore_failed">השחזור נכשל: %1$s</string>
+    <string name="cloud_sync_restored">הגיבוי שוחזר</string>
+    <string name="cloud_sync_restore_failed">השחזור נכשל</string>
     <string name="cloud_sync_data_header">סטטיסטיקה וקבצים</string>
     <string name="cloud_sync_import_warning">פעולה זו מחליפה את ההגדרות, הפלייליסטים והנעוצים בחיוג המהיר במכשיר זה בקובץ הגיבוי. האזנה ממכשיר אחר נשמרת כשייכת לאותו מכשיר ואינה נספרת פעמיים. מומלץ לייצא קודם את הנתונים הנוכחיים לשמירת עותק.</string>
     <string name="cloud_sync_window_title">ספק סנכרון</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">ההתחברות ל-Google נכשלה (קוד %1$d): %2$s</string>
     <string name="cloud_sync_drive_delete">מחיקת נתוני Dial מ-Google Drive</string>
     <string name="cloud_sync_drive_delete_confirm">למחוק את כל הקבצים ש-Dial שומר ב-Google Drive שלך, כולל גיבויים? הנתונים שבמכשירים שלך יישארו.</string>
-    <string name="cloud_sync_drive_deleted">נתוני Dial נמחקו מ-Google Drive</string>
+    <string name="cloud_sync_drive_deleted">הנתונים ב-Google Drive נמחקו</string>
     <string name="cloud_sync_delete">מחיקה</string>
     <string name="cloud_sync_webdav_address">כתובת שרת</string>
     <string name="cloud_sync_webdav_user">שם משתמש</string>

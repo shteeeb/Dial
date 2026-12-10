@@ -286,7 +286,7 @@ fun SongFixHost(
             playing(song)?.swapToVersion(song, fromStart = false)
         }
         onNotice(
-            if (outcome == FileRetagger.Outcome.Saved) ToastGlyph.DONE else ToastGlyph.NONE,
+            if (outcome == FileRetagger.Outcome.Saved) ToastGlyph.DONE else ToastGlyph.WARNING,
             context.getString(
                 when (outcome) {
                     FileRetagger.Outcome.Saved -> R.string.song_fix_details_saved
@@ -364,7 +364,7 @@ fun SongFixHost(
                         fromStart = c.currentPosition < FRESH_START_MS,
                     )
                 }
-                onNotice(ToastGlyph.NONE, context.getString(R.string.song_fix_song_picked))
+                onNotice(ToastGlyph.DONE, context.getString(R.string.song_fix_song_picked))
             }
             SongFixRequests.Kind.DETAILS -> {
                 // The song picked from the search, while its details are
@@ -460,7 +460,7 @@ fun SongFixHost(
             SongFixRequests.Kind.SOURCE -> SourcePicker(song = open.song) { configId ->
                 dismiss()
                 controller?.takeIf { it.currentMediaItem?.mediaId == open.song.videoId }?.useSource(configId)
-                onNotice(ToastGlyph.NONE, context.getString(R.string.song_fix_source_picked))
+                onNotice(ToastGlyph.DONE, context.getString(R.string.song_fix_source_picked))
             }
         }
     }

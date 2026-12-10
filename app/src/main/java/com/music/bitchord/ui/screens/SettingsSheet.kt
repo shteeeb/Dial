@@ -4858,7 +4858,7 @@ private fun SettingsColophon(version: String, onShowUpdate: () -> Unit) {
                     if (already) R.string.developer_options_already else R.string.developer_options_enabled,
                 ),
                 Toast.LENGTH_LONG,
-                if (already) ToastGlyph.NONE else ToastGlyph.DONE,
+                if (already) ToastGlyph.INFO else ToastGlyph.DONE,
             ).show()
         }
     }

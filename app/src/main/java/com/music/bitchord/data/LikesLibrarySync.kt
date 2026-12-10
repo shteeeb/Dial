@@ -190,7 +190,9 @@ object LikesLibrarySync {
             )
             val glyph = when (outcome) {
                 LikesToLibrary.Outcome.ADDED, LikesToLibrary.Outcome.ALREADY, LikesToLibrary.Outcome.DUPLICATE -> ToastGlyph.DONE
-                LikesToLibrary.Outcome.NOT_FOUND, LikesToLibrary.Outcome.FAILED -> ToastGlyph.NONE
+                LikesToLibrary.Outcome.NOT_FOUND -> ToastGlyph.WARNING
+                // The error mark, from `error` below.
+                LikesToLibrary.Outcome.FAILED -> ToastGlyph.NONE
             }
             com.music.bitchord.ui.components.DialToasts.show(text, error = outcome == LikesToLibrary.Outcome.FAILED, glyph = glyph)
         }
@@ -219,7 +221,7 @@ object LikesLibrarySync {
     private fun toastEnd(app: Context, end: LikesToLibrary.State, doneText: Int) {
         val message = when (end.end) {
             LikesToLibrary.End.DONE -> app.getString(doneText, end.totals.added)
-            LikesToLibrary.End.TOO_MANY_ERRORS -> app.getString(R.string.sync_likes_too_many_errors)
+            LikesToLibrary.End.TOO_MANY_ERRORS -> app.getString(R.string.sync_likes_toast_errors)
             LikesToLibrary.End.NOT_SIGNED_IN -> app.getString(R.string.sync_likes_sign_in)
             else -> null
         }

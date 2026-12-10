@@ -20,14 +20,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -131,11 +137,40 @@ enum class ToastGlyph {
 
     /** A part of the song was skipped. */
     SKIPPED,
+
+    /** Only part of it worked, or a limit is reached: an orange triangle. */
+    WARNING,
+
+    /** Nothing to do, it is so already: a plain "i". */
+    INFO,
+
+    /** Only the party's host may: a lock. */
+    LOCK,
+
+    /** The same for everyone in the party: two people. */
+    PEOPLE,
+
+    /** Held back until there is Wi-Fi: an orange Wi-Fi with a line through it. */
+    WIFI_OFF,
+
+    /** I'm Feeling Lucky: a die. */
+    DICE,
 }
+
+/** The most characters a failed load's own words may have to be a toast. */
+internal const val TOAST_TEXT_LIMIT = 40
+
+/**
+ * [message] where it is short enough for a toast, else [fallback]. For a
+ * failed load, whose message can be two sentences or a network library's
+ * own text. Pure, for the tests.
+ */
+internal fun shortToastText(message: String?, fallback: String): String =
+    message?.takeIf { it.isNotBlank() && it.length <= TOAST_TEXT_LIMIT } ?: fallback
 
 /**
  * A glyph's colour on a toast whose container is [lightContainer]: iOS's
- * system green and red, the light-mode shade on a light container and the
+ * system green, red and orange, the light-mode shade on a light container and the
  * dark-mode one on a dark container, so each reads on its own ground.
  * Unspecified for the neutral glyphs, which take the colour of the words.
  * Pure, for the tests.
@@ -144,7 +179,10 @@ internal fun toastGlyphColor(glyph: ToastGlyph, lightContainer: Boolean): Color 
     ToastGlyph.DONE -> if (lightContainer) Color(0xFF34C759) else Color(0xFF30D158)
     ToastGlyph.REMOVED, ToastGlyph.STOPPED, ToastGlyph.ERROR, ToastGlyph.BLOCKED ->
         if (lightContainer) Color(0xFFFF3B30) else Color(0xFFFF453A)
-    ToastGlyph.NONE, ToastGlyph.DOWNLOAD, ToastGlyph.SYNC, ToastGlyph.SHUFFLE, ToastGlyph.SKIPPED -> Color.Unspecified
+    ToastGlyph.WARNING, ToastGlyph.WIFI_OFF -> if (lightContainer) Color(0xFFFF9500) else Color(0xFFFF9F0A)
+    ToastGlyph.NONE, ToastGlyph.DOWNLOAD, ToastGlyph.SYNC, ToastGlyph.SHUFFLE, ToastGlyph.SKIPPED,
+    ToastGlyph.INFO, ToastGlyph.LOCK, ToastGlyph.PEOPLE, ToastGlyph.DICE,
+    -> Color.Unspecified
 }
 
 /**
@@ -740,6 +778,12 @@ private fun ToastGlyphMark(glyph: ToastGlyph, colors: ToastColors, size: android
                 ToastGlyph.SYNC -> Icons.Rounded.Sync
                 ToastGlyph.SHUFFLE -> Icons.Rounded.Shuffle
                 ToastGlyph.SKIPPED -> Icons.Rounded.SkipNext
+                ToastGlyph.WARNING -> Icons.Rounded.Warning
+                ToastGlyph.INFO -> Icons.Rounded.Info
+                ToastGlyph.LOCK -> Icons.Rounded.Lock
+                ToastGlyph.PEOPLE -> Icons.Rounded.Group
+                ToastGlyph.WIFI_OFF -> Icons.Rounded.WifiOff
+                ToastGlyph.DICE -> Icons.Rounded.Casino
                 ToastGlyph.NONE, ToastGlyph.DONE, ToastGlyph.STOPPED -> return
             }
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size + 1.dp))

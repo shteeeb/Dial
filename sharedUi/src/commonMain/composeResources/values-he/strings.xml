@@ -59,7 +59,7 @@
     <string name="mixing">מיקס</string>
     <string name="lossless">Lossless</string>
     <string name="lyrics_already_in_language">המילים כבר ב%1$s</string>
-    <string name="lyrics_already_romanized">המילים האלה כבר כתובות באותיות לטיניות</string>
+    <string name="lyrics_already_romanized">המילים כבר באותיות לטיניות</string>
     <string name="lyrics_by">מילים מאת %1$s</string>
     <string-array name="lyrics_loading_lines">
         <item>משיג את המילים</item>
@@ -84,12 +84,12 @@
     <string name="lyrics_provider_found">נמצאו מילים · הקישו לשימוש</string>
     <string name="lyrics_provider_not_fetched">הקישו כדי להביא</string>
     <string name="lyrics_provider_not_found">לא נמצאו מילים</string>
-    <string name="lyrics_romanization_unavailable">תעתיק לטיני לא זמין למילים האלה</string>
+    <string name="lyrics_romanization_unavailable">תעתיק לא זמין</string>
     <string name="lyrics_romanized">הגייה בתעתיק לטיני</string>
     <string name="lyrics_saved_with_download">מילים נשמרו יחד עם ההורדה הזו</string>
     <string name="lyrics_share_pick_limit">הכרטיס מלא</string>
     <string name="lyrics_translated_to">תורגם ל%1$s</string>
-    <string name="lyrics_translation_unavailable">התרגום אינו זמין כרגע</string>
+    <string name="lyrics_translation_unavailable">תרגום לא זמין</string>
     <string name="medium_quality">איכות בינונית</string>
     <string name="mono">מונו</string>
     <string name="more">עוד</string>

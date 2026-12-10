@@ -73,7 +73,7 @@ fun PartyServerEditor(hazeState: HazeState, onDismiss: () -> Unit) {
                             R.string.listen_together_switched_to_default
                         is ServerConnectionState.Offline ->
                             if (ListenTogether.customServerUrl.value.isNotBlank()) {
-                                R.string.listen_together_status_all_offline
+                                R.string.listen_together_toast_all_offline
                             } else {
                                 R.string.listen_together_server_offline
                             }
@@ -83,7 +83,8 @@ fun PartyServerEditor(hazeState: HazeState, onDismiss: () -> Unit) {
                         val glyph = when (resolved) {
                             is ServerConnectionState.CustomOnline, is ServerConnectionState.DefaultOnline -> ToastGlyph.DONE
                             is ServerConnectionState.Offline -> ToastGlyph.ERROR
-                            is ServerConnectionState.CustomFallback, ServerConnectionState.Checking -> ToastGlyph.NONE
+                            is ServerConnectionState.CustomFallback -> ToastGlyph.WARNING
+                            ServerConnectionState.Checking -> ToastGlyph.NONE
                         }
                         com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(messageRes), Toast.LENGTH_SHORT, glyph).show()
                     }

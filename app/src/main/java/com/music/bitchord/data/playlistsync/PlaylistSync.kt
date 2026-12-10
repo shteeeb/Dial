@@ -198,7 +198,7 @@ object PlaylistSync {
     private fun report(service: SyncService, copied: Int, total: Int) {
         val missing = total - copied
         if (missing > 0) {
-            say(R.string.sync_done_missing, service.label, copied, missing)
+            say(R.string.sync_done_missing, service.label, copied, missing, glyph = ToastGlyph.WARNING)
         } else {
             say(R.string.sync_done, service.label, copied, glyph = ToastGlyph.DONE)
         }
@@ -206,7 +206,7 @@ object PlaylistSync {
 
     private fun oneAtATime(work: suspend () -> Unit) {
         scope.launch {
-            if (!copying.tryLock()) return@launch say(R.string.sync_busy)
+            if (!copying.tryLock()) return@launch say(R.string.sync_busy, glyph = ToastGlyph.SYNC)
             try {
                 work()
             } finally {

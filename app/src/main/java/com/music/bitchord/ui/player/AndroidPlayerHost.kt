@@ -318,8 +318,13 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
             LyricsTranslation.RomanizationResult.Unavailable -> LyricsRomanizationResult.Unavailable
         }
 
-    override fun showMessage(message: String, failed: Boolean) {
-        val glyph = if (failed) com.music.bitchord.ui.components.ToastGlyph.ERROR else com.music.bitchord.ui.components.ToastGlyph.NONE
+    override fun showMessage(message: String, tone: PlayerMessageTone) {
+        val glyph = when (tone) {
+            PlayerMessageTone.PLAIN -> com.music.bitchord.ui.components.ToastGlyph.NONE
+            PlayerMessageTone.FAILED -> com.music.bitchord.ui.components.ToastGlyph.ERROR
+            PlayerMessageTone.WARNING -> com.music.bitchord.ui.components.ToastGlyph.WARNING
+            PlayerMessageTone.INFO -> com.music.bitchord.ui.components.ToastGlyph.INFO
+        }
         main.post { com.music.bitchord.ui.components.DialToast.makeText(app, message, Toast.LENGTH_SHORT, glyph).show() }
     }
 

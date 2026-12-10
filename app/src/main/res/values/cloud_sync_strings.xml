@@ -47,15 +47,15 @@
     <string name="cloud_sync_back_up_now">Back Up Now</string>
     <string name="cloud_sync_back_up_now_subtitle">Writes a backup to %1$s now</string>
     <string name="cloud_sync_backed_up">Backed up to %1$s</string>
-    <string name="cloud_sync_backup_failed">Backup failed: %1$s</string>
+    <string name="cloud_sync_backup_failed">Backup failed</string>
     <string name="cloud_sync_restore">Restore from a Backup</string>
     <string name="cloud_sync_restore_subtitle">Lists the backups in %1$s, newest first</string>
     <string name="cloud_sync_restore_title">Backups in %1$s</string>
     <string name="cloud_sync_restore_none">There are no backups here yet.</string>
     <string name="cloud_sync_restore_loading">Looking for backups…</string>
     <string name="cloud_sync_restore_older">Older backup</string>
-    <string name="cloud_sync_restored">Restored the backup from %1$s</string>
-    <string name="cloud_sync_restore_failed">Restore failed: %1$s</string>
+    <string name="cloud_sync_restored">Backup restored</string>
+    <string name="cloud_sync_restore_failed">Restore failed</string>
     <string name="cloud_sync_data_header">Stats and Files</string>
     <string name="cloud_sync_import_warning">This replaces settings, playlists and Speed Dial pins on this device with the backup file. Listening in it from another device is kept as that device\'s and is never counted twice. Export your current data first to keep a copy.</string>
 
@@ -86,7 +86,7 @@
     <string name="cloud_sync_drive_failed">Google sign-in failed (code %1$d): %2$s</string>
     <string name="cloud_sync_drive_delete">Delete Dial\'s Data from Google Drive</string>
     <string name="cloud_sync_drive_delete_confirm">Delete every file Dial keeps in your Google Drive, backups included? What is on your devices stays.</string>
-    <string name="cloud_sync_drive_deleted">Dial\'s data is gone from Google Drive</string>
+    <string name="cloud_sync_drive_deleted">Google Drive data deleted</string>
     <string name="cloud_sync_delete">Delete</string>
     <string name="cloud_sync_webdav_address">Server address</string>
     <string name="cloud_sync_webdav_user">User name</string>

@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">Создать копию сейчас</string>
     <string name="cloud_sync_back_up_now_subtitle">Сохраняет резервную копию в %1$s прямо сейчас</string>
     <string name="cloud_sync_backed_up">Копия сохранена в %1$s</string>
-    <string name="cloud_sync_backup_failed">Ошибка резервного копирования: %1$s</string>
+    <string name="cloud_sync_backup_failed">Ошибка копирования</string>
     <string name="cloud_sync_restore">Восстановить из резервной копии</string>
     <string name="cloud_sync_restore_subtitle">Список резервных копий в %1$s, сначала новые</string>
     <string name="cloud_sync_restore_title">Резервные копии в %1$s</string>
     <string name="cloud_sync_restore_none">Здесь пока нет резервных копий.</string>
     <string name="cloud_sync_restore_loading">Поиск резервных копий…</string>
     <string name="cloud_sync_restore_older">Более старая копия</string>
-    <string name="cloud_sync_restored">Восстановлена копия от %1$s</string>
-    <string name="cloud_sync_restore_failed">Ошибка восстановления: %1$s</string>
+    <string name="cloud_sync_restored">Копия восстановлена</string>
+    <string name="cloud_sync_restore_failed">Ошибка восстановления</string>
     <string name="cloud_sync_data_header">Статистика и файлы</string>
     <string name="cloud_sync_import_warning">Настройки, плейлисты и закрепления быстрого доступа на этом устройстве будут заменены данными из резервной копии. История прослушиваний с другого устройства сохранится за тем устройством и не будет учтена дважды. Сначала экспортируйте текущие данные, чтобы сохранить копию.</string>
     <string name="cloud_sync_window_title">Провайдер синхронизации</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">Ошибка входа через Google (код %1$d): %2$s</string>
     <string name="cloud_sync_drive_delete">Удалить данные Dial из Google Drive</string>
     <string name="cloud_sync_drive_delete_confirm">Удалить все файлы, которые Dial хранит на вашем Google Drive, включая резервные копии? Данные на устройствах останутся.</string>
-    <string name="cloud_sync_drive_deleted">Данные Dial удалены из Google Drive</string>
+    <string name="cloud_sync_drive_deleted">Данные из Google Drive удалены</string>
     <string name="cloud_sync_delete">Удалить</string>
     <string name="cloud_sync_webdav_address">Адрес сервера</string>
     <string name="cloud_sync_webdav_user">Имя пользователя</string>

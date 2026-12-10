@@ -58,8 +58,8 @@
     <string name="listen_together_you">Du</string>
     <string name="mixing">Mixen</string>
     <string name="lossless">Verlustfrei</string>
-    <string name="lyrics_already_in_language">Dieser Songtext ist bereits auf %1$s</string>
-    <string name="lyrics_already_romanized">Dieser Songtext verwendet bereits lateinische Schrift</string>
+    <string name="lyrics_already_in_language">Lyrics schon auf %1$s</string>
+    <string name="lyrics_already_romanized">Lyrics schon in Lateinschrift</string>
     <string name="lyrics_by">Songtexte von %1$s</string>
     <string-array name="lyrics_loading_lines">
         <item>Songtexte werden geholt</item>
@@ -84,12 +84,12 @@
     <string name="lyrics_provider_found">Songtext gefunden · Zum Verwenden tippen</string>
     <string name="lyrics_provider_not_fetched">Zum Laden tippen</string>
     <string name="lyrics_provider_not_found">Kein Songtext gefunden</string>
-    <string name="lyrics_romanization_unavailable">Für diesen Songtext ist keine Romanisierung verfügbar</string>
+    <string name="lyrics_romanization_unavailable">Umschrift nicht verfügbar</string>
     <string name="lyrics_romanized">Romanisierte Aussprache</string>
     <string name="lyrics_saved_with_download">Songtexte mit diesem Download gespeichert</string>
     <string name="lyrics_share_pick_limit">Karte ist voll</string>
     <string name="lyrics_translated_to">Ins %1$s übersetzt</string>
-    <string name="lyrics_translation_unavailable">Die Übersetzung ist derzeit nicht verfügbar</string>
+    <string name="lyrics_translation_unavailable">Übersetzung nicht verfügbar</string>
     <string name="medium_quality">Mittlere Qualität</string>
     <string name="mono">Mono</string>
     <string name="more">Mehr</string>

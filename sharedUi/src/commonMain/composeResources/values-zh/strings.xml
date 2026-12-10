@@ -58,8 +58,8 @@
     <string name="listen_together_you">你</string>
     <string name="mixing">混音中</string>
     <string name="lossless">无损</string>
-    <string name="lyrics_already_in_language">歌词已经是%1$s</string>
-    <string name="lyrics_already_romanized">这些歌词已经是拉丁字母</string>
+    <string name="lyrics_already_in_language">歌词已是%1$s</string>
+    <string name="lyrics_already_romanized">歌词已是拉丁字母</string>
     <string name="lyrics_by">歌词来自 %1$s</string>
     <string-array name="lyrics_loading_lines">
         <item>正在获取歌词</item>
@@ -84,12 +84,12 @@
     <string name="lyrics_provider_found">已找到歌词 · 点按以使用</string>
     <string name="lyrics_provider_not_fetched">点按以获取</string>
     <string name="lyrics_provider_not_found">未找到歌词</string>
-    <string name="lyrics_romanization_unavailable">这些歌词无法转换为罗马音</string>
+    <string name="lyrics_romanization_unavailable">无法罗马化</string>
     <string name="lyrics_romanized">罗马音发音</string>
     <string name="lyrics_saved_with_download">歌词已随此次下载保存</string>
     <string name="lyrics_share_pick_limit">卡片已满</string>
     <string name="lyrics_translated_to">已翻译为%1$s</string>
-    <string name="lyrics_translation_unavailable">翻译目前不可用</string>
+    <string name="lyrics_translation_unavailable">无法翻译</string>
     <string name="medium_quality">中等音质</string>
     <string name="mono">单声道</string>
     <string name="more">更多</string>
