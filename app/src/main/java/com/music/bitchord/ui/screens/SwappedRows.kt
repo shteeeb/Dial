@@ -1,6 +1,8 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.data.LibraryMerge
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.playback.contextEntryKey
 import com.music.bitchord.data.model.isMatchPending
 
 /**
@@ -12,14 +14,21 @@ import com.music.bitchord.data.model.isMatchPending
  */
 
 /**
- * The list key of the row at [index] of a page's running order.
+ * The list key of each row of a page's running order.
  *
  * A page whose rows are swapped in place ([swapsInPlace]) keys them by where
  * they stand alone: keyed by the song as well, a match would be a new row,
  * drawn from scratch where the old one was.
+ *
+ * Any other page keys a row by its entry in the list, so a row stays the same
+ * row when songs come or go above it. A song listed twice gets two keys.
  */
-internal fun songRowKey(index: Int, videoId: String, swapsInPlace: Boolean): String =
-    if (swapsInPlace) "row_$index" else "${index}_$videoId"
+internal fun detailRowKeys(songs: List<Song>, swapsInPlace: Boolean): List<String> =
+    if (swapsInPlace) {
+        List(songs.size) { "row_$it" }
+    } else {
+        LibraryMerge.uniqueKeys(songs) { "song_${it.contextEntryKey()}" }
+    }
 
 /**
  * The artwork each row of a page was first shown with while it waited on its

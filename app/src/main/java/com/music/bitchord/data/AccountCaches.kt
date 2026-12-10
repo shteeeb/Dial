@@ -42,6 +42,7 @@ object AccountCaches {
         HomeDiskCache.clear(cacheDir, listener)
         clearTopPicks(filesDir, listener)
         MixesDialStore.clear(cacheDir, listener)
+        PinnedPagesStore.clear(cacheDir, listener)
         more()
     }
 

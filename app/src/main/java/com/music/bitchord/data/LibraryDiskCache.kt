@@ -393,7 +393,7 @@ object LibraryDiskCache {
     private fun songsFrom(element: JsonElement?): List<Song> =
         element?.jsonArray.orEmpty().map { songFrom(it.jsonObject) }
 
-    private fun songJson(song: Song): JsonObject = buildJsonObject {
+    internal fun songJson(song: Song): JsonObject = buildJsonObject {
         put("v", song.videoId)
         put("t", song.title)
         put("a", song.artist)
@@ -421,6 +421,8 @@ object LibraryDiskCache {
         if (song.isVideoOrigin != song.isVideo) put("vo", song.isVideoOrigin)
         song.isExplicit?.let { put("x", it) }
         song.trackNumber?.let { put("tn", it) }
+        // The song's place in a playlist, which taking it out is asked by.
+        song.setVideoId?.let { put("sv", it) }
         // A file on this device: only the top cards hold such songs.
         song.localUri?.let { put("lu", it) }
         song.localPath?.let { put("lp", it) }
@@ -429,7 +431,7 @@ object LibraryDiskCache {
         song.localDateModifiedSeconds?.let { put("lm", it) }
     }
 
-    private fun songFrom(o: JsonObject): Song {
+    internal fun songFrom(o: JsonObject): Song {
         val isVideo = o.bool("vi") ?: false
         return Song(
             videoId = o.str("v") ?: error("song without id"),
@@ -448,6 +450,7 @@ object LibraryDiskCache {
             isVideoOrigin = o.bool("vo") ?: isVideo,
             isExplicit = o.bool("x"),
             trackNumber = o["tn"]?.jsonPrimitive?.intOrNull,
+            setVideoId = o.str("sv"),
             localUri = o.str("lu"),
             localPath = o.str("lp"),
             downloadFormat = o.str("df"),

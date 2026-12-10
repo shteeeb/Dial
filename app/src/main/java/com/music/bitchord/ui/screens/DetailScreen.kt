@@ -864,6 +864,7 @@ fun DetailScreen(
     // an album's track numbers stay the album's rather than becoming positions
     // in the filtered list.
     val matches = remember(songs, query) { songs.matching(query) }
+    val rowKeys = remember(songs, swapsInPlace) { detailRowKeys(songs, swapsInPlace) }
     // An artist page's search reads its songs (only the local ones while the
     // page is narrowed to this device).
     val artistMatches = remember(artistSongs, query) { artistSongs.matching(query).map { it.value } }
@@ -1181,6 +1182,15 @@ fun DetailScreen(
     // again on coming back to the page, nor when a refresh reloads it.
     val songsLoaded = page.songs is UiState.Success
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+    // Once the list has been up a moment, a row that is new to it fades in.
+    // Before that the page's own entrance brings the rows in.
+    var rowsSettled by remember(page.browseId) { mutableStateOf(false) }
+    LaunchedEffect(page.browseId, songsLoaded) {
+        if (songsLoaded) {
+            delay(DETAIL_ROWS_SETTLE_MS)
+            rowsSettled = true
+        }
+    }
     val entrance = remember(page.browseId, songsLoaded) {
         if (songsLoaded && !reduceAnimation && PageEntrance.claim(listState)) {
             PageEntrance.Run(System.currentTimeMillis())
@@ -1661,7 +1671,7 @@ fun DetailScreen(
                     }
                     itemsIndexed(
                         items = matches,
-                        key = { _, entry -> songRowKey(entry.index, entry.value.videoId, swapsInPlace) },
+                        key = { _, entry -> rowKeys[entry.index] },
                     ) { position, entry ->
                         val song = entry.value
                         val isCurrent = song.isSameTrackAs(currentSong)
@@ -1677,11 +1687,18 @@ fun DetailScreen(
                             placeholder = { SongRowSkeleton(index = position) },
                             // Moved down by what comes in late above (the About
                             // text), over a moment rather than in one frame.
-                            modifier = Modifier.animateItem(
-                                fadeInSpec = null,
-                                placementSpec = tween(DETAIL_LATE_MOVE_MS, easing = FastOutSlowInEasing),
-                                fadeOutSpec = null,
-                            ),
+                            modifier = if (reduceAnimation) {
+                                Modifier
+                            } else {
+                                // Also what a re-read changes: a row that comes
+                                // fades in, one that goes fades out, and the
+                                // rest move to their places.
+                                Modifier.animateItem(
+                                    fadeInSpec = if (rowsSettled) tween(DETAIL_ROW_FADE_MS) else null,
+                                    placementSpec = tween(DETAIL_LATE_MOVE_MS, easing = FastOutSlowInEasing),
+                                    fadeOutSpec = if (rowsSettled) tween(DETAIL_ROW_FADE_MS) else null,
+                                )
+                            },
                         ) {
                         // An episode's own row where its row says more than a track's
                         // does, as on its show's page. One listed among tracks (a
@@ -2592,6 +2609,8 @@ internal fun creditLineHeight(lineHeight: androidx.compose.ui.unit.TextUnit, den
 
 /** How long what arrives late on a page (the About text) takes to move the rows under it. */
 private const val DETAIL_LATE_MOVE_MS = 340
+private const val DETAIL_ROW_FADE_MS = 220
+private const val DETAIL_ROWS_SETTLE_MS = 400L
 
 /** How much of the row's width Play takes, in its middle. */
 private const val RELEASE_PLAY_SHARE = 0.42f

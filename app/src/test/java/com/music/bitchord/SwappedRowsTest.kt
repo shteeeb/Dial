@@ -3,7 +3,7 @@ package com.music.bitchord
 import com.music.bitchord.data.model.SPOTIFY_PENDING_PREFIX
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.ui.screens.HeldRowArt
-import com.music.bitchord.ui.screens.songRowKey
+import com.music.bitchord.ui.screens.detailRowKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -20,22 +20,17 @@ class SwappedRowsTest {
     @Test
     fun `a row swapped in place keeps its key when its match lands`() {
         assertEquals(
-            songRowKey(3, SPOTIFY_PENDING_PREFIX + "a", swapsInPlace = true),
-            songRowKey(3, "yt-a", swapsInPlace = true),
+            detailRowKeys(listOf(pending("a", "sp-a")), swapsInPlace = true),
+            detailRowKeys(listOf(matched("yt-a", "yt-art-a")), swapsInPlace = true),
         )
-        assertNotEquals(
-            songRowKey(3, "yt-a", swapsInPlace = true),
-            songRowKey(4, "yt-a", swapsInPlace = true),
-        )
+        val twice = detailRowKeys(listOf(matched("yt-a", null), matched("yt-a", null)), swapsInPlace = true)
+        assertNotEquals(twice[0], twice[1])
     }
 
     @Test
     fun `other pages still key a row by its song`() {
-        assertNotEquals(
-            songRowKey(3, "a", swapsInPlace = false),
-            songRowKey(3, "b", swapsInPlace = false),
-        )
-        assertEquals("3_a", songRowKey(3, "a", swapsInPlace = false))
+        val keys = detailRowKeys(listOf(matched("a", null), matched("b", null)), swapsInPlace = false)
+        assertEquals(listOf("song_a", "song_b"), keys)
     }
 
     @Test

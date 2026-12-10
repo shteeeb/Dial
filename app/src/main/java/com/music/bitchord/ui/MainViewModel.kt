@@ -49,6 +49,8 @@ import com.music.bitchord.data.spotify.SpotifyTrack
 import com.music.bitchord.data.lyrics.EmbeddedLyrics
 import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.AccountCaches
+import com.music.bitchord.data.LibraryMerge
+import com.music.bitchord.data.PinnedPagesStore
 import com.music.bitchord.data.lyrics.LyricsDiskCache
 import com.music.bitchord.data.lyrics.LyricsRepository
 import com.music.bitchord.data.lyrics.LyricsSource
@@ -1049,6 +1051,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     private val _detailStack = MutableStateFlow<List<DetailPage>>(emptyList())
     val detailStack: StateFlow<List<DetailPage>> = _detailStack.asStateFlow()
+
+    /** The writes of pinned playlists still waiting for their page to hold still: see [keepPinnedPage]. */
+    private val pinnedPageSaves = HashMap<String, Job>()
 
     /** UI-side continuation fetches that can be handed to the playback service. */
     private val fillInJobs = mutableMapOf<String, Job>()
@@ -4905,6 +4910,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             return
         }
+        // A pinned playlist kept on this device, with no fresher copy in
+        // memory: it is up at once, and read again behind.
+        if (!cachedDetailFresh(browseId)) {
+            PinnedPagesStore.get(browseId, listenerKey())?.let { kept ->
+                // A second tap on the way in: the page is already up.
+                if (_detailStack.value.lastOrNull()?.browseId == browseId) return
+                showKeptPage(kept.page, thumbnailUrl)
+                return
+            }
+        }
         // Opened recently: shown straight from memory, without asking again.
         if (cachedDetailFresh(browseId)) {
             synchronized(detailPageCache) { detailPageCache[browseId] }?.takeUnless { cached ->
@@ -4958,6 +4973,57 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             loadDetail(browseId, title, subtitle, thumbnailUrl, resolved, albumFromTrack, savedCover)
         }
+    }
+
+    /** Puts up [kept], a pinned playlist from the device, and reads it again with no pull indicator. */
+    private fun showKeptPage(kept: DetailPage, tileArt: String?) {
+        val browseId = kept.browseId
+        // A mix's cover is the one its tile shows now, not the one it was kept with.
+        val page = kept.copy(
+            thumbnailUrl = if (tileArt != null && CustomizationSettings.isDynamicMix(browseId)) tileArt else kept.thumbnailUrl ?: tileArt,
+            library = com.music.bitchord.data.KnownReleaseLibrary.recall(browseId),
+        )
+        // Not the account's word until it is read again: neither put by nor kept anew.
+        standInPages.add(browseId)
+        detailLoadedAt.remove(browseId)
+        _detailStack.value += page
+        viewModelScope.launch {
+            loadDetail(
+                browseId = browseId,
+                title = page.title,
+                subtitle = page.subtitle,
+                thumbnailUrl = page.thumbnailUrl,
+                resolved = page.type,
+                albumFromTrack = false,
+                savedCover = null,
+                refresh = true,
+                keptRows = (page.songs as? UiState.Success)?.data?.size ?: 0,
+            )
+            if (browseId !in standInPages) detailLoadedAt[browseId] = System.currentTimeMillis()
+        }
+    }
+
+    /**
+     * [first] with what is behind it read until it holds [rows] songs, so a
+     * long list shown from the device does not shrink to its first page while
+     * it is replaced. A read that fails fails the lot, and the kept list stays.
+     */
+    private suspend fun readAsFarAs(first: YtMusicRepository.SongPage, rows: Int): Result<YtMusicRepository.SongPage> {
+        var page = first
+        while (page.songs.size < rows) {
+            val token = page.continuation ?: break
+            val next = YtMusicRepository.moreSongs(token).getOrElse { return Result.failure(it) }
+            val known = page.songs.mapTo(HashSet()) { it.contextEntryKey() }
+            val added = next.songs.filter { known.add(it.contextEntryKey()) }
+            // Nothing new: the feed has come round on itself.
+            if (added.isEmpty()) return Result.success(page.copy(continuation = null))
+            page = page.copy(
+                songs = page.songs + added,
+                suggested = page.suggested + next.suggested,
+                continuation = next.continuation,
+            )
+        }
+        return Result.success(page)
     }
 
     private val _detailRefreshing = MutableStateFlow(emptySet<String>())
@@ -5019,6 +5085,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         albumFromTrack: Boolean,
         savedCover: String?,
         refresh: Boolean = false,
+        /** How many songs of a kept copy are on the page: see [readAsFarAs]. */
+        keptRows: Int = 0,
     ) {
         var sections = emptyList<HomeShelf>()
         // Callers that open an artist from a track — the player, the
@@ -5175,7 +5243,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 )
             }
             else -> {
-                likedAwareBrowse(browseId).fold(
+                likedAwareBrowse(browseId).let { first ->
+                    first.getOrNull()?.takeIf { keptRows > 0 }?.let { readAsFarAs(it, keptRows) } ?: first
+                }.fold(
                     onSuccess = { page ->
                         // Free here — the page that returned these rows is
                         // the one thing that states who made the playlist,
@@ -5251,8 +5321,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     (refresh && state is UiState.Success))
             ) {
                 if (state is UiState.Success) listingLanded = true
+                val shown = (it.songs as? UiState.Success)?.data
                 it.copy(
-                    songs = listed,
+                    // Read again: a row that did not change stays the row it was.
+                    songs = if (refresh && shown != null && listed is UiState.Success) {
+                        UiState.Success(LibraryMerge.mergeSongs(shown, listed.data))
+                    } else {
+                        listed
+                    },
                     sections = sections,
                     thumbnailUrl = artwork ?: savedCover ?: it.thumbnailUrl,
                     title = name ?: it.title,
@@ -6254,6 +6330,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _songMenuLoad.value = null
         _library.value = UiState.Loading
         _history.value = UiState.Loading
+        pinnedPageSaves.values.forEach(Job::cancel)
+        pinnedPageSaves.clear()
+        viewModelScope.launch { loadPinnedPages() }
         if (restoreCached) listenerCache[listenerKey()]?.let { cached ->
             _account.value = cached.account
             _library.value = cached.library
@@ -6717,10 +6796,60 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             synchronized(detailPageCache) { detailPageCache.containsKey(browseId) }
     }
 
+    // ── Pinned playlists, kept on the device ────────────────────────────
+    //
+    // Their songs are written as the page is seen and read back at start, so a
+    // pin opens full after a restart too: see [PinnedPagesStore].
+
+    /** The pinned playlists whose songs are kept: from the Playlists page and the speed dial. */
+    private fun pinnedPageIds(): Set<String> =
+        (
+            AppSettings.pinnedPlaylists.value +
+                CustomizationSettings.speedDialPins.value.mapNotNull { pin -> pin.browseId?.takeIf { pin.videoId == null } }
+            ).filterTo(HashSet(), PinnedPagesStore::keeps)
+
+    private suspend fun loadPinnedPages() {
+        val listener = listenerKey()
+        val pinned = pinnedPageIds()
+        val dir = getApplication<Application>().cacheDir
+        withContext(AccountCaches.disk) { PinnedPagesStore.load(dir, listener, pinned) }
+    }
+
+    /** Writes [page], if it is a pinned playlist, once it has held still for a moment. */
+    private fun keepPinnedPage(page: DetailPage) {
+        val browseId = page.browseId
+        if (page.songs !is UiState.Success || browseId in standInPages) return
+        if (!PinnedPagesStore.keeps(browseId) || browseId !in pinnedPageIds()) return
+        val listener = listenerKey()
+        if (PinnedPagesStore.holds(listener, page)) return
+        pinnedPageSaves.remove(browseId)?.cancel()
+        pinnedPageSaves[browseId] = viewModelScope.launch {
+            delay(PINNED_SAVE_DELAY_MS)
+            if (listener != listenerKey() || browseId !in pinnedPageIds()) return@launch
+            val dir = getApplication<Application>().cacheDir
+            withContext(AccountCaches.disk) { PinnedPagesStore.save(dir, listener, page) }
+        }
+    }
+
+    init {
+        viewModelScope.launch {
+            awaitHomeSettled()
+            // Once now, and again whenever the pins change: a new pin is
+            // written from the copy in memory, and an unpinned one is deleted.
+            combine(AppSettings.pinnedPlaylists, CustomizationSettings.speedDialPins) { _, _ -> pinnedPageIds() }
+                .distinctUntilChanged()
+                .collect { pinned ->
+                    loadPinnedPages()
+                    pinned.forEach { id -> synchronized(detailPageCache) { detailPageCache[id] }?.let(::keepPinnedPage) }
+                }
+        }
+    }
+
     init {
         viewModelScope.launch {
             _detailStack.collect { pages ->
                 pages.forEach { page ->
+                    keepPinnedPage(page)
                     // Not a stand-in: kept, it reopened in place of the listing.
                     if (page.songs is UiState.Success && isCacheableDetail(page.browseId) &&
                         page.browseId !in standInPages
@@ -6829,6 +6958,7 @@ private const val DETAIL_CACHE_SIZE = 40
 /** How long a Library artist's page waits on the artist being found by name, as the listeners badge does. */
 private const val ARTIST_LOOKUP_TIMEOUT_MS = 10_000L
 private const val DETAIL_CACHE_TTL_MS = 30 * 60 * 1000L
+private const val PINNED_SAVE_DELAY_MS = 2_000L
 
 /** The tabbed library pages that open on their last listing; see MainViewModel.openDetail. */
 private val WARM_LIBRARY_IDS = setOf(
