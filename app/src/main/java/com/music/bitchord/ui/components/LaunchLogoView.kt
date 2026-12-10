@@ -102,7 +102,7 @@ class LaunchLogoView(context: Context, private val dark: Boolean) : View(context
         const val LOGO_DP = 288f
 
         /** How long the dim logo takes to fade in before the squares start to build. */
-        const val FADE_IN_MS = 400L
+        const val FADE_IN_MS = 200L
 
         /** The longest to wait for the system's splash to let go before the logo starts anyway. */
         const val SPLASH_WAIT_MS = 3_000L

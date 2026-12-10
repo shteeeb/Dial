@@ -10747,7 +10747,7 @@ private enum class HomePage { DIAL, ARTISTS, EXPLORE }
 private const val SPLASH_MAX_MS = 5_000L
 
 /** How long the splash waits for the dial's artwork before lifting anyway. */
-private const val DIAL_ART_WAIT_MS = 1_500L
+private const val DIAL_ART_WAIT_MS = 800L
 
 private const val TAB_EXPLORE = 1
 private const val TAB_LIBRARY = 2

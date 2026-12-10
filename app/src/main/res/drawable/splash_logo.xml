@@ -6,7 +6,7 @@
   The system runs it off the app's main thread, so it plays smoothly while the
   app starts. 288dp is the splash icon's box without an icon background; the
   grid is 110dp high, well inside the 192dp circle the system keeps clear.
-  Builds over 1040ms (windowSplashScreenAnimationDuration) and stays lit: the
+  Builds over 510ms (windowSplashScreenAnimationDuration) and stays lit: the
   splash leaves with the whole logo showing, and LaunchWipeView, which sweeps
   it off the app, draws the same lit logo from drawable/splash_logo_lit.
 -->
@@ -66,7 +66,7 @@
         <aapt:attr name="android:animation">
             <set android:ordering="together">
                 <objectAnimator
-                    android:duration="260"
+                    android:duration="180"
                     android:startOffset="0"
                     android:interpolator="@android:interpolator/fast_out_slow_in"
                     android:propertyName="fillAlpha"
@@ -80,8 +80,8 @@
         <aapt:attr name="android:animation">
             <set android:ordering="together">
                 <objectAnimator
-                    android:duration="260"
-                    android:startOffset="130"
+                    android:duration="180"
+                    android:startOffset="55"
                     android:interpolator="@android:interpolator/fast_out_slow_in"
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
@@ -94,8 +94,8 @@
         <aapt:attr name="android:animation">
             <set android:ordering="together">
                 <objectAnimator
-                    android:duration="260"
-                    android:startOffset="260"
+                    android:duration="180"
+                    android:startOffset="110"
                     android:interpolator="@android:interpolator/fast_out_slow_in"
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
@@ -108,8 +108,8 @@
         <aapt:attr name="android:animation">
             <set android:ordering="together">
                 <objectAnimator
-                    android:duration="260"
-                    android:startOffset="390"
+                    android:duration="180"
+                    android:startOffset="165"
                     android:interpolator="@android:interpolator/fast_out_slow_in"
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
@@ -122,8 +122,8 @@
         <aapt:attr name="android:animation">
             <set android:ordering="together">
                 <objectAnimator
-                    android:duration="260"
-                    android:startOffset="520"
+                    android:duration="180"
+                    android:startOffset="220"
                     android:interpolator="@android:interpolator/fast_out_slow_in"
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
@@ -136,8 +136,8 @@
         <aapt:attr name="android:animation">
             <set android:ordering="together">
                 <objectAnimator
-                    android:duration="260"
-                    android:startOffset="650"
+                    android:duration="180"
+                    android:startOffset="275"
                     android:interpolator="@android:interpolator/fast_out_slow_in"
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
@@ -150,8 +150,8 @@
         <aapt:attr name="android:animation">
             <set android:ordering="together">
                 <objectAnimator
-                    android:duration="260"
-                    android:startOffset="780"
+                    android:duration="180"
+                    android:startOffset="330"
                     android:interpolator="@android:interpolator/fast_out_slow_in"
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
