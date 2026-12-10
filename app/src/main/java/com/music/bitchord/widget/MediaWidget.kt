@@ -707,7 +707,15 @@ class MediaWidgetWide : MediaWidget() {
  */
 internal const val EXTRA_FROM_WIDGET = "com.music.bitchord.FROM_WIDGET"
 
-internal fun launcherPendingIntent(context: Context, requestCode: Int, openPlayer: Boolean = false): PendingIntent {
+internal fun launcherPendingIntent(context: Context, requestCode: Int, openPlayer: Boolean = false): PendingIntent =
+    PendingIntent.getActivity(
+        context,
+        requestCode,
+        launcherIntent(context, openPlayer),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+internal fun launcherIntent(context: Context, openPlayer: Boolean): Intent {
     val intent = Intent(Intent.ACTION_MAIN)
         .addCategory(Intent.CATEGORY_LAUNCHER)
         .setComponent(
@@ -716,12 +724,7 @@ internal fun launcherPendingIntent(context: Context, requestCode: Int, openPlaye
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         .putExtra(EXTRA_FROM_WIDGET, true)
     if (openPlayer) intent.putExtra(PlayerDeepLink.EXTRA_OPEN_PLAYER, true)
-    return PendingIntent.getActivity(
-        context,
-        requestCode,
-        intent,
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    )
+    return intent
 }
 
 /** Whether a widget shows the app's icon now, in place of the cover. */

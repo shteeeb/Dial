@@ -186,6 +186,8 @@
     <string name="source_unreachable">Can’t reach it right now · %1$s</string>
     <string name="checking">Checking…</string>
     <string name="failed">Failed</string>
+    <!-- The quick settings tile: the app's name. -->
+    <string name="tile_player_label" translatable="false">Dial</string>
     <string name="widget_square_label">Dial</string>
     <string name="widget_wide_label">Dial</string>
     <string name="widget_square_description">Album art with playback controls, in a square.</string>
