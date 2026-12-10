@@ -1923,6 +1923,13 @@ fun DetailScreen(
                     label = "searchOpen",
                 )
 
+                // Edit Playlist lies over the page, and the name in the bar,
+                // which the app draws above both, has to go with the page.
+                val editOpen by animateFloatAsState(
+                    targetValue = if (com.music.bitchord.ui.components.PlaylistEdit.isOn(page.browseId)) 1f else 0f,
+                    label = "editOpen",
+                )
+
                 // The name in the bar: drawn over the header's own copy the
                 // whole way in, and alone once it is there. Drawn by the app
                 // over the bar's blur (see [DockedTitles]): drawn here, in the
@@ -1942,7 +1949,7 @@ fun DetailScreen(
                             dock = titleDock,
                             slotWidthPx = (rightPx - dockLeftPx).coerceAtLeast(0f),
                             headerTop = { headerStopTop - (controlsOvershoot() ?: 0f).coerceAtMost(0f) },
-                            shown = { 1f - searchOpen },
+                            shown = { (1f - searchOpen) * (1f - editOpen) },
                         )
                     }
                 }
