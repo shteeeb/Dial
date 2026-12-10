@@ -446,4 +446,11 @@
     <string name="playlist_edit_saved">プレイリストを保存しました</string>
     <string name="playlist_edit_failed">プレイリストを保存できませんでした。もう一度お試しください。</string>
     <string name="playlist_edit_load_failed">プレイリストを編集用に開けませんでした。</string>
+    <string name="playlist_kind_youtube">YouTube Music のプレイリスト</string>
+    <string name="playlist_kind_spotify">Spotify のプレイリスト</string>
+    <string name="playlist_kind_plex">Plex のプレイリスト</string>
+    <string name="playlist_kind_jellyfin">Jellyfin のプレイリスト</string>
+    <string name="playlist_kind_local">ローカルプレイリスト</string>
+    <string name="playlist_kind_downloaded">ダウンロードしたプレイリスト</string>
+    <string name="playlist_kind_synced">同期プレイリスト</string>
 </resources>

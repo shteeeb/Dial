@@ -446,4 +446,11 @@
     <string name="playlist_edit_saved">Playlist enregistrée</string>
     <string name="playlist_edit_failed">Impossible d\'enregistrer la playlist. Réessayez.</string>
     <string name="playlist_edit_load_failed">Impossible d\'ouvrir la playlist pour la modifier.</string>
+    <string name="playlist_kind_youtube">Playlist YouTube Music</string>
+    <string name="playlist_kind_spotify">Playlist Spotify</string>
+    <string name="playlist_kind_plex">Playlist Plex</string>
+    <string name="playlist_kind_jellyfin">Playlist Jellyfin</string>
+    <string name="playlist_kind_local">Playlist locale</string>
+    <string name="playlist_kind_downloaded">Playlist téléchargée</string>
+    <string name="playlist_kind_synced">Playlist synchronisée</string>
 </resources>

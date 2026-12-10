@@ -4522,8 +4522,11 @@ private fun DetailPage.headerLines(trackCount: Int, playtime: String? = null): P
     val meta = if (browseId.startsWith(PODCAST_SHOW_PREFIX)) {
         stringResource(R.string.podcast).uppercase(Locale.getDefault())
     } else {
+        // A playlist says where it is from, where its page would say "playlist".
+        val source = playlistKindOf(browseId)
+            ?.takeIf { type == BrowseType.PLAYLIST && (kind == null || kind.equals("playlist", ignoreCase = true)) }
         listOfNotNull(
-            kind ?: type.localizedLabel(),
+            source?.let { stringResource(it.label) } ?: kind ?: type.localizedLabel(),
             year,
             trackCount.takeIf { it > 0 }?.let {
                 pluralStringResource(R.plurals.track_count_plural, it, it)

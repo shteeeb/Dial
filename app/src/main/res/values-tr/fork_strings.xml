@@ -446,4 +446,11 @@
     <string name="playlist_edit_saved">Çalma listesi kaydedildi</string>
     <string name="playlist_edit_failed">Çalma listesi kaydedilemedi. Tekrar deneyin.</string>
     <string name="playlist_edit_load_failed">Çalma listesi düzenlemek için açılamadı.</string>
+    <string name="playlist_kind_youtube">YouTube Music çalma listesi</string>
+    <string name="playlist_kind_spotify">Spotify çalma listesi</string>
+    <string name="playlist_kind_plex">Plex çalma listesi</string>
+    <string name="playlist_kind_jellyfin">Jellyfin çalma listesi</string>
+    <string name="playlist_kind_local">Yerel çalma listesi</string>
+    <string name="playlist_kind_downloaded">İndirilen çalma listesi</string>
+    <string name="playlist_kind_synced">Eşitlenen çalma listesi</string>
 </resources>

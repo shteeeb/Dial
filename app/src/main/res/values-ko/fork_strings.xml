@@ -446,4 +446,11 @@
     <string name="playlist_edit_saved">재생목록을 저장했습니다</string>
     <string name="playlist_edit_failed">재생목록을 저장하지 못했습니다. 다시 시도하세요.</string>
     <string name="playlist_edit_load_failed">편집할 재생목록을 열지 못했습니다.</string>
+    <string name="playlist_kind_youtube">YouTube Music 재생목록</string>
+    <string name="playlist_kind_spotify">Spotify 재생목록</string>
+    <string name="playlist_kind_plex">Plex 재생목록</string>
+    <string name="playlist_kind_jellyfin">Jellyfin 재생목록</string>
+    <string name="playlist_kind_local">로컬 재생목록</string>
+    <string name="playlist_kind_downloaded">다운로드한 재생목록</string>
+    <string name="playlist_kind_synced">동기화된 재생목록</string>
 </resources>

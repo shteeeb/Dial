@@ -446,4 +446,11 @@
     <string name="playlist_edit_saved">הפלייליסט נשמר</string>
     <string name="playlist_edit_failed">לא ניתן לשמור את הפלייליסט. יש לנסות שוב.</string>
     <string name="playlist_edit_load_failed">לא ניתן לפתוח את הפלייליסט לעריכה.</string>
+    <string name="playlist_kind_youtube">פלייליסט של YouTube Music</string>
+    <string name="playlist_kind_spotify">פלייליסט של Spotify</string>
+    <string name="playlist_kind_plex">פלייליסט של Plex</string>
+    <string name="playlist_kind_jellyfin">פלייליסט של Jellyfin</string>
+    <string name="playlist_kind_local">פלייליסט מקומי</string>
+    <string name="playlist_kind_downloaded">פלייליסט שהורד</string>
+    <string name="playlist_kind_synced">פלייליסט מסונכרן</string>
 </resources>

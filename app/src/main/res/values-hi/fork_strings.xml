@@ -446,4 +446,11 @@
     <string name="playlist_edit_saved">प्लेलिस्ट सेव हो गई</string>
     <string name="playlist_edit_failed">प्लेलिस्ट सेव नहीं हो सकी। फिर कोशिश करें।</string>
     <string name="playlist_edit_load_failed">प्लेलिस्ट बदलने के लिए नहीं खुल सकी।</string>
+    <string name="playlist_kind_youtube">YouTube Music प्लेलिस्ट</string>
+    <string name="playlist_kind_spotify">Spotify प्लेलिस्ट</string>
+    <string name="playlist_kind_plex">Plex प्लेलिस्ट</string>
+    <string name="playlist_kind_jellyfin">Jellyfin प्लेलिस्ट</string>
+    <string name="playlist_kind_local">लोकल प्लेलिस्ट</string>
+    <string name="playlist_kind_downloaded">डाउनलोड की गई प्लेलिस्ट</string>
+    <string name="playlist_kind_synced">सिंक की गई प्लेलिस्ट</string>
 </resources>

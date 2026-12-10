@@ -446,4 +446,11 @@
     <string name="playlist_edit_saved">播放列表已保存</string>
     <string name="playlist_edit_failed">无法保存播放列表。请重试。</string>
     <string name="playlist_edit_load_failed">无法打开播放列表进行编辑。</string>
+    <string name="playlist_kind_youtube">YouTube Music 播放列表</string>
+    <string name="playlist_kind_spotify">Spotify 播放列表</string>
+    <string name="playlist_kind_plex">Plex 播放列表</string>
+    <string name="playlist_kind_jellyfin">Jellyfin 播放列表</string>
+    <string name="playlist_kind_local">本地播放列表</string>
+    <string name="playlist_kind_downloaded">已下载的播放列表</string>
+    <string name="playlist_kind_synced">同步播放列表</string>
 </resources>

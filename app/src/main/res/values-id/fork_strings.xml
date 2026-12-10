@@ -446,4 +446,11 @@
     <string name="playlist_edit_saved">Playlist disimpan</string>
     <string name="playlist_edit_failed">Playlist tidak dapat disimpan. Coba lagi.</string>
     <string name="playlist_edit_load_failed">Playlist tidak dapat dibuka untuk diedit.</string>
+    <string name="playlist_kind_youtube">Playlist YouTube Music</string>
+    <string name="playlist_kind_spotify">Playlist Spotify</string>
+    <string name="playlist_kind_plex">Playlist Plex</string>
+    <string name="playlist_kind_jellyfin">Playlist Jellyfin</string>
+    <string name="playlist_kind_local">Playlist lokal</string>
+    <string name="playlist_kind_downloaded">Playlist unduhan</string>
+    <string name="playlist_kind_synced">Playlist tersinkron</string>
 </resources>

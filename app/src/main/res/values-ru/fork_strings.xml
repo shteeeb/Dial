@@ -446,4 +446,11 @@
     <string name="playlist_edit_saved">Плейлист сохранён</string>
     <string name="playlist_edit_failed">Не удалось сохранить плейлист. Повторите попытку.</string>
     <string name="playlist_edit_load_failed">Не удалось открыть плейлист для изменения.</string>
+    <string name="playlist_kind_youtube">Плейлист YouTube Music</string>
+    <string name="playlist_kind_spotify">Плейлист Spotify</string>
+    <string name="playlist_kind_plex">Плейлист Plex</string>
+    <string name="playlist_kind_jellyfin">Плейлист Jellyfin</string>
+    <string name="playlist_kind_local">Локальный плейлист</string>
+    <string name="playlist_kind_downloaded">Скачанный плейлист</string>
+    <string name="playlist_kind_synced">Синхронизируемый плейлист</string>
 </resources>

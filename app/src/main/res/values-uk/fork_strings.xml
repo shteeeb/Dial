@@ -451,4 +451,11 @@
     <string name="playlist_edit_saved">Плейлист збережено</string>
     <string name="playlist_edit_failed">Не вдалося зберегти плейлист. Спробуйте ще раз.</string>
     <string name="playlist_edit_load_failed">Не вдалося відкрити плейлист для редагування.</string>
+    <string name="playlist_kind_youtube">Плейлист YouTube Music</string>
+    <string name="playlist_kind_spotify">Плейлист Spotify</string>
+    <string name="playlist_kind_plex">Плейлист Plex</string>
+    <string name="playlist_kind_jellyfin">Плейлист Jellyfin</string>
+    <string name="playlist_kind_local">Локальний плейлист</string>
+    <string name="playlist_kind_downloaded">Завантажений плейлист</string>
+    <string name="playlist_kind_synced">Синхронізований плейлист</string>
 </resources>

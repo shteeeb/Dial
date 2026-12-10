@@ -446,4 +446,11 @@
     <string name="playlist_edit_saved">Đã lưu danh sách phát</string>
     <string name="playlist_edit_failed">Không lưu được danh sách phát. Hãy thử lại.</string>
     <string name="playlist_edit_load_failed">Không mở được danh sách phát để chỉnh sửa.</string>
+    <string name="playlist_kind_youtube">Danh sách phát YouTube Music</string>
+    <string name="playlist_kind_spotify">Danh sách phát Spotify</string>
+    <string name="playlist_kind_plex">Danh sách phát Plex</string>
+    <string name="playlist_kind_jellyfin">Danh sách phát Jellyfin</string>
+    <string name="playlist_kind_local">Danh sách phát trên máy</string>
+    <string name="playlist_kind_downloaded">Danh sách phát đã tải xuống</string>
+    <string name="playlist_kind_synced">Danh sách phát đã đồng bộ</string>
 </resources>

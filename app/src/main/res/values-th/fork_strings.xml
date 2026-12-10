@@ -446,4 +446,11 @@
     <string name="playlist_edit_saved">บันทึกเพลย์ลิสต์แล้ว</string>
     <string name="playlist_edit_failed">บันทึกเพลย์ลิสต์ไม่ได้ ลองอีกครั้ง</string>
     <string name="playlist_edit_load_failed">เปิดเพลย์ลิสต์เพื่อแก้ไขไม่ได้</string>
+    <string name="playlist_kind_youtube">เพลย์ลิสต์ YouTube Music</string>
+    <string name="playlist_kind_spotify">เพลย์ลิสต์ Spotify</string>
+    <string name="playlist_kind_plex">เพลย์ลิสต์ Plex</string>
+    <string name="playlist_kind_jellyfin">เพลย์ลิสต์ Jellyfin</string>
+    <string name="playlist_kind_local">เพลย์ลิสต์ในเครื่อง</string>
+    <string name="playlist_kind_downloaded">เพลย์ลิสต์ที่ดาวน์โหลด</string>
+    <string name="playlist_kind_synced">เพลย์ลิสต์ที่ซิงค์</string>
 </resources>
