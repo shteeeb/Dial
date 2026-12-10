@@ -217,7 +217,9 @@ object PlaylistSync {
                 val toYouTube = to.service == SyncService.YOUTUBE_MUSIC
                 val match = if (toYouTube) {
                     val full = runCatching { LocalLinks.withIds(picked) }.getOrDefault(picked)
-                    full.toSyncSong() to song.videoId
+                    // A video is named as its uploader chose: the other copies look for the song by its own names.
+                    val named = if (picked.isVideo) song.toSyncSong().copy(videoId = full.videoId) else full.toSyncSong()
+                    named to song.videoId
                 } else {
                     song.toSyncSong() to (to.idOf(picked) ?: throw IOException("No id for the picked song"))
                 }

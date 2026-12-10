@@ -38,6 +38,7 @@ import com.music.bitchord.data.model.SearchFilter
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.plex.PlexMatchScan
+import com.music.bitchord.ui.screens.SegmentedControl
 import com.music.bitchord.ui.theme.LocalNowPlayingTint
 import kotlinx.coroutines.launch
 
@@ -141,6 +142,8 @@ fun MatchPickSheet(
     /** The service searched where it is not YouTube Music, by name, and how to search it. */
     service: String? = null,
     search: (suspend (String) -> Result<List<Song>>)? = null,
+    /** A search for videos, where one can stand in for the song: puts a Songs or Videos choice under the box. */
+    videoSearch: (suspend (String) -> Result<List<Song>>)? = null,
     onPicked: suspend (Song) -> Unit,
 ) {
     val accent = LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary
@@ -151,9 +154,14 @@ fun MatchPickSheet(
     // Null while the search runs.
     var found by remember(song.videoId) { mutableStateOf<Result<List<Song>>?>(null) }
     var saving by remember { mutableStateOf(false) }
-    LaunchedEffect(asked) {
+    var videos by remember(song.videoId) { mutableStateOf(false) }
+    LaunchedEffect(asked, videos) {
         found = null
-        found = search?.invoke(asked) ?: YtMusicRepository.search(asked, SearchFilter.SONGS).map { rows -> rows.tracks() }
+        found = if (videos && videoSearch != null) {
+            videoSearch(asked)
+        } else {
+            search?.invoke(asked) ?: YtMusicRepository.search(asked, SearchFilter.SONGS).map { rows -> rows.tracks() }
+        }
     }
 
     Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
@@ -177,6 +185,19 @@ fun MatchPickSheet(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { if (query.isNotBlank()) asked = query.trim() }),
         )
+        if (videoSearch != null) {
+            SegmentedControl(
+                options = listOf(stringResource(R.string.songs), stringResource(R.string.sync_videos)),
+                selectedIndex = if (videos) 1 else 0,
+                onSelect = {
+                    // Words typed and not yet searched for are searched for now.
+                    if (query.isNotBlank()) asked = query.trim()
+                    videos = it == 1
+                },
+                modifier = Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 8.dp),
+                enabled = !saving,
+            )
+        }
         val result = found
         when {
             result == null || saving -> Box(

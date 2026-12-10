@@ -503,4 +503,5 @@
     <string name="sync_search_failed">O Dial não consegue buscar no %1$s. Tente de novo.</string>
     <string name="sync_read_failed">O Dial não consegue ler a playlist.</string>
     <string name="sync_change_services">Alterar serviços</string>
+    <string name="sync_videos">Vídeos</string>
 </resources>

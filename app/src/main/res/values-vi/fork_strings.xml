@@ -503,4 +503,5 @@
     <string name="sync_search_failed">Dial không thể tìm trên %1$s. Hãy thử lại.</string>
     <string name="sync_read_failed">Dial không thể đọc danh sách phát.</string>
     <string name="sync_change_services">Đổi dịch vụ</string>
+    <string name="sync_videos">Video</string>
 </resources>

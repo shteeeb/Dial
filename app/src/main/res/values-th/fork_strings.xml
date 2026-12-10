@@ -503,4 +503,5 @@
     <string name="sync_search_failed">Dial ค้นหาใน %1$s ไม่ได้ ลองอีกครั้ง</string>
     <string name="sync_read_failed">Dial อ่านเพลย์ลิสต์ไม่ได้</string>
     <string name="sync_change_services">เปลี่ยนบริการ</string>
+    <string name="sync_videos">วิดีโอ</string>
 </resources>

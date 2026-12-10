@@ -503,4 +503,5 @@
     <string name="sync_search_failed">%1$sを検索できません。もう一度お試しください。</string>
     <string name="sync_read_failed">プレイリストを読み込めません。</string>
     <string name="sync_change_services">サービスを変更</string>
+    <string name="sync_videos">動画</string>
 </resources>

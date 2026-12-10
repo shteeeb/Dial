@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
+import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.playlistsync.PlaylistCopy
 import com.music.bitchord.data.playlistsync.PlaylistLink
@@ -223,6 +224,9 @@ private fun SyncPageBody(page: PlaylistSync.Page) {
     picking?.let { asked ->
         val side = if (asked.toYouTube) SyncService.YOUTUBE_MUSIC else asked.service
         val target = remember(asked) { PlaylistSync.target(side) }
+        // A YouTube video can stand in for a song YouTube Music does not have.
+        val videoSearch: (suspend (String) -> Result<List<Song>>)? =
+            if (asked.toYouTube) YtMusicRepository::searchVideos else null
         SlideDownBottomSheet(
             onDismissRequest = { picking = null },
             sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -231,6 +235,7 @@ private fun SyncPageBody(page: PlaylistSync.Page) {
             MatchPickSheet(
                 song = asked.song,
                 service = side.label,
+                videoSearch = videoSearch,
                 search = { query ->
                     try {
                         Result.success(target.search(query))

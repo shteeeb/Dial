@@ -508,4 +508,5 @@
     <string name="sync_search_failed">Dial не може шукати в %1$s. Спробуйте ще раз.</string>
     <string name="sync_read_failed">Dial не може прочитати плейлист.</string>
     <string name="sync_change_services">Змінити сервіси</string>
+    <string name="sync_videos">Відео</string>
 </resources>

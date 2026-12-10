@@ -503,4 +503,5 @@
     <string name="sync_search_failed">Dial 无法搜索 %1$s。请重试。</string>
     <string name="sync_read_failed">Dial 无法读取播放列表。</string>
     <string name="sync_change_services">更改服务</string>
+    <string name="sync_videos">视频</string>
 </resources>

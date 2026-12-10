@@ -503,4 +503,5 @@
     <string name="sync_search_failed">Dial %1$s üzerinde arama yapamıyor. Tekrar deneyin.</string>
     <string name="sync_read_failed">Dial çalma listesini okuyamıyor.</string>
     <string name="sync_change_services">Hizmetleri değiştir</string>
+    <string name="sync_videos">Videolar</string>
 </resources>
