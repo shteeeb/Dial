@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -136,9 +136,10 @@ private fun SyncPageBody(page: PlaylistSync.Page) {
             .pointerInput(Unit) {},
     ) {
         LazyColumn(
-            modifier = Modifier.align(Alignment.TopCenter).widthIn(max = 720.dp).fillMaxHeight().fillMaxWidth(),
+            // Rows scroll away below the status bar, not under its clock.
+            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().widthIn(max = 720.dp).fillMaxHeight().fillMaxWidth(),
             contentPadding = PaddingValues(
-                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 4.dp,
+                top = 4.dp,
                 bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp,
             ),
         ) {
