@@ -1665,15 +1665,17 @@ object YtMusicRepository {
     /**
      * Rearranges a playlist from [current] to [target], both its entries'
      * set-video-ids — see [playlistMoves]. Sent in batches so a large
-     * rearrangement doesn't become one oversized request.
+     * rearrangement doesn't become one oversized request. [ownerNames] as for
+     * [addToPlaylist].
      */
     suspend fun reorderPlaylist(
         playlistId: String,
         current: List<String>,
         target: List<String>,
+        ownerNames: List<String> = emptyList(),
     ): Result<Unit> = call("playlist:reorder") {
         playlistMoves(current, target).chunked(MOVE_BATCH).forEach { batch ->
-            Innertube.movePlaylistItems(playlistId, batch)
+            asOwnerWhenDenied(ownerNames) { Innertube.movePlaylistItems(playlistId, batch) }
         }
     }
 

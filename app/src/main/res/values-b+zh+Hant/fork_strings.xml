@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">「單字彈出」會放大並點亮正在演唱的字詞。「漸層」讓光線掃過字詞。適用於逐字同步歌詞。</string>
     <string name="lyrics_style_word_pop">單字彈出</string>
     <string name="lyrics_style_gradient">漸層</string>
+    <string name="edit_playlist">編輯播放清單</string>
+    <string name="edit_remove_from_playlist">從播放清單移除</string>
+    <string name="playlist_edit_saved">已儲存播放清單</string>
+    <string name="playlist_edit_failed">無法儲存播放清單。請再試一次。</string>
+    <string name="playlist_edit_load_failed">無法開啟播放清單進行編輯。</string>
 </resources>

@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">Kata Menonjol memperbesar dan menerangi kata yang dinyanyikan. Gradasi menjalankan cahaya di atasnya. Untuk lirik tersinkron per kata.</string>
     <string name="lyrics_style_word_pop">Kata Menonjol</string>
     <string name="lyrics_style_gradient">Gradasi</string>
+    <string name="edit_playlist">Edit playlist</string>
+    <string name="edit_remove_from_playlist">Hapus dari playlist</string>
+    <string name="playlist_edit_saved">Playlist disimpan</string>
+    <string name="playlist_edit_failed">Playlist tidak dapat disimpan. Coba lagi.</string>
+    <string name="playlist_edit_load_failed">Playlist tidak dapat dibuka untuk diedit.</string>
 </resources>

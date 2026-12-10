@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">Nổi từ làm từ đang hát to và sáng hơn. Chuyển màu cho ánh sáng chạy qua từ đó. Dành cho lời đồng bộ theo từng từ.</string>
     <string name="lyrics_style_word_pop">Nổi từ</string>
     <string name="lyrics_style_gradient">Chuyển màu</string>
+    <string name="edit_playlist">Chỉnh sửa danh sách phát</string>
+    <string name="edit_remove_from_playlist">Xóa khỏi danh sách phát</string>
+    <string name="playlist_edit_saved">Đã lưu danh sách phát</string>
+    <string name="playlist_edit_failed">Không lưu được danh sách phát. Hãy thử lại.</string>
+    <string name="playlist_edit_load_failed">Không mở được danh sách phát để chỉnh sửa.</string>
 </resources>

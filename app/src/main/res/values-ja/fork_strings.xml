@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">「ワードポップ」は歌っている単語を大きく明るくします。「グラデーション」は単語の上を光が流れます。単語単位で同期する歌詞が対象です。</string>
     <string name="lyrics_style_word_pop">ワードポップ</string>
     <string name="lyrics_style_gradient">グラデーション</string>
+    <string name="edit_playlist">プレイリストを編集</string>
+    <string name="edit_remove_from_playlist">プレイリストから削除</string>
+    <string name="playlist_edit_saved">プレイリストを保存しました</string>
+    <string name="playlist_edit_failed">プレイリストを保存できませんでした。もう一度お試しください。</string>
+    <string name="playlist_edit_load_failed">プレイリストを編集用に開けませんでした。</string>
 </resources>

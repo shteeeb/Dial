@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">«Palabra emergente» agranda e ilumina la palabra que se canta. «Degradado» pasa una luz sobre ella. Para letras sincronizadas por palabra.</string>
     <string name="lyrics_style_word_pop">Palabra emergente</string>
     <string name="lyrics_style_gradient">Degradado</string>
+    <string name="edit_playlist">Editar lista</string>
+    <string name="edit_remove_from_playlist">Quitar de la lista</string>
+    <string name="playlist_edit_saved">Lista guardada</string>
+    <string name="playlist_edit_failed">No se pudo guardar la lista. Inténtalo de nuevo.</string>
+    <string name="playlist_edit_load_failed">No se pudo abrir la lista para editarla.</string>
 </resources>

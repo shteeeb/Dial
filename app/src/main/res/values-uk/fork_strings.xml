@@ -446,4 +446,9 @@
     <string name="lyrics_style_subtitle">«Виділення слова» збільшує та підсвічує слово, яке співають. «Градієнт» проводить по ньому світло. Для текстів із синхронізацією по словах.</string>
     <string name="lyrics_style_word_pop">Виділення слова</string>
     <string name="lyrics_style_gradient">Градієнт</string>
+    <string name="edit_playlist">Редагувати плейлист</string>
+    <string name="edit_remove_from_playlist">Вилучити з плейлиста</string>
+    <string name="playlist_edit_saved">Плейлист збережено</string>
+    <string name="playlist_edit_failed">Не вдалося зберегти плейлист. Спробуйте ще раз.</string>
+    <string name="playlist_edit_load_failed">Не вдалося відкрити плейлист для редагування.</string>
 </resources>

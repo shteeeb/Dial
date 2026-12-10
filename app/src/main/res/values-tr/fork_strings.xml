@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">Kelime Vurgusu söylenen kelimeyi büyütür ve parlatır. Geçiş, üzerinden bir ışık geçirir. Kelime eşzamanlı sözler için.</string>
     <string name="lyrics_style_word_pop">Kelime Vurgusu</string>
     <string name="lyrics_style_gradient">Geçiş</string>
+    <string name="edit_playlist">Çalma listesini düzenle</string>
+    <string name="edit_remove_from_playlist">Çalma listesinden kaldır</string>
+    <string name="playlist_edit_saved">Çalma listesi kaydedildi</string>
+    <string name="playlist_edit_failed">Çalma listesi kaydedilemedi. Tekrar deneyin.</string>
+    <string name="playlist_edit_load_failed">Çalma listesi düzenlemek için açılamadı.</string>
 </resources>

@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">Wyskakujące słowo powiększa i rozjaśnia śpiewane słowo. Gradient przesuwa po nim światło. Dla tekstów zsynchronizowanych co do słowa.</string>
     <string name="lyrics_style_word_pop">Wyskakujące słowo</string>
     <string name="lyrics_style_gradient">Gradient</string>
+    <string name="edit_playlist">Edytuj playlistę</string>
+    <string name="edit_remove_from_playlist">Usuń z playlisty</string>
+    <string name="playlist_edit_saved">Zapisano playlistę</string>
+    <string name="playlist_edit_failed">Nie udało się zapisać playlisty. Spróbuj ponownie.</string>
+    <string name="playlist_edit_load_failed">Nie udało się otworzyć playlisty do edycji.</string>
 </resources>

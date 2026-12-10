@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">Parola in risalto ingrandisce e illumina la parola cantata. Sfumatura vi fa scorrere sopra una luce. Per i testi sincronizzati parola per parola.</string>
     <string name="lyrics_style_word_pop">Parola in risalto</string>
     <string name="lyrics_style_gradient">Sfumatura</string>
+    <string name="edit_playlist">Modifica playlist</string>
+    <string name="edit_remove_from_playlist">Rimuovi dalla playlist</string>
+    <string name="playlist_edit_saved">Playlist salvata</string>
+    <string name="playlist_edit_failed">Impossibile salvare la playlist. Riprova.</string>
+    <string name="playlist_edit_load_failed">Impossibile aprire la playlist per modificarla.</string>
 </resources>

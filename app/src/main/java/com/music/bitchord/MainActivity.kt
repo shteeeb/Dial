@@ -5773,6 +5773,7 @@ private fun BitChordApp(
                         ) {
                         val pagePull = rememberPullToRefreshState()
                         if (key == detail?.browseId) androidx.compose.runtime.SideEffect { detailPull = pagePull }
+                        Box(Modifier.fillMaxSize()) {
                         com.music.bitchord.ui.components.PullToRefresh(
                             refreshing = page.browseId in detailRefreshing,
                             onRefresh = { viewModel.refreshDetail(page.browseId) },
@@ -5885,6 +5886,9 @@ private fun BitChordApp(
                             songSort = songSort,
                             contentPadding = listPadding,
                         )
+                        }
+                        // Edit Playlist, over the page it edits.
+                        com.music.bitchord.ui.components.PlaylistEditLayer(page.browseId, listPadding)
                         }
                         }
                     } else when (
@@ -6817,6 +6821,8 @@ private fun BitChordApp(
                         settingsSubScreen != null -> ({ settingsSubScreen = null })
                         showSettings && settingsPageSection != null -> ({ MenuNav.settingsSection = null })
                         showSettings -> ({ showSettings = false })
+                        com.music.bitchord.ui.components.PlaylistEdit.isOn(detail?.browseId) ->
+                            ({ com.music.bitchord.ui.components.PlaylistEdit.end() })
                         detailActiveShelf != null -> ({ detailActiveShelf = null })
                         detail != null -> ({ closeDetailPage(); Unit })
                         selectedMoodGenre != null -> ({ viewModel.closeMoodGenre(); Unit })
@@ -6886,7 +6892,12 @@ private fun BitChordApp(
                     accessoryReturns = folderReturns,
                     accessoryCovered = coveredFolderId != null,
                     pageSearchId = detail?.browseId?.takeIf { detailActiveShelf == null && !showStats },
-                    actions = {
+                    actions = actions@{
+                        // Editing a playlist: the pill is its Cancel or Save alone.
+                        if (com.music.bitchord.ui.components.PlaylistEdit.isOn(detail?.browseId) && !showSettings) {
+                            com.music.bitchord.ui.components.PlaylistEditActions(viewModel)
+                            return@actions
+                        }
                         // This is intentionally scoped to Listen together: the
                         // round-trip time is meaningful while coordinating a
                         // party, but would be noise in the rest of the app.
@@ -8965,6 +8976,8 @@ private fun BitChordApp(
             onDownload = { songs -> startDownload(songs, null) },
         )
 
+        com.music.bitchord.ui.components.EndPlaylistEditElsewhere(detail?.browseId)
+
         // ---- Album / playlist actions ----
         // Opened by holding a card on any tab, or from the release page's own
         // overflow. What a track's long-press menu is to one song, this is to
@@ -9065,6 +9078,14 @@ private fun BitChordApp(
                     browseMenuOrigin = null
                 },
                 startRenaming = browseRenameInSheet,
+                onEditPlaylist = target.browseId
+                    ?.takeIf { !target.fromCard && target.type == BrowseType.PLAYLIST && viewModel.playlistEditable(it) }
+                    ?.let { id ->
+                        {
+                            browseActions = null
+                            com.music.bitchord.ui.components.startPlaylistEdit(context, viewModel, id, target.title)
+                        }
+                    },
                 // Its own page's menu: picking several songs starts here now.
                 onMultiSelect = com.music.bitchord.ui.components.ListSelection.startHandler
                     ?.takeIf { !target.fromCard }

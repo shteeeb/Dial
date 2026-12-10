@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">Palavra em destaque aumenta e ilumina a palavra cantada. Gradiente passa uma luz sobre ela. Para letras sincronizadas por palavra.</string>
     <string name="lyrics_style_word_pop">Palavra em destaque</string>
     <string name="lyrics_style_gradient">Gradiente</string>
+    <string name="edit_playlist">Editar playlist</string>
+    <string name="edit_remove_from_playlist">Remover da playlist</string>
+    <string name="playlist_edit_saved">Playlist salva</string>
+    <string name="playlist_edit_failed">Não foi possível salvar a playlist. Tente de novo.</string>
+    <string name="playlist_edit_load_failed">Não foi possível abrir a playlist para editar.</string>
 </resources>

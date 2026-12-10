@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">คำเด้งจะขยายและทำให้คำที่กำลังร้องสว่างขึ้น ไล่สีจะให้แสงวิ่งผ่านคำ ใช้กับเนื้อเพลงที่ซิงค์ทีละคำ</string>
     <string name="lyrics_style_word_pop">คำเด้ง</string>
     <string name="lyrics_style_gradient">ไล่สี</string>
+    <string name="edit_playlist">แก้ไขเพลย์ลิสต์</string>
+    <string name="edit_remove_from_playlist">นำออกจากเพลย์ลิสต์</string>
+    <string name="playlist_edit_saved">บันทึกเพลย์ลิสต์แล้ว</string>
+    <string name="playlist_edit_failed">บันทึกเพลย์ลิสต์ไม่ได้ ลองอีกครั้ง</string>
+    <string name="playlist_edit_load_failed">เปิดเพลย์ลิสต์เพื่อแก้ไขไม่ได้</string>
 </resources>

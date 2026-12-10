@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">वर्ड पॉप गाए जा रहे शब्द को बड़ा और चमकीला करता है। ग्रेडिएंट उस पर रोशनी चलाता है। शब्द-दर-शब्द सिंक वाले बोल के लिए।</string>
     <string name="lyrics_style_word_pop">वर्ड पॉप</string>
     <string name="lyrics_style_gradient">ग्रेडिएंट</string>
+    <string name="edit_playlist">प्लेलिस्ट बदलें</string>
+    <string name="edit_remove_from_playlist">प्लेलिस्ट से हटाएँ</string>
+    <string name="playlist_edit_saved">प्लेलिस्ट सेव हो गई</string>
+    <string name="playlist_edit_failed">प्लेलिस्ट सेव नहीं हो सकी। फिर कोशिश करें।</string>
+    <string name="playlist_edit_load_failed">प्लेलिस्ट बदलने के लिए नहीं खुल सकी।</string>
 </resources>

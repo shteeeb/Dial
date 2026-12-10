@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">״מילה קופצת״ מגדילה ומאירה את המילה המושרת. ״מעבר צבע״ מעביר אור לאורכה. למילים מסונכרנות לפי מילה.</string>
     <string name="lyrics_style_word_pop">מילה קופצת</string>
     <string name="lyrics_style_gradient">מעבר צבע</string>
+    <string name="edit_playlist">עריכת הפלייליסט</string>
+    <string name="edit_remove_from_playlist">הסרה מהפלייליסט</string>
+    <string name="playlist_edit_saved">הפלייליסט נשמר</string>
+    <string name="playlist_edit_failed">לא ניתן לשמור את הפלייליסט. יש לנסות שוב.</string>
+    <string name="playlist_edit_load_failed">לא ניתן לפתוח את הפלייליסט לעריכה.</string>
 </resources>

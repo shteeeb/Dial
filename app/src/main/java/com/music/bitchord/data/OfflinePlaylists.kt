@@ -161,6 +161,12 @@ object OfflinePlaylists {
         }
     }
 
+    /** Saves an Edit Playlist [draft]; a file the page did not show keeps its place. */
+    fun edit(browseId: String, draft: PlaylistDraft) {
+        val id = browseId.removePrefix(PREFIX)
+        mutate { list -> list.map { if (it.id == id) it.copy(songs = draft.applyTo(it.songs)) else it } }
+    }
+
     /** Liked is the app's, not the user's: it can't be renamed or deleted. */
     fun rename(browseId: String, title: String) {
         val id = browseId.removePrefix(PREFIX)

@@ -470,4 +470,9 @@
     <string name="lyrics_style_subtitle">Word Pop makes the word that is sung bigger and brighter. Gradient moves a light across it. For word-synced lyrics.</string>
     <string name="lyrics_style_word_pop">Word Pop</string>
     <string name="lyrics_style_gradient">Gradient</string>
+    <string name="edit_playlist">Edit Playlist</string>
+    <string name="edit_remove_from_playlist">Remove from playlist</string>
+    <string name="playlist_edit_saved">Playlist saved</string>
+    <string name="playlist_edit_failed">Could not save the playlist. Try again.</string>
+    <string name="playlist_edit_load_failed">Could not open the playlist to edit it.</string>
 </resources>

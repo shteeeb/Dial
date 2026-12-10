@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">« Mot en relief » agrandit et éclaire le mot chanté. « Dégradé » fait passer une lumière dessus. Pour les paroles synchronisées mot à mot.</string>
     <string name="lyrics_style_word_pop">Mot en relief</string>
     <string name="lyrics_style_gradient">Dégradé</string>
+    <string name="edit_playlist">Modifier la playlist</string>
+    <string name="edit_remove_from_playlist">Retirer de la playlist</string>
+    <string name="playlist_edit_saved">Playlist enregistrée</string>
+    <string name="playlist_edit_failed">Impossible d\'enregistrer la playlist. Réessayez.</string>
+    <string name="playlist_edit_load_failed">Impossible d\'ouvrir la playlist pour la modifier.</string>
 </resources>

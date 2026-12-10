@@ -206,6 +206,8 @@ fun BrowseActionsSheet(
     onDeleteDownload: (() -> Unit)? = null,
     /** Starts picking several of the page's songs at once; the menu's last row. Null hides it. */
     onMultiSelect: (() -> Unit)? = null,
+    /** Edit Playlist, on a playlist the user can change: it stands where Multi-select does, and picks songs too. */
+    onEditPlaylist: (() -> Unit)? = null,
     /**
      * [SongActionsPresentation.Menu] draws only the rows, compact, for the
      * popup a held card lifts into — [HeldContextMenu] shows the card itself,
@@ -466,8 +468,10 @@ fun BrowseActionsSheet(
                     }
                 }
             }
-            onMultiSelect?.let {
-                ActionRow(Icons.Rounded.CheckCircle, stringResource(R.string.multi_select), onClick = it)
+            if (onEditPlaylist != null) {
+                ActionRow(Icons.Rounded.Edit, stringResource(R.string.edit_playlist), onClick = onEditPlaylist)
+            } else if (onMultiSelect != null) {
+                ActionRow(Icons.Rounded.CheckCircle, stringResource(R.string.multi_select), onClick = onMultiSelect)
             }
             if (!menu) Spacer(Modifier.height(24.dp))
         }

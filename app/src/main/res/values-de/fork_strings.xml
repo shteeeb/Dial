@@ -441,4 +441,9 @@
     <string name="lyrics_style_subtitle">„Wort-Pop“ macht das gesungene Wort größer und heller. „Verlauf“ lässt ein Licht darüber laufen. Für wortgenaue Songtexte.</string>
     <string name="lyrics_style_word_pop">Wort-Pop</string>
     <string name="lyrics_style_gradient">Verlauf</string>
+    <string name="edit_playlist">Playlist bearbeiten</string>
+    <string name="edit_remove_from_playlist">Aus Playlist entfernen</string>
+    <string name="playlist_edit_saved">Playlist gespeichert</string>
+    <string name="playlist_edit_failed">Die Playlist konnte nicht gespeichert werden. Versuche es noch einmal.</string>
+    <string name="playlist_edit_load_failed">Die Playlist konnte nicht zum Bearbeiten geöffnet werden.</string>
 </resources>

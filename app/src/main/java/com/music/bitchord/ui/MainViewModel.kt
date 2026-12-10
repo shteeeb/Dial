@@ -2365,6 +2365,90 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Whether Edit Playlist is offered for [browseId]: one on this device, or one YouTube lets this login change. */
+    fun playlistEditable(browseId: String): Boolean =
+        com.music.bitchord.data.OfflinePlaylists.get(browseId) != null ||
+            com.music.bitchord.data.spotify.LocalPlaylistStore.getPlaylist(browseId) != null ||
+            // Liked Music is the likes themselves, which have no order to set.
+            (browseId != "VLLM" && removablePlaylist(browseId) != null)
+
+    /** Every row of the playlist at [browseId], in its own order, for Edit Playlist to start from. */
+    fun loadPlaylistForEdit(browseId: String, onResult: (Result<List<Song>>) -> Unit) {
+        val page = _detailStack.value.firstOrNull { it.browseId == browseId }
+        com.music.bitchord.data.OfflinePlaylists.get(browseId)?.let { held ->
+            // The rows the page shows: a file that is missing now is left where it is.
+            return onResult(Result.success((page?.songs as? UiState.Success)?.data ?: held.songs))
+        }
+        com.music.bitchord.data.spotify.LocalPlaylistStore.getPlaylist(browseId)?.let {
+            return onResult(Result.success(it.songs))
+        }
+        if (!requireSignIn()) return onResult(Result.failure(IllegalStateException("signed out")))
+        viewModelScope.launch {
+            // Read fresh and whole: the open page may still be filling in.
+            onResult(YtMusicRepository.playlistEntries(browseId).map { it.withArtwork(page?.thumbnailUrl) })
+        }
+    }
+
+    /**
+     * Saves an Edit Playlist [draft]. [onDone] gets null when all of it is
+     * saved, or else what is still to be saved.
+     */
+    fun savePlaylistEdit(
+        browseId: String,
+        draft: com.music.bitchord.data.PlaylistDraft,
+        onDone: (left: com.music.bitchord.data.PlaylistDraft?) -> Unit,
+    ) {
+        if (com.music.bitchord.data.OfflinePlaylists.get(browseId) != null) {
+            com.music.bitchord.data.OfflinePlaylists.edit(browseId, draft)
+            return onDone(null)
+        }
+        com.music.bitchord.data.spotify.LocalPlaylistStore.getPlaylist(browseId)?.let { held ->
+            com.music.bitchord.data.spotify.LocalPlaylistStore.setSongs(held.id, draft.applyTo(held.songs))
+            reloadLocalDetail(browseId)
+            return onDone(null)
+        }
+        if (!requireSignIn()) return onDone(draft)
+        viewModelScope.launch {
+            synchronized(membershipEntries) { membershipEntries.clear() }
+            val playlistId = browseId.removePrefix("VL")
+            val makers = playlistMakers(browseId)
+            var left = draft
+            // Removals first: the moves are worked out over the rows that stay.
+            val removed = draft.removed.mapNotNull { row -> row.song.setVideoId?.let { it to row.song.videoId } }
+            if (removed.isNotEmpty()) {
+                if (YtMusicRepository.removeFromPlaylist(playlistId, removed, makers).isFailure) {
+                    return@launch onDone(left)
+                }
+                left = left.removalsSaved()
+                libraryStale = true
+                showPlaylistRows(browseId, left.original)
+            }
+            if (left.reordered) {
+                val moved = YtMusicRepository.reorderPlaylist(
+                    playlistId,
+                    current = left.original.mapNotNull { it.song.setVideoId },
+                    target = left.entries.mapNotNull { it.song.setVideoId },
+                    ownerNames = makers,
+                )
+                if (moved.isFailure) return@launch onDone(left)
+                libraryStale = true
+            }
+            showPlaylistRows(browseId, left.entries)
+            onDone(null)
+        }
+    }
+
+    /** Puts the open page of [browseId] in step with what was saved, without waiting for a fresh read. */
+    private fun showPlaylistRows(browseId: String, rows: List<com.music.bitchord.data.PlaylistEntry>) {
+        _detailStack.value = _detailStack.value.map { page ->
+            if (page.browseId != browseId || page.songs !is UiState.Success) {
+                page
+            } else {
+                page.copy(songs = UiState.Success(rows.map { it.song }.withArtwork(page.thumbnailUrl)))
+            }
+        }
+    }
+
     fun deletePlaylist(playlist: UserPlaylist) {
         if (!requireSignIn()) return
         viewModelScope.launch {
