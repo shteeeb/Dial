@@ -1750,6 +1750,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** A playlist sync made on YouTube Music: on the Playlists page at once, as one made by hand is. */
+    private fun showSyncedPlaylist(made: PlaylistSync.OnYouTube) {
+        libraryStale = true
+        if (_playlists.value.any { it.playlistId == made.playlistId }) return
+        val card = UserPlaylist(
+            playlistId = made.playlistId,
+            title = made.name,
+            subtitle = if (made.songs == 1) "1 song" else "${made.songs} songs",
+            thumbnailUrl = made.cover,
+        )
+        setPlaylistOwned(card.browseId, true)
+        _playlists.value = listOf(card) + _playlists.value
+        editPlaylistShelf { items ->
+            listOf(ShelfItem(card.title, card.subtitle, card.thumbnailUrl, null, card.browseId)) +
+                items.filterNot { it.browseId == card.browseId }
+        }
+    }
+
     /**
      * The library feed's Playlists shelf, rewritten by [edit].
      *
@@ -1770,19 +1788,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * (a first playlist has no shelf to add to), and one left empty is dropped —
      * see [LibraryScreen], which draws the create tile with or without a shelf.
      */
-    /** A playlist sync made on YouTube Music: on the Playlists page at once, as one made by hand is. */
-    private fun showSyncedPlaylist(playlistId: String, title: String) {
-        val made = UserPlaylist(playlistId = playlistId, title = title, subtitle = "", thumbnailUrl = null)
-        libraryStale = true
-        if (_playlists.value.any { it.playlistId == playlistId }) return
-        setPlaylistOwned(made.browseId, true)
-        _playlists.value = listOf(made) + _playlists.value
-        editPlaylistShelf { items ->
-            listOf(ShelfItem(made.title, made.subtitle, null, null, made.browseId)) +
-                items.filterNot { it.browseId == made.browseId }
-        }
-    }
-
     private fun editPlaylistShelf(edit: (List<ShelfItem>) -> List<ShelfItem>) {
         val page = (_library.value as? UiState.Success)?.data ?: return
         val existing = page.shelves.firstOrNull { it.title == YtMusicRepository.PLAYLISTS_SHELF }
@@ -2603,7 +2608,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            PlaylistSync.madeOnYouTube.collect { (id, title) -> showSyncedPlaylist(id, title) }
+            PlaylistSync.madeOnYouTube.collect { showSyncedPlaylist(it) }
         }
         // The placeholder account switched off while it was the one in use:
         // back to the real account, if there is one.

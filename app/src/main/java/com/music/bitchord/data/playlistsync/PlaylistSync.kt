@@ -53,8 +53,11 @@ object PlaylistSync {
     private val _progress = MutableStateFlow<Progress?>(null)
     val progress: StateFlow<Progress?> = _progress.asStateFlow()
 
-    /** A YouTube Music playlist a copy made or added to, as id to name, for the Playlists page to show. */
-    val madeOnYouTube = MutableSharedFlow<Pair<String, String>>(extraBufferCapacity = 4)
+    /** A YouTube Music playlist a copy made or added to: what its card says until YouTube Music lists it. */
+    data class OnYouTube(val playlistId: String, val name: String, val songs: Int, val cover: String?)
+
+    /** For the Playlists page to show. */
+    val madeOnYouTube = MutableSharedFlow<OnYouTube>(extraBufferCapacity = 4)
 
     fun init(context: Context, signedInToYouTube: () -> Boolean) {
         app = context.applicationContext
@@ -103,7 +106,8 @@ object PlaylistSync {
         val service = SyncService.YOUTUBE_MUSIC
         say(R.string.sync_started)
         guarded(service) {
-            val songs = SpotifyLibrary.tracks(spotifyId).map {
+            val tracks = SpotifyLibrary.tracks(spotifyId)
+            val songs = tracks.map {
                 SyncSong(
                     videoId = "spotify:track:${it.id}",
                     title = it.title,
@@ -120,11 +124,12 @@ object PlaylistSync {
                     made.found[song.videoId]?.takeIf { it in made.added }?.let { song.copy(videoId = it) }
                 }
                 queue(made.playlistId, added = added)
-                val tracks = made.found.entries.associate { (spotify, videoId) -> videoId to spotify }
-                PlaylistLinks.update { it.withCopy(made.playlistId, name, PlaylistCopy(SyncService.SPOTIFY, spotifyId, tracks = tracks)) }
+                val matched = made.found.entries.associate { (spotify, videoId) -> videoId to spotify }
+                PlaylistLinks.update { it.withCopy(made.playlistId, name, PlaylistCopy(SyncService.SPOTIFY, spotifyId, tracks = matched)) }
                 send()
             }
-            madeOnYouTube.tryEmit(made.playlistId to name)
+            val cover = tracks.firstOrNull { "spotify:track:${it.id}" in made.found }?.imageUrl
+            madeOnYouTube.tryEmit(OnYouTube(made.playlistId, name, made.found.values.distinct().size, cover))
             report(service, made.found.size, songs.size)
         }
     }
