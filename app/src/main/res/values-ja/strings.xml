@@ -1762,4 +1762,5 @@
     <string name="hide_liked_icon">高評価アイコンを非表示</string>
     <string name="hide_liked_icon_subtitle">リスト内の高評価した曲の親指マークを非表示にします</string>
     <string name="playlists_filter_spotify_subtitle">Spotify のプレイリスト</string>
+    <string name="playlists_filter_all_subtitle">すべてのサービスのプレイリスト</string>
 </resources>

@@ -1781,4 +1781,5 @@
     <string name="hide_liked_icon">Gefällt-mir-Symbol ausblenden</string>
     <string name="hide_liked_icon_subtitle">Blendet den Daumen hoch bei gemochten Songs in Listen aus</string>
     <string name="playlists_filter_spotify_subtitle">Deine Spotify-Playlists</string>
+    <string name="playlists_filter_all_subtitle">Playlists aus allen deinen Diensten</string>
 </resources>

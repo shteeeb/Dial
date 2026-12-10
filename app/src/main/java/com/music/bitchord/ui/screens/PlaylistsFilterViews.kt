@@ -65,7 +65,7 @@ fun PlaylistsFilterMenu(signedIn: Boolean, hazeState: HazeState) {
                 icon = { PlaylistsFilterIcon(filter, tint, Modifier.size(26.dp)) },
                 label = filter.label(),
                 subtitle = when (filter) {
-                    PlaylistsFilter.ALL -> stringResource(R.string.library_source_all_subtitle)
+                    PlaylistsFilter.ALL -> stringResource(R.string.playlists_filter_all_subtitle)
                     PlaylistsFilter.YOUTUBE_MUSIC -> stringResource(
                         if (signedIn) {
                             R.string.library_source_youtube_music_subtitle

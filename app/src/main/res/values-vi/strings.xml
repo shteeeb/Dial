@@ -1698,4 +1698,5 @@
     <string name="hide_liked_icon">Ẩn biểu tượng thích</string>
     <string name="hide_liked_icon_subtitle">Ẩn dấu ngón cái trên các bài hát đã thích trong danh sách</string>
     <string name="playlists_filter_spotify_subtitle">Danh sách phát Spotify của bạn</string>
+    <string name="playlists_filter_all_subtitle">Playlist từ mọi dịch vụ của bạn</string>
 </resources>

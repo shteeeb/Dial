@@ -1809,4 +1809,5 @@
     <string name="hide_liked_icon">Скрыть значок лайка</string>
     <string name="hide_liked_icon_subtitle">Скрывает значок «палец вверх» у понравившихся песен в списках</string>
     <string name="playlists_filter_spotify_subtitle">Ваши плейлисты Spotify</string>
+    <string name="playlists_filter_all_subtitle">Плейлисты из всех ваших сервисов</string>
 </resources>

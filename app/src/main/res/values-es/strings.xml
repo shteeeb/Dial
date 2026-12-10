@@ -1753,4 +1753,5 @@
     <string name="hide_liked_icon">Ocultar icono de me gusta</string>
     <string name="hide_liked_icon_subtitle">Oculta la marca de pulgar arriba en las canciones que te gustan en las listas</string>
     <string name="playlists_filter_spotify_subtitle">Tus listas de Spotify</string>
+    <string name="playlists_filter_all_subtitle">Playlists de todos tus servicios</string>
 </resources>

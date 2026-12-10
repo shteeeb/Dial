@@ -1782,4 +1782,5 @@
     <string name="hide_liked_icon">Masquer l\'icône J\'aime</string>
     <string name="hide_liked_icon_subtitle">Masque le pouce levé sur les titres aimés dans les listes</string>
     <string name="playlists_filter_spotify_subtitle">Vos playlists Spotify</string>
+    <string name="playlists_filter_all_subtitle">Les playlists de tous vos services</string>
 </resources>

@@ -1815,4 +1815,5 @@
     <string name="hide_liked_icon">Ukryj ikonę polubienia</string>
     <string name="hide_liked_icon_subtitle">Ukrywa kciuk w górę przy polubionych utworach na listach</string>
     <string name="playlists_filter_spotify_subtitle">Twoje playlisty Spotify</string>
+    <string name="playlists_filter_all_subtitle">Playlisty ze wszystkich usług</string>
 </resources>

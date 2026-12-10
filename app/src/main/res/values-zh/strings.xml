@@ -1761,4 +1761,5 @@
     <string name="hide_liked_icon">隐藏点赞图标</string>
     <string name="hide_liked_icon_subtitle">在列表中隐藏已点赞歌曲上的大拇指标记</string>
     <string name="playlists_filter_spotify_subtitle">你的 Spotify 播放列表</string>
+    <string name="playlists_filter_all_subtitle">所有服务的播放列表</string>
 </resources>

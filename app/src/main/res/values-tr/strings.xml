@@ -1738,4 +1738,5 @@
     <string name="hide_liked_icon">Beğeni simgesini gizle</string>
     <string name="hide_liked_icon_subtitle">Listelerde beğenilen şarkılardaki başparmak işaretini gizler</string>
     <string name="playlists_filter_spotify_subtitle">Spotify çalma listelerin</string>
+    <string name="playlists_filter_all_subtitle">Tüm hizmetlerinizdeki listeler</string>
 </resources>

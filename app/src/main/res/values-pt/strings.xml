@@ -1786,4 +1786,5 @@
     <string name="hide_liked_icon">Ocultar ícone de curtida</string>
     <string name="hide_liked_icon_subtitle">Oculta o polegar para cima nas músicas curtidas nas listas</string>
     <string name="playlists_filter_spotify_subtitle">Suas playlists do Spotify</string>
+    <string name="playlists_filter_all_subtitle">Playlists de todos os seus serviços</string>
 </resources>

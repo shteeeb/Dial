@@ -1781,4 +1781,5 @@
     <string name="hide_liked_icon">पसंद आइकन छिपाएं</string>
     <string name="hide_liked_icon_subtitle">सूचियों में पसंद किए गए गानों पर अंगूठे का निशान छिपाता है</string>
     <string name="playlists_filter_spotify_subtitle">आपकी Spotify प्लेलिस्ट</string>
+    <string name="playlists_filter_all_subtitle">आपकी सभी सेवाओं की प्लेलिस्ट</string>
 </resources>

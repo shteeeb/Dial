@@ -1761,4 +1761,5 @@
     <string name="hide_liked_icon">Sembunyikan ikon suka</string>
     <string name="hide_liked_icon_subtitle">Menyembunyikan tanda jempol pada lagu yang disukai di daftar lagu</string>
     <string name="playlists_filter_spotify_subtitle">Playlist Spotify Anda</string>
+    <string name="playlists_filter_all_subtitle">Playlist dari semua layanan Anda</string>
 </resources>

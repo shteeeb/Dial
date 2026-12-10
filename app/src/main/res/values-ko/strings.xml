@@ -1546,4 +1546,5 @@
     <string name="hide_liked_icon">좋아요 아이콘 숨기기</string>
     <string name="hide_liked_icon_subtitle">목록에서 좋아요한 곡의 엄지 아이콘을 숨깁니다</string>
     <string name="playlists_filter_spotify_subtitle">내 Spotify 재생목록</string>
+    <string name="playlists_filter_all_subtitle">모든 서비스의 재생목록</string>
 </resources>

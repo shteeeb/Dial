@@ -1761,4 +1761,5 @@
     <string name="hide_liked_icon">隱藏讚好圖示</string>
     <string name="hide_liked_icon_subtitle">在清單中隱藏已讚好歌曲上的大拇指標記</string>
     <string name="playlists_filter_spotify_subtitle">你的 Spotify 播放清單</string>
+    <string name="playlists_filter_all_subtitle">所有服務的播放清單</string>
 </resources>
