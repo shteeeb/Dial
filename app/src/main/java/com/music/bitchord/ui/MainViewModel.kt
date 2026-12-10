@@ -3611,20 +3611,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (!_signedIn.value) return
         val identity = listenerKey()
         _library.value = UiState.Loading
-        viewModelScope.launch { fetchLibrary(identity) }
-        // The copy the last read left on disk, shown at once; the read above
-        // then lands on it (see [fetchLibrary]). Skipped when the read was
-        // quicker than the disk, and for the placeholder account.
-        if (!libraryCacheAllowed()) return
         viewModelScope.launch {
-            val cached = withContext(Dispatchers.IO) {
-                com.music.bitchord.data.LibraryDiskCache.readPage(getApplication(), identity)
-            }
-            if (cached != null) loadLikedCache(identity)
-            if (cached != null && identity == listenerKey() && _library.value !is UiState.Success) {
-                libraryPageOnDisk = cached
-                _library.value = UiState.Success(cached)
-            }
+            // The copy the last read left on disk, shown at once; the read of
+            // the account then lands on it (see [fetchLibrary]).
+            showLibraryFromDisk(identity)
+            fetchLibrary(identity)
+        }
+    }
+
+    private suspend fun showLibraryFromDisk(identity: String?) {
+        if (!libraryCacheAllowed()) return
+        val cached = withContext(Dispatchers.IO) {
+            com.music.bitchord.data.LibraryDiskCache.readPage(getApplication(), identity)
+        } ?: return
+        loadLikedCache(identity)
+        if (identity == listenerKey() && _library.value !is UiState.Success) {
+            libraryPageOnDisk = cached
+            _library.value = UiState.Success(cached)
         }
     }
 
@@ -3679,7 +3682,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * to refresh, reads them whatever they say.
      */
     private suspend fun fetchLibrary(identity: String?, full: Boolean = false) {
-        val result = YtMusicRepository.library()
+        // With a copy on screen, one page of the added songs is enough to see whether they changed.
+        val onePage = !full && libraryCacheAllowed() && _library.value is UiState.Success
+        val result = YtMusicRepository.library(songPages = if (onePage) 1 else YtMusicRepository.MAX_PAGES)
         // Read after the wait: the page on screen may be the disk copy by now.
         val shown = (_library.value as? UiState.Success)?.data
         val next: UiState<LibraryPage> = result.fold(
@@ -3695,11 +3700,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 } else if (identity == listenerKey()) {
                     likedSyncDone(identity)
                 }
+                val whole = withAllSongs(identity, page, shown)
                 // What changed lands on what is shown: the same items stay as
                 // they are, the rest come and go (see [LibraryMerge]).
                 val merged = com.music.bitchord.data.LibraryMerge.merge(
                     shown,
-                    page.copy(likedContinuation = null),
+                    whole.copy(likedContinuation = null, librarySongsHead = emptyList(), librarySongsPartial = false),
                 )
                 if (merged.isEmpty) UiState.Error(text(R.string.library_empty))
                 else UiState.Success(merged)
@@ -3710,6 +3716,46 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         )
         if (identity == listenerKey()) _library.value = next
     }
+
+    /**
+     * [page] with all of its added songs. A read that took only the first page
+     * of them keeps the list [shown] holds when that page says nothing changed,
+     * and reads the rest when it says something did.
+     */
+    private suspend fun withAllSongs(identity: String?, page: LibraryPage, shown: LibraryPage?): LibraryPage {
+        if (com.music.bitchord.data.model.LIBRARY_PART_SONGS in page.failedParts) return page
+        val head = page.librarySongsHead
+        songsHeadSeen.value = likedKey(identity) to head
+        if (!page.librarySongsPartial) {
+            noteSongsRead(identity, head)
+            return page
+        }
+        val app = getApplication<Application>()
+        val meta = withContext(com.music.bitchord.data.AccountCaches.disk) {
+            com.music.bitchord.data.LibraryDiskCache.readMeta(app, identity)
+        }
+        val fresh = com.music.bitchord.data.LibraryFreshness
+        if (shown != null && fresh.songsUnchanged(meta, head, System.currentTimeMillis()) &&
+            fresh.leads(page.librarySongs.map { it.videoId }, shown.librarySongs.map { it.videoId })
+        ) {
+            return page.copy(librarySongs = shown.librarySongs)
+        }
+        val likedIds = page.likedSongs.mapTo(HashSet()) { it.videoId }
+        return YtMusicRepository.addedSongs().fold(
+            onSuccess = { songs ->
+                noteSongsRead(identity, head)
+                page.copy(librarySongs = songs.filterNot { it.videoId in likedIds })
+            },
+            // The list on screen is more than the one page in hand.
+            onFailure = { page.copy(librarySongs = shown?.librarySongs ?: page.librarySongs) },
+        )
+    }
+
+    private fun noteSongsRead(identity: String?, head: List<String>) =
+        noteLibraryRead(identity) { it.copy(songsHead = head, songsFullAtMs = System.currentTimeMillis()) }
+
+    /** The added songs' first page as this run last read it, and for whom; see [refreshYtLibraryIfChanged]. */
+    private val songsHeadSeen = MutableStateFlow<Pair<String, List<String>>?>(null)
 
     /**
      * Follows Liked Music's continuation chain to exhaustion, seeding each
@@ -6219,7 +6265,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val read = synchronized(ytLibraryLock) {
             ytLibraryRead?.takeIf { it.isActive } ?: viewModelScope.async {
                 val identity = listenerKey()
-                YtMusicRepository.wholeLibrarySongs()
+                YtMusicRepository.wholeLibrarySongs(
+                    onComplete = { head ->
+                        noteLibraryRead(identity) { it.copy(wholeHead = head, wholeFullAtMs = System.currentTimeMillis()) }
+                    },
+                )
                     // The songs that did not change stay as they were, and a
                     // read that changed nothing is the held list itself.
                     .map { com.music.bitchord.data.LibraryMerge.mergeSongs(ytLibraryCache, it) }
@@ -6261,8 +6311,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * (or since the account changed), the copy the last launch left on disk,
      * read off the main thread. Nothing when neither exists, or when a pull
      * to refresh asked for the account's own answer. A copy from disk is
-     * read again from the account behind it, and the pages that show it
-     * change by what differs (see [refreshYtLibraryPage]).
+     * read again from the account behind it only when the library changed
+     * (see [refreshYtLibraryIfChanged]), and the pages that show it change by
+     * what differs (see [refreshYtLibraryPage]).
      */
     private suspend fun heldYtLibrary(): List<Song>? {
         ytLibraryCache?.let { return it }
@@ -6276,15 +6327,40 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         ytLibraryCache?.let { return it }
         ytLibraryCache = disk
         ytLibrarySongsOnDisk = disk
-        viewModelScope.launch { refreshYtLibraryPage() }
+        viewModelScope.launch { refreshYtLibraryIfChanged(identity) }
         return disk
+    }
+
+    /**
+     * Reads the whole library again, behind the copy from disk, only when the
+     * added songs' first page (which this run's read of the Library saw) says
+     * it changed, or a day has passed. Uploads are not in that page: a new one
+     * is seen after the day, or on a pull to refresh.
+     */
+    private suspend fun refreshYtLibraryIfChanged(identity: String?) {
+        if (!libraryCacheAllowed()) return
+        val key = likedKey(identity)
+        val head = withTimeoutOrNull(SONGS_HEAD_WAIT_MS) { songsHeadSeen.first { it?.first == key } }?.second
+        if (identity != listenerKey()) return
+        if (head != null) {
+            val app = getApplication<Application>()
+            val meta = withContext(com.music.bitchord.data.AccountCaches.disk) {
+                com.music.bitchord.data.LibraryDiskCache.readMeta(app, identity)
+            }
+            if (com.music.bitchord.data.LibraryFreshness.wholeUnchanged(meta, head, System.currentTimeMillis())) return
+        }
+        refreshYtLibraryPage()
     }
 
     private suspend fun ytLibraryState(): UiState<List<Song>> {
         heldYtLibrary()?.let { cached ->
             // A held copy read a short time ago is the library: no new read.
             val age = android.os.SystemClock.elapsedRealtime() - ytLibraryReadAtMs
-            if (ytLibraryReadAtMs == 0L || age >= YT_LIBRARY_FRESH_MS) {
+            if (ytLibraryReadAtMs == 0L) {
+                // Not read in this run: the copy is from disk.
+                val identity = listenerKey()
+                viewModelScope.launch { refreshYtLibraryIfChanged(identity) }
+            } else if (age >= YT_LIBRARY_FRESH_MS) {
                 viewModelScope.launch { refreshYtLibraryPage() }
             }
             return UiState.Success(cached)
@@ -6602,6 +6678,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 }
 
 private const val HOME_CACHE_WRITE_DELAY_MS = 2_000L
+
+/** How long the check for a changed library waits for the Library's first read. */
+private const val SONGS_HEAD_WAIT_MS = 15_000L
 
 /** The name the liked ids read from disk are kept under in [LikeState], apart from the account's own. */
 private const val LIKED_CACHE_SOURCE = "disk"

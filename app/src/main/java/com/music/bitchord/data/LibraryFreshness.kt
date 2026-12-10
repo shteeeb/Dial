@@ -12,6 +12,12 @@ data class LibraryMeta(
     val likedHead: List<String> = emptyList(),
     /** When that read was, on the wall clock. */
     val likedFullAtMs: Long = 0,
+    /** The same for the Library page's added songs. */
+    val songsHead: List<String> = emptyList(),
+    val songsFullAtMs: Long = 0,
+    /** The same for the whole list of the library's songs, which the Songs page shows: a read of its own. */
+    val wholeHead: List<String> = emptyList(),
+    val wholeFullAtMs: Long = 0,
 )
 
 /**
@@ -27,6 +33,16 @@ object LibraryFreshness {
 
     fun likedUnchanged(meta: LibraryMeta?, head: List<String>, now: Long): Boolean =
         meta != null && unchanged(meta.likedHead, meta.likedFullAtMs, head, now)
+
+    fun songsUnchanged(meta: LibraryMeta?, head: List<String>, now: Long): Boolean =
+        meta != null && unchanged(meta.songsHead, meta.songsFullAtMs, head, now)
+
+    fun wholeUnchanged(meta: LibraryMeta?, head: List<String>, now: Long): Boolean =
+        meta != null && unchanged(meta.wholeHead, meta.wholeFullAtMs, head, now)
+
+    /** Whether [first], a first page just read, is how [shown] starts. */
+    fun leads(first: List<String>, shown: List<String>): Boolean =
+        first.size <= shown.size && shown.subList(0, first.size) == first
 
     private fun unchanged(kept: List<String>, fullAtMs: Long, head: List<String>, now: Long): Boolean =
         // A clock moved back makes the age negative: read again.

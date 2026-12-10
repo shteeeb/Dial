@@ -64,7 +64,14 @@ class LibraryDiskCacheTest {
 
     @Test
     fun `what the full reads saw reads back, and goes at sign-out`() {
-        val meta = LibraryMeta(likedHead = listOf("a", "b"), likedFullAtMs = 1_800_000_000_000L)
+        val meta = LibraryMeta(
+            likedHead = listOf("a", "b"),
+            likedFullAtMs = 1_800_000_000_000L,
+            songsHead = listOf("c"),
+            songsFullAtMs = 1_800_000_000_001L,
+            wholeHead = listOf("d", "e"),
+            wholeFullAtMs = 1_800_000_000_002L,
+        )
         LibraryDiskCache.writeMeta(folder.root, "acct:1", meta)
         assertEquals(meta, LibraryDiskCache.readMeta(folder.root, "acct:1"))
         LibraryDiskCache.clear(folder.root, "acct:1")

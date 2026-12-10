@@ -656,6 +656,14 @@ data class LibraryPage(
      * (see the app's LibraryMerge). Never stored.
      */
     val failedParts: Set<String> = emptySet(),
+    /**
+     * The ids on the first page of the added songs, as the account listed them
+     * (liked ones too): whether that page changed says whether the list did.
+     * Never stored as page state.
+     */
+    val librarySongsHead: List<String> = emptyList(),
+    /** Whether this read took fewer pages of [librarySongs] than there are. Never stored. */
+    val librarySongsPartial: Boolean = false,
 ) {
     val isEmpty: Boolean
         get() = likedSongs.isEmpty() && librarySongs.isEmpty() && shelves.isEmpty()

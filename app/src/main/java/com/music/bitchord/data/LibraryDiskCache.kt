@@ -244,6 +244,10 @@ object LibraryDiskCache {
             put("kind", "meta")
             put("likedHead", idsJson(meta.likedHead))
             put("likedAt", meta.likedFullAtMs)
+            put("songsHead", idsJson(meta.songsHead))
+            put("songsAt", meta.songsFullAtMs)
+            put("wholeHead", idsJson(meta.wholeHead))
+            put("wholeAt", meta.wholeFullAtMs)
         },
     )
 
@@ -253,6 +257,10 @@ object LibraryDiskCache {
         return LibraryMeta(
             likedHead = idsFrom(root["likedHead"]),
             likedFullAtMs = root["likedAt"]?.jsonPrimitive?.longOrNull ?: 0,
+            songsHead = idsFrom(root["songsHead"]),
+            songsFullAtMs = root["songsAt"]?.jsonPrimitive?.longOrNull ?: 0,
+            wholeHead = idsFrom(root["wholeHead"]),
+            wholeFullAtMs = root["wholeAt"]?.jsonPrimitive?.longOrNull ?: 0,
         )
     }
 
