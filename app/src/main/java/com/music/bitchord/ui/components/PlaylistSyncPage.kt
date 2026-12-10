@@ -60,7 +60,7 @@ import com.music.bitchord.data.playlistsync.PlaylistSync
 import com.music.bitchord.data.playlistsync.SyncService
 import com.music.bitchord.data.playlistsync.SyncSides
 import com.music.bitchord.data.playlistsync.syncSides
-import com.music.bitchord.ui.screens.SyncSpinner
+import com.music.bitchord.ui.theme.LocalNowPlayingTint
 import kotlinx.coroutines.CancellationException
 
 /** A song with no match, being picked by hand: [toYouTube] is the side that lacks it. */
@@ -289,7 +289,7 @@ private fun LazyListScope.copySection(
         item(key = "$service-wait") {
             if (loading) {
                 Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
-                    SyncSpinner()
+                    MatchSpinner(LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary)
                 }
             } else {
                 Column(Modifier.padding(horizontal = PAGE_GUTTER, vertical = 12.dp)) {

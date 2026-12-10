@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -41,7 +42,6 @@ import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.plex.PlexMatchScan
 import com.music.bitchord.ui.screens.SegmentedControl
-import com.music.bitchord.ui.screens.SyncSpinner
 import com.music.bitchord.ui.theme.LocalNowPlayingTint
 import kotlinx.coroutines.launch
 
@@ -206,11 +206,7 @@ fun MatchPickSheet(
         // does not shrink and grow while a search runs.
         Box(Modifier.fillMaxWidth().height(PICK_RESULTS_HEIGHT), contentAlignment = Alignment.Center) {
             when {
-                result == null || saving -> if (googleTheme()) {
-                    SyncSpinner()
-                } else {
-                    CircularProgressIndicator(color = accent, modifier = Modifier.size(28.dp))
-                }
+                result == null || saving -> MatchSpinner(accent)
                 result.isFailure || result.getOrNull().isNullOrEmpty() -> Text(
                     text = if (service == null) {
                         stringResource(if (result.isFailure) R.string.link_to_youtube_music_failed else R.string.plex_search_none)
@@ -238,6 +234,20 @@ fun MatchPickSheet(
                 }
             }
         }
+    }
+}
+
+/**
+ * A search's wait: Material 3's contained loading indicator in the Google
+ * theme, in its second accent as the queue's has it, else the plain ring.
+ */
+@Composable
+internal fun MatchSpinner(accent: Color) {
+    val second = googleSecondAccent()
+    if (second != null) {
+        ContainedLoadingIndicator(container = second, indicator = lerp(second, Color.White, 0.85f))
+    } else {
+        CircularProgressIndicator(color = accent, modifier = Modifier.size(28.dp))
     }
 }
 
