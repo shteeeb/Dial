@@ -19,9 +19,14 @@ class GlassQualityTest {
     }
 
     @Test
-    fun `nothing saved means high, which is how the glass was before the setting`() {
-        assertEquals(GlassQuality.HIGH, GlassQuality.fromSaved(null))
-        assertEquals(GlassQuality.HIGH, GlassQuality.fromSaved("ULTRA"))
+    fun `nothing saved means medium`() {
+        assertEquals(GlassQuality.MEDIUM, GlassQuality.fromSaved(null))
+        assertEquals(GlassQuality.MEDIUM, GlassQuality.fromSaved("ULTRA"))
+    }
+
+    @Test
+    fun `a saved choice stays`() {
         assertEquals(GlassQuality.LOW, GlassQuality.fromSaved("LOW"))
+        assertEquals(GlassQuality.HIGH, GlassQuality.fromSaved("HIGH"))
     }
 }

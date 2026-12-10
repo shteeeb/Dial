@@ -664,7 +664,7 @@ object AppSettings {
     val topBarBlur = MutableStateFlow(true)
 
     /** How sharp the picture behind the glass is drawn: see [GlassQuality]. This device's alone. */
-    val glassQuality = MutableStateFlow(GlassQuality.HIGH)
+    val glassQuality = MutableStateFlow(GlassQuality.DEFAULT)
 
     /**
      * The small controls are glass too: each one reads what is behind it for
