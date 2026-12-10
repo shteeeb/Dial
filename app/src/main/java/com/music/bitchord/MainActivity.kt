@@ -10843,10 +10843,12 @@ private fun rememberHomeFeed(
         (homeState as? UiState.Success)?.data.orEmpty()
     }
     val dealt = dialSource == SpeedDialSource.HISTORY || dealtPicks != null
-    // The Mixes Dial, to the left of the speed dial: dealt afresh each round.
+    // The Mixes Dial, to the left of the speed dial: its last deal is kept
+    // across starts, and dealt again when it is old or Home is pulled.
     val mixesDialSetting by CustomizationSettings.mixesDial.collectAsStateWithLifecycle()
     val mixesDialOn = speedDialsOn && mixesDialSetting
-    val mixes = rememberMixesDial(mixesDialOn, dialRound, dealReady, spotifyToken.isNotBlank(), hiddenFromDial) {
+    val mixesPulledAtMs by viewModel.mixesPulledAtMs.collectAsStateWithLifecycle()
+    val mixes = rememberMixesDial(mixesDialOn, dialRound, dealReady, mixesPulledAtMs, spotifyToken.isNotBlank(), hiddenFromDial) {
         (homeState as? UiState.Success)?.data.orEmpty()
     }
     val mixesNamed by MixesDial.named.collectAsStateWithLifecycle()

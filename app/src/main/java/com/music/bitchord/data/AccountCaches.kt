@@ -1,6 +1,7 @@
 package com.music.bitchord.data
 
 import android.content.Context
+import com.music.bitchord.data.mixes.MixesDialStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import java.io.File
@@ -37,6 +38,7 @@ object AccountCaches {
         LibraryDiskCache.clear(cacheDir, listener)
         HomeDiskCache.clear(cacheDir, listener)
         clearTopPicks(filesDir, listener)
+        MixesDialStore.clear(cacheDir, listener)
         more()
     }
 

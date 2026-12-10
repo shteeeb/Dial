@@ -1,6 +1,7 @@
 package com.music.bitchord.data
 
 import android.content.Context
+import com.music.bitchord.data.mixes.MixesDeal
 import com.music.bitchord.data.model.ArtistRef
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.HomeShelf
@@ -48,7 +49,8 @@ import java.util.zip.GZIPOutputStream
  * each library source holds the six cards at the head of the Library page, so
  * a cold start shows them at once. And one file holds the Spotify account's
  * playlists, for the Playlists page's Spotify view (see [SpotifyPlaylistsStore]
- * in `data.spotify`). The cache folder is the device's own: Android does not back it up or
+ * in `data.spotify`), and one for each listener holds Home's Mixes Dial (see
+ * [com.music.bitchord.data.mixes.MixesDialStore]). The cache folder is the device's own: Android does not back it up or
  * move it to another phone, and Cloud Sync only reads settings, so neither
  * carries a copy anywhere. It is also the folder the system empties first when
  * storage runs low, which costs one slower launch.
@@ -118,6 +120,15 @@ object LibraryDiskCache {
 
     internal fun writeTop(dir: File, listener: String?, source: LibrarySource, cards: List<LibrarySuggestion>) =
         writeFile(topFile(dir, listener, source)) { encodeTop(cards) }
+
+    internal fun mixesFile(dir: File, listener: String?): File =
+        File(dir, "mixes_dial_${hashOf(listener)}.json.gz")
+
+    internal fun readMixes(dir: File, listener: String?): MixesDeal? =
+        readFile(mixesFile(dir, listener), ::decodeMixes)
+
+    internal fun writeMixes(dir: File, listener: String?, deal: MixesDeal) =
+        writeFile(mixesFile(dir, listener)) { encodeMixes(deal) }
 
     private const val SPOTIFY_FILE_PREFIX = "spotify_playlists_"
 
@@ -261,6 +272,32 @@ object LibraryDiskCache {
             songsFullAtMs = root["songsAt"]?.jsonPrimitive?.longOrNull ?: 0,
             wholeHead = idsFrom(root["wholeHead"]),
             wholeFullAtMs = root["wholeAt"]?.jsonPrimitive?.longOrNull ?: 0,
+        )
+    }
+
+    internal fun encodeMixes(deal: MixesDeal): ByteArray = gzip(
+        buildJsonObject {
+            put("v", VERSION)
+            put("kind", "mixes")
+            put("at", deal.dealtAtMs)
+            put("sleep", deal.sleepTime)
+            put("spotify", deal.spotify)
+            put("tiles", buildJsonArray { deal.tiles.forEach { add(itemJson(it)) } })
+            put("named", idsJson(deal.named.sorted()))
+        },
+    )
+
+    /** The Mixes Dial's deal in [bytes]; null when it is not a file this version wrote, or is damaged, or empty. */
+    internal fun decodeMixes(bytes: ByteArray): MixesDeal? {
+        val root = parse(bytes, "mixes") ?: return null
+        val tiles = root["tiles"]!!.jsonArray.map { itemFrom(it.jsonObject) }
+        if (tiles.isEmpty()) return null
+        return MixesDeal(
+            dealtAtMs = root["at"]!!.jsonPrimitive.longOrNull ?: return null,
+            sleepTime = root.bool("sleep") ?: false,
+            spotify = root.bool("spotify") ?: false,
+            tiles = tiles,
+            named = idsFrom(root["named"]).toSet(),
         )
     }
 

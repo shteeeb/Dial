@@ -238,6 +238,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val dialRound: StateFlow<Int> = _dialRound.asStateFlow()
 
     /**
+     * When Home was last pulled to refresh; 0 before any pull. The Mixes Dial
+     * keeps a deal across starts, and a pull is what asks it for a new one.
+     */
+    private val _mixesPulledAtMs = MutableStateFlow(0L)
+    val mixesPulledAtMs: StateFlow<Long> = _mixesPulledAtMs.asStateFlow()
+
+    /**
      * Whether the listener has scrolled Home past the speed dial this session.
      * Until they do, the extra shelves under it (the supplements and further
      * pages) aren't asked for at all.
@@ -2891,6 +2898,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             // The pull deals the dial again, once its feed is in,
                             // and the dial's unpinned tiles pop in afresh.
                             com.music.bitchord.ui.screens.SpeedDialIntro.deal += 1
+                            _mixesPulledAtMs.value = System.currentTimeMillis()
                             _dialRound.value += 1
                         }
                     }
@@ -3287,6 +3295,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _homePendingShelves.value = 1
         loadTopPicks(identity, rebuild = false)
         viewModelScope.launch {
+            // The Mixes Dial's kept deal, in before the feed is, so its page
+            // has its tiles in the first frame.
+            val mixes = launch {
+                com.music.bitchord.data.mixes.MixesDialStore.load(
+                    getApplication(),
+                    identity,
+                    keep = _activeAccountId.value != DeveloperOptions.PLACEHOLDER_ACCOUNT_ID,
+                )
+            }
             // The last feed this listener saw, shown at once while the fresh
             // one is fetched and swapped in behind it.
             val cached = withContext(Dispatchers.IO) {
@@ -3295,6 +3312,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             // Before the feed is shown, so its rows have their like marks at once.
             if (cached != null) loadLikedCache(identity)
+            mixes.join()
             if (cached != null && isCurrentHomeLoad(identity, generation) && _home.value !is UiState.Success) {
                 _home.value = UiState.Success(cached)
                 _homeRecentlyPlayedLoading.value = false

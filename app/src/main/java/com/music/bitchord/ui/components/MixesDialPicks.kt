@@ -1,23 +1,29 @@
 package com.music.bitchord.ui.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import com.music.bitchord.data.stats.ListeningStats
 import com.music.bitchord.data.stats.ReplayPeriod
+import com.music.bitchord.data.mixes.MixesDeal
 import com.music.bitchord.data.mixes.MixesDial
+import com.music.bitchord.data.mixes.MixesDialStore
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.ShelfItem
 
 /**
- * The Mixes Dial's tiles for this round (app load or pull to refresh), dealt
- * once the round's feed is [ready] and kept until the next. Null until the
- * first deal is in. A new round keeps the last deal up until its own arrives,
- * so the page never blanks to placeholders mid-refresh. [hidden] (tiles taken
- * off the dials) is applied as it changes, without dealing again.
+ * The Mixes Dial's tiles: the last deal, which is kept across starts
+ * ([MixesDialStore]), or null while there has never been one. A new one is
+ * dealt once the round's feed is [ready] and the kept one is old, or Home was
+ * pulled to refresh since it was dealt ([pulledAtMs]); the old tiles stay up
+ * until it arrives, and a tile that is in both stays where it was. [hidden]
+ * (tiles taken off the dials) is applied as it changes, without dealing again.
  *
  * Sleep mixes are on the page only at night ([MixesDial.isSleepTime]): the
  * clock is looked at once a minute, and the page is dealt again as the night
@@ -28,10 +34,12 @@ fun rememberMixesDial(
     on: Boolean,
     round: Int,
     ready: Boolean,
+    pulledAtMs: Long,
     spotify: Boolean,
     hidden: Set<String>,
     shelves: () -> List<HomeShelf>,
 ): List<ShelfItem>? {
+    val context = LocalContext.current
     val latestShelves by rememberUpdatedState(shelves)
     val sleepTime by produceState(MixesDial.isSleepTime(), on) {
         while (on) {
@@ -39,12 +47,27 @@ fun rememberMixesDial(
             delay(CLOCK_CHECK_MS)
         }
     }
-    val dealt by produceState<List<ShelfItem>?>(null, on, round, ready, spotify, sleepTime) {
-        if (!on || !ready) return@produceState
-        value = MixesDial.deal(latestShelves(), spotify, hidden = emptySet(), sleepTime = sleepTime, listened = listenedGenres())
+    val deal by MixesDialStore.deal.collectAsStateWithLifecycle()
+    LaunchedEffect(on, round, ready, pulledAtMs, spotify, sleepTime) {
+        if (!on || !ready) return@LaunchedEffect
+        val owner = MixesDialStore.owner
+        val kept = MixesDialStore.deal.value
+        val pulled = kept != null && pulledAtMs > kept.dealtAtMs
+        val now = System.currentTimeMillis()
+        if (!MixesDialStore.shouldDeal(kept, now, sleepTime, spotify, pulled)) return@LaunchedEffect
+        val fresh = MixesDial.deal(latestShelves(), spotify, hidden = emptySet(), sleepTime = sleepTime, listened = listenedGenres())
+        if (kept != null && !MixesDialStore.worthShowing(fresh, kept.tiles)) {
+            MixesDial.named.value = kept.named
+            return@LaunchedEffect
+        }
+        MixesDialStore.put(
+            context,
+            owner,
+            MixesDeal(now, sleepTime, spotify, MixesDialStore.merge(kept?.tiles.orEmpty(), fresh), MixesDial.named.value),
+        )
     }
     if (!on) return null
-    return dealt?.filterNot { (it.videoId ?: it.browseId) in hidden }
+    return deal?.tiles?.filterNot { (it.videoId ?: it.browseId) in hidden }
 }
 
 /**
