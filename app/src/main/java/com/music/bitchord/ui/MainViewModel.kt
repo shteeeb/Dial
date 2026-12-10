@@ -2895,7 +2895,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     ytLibraryCache = null
                     ytLibraryReadAtMs = 0L
                     ytLibraryFresh = true
-                    fetchLibrary(identity)
+                    fetchLibrary(identity, full = true)
                 }
             }
             _refreshing.value = _refreshing.value - feed
@@ -3672,7 +3672,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun libraryCacheAllowed(): Boolean =
         _signedIn.value && _activeAccountId.value != DeveloperOptions.PLACEHOLDER_ACCOUNT_ID
 
-    private suspend fun fetchLibrary(identity: String?) {
+    /**
+     * Reads the library from the account. The long lists are read in full only
+     * when their first page changed since the last full read, or a day has
+     * passed (see [com.music.bitchord.data.LibraryFreshness]); [full], a pull
+     * to refresh, reads them whatever they say.
+     */
+    private suspend fun fetchLibrary(identity: String?, full: Boolean = false) {
         val result = YtMusicRepository.library()
         // Read after the wait: the page on screen may be the disk copy by now.
         val shown = (_library.value as? UiState.Success)?.data
@@ -3683,7 +3689,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 // this ViewModel's scope, so it is cancelled with the screen and
                 // a liked track past the first page still reads as liked.
                 val token = page.likedContinuation
-                if (token != null) syncLikedMusic(identity, token) else if (identity == listenerKey()) likedSyncDone(identity)
+                val head = page.likedSongs.map { it.videoId }
+                if (token != null) {
+                    if (full || !useKeptLikes(identity, head)) syncLikedMusic(identity, token, head)
+                } else if (identity == listenerKey()) {
+                    likedSyncDone(identity)
+                }
                 // What changed lands on what is shown: the same items stay as
                 // they are, the rest come and go (see [LibraryMerge]).
                 val merged = com.music.bitchord.data.LibraryMerge.merge(
@@ -3713,14 +3724,56 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * sync still in flight when the listener switches must stop rather than
      * go on seeding the old account's likes into the new one's session.
      */
-    private fun syncLikedMusic(identity: String?, token: String) {
+    private fun syncLikedMusic(identity: String?, token: String, head: List<String>) {
         likedSyncJob?.cancel()
         likedSyncJob = viewModelScope.launch {
             val whole = YtMusicRepository.syncLikedMusic(token) { next ->
                 if (identity != listenerKey()) null else YtMusicRepository.moreSongs(next).getOrNull()
             }
-            if (whole && identity == listenerKey()) likedSyncDone(identity)
+            if (whole && identity == listenerKey()) {
+                likedSyncDone(identity)
+                // After the ids themselves are written: the same thread, in order.
+                noteLibraryRead(identity) { it.copy(likedHead = head, likedFullAtMs = System.currentTimeMillis()) }
+            }
         }
+    }
+
+    /** Keeps what a full read saw, for the next start to compare with. */
+    private fun noteLibraryRead(
+        identity: String?,
+        change: (com.music.bitchord.data.LibraryMeta) -> com.music.bitchord.data.LibraryMeta,
+    ) {
+        if (!libraryCacheAllowed()) return
+        val app = getApplication<Application>()
+        viewModelScope.launch(com.music.bitchord.data.AccountCaches.disk) {
+            if (identity == listenerKey()) com.music.bitchord.data.LibraryDiskCache.updateMeta(app, identity, change)
+        }
+    }
+
+    /**
+     * Takes the liked songs on disk as the whole list, when Liked Music's first
+     * page ([head]) says nothing changed since it was last read in full: no
+     * other page is read. A like or a taken-back like made here is then kept on
+     * disk as it is after a full read. False when the list must be read.
+     */
+    private suspend fun useKeptLikes(identity: String?, head: List<String>): Boolean {
+        if (!libraryCacheAllowed()) return false
+        val app = getApplication<Application>()
+        val (meta, kept) = withContext(com.music.bitchord.data.AccountCaches.disk) {
+            com.music.bitchord.data.LibraryDiskCache.readMeta(app, identity) to
+                com.music.bitchord.data.LibraryDiskCache.readLiked(app, identity)
+        }
+        if (kept == null || identity != listenerKey()) return false
+        if (!com.music.bitchord.data.LibraryFreshness.likedUnchanged(meta, head, System.currentTimeMillis())) return false
+        likedSyncJob?.cancel()
+        // Held under the disk copy's name, not as this session's own ratings,
+        // so a full read later (a pull) can take off what was unliked elsewhere.
+        likedCacheLoadedFor = likedKey(identity)
+        LikeState.setKnownLiked(LIKED_CACHE_SOURCE, kept)
+        likedSyncedFor = likedKey(identity)
+        likedOnDisk = kept
+        writeLikedCache(identity, LikeState.liked.value)
+        return true
     }
 
     /** The account whose liked songs the disk copy was read for, so it is read once; see [loadLikedCache]. */

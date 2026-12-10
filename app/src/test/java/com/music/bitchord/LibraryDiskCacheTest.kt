@@ -1,6 +1,7 @@
 package com.music.bitchord
 
 import com.music.bitchord.data.LibraryDiskCache
+import com.music.bitchord.data.LibraryMeta
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.settings.LibrarySource
 import com.music.bitchord.ui.screens.LibrarySuggestion
@@ -60,6 +61,22 @@ class LibraryDiskCacheTest {
             HomeShelf("Albums", listOf(ShelfItem("A", "B", null, null, "MPRE2"))),
         ),
     )
+
+    @Test
+    fun `what the full reads saw reads back, and goes at sign-out`() {
+        val meta = LibraryMeta(likedHead = listOf("a", "b"), likedFullAtMs = 1_800_000_000_000L)
+        LibraryDiskCache.writeMeta(folder.root, "acct:1", meta)
+        assertEquals(meta, LibraryDiskCache.readMeta(folder.root, "acct:1"))
+        LibraryDiskCache.clear(folder.root, "acct:1")
+        assertNull(LibraryDiskCache.readMeta(folder.root, "acct:1"))
+    }
+
+    @Test
+    fun `a record of another version is not used`() {
+        val out = ByteArrayOutputStream()
+        GZIPOutputStream(out).use { it.write("""{"v":0,"kind":"meta","likedHead":["a"],"likedAt":1}""".toByteArray()) }
+        assertNull(LibraryDiskCache.decodeMeta(out.toByteArray()))
+    }
 
     @Test
     fun `a page reads back as it was written`() {

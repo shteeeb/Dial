@@ -43,7 +43,8 @@ import java.util.zip.GZIPOutputStream
  * podcasts, and the first page of liked and added songs), the whole list of
  * the library's songs, which the Songs, Artists and Albums pages are built
  * from, and the ids of every liked song, for the like mark on a row (the
- * Library page holds only the first page of those). Beside them, one file for
+ * Library page holds only the first page of those), with one small file that
+ * says when the long lists were last read in full (see [LibraryFreshness]). Beside them, one file for
  * each library source holds the six cards at the head of the Library page, so
  * a cold start shows them at once. And one file holds the Spotify account's
  * playlists, for the Playlists page's Spotify view (see [SpotifyPlaylistsStore]
@@ -86,6 +87,21 @@ object LibraryDiskCache {
 
     fun writeSongs(context: Context, listener: String?, songs: List<Song>) =
         writeSongs(context.cacheDir, listener, songs)
+
+    internal fun metaFile(dir: File, listener: String?): File =
+        File(dir, "library_meta_${hashOf(listener)}.json.gz")
+
+    fun readMeta(context: Context, listener: String?): LibraryMeta? = readMeta(context.cacheDir, listener)
+
+    /** Changes what is kept about the full reads; call it on the caches' one thread ([AccountCaches.disk]). */
+    fun updateMeta(context: Context, listener: String?, change: (LibraryMeta) -> LibraryMeta) =
+        writeMeta(context.cacheDir, listener, change(readMeta(context.cacheDir, listener) ?: LibraryMeta()))
+
+    internal fun readMeta(dir: File, listener: String?): LibraryMeta? =
+        readFile(metaFile(dir, listener), ::decodeMeta)
+
+    internal fun writeMeta(dir: File, listener: String?, meta: LibraryMeta) =
+        writeFile(metaFile(dir, listener)) { encodeMeta(meta) }
 
     internal fun topFile(dir: File, listener: String?, source: LibrarySource): File =
         File(dir, "library_top_${source.name.lowercase(Locale.ROOT)}_${hashOf(listener)}.json.gz")
@@ -148,6 +164,7 @@ object LibraryDiskCache {
         runCatching { likedFile(dir, listener).delete() }
         runCatching { pageFile(dir, listener).delete() }
         runCatching { songsFile(dir, listener).delete() }
+        runCatching { metaFile(dir, listener).delete() }
         LibrarySource.entries.forEach { source -> runCatching { topFile(dir, listener, source).delete() } }
     }
 
@@ -220,6 +237,29 @@ object LibraryDiskCache {
         val root = parse(bytes, "liked") ?: return null
         return root["ids"]!!.jsonArray.mapTo(LinkedHashSet()) { it.jsonPrimitive.content.also { id -> require(id.isNotEmpty()) } }
     }
+
+    internal fun encodeMeta(meta: LibraryMeta): ByteArray = gzip(
+        buildJsonObject {
+            put("v", VERSION)
+            put("kind", "meta")
+            put("likedHead", idsJson(meta.likedHead))
+            put("likedAt", meta.likedFullAtMs)
+        },
+    )
+
+    /** What [bytes] says of the full reads; null when it is not a file this version wrote, or is damaged. */
+    internal fun decodeMeta(bytes: ByteArray): LibraryMeta? {
+        val root = parse(bytes, "meta") ?: return null
+        return LibraryMeta(
+            likedHead = idsFrom(root["likedHead"]),
+            likedFullAtMs = root["likedAt"]?.jsonPrimitive?.longOrNull ?: 0,
+        )
+    }
+
+    private fun idsJson(ids: List<String>): JsonArray = buildJsonArray { ids.forEach { add(JsonPrimitive(it)) } }
+
+    private fun idsFrom(element: JsonElement?): List<String> =
+        element?.jsonArray.orEmpty().map { it.jsonPrimitive.content }
 
     internal fun encodeTop(cards: List<LibrarySuggestion>): ByteArray = gzip(
         buildJsonObject {
