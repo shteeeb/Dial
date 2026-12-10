@@ -471,4 +471,9 @@
     <string name="sync_stopped">Synchronizacja zakończona. Kopia zostaje bez zmian.</string>
     <string name="sync_update_failed">Nie udało się zaktualizować kopii w %1$s. Dial spróbuje ponownie.</string>
     <string name="sync_update_dropped">Nie udało się zaktualizować kopii w %1$s. Dial przestał próbować.</string>
+    <string name="delete_playlist_title">Usunąć playlistę?</string>
+    <string name="delete_playlist_text">„%1$s” zostanie usunięta z %2$s. Tego nie można cofnąć.</string>
+    <string name="delete_also_on">Usuń ją też w %1$s</string>
+    <string name="delete_done">Usunięto playlistę</string>
+    <string name="delete_failed_on">Nie udało się usunąć playlisty w %1$s</string>
 </resources>

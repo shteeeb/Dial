@@ -471,4 +471,9 @@
     <string name="sync_stopped">Sincronización detenida. La copia se queda como está.</string>
     <string name="sync_update_failed">No se pudo actualizar la copia en %1$s. Dial volverá a intentarlo.</string>
     <string name="sync_update_dropped">No se pudo actualizar la copia en %1$s. Dial dejó de intentarlo.</string>
+    <string name="delete_playlist_title">¿Eliminar la lista?</string>
+    <string name="delete_playlist_text">“%1$s” se eliminará de %2$s. No se puede deshacer.</string>
+    <string name="delete_also_on">Eliminarla también en %1$s</string>
+    <string name="delete_done">Lista eliminada</string>
+    <string name="delete_failed_on">No se pudo eliminar la lista en %1$s</string>
 </resources>

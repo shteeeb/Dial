@@ -471,4 +471,9 @@
     <string name="sync_stopped">同期を停止しました。コピーはそのまま残ります。</string>
     <string name="sync_update_failed">%1$s のコピーを更新できませんでした。Dial はもう一度試します。</string>
     <string name="sync_update_dropped">%1$s のコピーを更新できませんでした。Dial は再試行を停止しました。</string>
+    <string name="delete_playlist_title">プレイリストを削除しますか？</string>
+    <string name="delete_playlist_text">「%1$s」を%2$sから削除します。この操作は元に戻せません。</string>
+    <string name="delete_also_on">%1$sからも削除する</string>
+    <string name="delete_done">プレイリストを削除しました</string>
+    <string name="delete_failed_on">%1$sのプレイリストを削除できませんでした</string>
 </resources>

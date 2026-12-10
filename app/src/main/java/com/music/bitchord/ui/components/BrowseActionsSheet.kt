@@ -197,6 +197,8 @@ fun BrowseActionsSheet(
      */
     onChooseAlbumArt: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
+    /** [onDelete] opens a window that asks, so the row does not ask for itself. */
+    deleteAsks: Boolean = false,
     /**
      * Removes the files this release was downloaded as, when it was downloaded
      * whole — see [BrowseTarget.downloadId]. Independent of [onDelete]: that one
@@ -455,7 +457,9 @@ fun BrowseActionsSheet(
                         onClick = onDelete,
                     )
                 } else {
-                    ActionRow(Icons.Rounded.Delete, stringResource(R.string.delete_playlist)) { confirmingDelete = true }
+                    ActionRow(Icons.Rounded.Delete, stringResource(R.string.delete_playlist)) {
+                        if (deleteAsks) onDelete() else confirmingDelete = true
+                    }
                 }
             }
             if (onDeleteDownload != null) {

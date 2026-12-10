@@ -471,4 +471,9 @@
     <string name="sync_stopped">Sincronização parada. A cópia fica como está.</string>
     <string name="sync_update_failed">Não foi possível atualizar a cópia no %1$s. O Dial vai tentar de novo.</string>
     <string name="sync_update_dropped">Não foi possível atualizar a cópia no %1$s. O Dial parou de tentar.</string>
+    <string name="delete_playlist_title">Excluir a playlist?</string>
+    <string name="delete_playlist_text">“%1$s” será excluída do %2$s. Não é possível desfazer.</string>
+    <string name="delete_also_on">Excluir também no %1$s</string>
+    <string name="delete_done">Playlist excluída</string>
+    <string name="delete_failed_on">Não foi possível excluir a playlist no %1$s</string>
 </resources>

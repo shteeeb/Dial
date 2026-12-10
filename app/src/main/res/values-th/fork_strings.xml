@@ -471,4 +471,9 @@
     <string name="sync_stopped">หยุดซิงค์แล้ว สำเนายังคงเดิม</string>
     <string name="sync_update_failed">อัปเดตสำเนาใน %1$s ไม่ได้ Dial จะลองอีกครั้ง</string>
     <string name="sync_update_dropped">อัปเดตสำเนาใน %1$s ไม่ได้ Dial หยุดลองแล้ว</string>
+    <string name="delete_playlist_title">ลบเพลย์ลิสต์ใช่ไหม</string>
+    <string name="delete_playlist_text">“%1$s” จะถูกลบออกจาก %2$s การดำเนินการนี้เลิกทำไม่ได้</string>
+    <string name="delete_also_on">ลบใน %1$s ด้วย</string>
+    <string name="delete_done">ลบเพลย์ลิสต์แล้ว</string>
+    <string name="delete_failed_on">ลบเพลย์ลิสต์ใน %1$s ไม่ได้</string>
 </resources>

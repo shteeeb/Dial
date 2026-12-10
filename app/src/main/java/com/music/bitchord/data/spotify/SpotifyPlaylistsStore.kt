@@ -104,6 +104,20 @@ class SpotifyPlaylistsHolder(
         }
     }
 
+    /** Takes a playlist that was just deleted off the list, without waiting for Spotify to say so. */
+    fun remove(id: String) {
+        val cookie = account.value
+        if (cookie.isBlank() || _state.value.account != cookie) return
+        // A read that was running may still hold it.
+        read?.cancel()
+        read = null
+        _state.update { state ->
+            state.copy(playlists = state.playlists.filterNot { it.id == id }, loading = false, pulled = false)
+        }
+        val left = _state.value.playlists
+        scope.launch { withContext(disk) { if (account.value == cookie) LibraryDiskCache.writeSpotify(dir, cookie, left) } }
+    }
+
     private fun switchTo(cookie: String) {
         if (_state.value.account == cookie) return
         read?.cancel()
@@ -135,4 +149,6 @@ object SpotifyPlaylistsStore {
     }
 
     fun refresh(byPull: Boolean = false) = holder.refresh(byPull)
+
+    fun remove(id: String) = holder.remove(id)
 }

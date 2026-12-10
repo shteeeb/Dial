@@ -471,4 +471,9 @@
     <string name="sync_stopped">Đã ngừng đồng bộ. Bản sao được giữ nguyên.</string>
     <string name="sync_update_failed">Không cập nhật được bản sao trên %1$s. Dial sẽ thử lại.</string>
     <string name="sync_update_dropped">Không cập nhật được bản sao trên %1$s. Dial đã ngừng thử.</string>
+    <string name="delete_playlist_title">Xóa danh sách phát?</string>
+    <string name="delete_playlist_text">“%1$s” sẽ bị xóa khỏi %2$s. Bạn không thể hoàn tác.</string>
+    <string name="delete_also_on">Xóa cả trên %1$s</string>
+    <string name="delete_done">Đã xóa danh sách phát</string>
+    <string name="delete_failed_on">Không thể xóa danh sách phát trên %1$s</string>
 </resources>

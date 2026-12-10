@@ -471,4 +471,9 @@
     <string name="sync_stopped">Eşitleme durduruldu. Kopya olduğu gibi kalır.</string>
     <string name="sync_update_failed">%1$s kopyası güncellenemedi. Dial yeniden deneyecek.</string>
     <string name="sync_update_dropped">%1$s kopyası güncellenemedi. Dial denemeyi bıraktı.</string>
+    <string name="delete_playlist_title">Çalma listesi silinsin mi?</string>
+    <string name="delete_playlist_text">“%1$s” %2$s hesabından silinecek. Bu işlem geri alınamaz.</string>
+    <string name="delete_also_on">%1$s üzerinde de sil</string>
+    <string name="delete_done">Çalma listesi silindi</string>
+    <string name="delete_failed_on">Çalma listesi %1$s üzerinde silinemedi</string>
 </resources>

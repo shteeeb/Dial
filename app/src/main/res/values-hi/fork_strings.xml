@@ -471,4 +471,9 @@
     <string name="sync_stopped">सिंक बंद हुआ। कॉपी वैसी ही रहेगी।</string>
     <string name="sync_update_failed">%1$s की कॉपी अपडेट नहीं हो सकी। Dial फिर कोशिश करेगा।</string>
     <string name="sync_update_dropped">%1$s की कॉपी अपडेट नहीं हो सकी। Dial ने कोशिश बंद कर दी।</string>
+    <string name="delete_playlist_title">प्लेलिस्ट हटाएँ?</string>
+    <string name="delete_playlist_text">“%1$s” को %2$s से हटा दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="delete_also_on">%1$s पर भी हटाएँ</string>
+    <string name="delete_done">प्लेलिस्ट हटाई गई</string>
+    <string name="delete_failed_on">%1$s पर प्लेलिस्ट नहीं हटाई जा सकी</string>
 </resources>

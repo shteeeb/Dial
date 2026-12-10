@@ -43,6 +43,10 @@ class PlaylistSyncChangeTest {
             songs.clear()
             songs += wanted.map { it.trackId }
         }
+        override suspend fun delete(playlistId: String) {
+            writes++
+            songs.clear()
+        }
     }
 
     private val copy = PlaylistCopy(SyncService.SPOTIFY, "p", tracks = mapOf("a" to "t-a", "b" to "t-b"))

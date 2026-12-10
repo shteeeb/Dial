@@ -5,6 +5,7 @@ import com.music.bitchord.R
 import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.sources.TrackMatcher
 import com.music.bitchord.data.spotify.SpotifyLibrary
 import com.music.bitchord.ui.components.DialToasts
@@ -58,6 +59,16 @@ object PlaylistSync {
 
     /** For the Playlists page to show. */
     val madeOnYouTube = MutableSharedFlow<OnYouTube>(extraBufferCapacity = 4)
+
+    /** The delete that is waiting for its yes. */
+    val deleting = MutableStateFlow<PlaylistDeletion?>(null)
+
+    /** Each playlist a delete took away, for the pages to stop showing it. */
+    val deleted = MutableSharedFlow<ServicePlaylist>(extraBufferCapacity = 8)
+
+    /** The signed-in Spotify account's name by its sign-in, once Spotify has said. */
+    private val _spotifyName = MutableStateFlow<Pair<String, String>?>(null)
+    val spotifyName: StateFlow<Pair<String, String>?> = _spotifyName.asStateFlow()
 
     fun init(context: Context, signedInToYouTube: () -> Boolean) {
         app = context.applicationContext
@@ -211,6 +222,52 @@ object PlaylistSync {
         } catch (e: Exception) {
             TrackLog.w(TAG, "copy to ${service.label} failed: ${e.message}")
             say(R.string.sync_failed, service.label, error = true)
+        }
+    }
+
+    // ---- Deleting ---------------------------------------------------------
+
+    /** Opens the window that confirms deleting [playlist] and offers those synced with it. */
+    fun askToDelete(playlist: ServicePlaylist) {
+        deleting.value = PlaylistDeletion(playlist, PlaylistLinks.links.value.syncedWith(playlist))
+    }
+
+    /** Deletes [chosen] from their services; the first is the one that was asked for. */
+    fun delete(chosen: List<ServicePlaylist>) {
+        scope.launch {
+            // No waiting change is sent to a playlist while it is being deleted.
+            sending.withLock {
+                val result = deleteInTurn(chosen, ::deleteOne)
+                PlaylistLinks.update { it.withoutDeleted(result.gone) }
+                result.gone.forEach { deleted.emit(it) }
+                result.failed.forEach { say(R.string.delete_failed_on, it.service.label, error = true) }
+                if (result.failed.isEmpty()) say(R.string.delete_done)
+            }
+        }
+    }
+
+    private suspend fun deleteOne(playlist: ServicePlaylist): Boolean = try {
+        val target = target(playlist.service)
+        // Signed out, or on another server than the copy is on.
+        if (!target.connected || (playlist.server.isNotEmpty() && playlist.server != target.server)) {
+            false
+        } else {
+            target.delete(playlist.id)
+            true
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        TrackLog.w(TAG, "delete on ${playlist.service.label} failed: ${e.message}")
+        false
+    }
+
+    /** Asks Spotify for the account's name, once for each sign-in. */
+    fun readSpotifyName() {
+        val signIn = AppSettings.spotifySpdcToken.value
+        if (signIn.isBlank() || _spotifyName.value?.first == signIn) return
+        scope.launch {
+            runCatching { SpotifyTarget().accountName() }.getOrNull()?.let { _spotifyName.value = signIn to it }
         }
     }
 

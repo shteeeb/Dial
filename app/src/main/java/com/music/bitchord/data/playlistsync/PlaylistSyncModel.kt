@@ -3,6 +3,7 @@ package com.music.bitchord.data.playlistsync
 import com.music.bitchord.data.jellyfin.JellyfinConfig
 import com.music.bitchord.data.plex.PlexConfig
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
+import com.music.bitchord.data.spotify.SpotifyLibrary
 import kotlinx.serialization.Serializable
 
 /** A service a playlist can be copied to and kept the same on. [label] is its own name, in every language. */
@@ -102,6 +103,61 @@ fun List<PlaylistLink>.withoutCopy(youTubeId: String, service: SyncService): Lis
         }
     }
 }
+
+/** A playlist on one service, as a delete names it. [server] is for Plex and Jellyfin. */
+data class ServicePlaylist(
+    val service: SyncService,
+    /** Its id there; a YouTube Music one without the "VL". */
+    val id: String,
+    val name: String,
+    val server: String = "",
+)
+
+/** A delete waiting for its yes: [playlist], and the playlists [synced] with it, which stay unless ticked. */
+data class PlaylistDeletion(val playlist: ServicePlaylist, val synced: List<ServicePlaylist>) {
+    /** What is deleted with [ticked] ticked, the playlist asked for first. */
+    fun chosen(ticked: Set<ServicePlaylist>): List<ServicePlaylist> = listOf(playlist) + synced.filter { it in ticked }
+}
+
+/** The playlists synced with [playlist]: the YouTube Music one and its copies, [playlist] itself left out. */
+fun List<PlaylistLink>.syncedWith(playlist: ServicePlaylist): List<ServicePlaylist> = flatMap { link ->
+    val all = listOf(ServicePlaylist(SyncService.YOUTUBE_MUSIC, link.youTubeId, link.name)) +
+        link.copies.map { ServicePlaylist(it.service, it.playlistId, link.name, it.server) }
+    val others = all.filterNot { it.service == playlist.service && it.id == playlist.id }
+    if (others.size < all.size) others else emptyList()
+}.distinctBy { it.service to it.id }
+
+/** These links once the playlists [gone] are deleted: a link whose original went, or with no copy left, goes. */
+fun List<PlaylistLink>.withoutDeleted(gone: List<ServicePlaylist>): List<PlaylistLink> {
+    val deleted = gone.mapTo(HashSet()) { it.service to it.id }
+    return mapNotNull { link ->
+        if ((SyncService.YOUTUBE_MUSIC to link.youTubeId) in deleted) return@mapNotNull null
+        val copies = link.copies.filterNot { (it.service to it.playlistId) in deleted }
+        link.copy(copies = copies).takeIf { copies.isNotEmpty() }
+    }
+}
+
+/** What a delete did: the playlists that are [gone], and those a service would not delete. */
+data class Deleted(val gone: List<ServicePlaylist>, val failed: List<ServicePlaylist>)
+
+/**
+ * Deletes [chosen] with [delete]. The first is the one asked for: where that
+ * fails, nothing else is touched. Each of the others is tried whatever happens
+ * to the rest, and what is already gone stays gone.
+ */
+suspend fun deleteInTurn(chosen: List<ServicePlaylist>, delete: suspend (ServicePlaylist) -> Boolean): Deleted {
+    val gone = ArrayList<ServicePlaylist>()
+    val failed = ArrayList<ServicePlaylist>()
+    for (playlist in chosen) {
+        if (delete(playlist)) gone += playlist else failed += playlist
+        if (gone.isEmpty()) break
+    }
+    return Deleted(gone, failed)
+}
+
+/** Whether the Spotify playlist [id], made by [owner], is one the account [account] can delete. */
+fun ownsSpotifyPlaylist(id: String, owner: String?, account: String?): Boolean =
+    id != SpotifyLibrary.LIKED_ID && !owner.isNullOrBlank() && owner == account
 
 /** The ids to add to a playlist that holds [held]: each once, in order, none it has already. */
 fun idsToAdd(matched: List<String>, held: Collection<String>): List<String> {

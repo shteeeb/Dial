@@ -471,4 +471,9 @@
     <string name="sync_stopped">已停止同步。副本保持原狀。</string>
     <string name="sync_update_failed">無法更新 %1$s 上的副本。Dial 會再試一次。</string>
     <string name="sync_update_dropped">無法更新 %1$s 上的副本。Dial 已停止嘗試。</string>
+    <string name="delete_playlist_title">要刪除播放清單嗎？</string>
+    <string name="delete_playlist_text">「%1$s」將從 %2$s 刪除。此操作無法復原。</string>
+    <string name="delete_also_on">同時在 %1$s 上刪除</string>
+    <string name="delete_done">已刪除播放清單</string>
+    <string name="delete_failed_on">無法在 %1$s 上刪除播放清單</string>
 </resources>

@@ -500,4 +500,9 @@
     <string name="sync_stopped">Sync stopped. The copy stays as it is.</string>
     <string name="sync_update_failed">Could not update the %1$s copy. Dial will try again.</string>
     <string name="sync_update_dropped">Could not update the %1$s copy. Dial stopped trying.</string>
+    <string name="delete_playlist_title">Delete playlist?</string>
+    <string name="delete_playlist_text">“%1$s” will be deleted from %2$s. You cannot undo this.</string>
+    <string name="delete_also_on">Also delete it on %1$s</string>
+    <string name="delete_done">Playlist deleted</string>
+    <string name="delete_failed_on">Could not delete the playlist on %1$s</string>
 </resources>

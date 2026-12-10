@@ -476,4 +476,9 @@
     <string name="sync_stopped">Синхронізацію зупинено. Копія лишається як є.</string>
     <string name="sync_update_failed">Не вдалося оновити копію в %1$s. Dial спробує ще раз.</string>
     <string name="sync_update_dropped">Не вдалося оновити копію в %1$s. Dial припинив спроби.</string>
+    <string name="delete_playlist_title">Видалити плейлист?</string>
+    <string name="delete_playlist_text">«%1$s» буде видалено з %2$s. Цю дію не можна скасувати.</string>
+    <string name="delete_also_on">Видалити також у %1$s</string>
+    <string name="delete_done">Плейлист видалено</string>
+    <string name="delete_failed_on">Не вдалося видалити плейлист у %1$s</string>
 </resources>

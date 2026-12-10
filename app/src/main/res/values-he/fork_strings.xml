@@ -471,4 +471,9 @@
     <string name="sync_stopped">הסנכרון הופסק. העותק נשאר כמו שהוא.</string>
     <string name="sync_update_failed">לא ניתן היה לעדכן את העותק ב-%1$s. Dial ינסה שוב.</string>
     <string name="sync_update_dropped">לא ניתן היה לעדכן את העותק ב-%1$s. Dial הפסיק לנסות.</string>
+    <string name="delete_playlist_title">למחוק את הפלייליסט?</string>
+    <string name="delete_playlist_text">”%1$s“ יימחק מ-%2$s. אי אפשר לבטל את הפעולה.</string>
+    <string name="delete_also_on">למחוק גם ב-%1$s</string>
+    <string name="delete_done">הפלייליסט נמחק</string>
+    <string name="delete_failed_on">לא ניתן היה למחוק את הפלייליסט ב-%1$s</string>
 </resources>

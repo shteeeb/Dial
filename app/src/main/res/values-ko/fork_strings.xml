@@ -471,4 +471,9 @@
     <string name="sync_stopped">동기화를 중지했습니다. 복사본은 그대로 남습니다.</string>
     <string name="sync_update_failed">%1$s의 복사본을 업데이트할 수 없습니다. Dial이 다시 시도합니다.</string>
     <string name="sync_update_dropped">%1$s의 복사본을 업데이트할 수 없습니다. Dial이 시도를 중지했습니다.</string>
+    <string name="delete_playlist_title">재생목록을 삭제할까요?</string>
+    <string name="delete_playlist_text">“%1$s”이(가) %2$s에서 삭제됩니다. 되돌릴 수 없습니다.</string>
+    <string name="delete_also_on">%1$s에서도 삭제</string>
+    <string name="delete_done">재생목록을 삭제했습니다</string>
+    <string name="delete_failed_on">%1$s에서 재생목록을 삭제하지 못했습니다</string>
 </resources>

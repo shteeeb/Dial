@@ -312,6 +312,35 @@ object SpotifyPlayedSync {
             ?: send("POST", SpotifyPlayedList.CREATE_URL, SpotifyPlayedList.createBody(name, ""), headers)
                 .second?.let(SpotifyPlayedList::createdId)
 
+    /**
+     * Takes the playlist out of the account's library, which is Spotify's
+     * Delete: the web player's way, then the Web API's. False when neither did.
+     */
+    internal fun deletePlaylist(playlistId: String, headers: Map<String, String>): Boolean {
+        val user = username(headers)
+        if (user != null) {
+            val answer = send(
+                "POST",
+                SpotifyPlayedList.rootlistUrl(user),
+                SpotifyPlayedList.rootlistRemoveBody(playlistId),
+                headers,
+            ).second
+            if (answer != null && SpotifyPlayedList.rootlistChanged(answer)) return true
+        }
+        return send("DELETE", SpotifyPlayedList.unfollowUrl(playlistId), null, headers).first in 200..299
+    }
+
+    /** The account's name as its own playlists show it; null where Spotify would not say. */
+    internal fun accountName(headers: Map<String, String>): String? {
+        if ("Client-Token" !in headers) return null
+        for (retry in listOf(false, true)) {
+            val hash = SpotifyQueryHashes.hash(SpotifyPlayedList.PROFILE_OPERATION, forceRefresh = retry)
+            val body = pathfinder(SpotifyPlayedList.queryBody(SpotifyPlayedList.PROFILE_OPERATION, hash), headers).second
+            body?.let(SpotifyPlayedList::displayName)?.let { return it }
+        }
+        return null
+    }
+
     // ---- HTTP -----------------------------------------------------------
 
     internal fun pathfinder(body: String, headers: Map<String, String>): Pair<Int, String?> =

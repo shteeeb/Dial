@@ -9064,6 +9064,13 @@ private fun BitChordApp(
             // Music: nothing that needs either is offered on it.
             val spotify = target.browseId?.startsWith(SPOTIFY_PAGE_PREFIX) == true
             val spotifyCard = spotify && target.fromCard
+            // A synced playlist, or one of the account's on Spotify, asks in a window.
+            val deleteWindow = com.music.bitchord.ui.components.deleteWindowFor(
+                browseId = target.browseId?.takeIf { target.type == BrowseType.PLAYLIST },
+                title = target.title,
+                ownYouTube = playlist != null,
+                onDone = { browseActions = null },
+            )
             BrowseActionsSheet(
                 // The live answer, not the one the target was built with.
                 target = target.copy(
@@ -9270,7 +9277,8 @@ private fun BitChordApp(
                             albumArtPick = album
                         }
                     },
-                onDelete = playlist?.let { p ->
+                deleteAsks = deleteWindow != null,
+                onDelete = deleteWindow ?: playlist?.let { p ->
                     {
                         browseActions = null
                         viewModel.deletePlaylist(p)

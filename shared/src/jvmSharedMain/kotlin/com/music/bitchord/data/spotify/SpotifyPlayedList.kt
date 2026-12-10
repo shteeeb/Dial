@@ -160,6 +160,30 @@ object SpotifyPlayedList {
         }
     }.toString()
 
+    /** The body that takes the playlist [playlistId] out of the library, which is what Delete is on Spotify. */
+    fun rootlistRemoveBody(playlistId: String): String = buildJsonObject {
+        putJsonArray("deltas") {
+            add(buildJsonObject {
+                putJsonArray("ops") {
+                    add(buildJsonObject {
+                        put("kind", "REM")
+                        putJsonObject("rem") {
+                            putJsonArray("items") {
+                                add(buildJsonObject { put("uri", "spotify:playlist:$playlistId") })
+                            }
+                            // By its name, wherever in the library it is.
+                            put("itemsAsKey", true)
+                        }
+                    })
+                }
+                putJsonObject("info") { putJsonObject("source") { put("client", "WEBPLAYER") } }
+            })
+        }
+    }.toString()
+
+    /** The Web API's way to do the same: the account stops following the playlist. */
+    fun unfollowUrl(playlistId: String): String = "https://api.spotify.com/v1/playlists/${escape(playlistId)}/followers"
+
     /** Whether the library took the change: it answers with its new revision. */
     fun rootlistChanged(body: String): Boolean = parse(body)?.get("revision").let { it != null && it !is JsonNull }
 
@@ -167,8 +191,13 @@ object SpotifyPlayedList {
     fun queryBody(operation: String, hash: String): String = pathfinderBody(operation, hash) {}
 
     /** The account's username out of the answer to [PROFILE_OPERATION]. */
-    fun username(body: String): String? =
-        text(((parse(body)?.get("data") as? JsonObject)?.get("me") as? JsonObject)?.get("profile") as? JsonObject, "username")
+    fun username(body: String): String? = text(profile(body), "username")
+
+    /** The account's name as its own playlists show it, out of the same answer. */
+    fun displayName(body: String): String? = text(profile(body), "name")
+
+    private fun profile(body: String): JsonObject? =
+        ((parse(body)?.get("data") as? JsonObject)?.get("me") as? JsonObject)?.get("profile") as? JsonObject
 
     /** The body that adds [trackUri] to the end of the playlist. */
     fun webAddBody(playlistId: String, trackUri: String, hash: String): String =

@@ -41,7 +41,13 @@ import com.music.bitchord.data.playlistsync.linkTouching
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.playlistsync.PlaylistLinks
+import com.music.bitchord.data.playlistsync.PlaylistDeletion
 import com.music.bitchord.data.playlistsync.PlaylistSync
+import com.music.bitchord.data.playlistsync.ServicePlaylist
+import com.music.bitchord.data.playlistsync.ownsSpotifyPlaylist
+import com.music.bitchord.data.playlistsync.syncedWith
+import com.music.bitchord.data.playlistsync.youTubeKey
+import com.music.bitchord.data.spotify.SpotifyPlaylistsStore
 import com.music.bitchord.data.playlistsync.SyncService
 import com.music.bitchord.data.playlistsync.linkOf
 import dev.chrisbanes.haze.HazeState
@@ -81,16 +87,56 @@ fun syncMenuRow(browseId: String?, title: String, youTubeSignedIn: Boolean, onDo
     }
 }
 
+/**
+ * Delete in the menu of the playlist [browseId], where it opens a window of
+ * its own: a YouTube Music playlist of the account's ([ownYouTube]) that is
+ * synced, or one the account made on Spotify. Null for every other, whose menu
+ * asks by itself. [onDone] puts the menu away.
+ */
+@Composable
+fun deleteWindowFor(browseId: String?, title: String, ownYouTube: Boolean, onDone: () -> Unit): (() -> Unit)? {
+    val links by PlaylistLinks.links.collectAsStateWithLifecycle()
+    val spotify by SpotifyPlaylistsStore.state.collectAsStateWithLifecycle()
+    val spotifyName by PlaylistSync.spotifyName.collectAsStateWithLifecycle()
+    val signIn by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
+    val spotifyId = browseId?.takeIf { it.startsWith(SPOTIFY_PAGE_PREFIX) }?.removePrefix(SPOTIFY_PAGE_PREFIX)
+    LaunchedEffect(spotifyId, signIn) { if (spotifyId != null) PlaylistSync.readSpotifyName() }
+    val playlist = when {
+        spotifyId != null -> {
+            val owner = spotify.playlists.firstOrNull { it.id == spotifyId }?.owner
+            val account = spotifyName?.takeIf { it.first == signIn }?.second
+            ServicePlaylist(SyncService.SPOTIFY, spotifyId, title)
+                .takeIf { ownsSpotifyPlaylist(spotifyId, owner, account) }
+        }
+        ownYouTube && browseId != null ->
+            ServicePlaylist(SyncService.YOUTUBE_MUSIC, youTubeKey(browseId), title)
+                .takeIf { links.syncedWith(it).isNotEmpty() }
+        else -> null
+    } ?: return null
+    return {
+        onDone()
+        PlaylistSync.askToDelete(playlist)
+    }
+}
+
 /** A playlist of YouTube Music's with a settled list of songs: not Liked Music, and not an endless mix. */
 fun canSyncFromYouTube(browseId: String): Boolean =
     browseId.startsWith("VL") && browseId != "VLLM" && !browseId.startsWith("VLRD")
 
-/** The windows of playlist sync: where to sync to, whether to merge, and how far a copy has got. */
+/** The windows of playlist sync: where to sync to, whether to merge, how far a copy has got, and what to delete. */
 @Composable
 fun PlaylistSyncHost(hazeState: HazeState) {
     val choosing by PlaylistSync.choosing.collectAsStateWithLifecycle()
     val question by PlaylistSync.question.collectAsStateWithLifecycle()
     val progress by PlaylistSync.progress.collectAsStateWithLifecycle()
+    val deleting by PlaylistSync.deleting.collectAsStateWithLifecycle()
+
+    deleting?.let { asked ->
+        key(asked) {
+            BackHandler { PlaylistSync.deleting.value = null }
+            DeletePlaylistAlert(hazeState, asked)
+        }
+    }
 
     choosing?.let { SyncDestinationsSheet(it, onDismiss = { PlaylistSync.choosing.value = null }) }
 
@@ -116,6 +162,79 @@ fun PlaylistSyncHost(hazeState: HazeState) {
                 onDismiss = { asked.answer.complete(false) },
             )
         }
+    }
+}
+
+/** "Delete playlist?", with a tick for each playlist synced with it. None is ticked until the user ticks it. */
+@Composable
+private fun DeletePlaylistAlert(hazeState: HazeState, asked: PlaylistDeletion) {
+    var ticked by remember { mutableStateOf(emptySet<ServicePlaylist>()) }
+    val away = { PlaylistSync.deleting.value = null }
+    AlertScaffold(hazeState = hazeState, onDismiss = away) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 19.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = stringResource(R.string.delete_playlist_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.delete_playlist_text, asked.playlist.name, asked.playlist.service.label),
+                modifier = Modifier.padding(top = 4.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+        }
+        asked.synced.forEach { other ->
+            val on = other in ticked
+            AlertRule()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = on, role = Role.Checkbox) { ticked = if (it) ticked + other else ticked - other }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.delete_also_on, other.service.label),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = other.name,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Icon(
+                    imageVector = if (on) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                    contentDescription = null,
+                    tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+        AlertRule()
+        val close = LocalAlertClose.current
+        AlertAction(
+            label = stringResource(R.string.delete),
+            emphasised = true,
+            destructive = true,
+            onClick = {
+                close {
+                    away()
+                    PlaylistSync.delete(asked.chosen(ticked))
+                }
+            },
+        )
+        AlertRule()
+        AlertAction(label = stringResource(R.string.cancel), emphasised = false, onClick = { close(away) })
     }
 }
 

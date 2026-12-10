@@ -55,6 +55,9 @@ interface SyncTarget {
 
     /** Puts the playlist, which stands as [current], into the order of [wanted]: the same rows. */
     suspend fun reorder(playlistId: String, current: List<RemoteEntry>, wanted: List<RemoteEntry>)
+
+    /** Deletes the playlist from the service. */
+    suspend fun delete(playlistId: String)
 }
 
 private const val BATCH = 50
@@ -98,6 +101,10 @@ class YouTubeTarget(private val signedIn: () -> Boolean) : SyncTarget {
 
     override suspend fun reorder(playlistId: String, current: List<RemoteEntry>, wanted: List<RemoteEntry>) {
         YtMusicRepository.reorderPlaylist(playlistId, current.map { it.entryId }, wanted.map { it.entryId }).getOrThrow()
+    }
+
+    override suspend fun delete(playlistId: String) {
+        YtMusicRepository.deletePlaylist(playlistId).getOrThrow()
     }
 }
 
@@ -152,6 +159,17 @@ class SpotifyTarget : SyncTarget {
                 SpotifyPlayedList.webMoveBody(playlistId, move.entry.entryId, move.after?.entryId, it)
             }
         }
+    }
+
+    override suspend fun delete(playlistId: String): Unit = withContext(Dispatchers.IO) {
+        if (!SpotifyPlayedSync.deletePlaylist(playlistId, SpotifyLikeSync.headers(token()))) {
+            throw IOException("Spotify would not delete the playlist")
+        }
+    }
+
+    /** The signed-in account's name, to tell its own playlists from the ones it follows. */
+    suspend fun accountName(): String? = withContext(Dispatchers.IO) {
+        SpotifyPlayedSync.accountName(SpotifyLikeSync.headers(token()))
     }
 
     private suspend fun change(
@@ -215,6 +233,12 @@ class PlexTarget : SyncTarget {
                 PlexApi.send("PUT", "/playlists/$playlistId/items/${move.entry.entryId}/move$after")
             }
         }
+
+    override suspend fun delete(playlistId: String): Unit = withContext(Dispatchers.IO) {
+        PlexApi.send("DELETE", "/playlists/$playlistId")
+        // For its card to go.
+        runCatching { PlexLibrary.loadPlaylists() }
+    }
 }
 
 class JellyfinTarget : SyncTarget {
@@ -267,6 +291,11 @@ class JellyfinTarget : SyncTarget {
                 JellyfinApi.send("POST", "/Playlists/$playlistId/Items/${move.entry.entryId}/Move/$to")
             }
         }
+
+    override suspend fun delete(playlistId: String): Unit = withContext(Dispatchers.IO) {
+        JellyfinApi.send("DELETE", "/Items/$playlistId")
+        runCatching { JellyfinLibrary.loadPlaylists() }
+    }
 }
 
 /** Finds a song in a server's own library: the same title first, then the app's matcher over those. */

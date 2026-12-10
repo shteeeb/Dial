@@ -16,6 +16,12 @@ import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.LikeState
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.playlistsync.PlaylistSync
+import com.music.bitchord.data.playlistsync.ServicePlaylist
+import com.music.bitchord.data.playlistsync.SyncService
+import com.music.bitchord.data.jellyfin.JellyfinConfig
+import com.music.bitchord.data.plex.PlexConfig
+import com.music.bitchord.data.spotify.SpotifyPlaylist
+import com.music.bitchord.data.spotify.SpotifyPlaylistsStore
 import com.music.bitchord.data.AccountPlanState
 import com.music.bitchord.data.TopPicks
 import com.music.bitchord.data.AppleArtistPhotos
@@ -2490,23 +2496,45 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             YtMusicRepository.deletePlaylist(playlist.playlistId).fold(
                 onSuccess = {
                     PlaylistSync.forget(playlist.browseId)
-                    _playlists.value = _playlists.value
-                        .filterNot { it.playlistId == playlist.playlistId }
-                    // The card in the library tab, which is the surface the
-                    // deletion was almost certainly ordered from — and which the
-                    // re-fetch that used to stand in for this left in place; see
-                    // [editPlaylistShelf].
-                    editPlaylistShelf { items ->
-                        items.filterNot { it.browseId == playlist.browseId }
-                    }
-                    // Its page may be the one open; a deleted playlist has
-                    // nothing left to show.
-                    _detailStack.value = _detailStack.value
-                        .filterNot { it.browseId == playlist.browseId }
-                    libraryStale = true
+                    showPlaylistDeleted(playlist.playlistId, playlist.browseId)
                 },
                 onFailure = {},
             )
+        }
+    }
+
+    /** Takes a playlist deleted from the account off every page it was on. */
+    private fun showPlaylistDeleted(playlistId: String, browseId: String) {
+        _playlists.value = _playlists.value.filterNot { it.playlistId == playlistId }
+        // The card in the library tab, which is the surface the deletion was
+        // almost certainly ordered from — and which the re-fetch that used to
+        // stand in for this left in place; see [editPlaylistShelf].
+        editPlaylistShelf { items -> items.filterNot { it.browseId == browseId } }
+        // Its page may be the one open; a deleted playlist has nothing left to show.
+        _detailStack.value = _detailStack.value.filterNot { it.browseId == browseId }
+        libraryStale = true
+    }
+
+    /** A playlist deleted by way of the sync's window, on whichever service it was. */
+    private fun showPlaylistGone(gone: ServicePlaylist) {
+        when (gone.service) {
+            SyncService.YOUTUBE_MUSIC -> showPlaylistDeleted(gone.id, "VL${gone.id}")
+            SyncService.SPOTIFY -> {
+                val page = SPOTIFY_PAGE_PREFIX + gone.id
+                _detailStack.value = _detailStack.value.filterNot { it.browseId == page }
+                SpotifyPlaylistsStore.remove(gone.id)
+                // A pin or a dial tile would go on showing it.
+                if (page in AppSettings.pinnedPlaylists.value) {
+                    AppSettings.togglePinnedSpotifyPlaylist(SpotifyPlaylist(gone.id, gone.name, null, null))
+                }
+                if (CustomizationSettings.isPinnedToSpeedDial(page)) {
+                    CustomizationSettings.toggleSpeedDial(ShelfItem(gone.name, "", null, null, page))
+                }
+            }
+            SyncService.PLEX -> _detailStack.value =
+                _detailStack.value.filterNot { PlexConfig.playlistKeyOf(it.browseId) == gone.id }
+            SyncService.JELLYFIN -> _detailStack.value =
+                _detailStack.value.filterNot { JellyfinConfig.playlistIdOf(it.browseId) == gone.id }
         }
     }
 
@@ -2609,6 +2637,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             PlaylistSync.madeOnYouTube.collect { showSyncedPlaylist(it) }
+        }
+        viewModelScope.launch {
+            PlaylistSync.deleted.collect { showPlaylistGone(it) }
         }
         // The placeholder account switched off while it was the one in use:
         // back to the real account, if there is one.

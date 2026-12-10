@@ -471,4 +471,9 @@
     <string name="sync_stopped">Sinkronisasi dihentikan. Salinan tetap seperti adanya.</string>
     <string name="sync_update_failed">Tidak dapat memperbarui salinan di %1$s. Dial akan mencoba lagi.</string>
     <string name="sync_update_dropped">Tidak dapat memperbarui salinan di %1$s. Dial berhenti mencoba.</string>
+    <string name="delete_playlist_title">Hapus playlist?</string>
+    <string name="delete_playlist_text">“%1$s” akan dihapus dari %2$s. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="delete_also_on">Hapus juga di %1$s</string>
+    <string name="delete_done">Playlist dihapus</string>
+    <string name="delete_failed_on">Tidak dapat menghapus playlist di %1$s</string>
 </resources>
