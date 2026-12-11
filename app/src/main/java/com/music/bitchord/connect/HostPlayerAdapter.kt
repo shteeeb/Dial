@@ -142,6 +142,7 @@ class HostPlayerAdapter(
             val result = try {
                 run(command)
             } catch (e: Exception) {
+                ConnectLog.add("cmd ${command.name} threw ${e.javaClass.simpleName} ${e.message?.take(80)}")
                 WireResult(command.id, false, "error")
             }
             reply(result)

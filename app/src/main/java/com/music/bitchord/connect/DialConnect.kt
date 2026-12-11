@@ -550,6 +550,7 @@ object DialConnect {
             ACTION_START_BOUNDED_CONTEXT -> {
                 val token = args.getString(EXTRA_BOUNDED_CONTEXT_SONGS)
                 val request = token?.let { BoundedContextRequests.take(it) }
+                ConnectLog.add("start list: request=${request != null} songs=${request?.songs?.size} index=${request?.startIndex} mirror=${mirror != null}")
                 if (request != null) mirror?.playSongs(request.songs, request.startIndex, 0L)
                 ok
             }

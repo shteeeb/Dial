@@ -255,6 +255,7 @@ class RemoteMirrorPlayer(
                 wire += w
             }
         }
+        ConnectLog.add("play songs: wire=${wire.size} of ${songs.size} start=$start")
         if (wire.isEmpty()) return Futures.immediateVoidFuture()
         val at = if (startPositionMs == C.TIME_UNSET) 0L else startPositionMs
         return send(WireCommand(name = ConnectCommands.PLAY_SONGS, songs = wire, startIndex = start, positionMs = at))

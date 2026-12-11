@@ -61,6 +61,7 @@ class ConnectClient(
     val listeners = CopyOnWriteArraySet<() -> Unit>()
 
     private val closing = AtomicBoolean(false)
+    private val writer = Executors.newSingleThreadExecutor { r -> Thread(r, "dial-connect-write").apply { isDaemon = true } }
     private val nextId = AtomicInteger(1)
     private val waiting = ConcurrentHashMap<Int, CompletableFuture<WireResult>>()
     @Volatile private var socket: Socket? = null
@@ -153,12 +154,14 @@ class ConnectClient(
             return future
         }
         waiting[id] = future
-        try {
-            l.send(ConnectMessages.CMD, ConnectMessages.encode(command.copy(id = id)))
-        } catch (e: Exception) {
-            waiting.remove(id)
-            future.complete(WireResult(id, false, "closed"))
-            return future
+        // The write goes out on the client's own thread: a caller may be the main thread, where a socket write is not allowed.
+        writer.execute {
+            try {
+                l.send(ConnectMessages.CMD, ConnectMessages.encode(command.copy(id = id)))
+            } catch (e: Exception) {
+                log("send ${command.name} failed: ${e.javaClass.simpleName} ${e.message?.take(60)}")
+                waiting.remove(id)?.complete(WireResult(id, false, "closed"))
+            }
         }
         PINGER.schedule({
             waiting.remove(id)?.complete(WireResult(id, false, "timeout"))
@@ -173,6 +176,7 @@ class ConnectClient(
 
     private fun finish(reason: String) {
         runCatching { socket?.close() }
+        runCatching { writer.shutdown() }
         if (_status.value !is ClientStatus.Closed) _status.value = ClientStatus.Closed(reason)
         waiting.entries.toList().forEach { (id, f) ->
             waiting.remove(id)?.complete(WireResult(id, false, "closed"))

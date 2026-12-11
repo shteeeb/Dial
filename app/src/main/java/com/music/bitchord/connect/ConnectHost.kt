@@ -238,7 +238,10 @@ class ConnectHost(
             val (type, body) = s.link.receive()
             when (type) {
                 ConnectMessages.CMD -> {
-                    val command = runCatching { ConnectMessages.command(body) }.getOrNull() ?: continue
+                    val command = runCatching { ConnectMessages.command(body) }.onFailure {
+                        log("cmd undecodable: ${it.javaClass.simpleName} ${body.size} bytes")
+                    }.getOrNull() ?: continue
+                    log("cmd received ${command.name} (${body.size} bytes)")
                     player.execute(command) { result ->
                         log("cmd ${command.name} ${if (result.ok) "ok" else result.reason}")
                         enqueue(s, ConnectMessages.RESULT, ConnectMessages.encode(result))
