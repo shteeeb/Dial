@@ -3,6 +3,7 @@ package com.music.bitchord.connect
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -33,6 +34,7 @@ class HostPlayerAdapter(
     private var queueCount = 0
 
     @Volatile private var state = WireState()
+    @Volatile private var stateTakenAt = 0L
     @Volatile private var queue = WireQueue()
 
     private val listener = object : Player.Listener {
@@ -53,7 +55,17 @@ class HostPlayerAdapter(
         main.post { player?.removeListener(listener); player = null }
     }
 
-    override fun currentState(): WireState = state
+    /**
+     * The state as it is now. The playhead moves between player events, so a state that is only
+     * resent (the heartbeat, a ping) is moved on by the time since it was taken.
+     */
+    override fun currentState(): WireState {
+        val s = state
+        if (!s.playing) return s
+        val elapsed = (SystemClock.elapsedRealtime() - stateTakenAt).coerceAtLeast(0L)
+        val moved = s.positionMs + (elapsed * s.speed.coerceIn(0.1f, 4f)).toLong()
+        return s.copy(positionMs = if (s.durationMs > 0) moved.coerceIn(0L, s.durationMs) else moved)
+    }
 
     override fun currentQueue(): WireQueue = queue
 
@@ -85,6 +97,7 @@ class HostPlayerAdapter(
         }
         val ended = p.playbackState == Player.STATE_ENDED
         val buffering = p.playbackState == Player.STATE_BUFFERING
+        stateTakenAt = SystemClock.elapsedRealtime()
         state = WireState(
             rev = ++rev,
             playing = p.isPlaying,

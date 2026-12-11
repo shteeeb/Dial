@@ -47,7 +47,7 @@ class ConnectClient(
     private val now: () -> Long = System::currentTimeMillis,
     private val handshakeMs: Long = ConnectLink.HANDSHAKE_MS,
     /** No frame for this long means the link is lost. */
-    private val lostMs: Int = 20_000,
+    private val lostMs: Int = 15_000,
     private val pingMs: Long = 6_000,
     private val log: (String) -> Unit = {},
 ) {

@@ -233,8 +233,9 @@ object DialConnect {
         caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
     }.getOrDefault(false)
 
+    // The host stays up through a short network change (a Wi-Fi blip drops no controller); it only answers local addresses anyway.
     private fun wantsHost(): Boolean =
-        ConnectSettings.enabled.value && book.activeCount() > 0 && bridge != null && networkOk()
+        ConnectSettings.enabled.value && book.activeCount() > 0 && bridge != null
 
     private fun startHost() {
         if (host != null || hostStarting) return
