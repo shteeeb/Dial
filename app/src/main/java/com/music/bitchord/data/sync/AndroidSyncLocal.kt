@@ -1,6 +1,9 @@
 package com.music.bitchord.data.sync
 
 import android.content.Context
+import com.music.bitchord.connect.ConnectIdentity
+import com.music.bitchord.connect.ConnectSettings
+import com.music.bitchord.connect.ConnectTrust
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.stats.Backup
 import com.music.bitchord.data.stats.KnownDevice
@@ -30,8 +33,16 @@ class AndroidSyncLocal(
     override suspend fun storeForeign(device: String, name: String, bucket: StoredBucket): Boolean =
         ListeningStats.storeForeign(device, name, bucket, source)
 
-    override fun noteDevice(device: String, name: String, changedAt: Long) =
+    override val connectKey: String?
+        get() = if (ConnectSettings.enabled.value) ConnectIdentity.publicKeyBase64(context) else null
+
+    override fun noteDevice(device: String, name: String, changedAt: Long, connectKey: String?) {
         ListeningStats.noteDevice(device, name, source, changedAt)
+        // Only a Cloud Sync makes trusted devices: the transfer and import paths give no key.
+        if (connectKey != null && source == KnownDevice.SOURCE_SYNC) {
+            ConnectTrust.get(context).noteFromSync(device, name, connectKey)
+        }
+    }
 
     override fun snapshot(files: Collection<String>): PrefSnapshot =
         files.associateWith { SettingsJournal.snapshot(context, it) }
