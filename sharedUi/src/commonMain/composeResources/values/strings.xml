@@ -308,4 +308,7 @@
     <string name="play_all">Play all</string>
     <string name="episode_video">Video</string>
     <string name="fx_audio_effects">Audio effects</string>
+    <string name="connect_row_title">Dial Connect</string>
+    <string name="connect_row_idle">Control Dial on another device</string>
+    <string name="connect_playing_on">Playing on %1$s</string>
 </resources>

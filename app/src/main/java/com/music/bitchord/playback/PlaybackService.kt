@@ -1943,9 +1943,11 @@ class PlaybackService : MediaLibraryService() {
         QueueShuffle.isCrossfadeTransitioning = { crossfade?.isTransitioning() == true }
         controller.start()
 
+        val firstSessionPlayer = newSessionPlayer(exoPlayer, controller)
+        localSessionPlayer = firstSessionPlayer
         mediaSession = MediaLibrarySession.Builder(
             this,
-            newSessionPlayer(exoPlayer, controller),
+            firstSessionPlayer,
             MediaLibraryCallback(),
         )
             .setId(SESSION_ID)
@@ -1954,11 +1956,56 @@ class PlaybackService : MediaLibraryService() {
             .setBitmapLoader(PlexAwareBitmapLoader.create(this))
             .build()
         refreshCustomLayouts()
+        com.music.bitchord.connect.DialConnect.onServiceCreated(connectBridge)
 
         // Last, so a receiver that outlived the app is adopted by a service
         // whose queue is already restored.
         CastController.ensureStarted(this)
         CastController.attach(castPlayback)
+    }
+
+    /**
+     * The one place that sets the session's player to the local one. While this
+     * device controls another through Dial Connect the session shows that device
+     * (the mirror), and a handoff or an output rebuild must not put the local
+     * player back by accident.
+     */
+    private var localSessionPlayer: Player? = null
+
+    private fun installLocalSessionPlayer(p: Player) {
+        localSessionPlayer = p
+        if (!com.music.bitchord.connect.DialConnect.controlling) mediaSession?.player = p
+        com.music.bitchord.connect.DialConnect.onLocalSessionPlayer(p)
+    }
+
+    /** What Dial Connect needs from this service; all its logic is in the connect package. */
+    private val connectBridge = object : com.music.bitchord.connect.ConnectServiceBridge {
+        override fun localPlayer(): Player? = localSessionPlayer
+
+        override fun setSessionPlayer(mirror: Player?) {
+            (mirror ?: localSessionPlayer)?.let { mediaSession?.player = it }
+        }
+
+        override fun pauseLocal() {
+            localSessionPlayer?.pause()
+        }
+
+        override fun toggleShuffle() = toggleShuffleFromSession()
+
+        override fun shuffleEnabled(): Boolean = QueueShuffle.enabled.value
+
+        override fun controlsLocked(): Boolean = ListenTogether.state.value.controlsLocked
+
+        override fun isCasting(): Boolean = castPlayback.active
+
+        override fun inParty(): Boolean = ListenTogether.state.value.inParty
+
+        override fun playSongs(songs: List<Song>, startIndex: Int, positionMs: Long) {
+            val p = localSessionPlayer ?: return
+            p.setMediaItems(songs.map { it.toMediaItem() }, startIndex, positionMs)
+            p.prepare()
+            p.play()
+        }
     }
 
     private fun newSessionPlayer(player: Player, crossfade: CrossfadeController) = SessionPlayer(
@@ -2708,7 +2755,7 @@ class PlaybackService : MediaLibraryService() {
         // as the queue change it is.
         carryQueueAcross(outgoing, incoming)
 
-        mediaSession?.player = newSessionPlayer(incoming, requireNotNull(crossfade))
+        installLocalSessionPlayer(newSessionPlayer(incoming, requireNotNull(crossfade)))
         crossfade?.onSessionPlayerChanged()
 
         incoming.volume = 1f
@@ -3852,7 +3899,7 @@ class PlaybackService : MediaLibraryService() {
         incoming.addListener(playbackListener)
         incoming.addAnalyticsListener(formatListener)
 
-        mediaSession?.player = newSessionPlayer(incoming, requireNotNull(crossfade))
+        installLocalSessionPlayer(newSessionPlayer(incoming, requireNotNull(crossfade)))
 
         // The queue moving on used to arrive here as an item transition on the
         // one player that owned the queue. It cannot any more — the incoming
@@ -8151,7 +8198,7 @@ class PlaybackService : MediaLibraryService() {
         val newCrossfade = createCrossfadeController()
         crossfade = newCrossfade
         newCrossfade.start()
-        mediaSession?.player = newSessionPlayer(newActive, newCrossfade)
+        installLocalSessionPlayer(newSessionPlayer(newActive, newCrossfade))
         applyOutputRoute()
         if (items.isNotEmpty()) newActive.prepare()
         newActive.playWhenReady = playWhenReady
@@ -8855,6 +8902,7 @@ class PlaybackService : MediaLibraryService() {
 
 
     override fun onDestroy() {
+        com.music.bitchord.connect.DialConnect.onServiceDestroyed()
         // Let go of the receiver's player but leave its session alone: a
         // service that idles out while casting is not the listener choosing to
         // stop, and the next one picks the session up where it was.
@@ -9628,6 +9676,11 @@ class PlaybackService : MediaLibraryService() {
             customCommand: SessionCommand,
             args: Bundle,
         ): ListenableFuture<SessionResult> {
+            // While this device controls another one (Dial Connect), the commands that
+            // only make sense on the playing device are answered there; null means as usual.
+            if (com.music.bitchord.connect.DialConnect.controlling) {
+                com.music.bitchord.connect.DialConnect.onCustomCommand(customCommand, args)?.let { return it }
+            }
             when (customCommand.customAction) {
                 ACTION_START_BOUNDED_CONTEXT -> startBoundedContext(args)
                 ACTION_CLEAR_BOUNDED_CONTEXT -> clearBoundedContext()

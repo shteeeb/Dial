@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">Dial Connect</string>
+    <string name="connect_subtitle">Kontrol Dial di perangkat lain yang sudah tersinkron saat berada di jaringan Wi-Fi yang sama.</string>
+    <string name="connect_show_others">Tampilkan Musik dari Perangkat Lain</string>
+    <string name="connect_show_others_subtitle">Saat perangkat lain memutar musik, perangkat ini menampilkannya.</string>
+    <string name="connect_devices">Perangkat yang Dapat Mengontrol Perangkat Ini</string>
+    <string name="connect_this_device">Perangkat Ini</string>
+    <string name="connect_playing_on">Diputar di %1$s</string>
+    <string name="connect_playing_line">Diputar: %1$s · %2$s</string>
+    <string name="connect_paused">Dijeda</string>
+    <string name="connect_connecting">Menghubungkan…</string>
+    <string name="connect_not_found">Tidak ditemukan di jaringan ini</string>
+    <string name="connect_found">Ditemukan di jaringan ini</string>
+    <string name="connect_toast_not_found">%1$s tidak ditemukan di jaringan ini</string>
+    <string name="connect_toast_lost">%1$s tidak terhubung lagi</string>
+    <string name="connect_toast_unavailable">Tidak tersedia saat mengontrol %1$s</string>
+    <string name="connect_toast_stop_control">Hentikan kontrol %1$s untuk memutar di perangkat ini</string>
+    <string name="connect_toast_leave_party">Keluar dari pesta dulu</string>
+    <string name="connect_toast_stop_casting">Hentikan transmisi dulu</string>
+    <string name="connect_toast_device_only">Lagu yang hanya ada di perangkat ini tidak dapat diputar di %1$s</string>
+    <string name="connect_key_changed">Kunci berubah. Ketuk untuk memercayai lagi.</string>
+    <string name="connect_trust_again">Percayai Lagi</string>
+    <string name="connect_hint_sync">Sinkronkan perangkat ini dan perangkat lainnya satu kali. Setelah itu, perangkat akan muncul di sini.</string>
+    <string name="connect_hint_provider">Dial Connect memerlukan sinkronisasi Google Drive atau WebDAV.</string>
+    <string name="connect_control_other">Kontrol Dial di perangkat lain</string>
+    <string name="connect_searching">Mencari perangkat…</string>
+    <string name="connect_unavailable">Dial Connect tidak tersedia di perangkat ini</string>
+    <string name="connect_update_peer">Perbarui Dial di %1$s</string>
+    <string name="connect_cd_off">Dial Connect, mati</string>
+    <string name="connect_cd_on">Dial Connect, mengontrol %1$s</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">Dial Connect</string>
+    <string name="connect_subtitle">Керуйте Dial на інших синхронізованих пристроях, коли вони в одній мережі Wi-Fi.</string>
+    <string name="connect_show_others">Показувати музику з інших пристроїв</string>
+    <string name="connect_show_others_subtitle">Коли інший пристрій відтворює музику, цей пристрій показує це.</string>
+    <string name="connect_devices">Пристрої, які можуть керувати цим пристроєм</string>
+    <string name="connect_this_device">Цей пристрій</string>
+    <string name="connect_playing_on">Відтворюється на %1$s</string>
+    <string name="connect_playing_line">Відтворюється: %1$s · %2$s</string>
+    <string name="connect_paused">Пауза</string>
+    <string name="connect_connecting">Підключення…</string>
+    <string name="connect_not_found">Не знайдено в цій мережі</string>
+    <string name="connect_found">Знайдено в цій мережі</string>
+    <string name="connect_toast_not_found">Пристрій %1$s не знайдено в цій мережі</string>
+    <string name="connect_toast_lost">Пристрій %1$s більше не підключено</string>
+    <string name="connect_toast_unavailable">Недоступно, поки ви керуєте пристроєм %1$s</string>
+    <string name="connect_toast_stop_control">Припиніть керування пристроєм %1$s, щоб відтворювати на цьому пристрої</string>
+    <string name="connect_toast_leave_party">Спершу вийдіть із вечірки</string>
+    <string name="connect_toast_stop_casting">Спершу зупиніть трансляцію</string>
+    <string name="connect_toast_device_only">Пісні, які є лише на цьому пристрої, не можна відтворити на %1$s</string>
+    <string name="connect_key_changed">Ключ змінено. Торкніться, щоб знову довіряти.</string>
+    <string name="connect_trust_again">Довіряти знову</string>
+    <string name="connect_hint_sync">Один раз синхронізуйте цей пристрій і інший пристрій. Потім вони з’являться тут.</string>
+    <string name="connect_hint_provider">Для Dial Connect потрібна синхронізація через Google Drive або WebDAV.</string>
+    <string name="connect_control_other">Керування Dial на іншому пристрої</string>
+    <string name="connect_searching">Пошук ваших пристроїв…</string>
+    <string name="connect_unavailable">Dial Connect недоступний на цьому пристрої</string>
+    <string name="connect_update_peer">Оновіть Dial на %1$s</string>
+    <string name="connect_cd_off">Dial Connect, вимкнено</string>
+    <string name="connect_cd_on">Dial Connect, керування %1$s</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">Dial Connect</string>
+    <string name="connect_subtitle">Điều khiển Dial trên các thiết bị đã đồng bộ khác khi chúng ở cùng mạng Wi-Fi.</string>
+    <string name="connect_show_others">Hiển thị nhạc từ thiết bị khác</string>
+    <string name="connect_show_others_subtitle">Khi thiết bị khác đang phát, thiết bị này sẽ hiển thị.</string>
+    <string name="connect_devices">Thiết bị có thể điều khiển thiết bị này</string>
+    <string name="connect_this_device">Thiết bị này</string>
+    <string name="connect_playing_on">Đang phát trên %1$s</string>
+    <string name="connect_playing_line">Đang phát: %1$s · %2$s</string>
+    <string name="connect_paused">Đã tạm dừng</string>
+    <string name="connect_connecting">Đang kết nối…</string>
+    <string name="connect_not_found">Không tìm thấy trên mạng này</string>
+    <string name="connect_found">Đã tìm thấy trên mạng này</string>
+    <string name="connect_toast_not_found">Không tìm thấy %1$s trên mạng này</string>
+    <string name="connect_toast_lost">%1$s không còn được kết nối</string>
+    <string name="connect_toast_unavailable">Không khả dụng khi đang điều khiển %1$s</string>
+    <string name="connect_toast_stop_control">Hãy ngừng điều khiển %1$s để phát trên thiết bị này</string>
+    <string name="connect_toast_leave_party">Hãy rời khỏi phòng nghe trước</string>
+    <string name="connect_toast_stop_casting">Hãy dừng truyền phát trước</string>
+    <string name="connect_toast_device_only">Bài hát chỉ có trên thiết bị này không thể phát trên %1$s</string>
+    <string name="connect_key_changed">Khóa đã thay đổi. Nhấn để tin cậy lại.</string>
+    <string name="connect_trust_again">Tin cậy lại</string>
+    <string name="connect_hint_sync">Hãy đồng bộ thiết bị này và thiết bị khác của bạn một lần. Sau đó chúng sẽ hiển thị ở đây.</string>
+    <string name="connect_hint_provider">Dial Connect cần đồng bộ qua Google Drive hoặc WebDAV.</string>
+    <string name="connect_control_other">Điều khiển Dial trên thiết bị khác</string>
+    <string name="connect_searching">Đang tìm thiết bị của bạn…</string>
+    <string name="connect_unavailable">Dial Connect không khả dụng trên thiết bị này</string>
+    <string name="connect_update_peer">Cập nhật Dial trên %1$s</string>
+    <string name="connect_cd_off">Dial Connect, đang tắt</string>
+    <string name="connect_cd_on">Dial Connect, đang điều khiển %1$s</string>
+</resources>

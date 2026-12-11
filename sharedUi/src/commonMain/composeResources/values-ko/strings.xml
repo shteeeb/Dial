@@ -310,4 +310,7 @@
     <string name="search_spotify_hint">Spotify 검색</string>
     <string name="search_spotify_empty">Spotify 카탈로그를 검색합니다. 곡은 YouTube Music을 통해 재생됩니다.</string>
     <string name="search_spotify_no_results">Spotify에 “%1$s”에 대한 결과가 없습니다.</string>
+    <string name="connect_row_title">Dial Connect</string>
+    <string name="connect_row_idle">다른 기기에서 Dial 제어</string>
+    <string name="connect_playing_on">%1$s에서 재생 중</string>
 </resources>

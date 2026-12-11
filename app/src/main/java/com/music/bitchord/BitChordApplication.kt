@@ -245,6 +245,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // both live in this process — one owner, one directory.
         ListeningStats.init(this)
         com.music.bitchord.data.stats.AutoBackup.init(this)
+        com.music.bitchord.connect.DialConnect.init(this)
         // After AppSettings, whose switch decides whether half of it runs.
         ArtistFacts.init(this)
         // The offscreen WebView that mints a Spotify access token from the

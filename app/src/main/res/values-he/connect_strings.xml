@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">Dial Connect</string>
+    <string name="connect_subtitle">שליטה ב-Dial במכשירים המסונכרנים האחרים שלך כשהם באותה רשת Wi-Fi.</string>
+    <string name="connect_show_others">הצגת מוזיקה ממכשירים אחרים</string>
+    <string name="connect_show_others_subtitle">כשמכשיר אחר מנגן, מכשיר זה מציג זאת.</string>
+    <string name="connect_devices">מכשירים שיכולים לשלוט במכשיר זה</string>
+    <string name="connect_this_device">מכשיר זה</string>
+    <string name="connect_playing_on">מתנגן ב-%1$s</string>
+    <string name="connect_playing_line">מתנגן: %1$s · %2$s</string>
+    <string name="connect_paused">מושהה</string>
+    <string name="connect_connecting">מתחבר…</string>
+    <string name="connect_not_found">לא נמצא ברשת זו</string>
+    <string name="connect_found">נמצא ברשת זו</string>
+    <string name="connect_toast_not_found">%1$s לא נמצא ברשת זו</string>
+    <string name="connect_toast_lost">%1$s אינו מחובר עוד</string>
+    <string name="connect_toast_unavailable">לא זמין בזמן השליטה ב-%1$s</string>
+    <string name="connect_toast_stop_control">יש להפסיק את השליטה ב-%1$s כדי לנגן במכשיר זה</string>
+    <string name="connect_toast_leave_party">יש לצאת קודם מהמסיבה</string>
+    <string name="connect_toast_stop_casting">יש להפסיק קודם את השידור</string>
+    <string name="connect_toast_device_only">שירים שנמצאים רק במכשיר זה אינם יכולים להתנגן ב-%1$s</string>
+    <string name="connect_key_changed">המפתח השתנה. יש להקיש כדי לתת אמון שוב.</string>
+    <string name="connect_trust_again">מתן אמון מחדש</string>
+    <string name="connect_hint_sync">יש לסנכרן את מכשיר זה ואת המכשיר השני שלך פעם אחת. לאחר מכן הם יופיעו כאן.</string>
+    <string name="connect_hint_provider">Dial Connect דורש סנכרון עם Google Drive או WebDAV.</string>
+    <string name="connect_control_other">שליטה ב-Dial במכשיר אחר</string>
+    <string name="connect_searching">מחפש את המכשירים שלך…</string>
+    <string name="connect_unavailable">Dial Connect אינו זמין במכשיר זה</string>
+    <string name="connect_update_peer">עדכון Dial ב-%1$s</string>
+    <string name="connect_cd_off">Dial Connect, כבוי</string>
+    <string name="connect_cd_on">Dial Connect, שולט ב-%1$s</string>
+</resources>

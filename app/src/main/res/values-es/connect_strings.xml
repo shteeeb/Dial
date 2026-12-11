@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">Dial Connect</string>
+    <string name="connect_subtitle">Controla Dial en tus otros dispositivos sincronizados cuando estén en la misma red Wi-Fi.</string>
+    <string name="connect_show_others">Mostrar música de otros dispositivos</string>
+    <string name="connect_show_others_subtitle">Cuando otro dispositivo reproduce algo, este dispositivo lo muestra.</string>
+    <string name="connect_devices">Dispositivos que pueden controlar este dispositivo</string>
+    <string name="connect_this_device">Este dispositivo</string>
+    <string name="connect_playing_on">Reproduciendo en %1$s</string>
+    <string name="connect_playing_line">Reproduciendo: %1$s · %2$s</string>
+    <string name="connect_paused">En pausa</string>
+    <string name="connect_connecting">Conectando…</string>
+    <string name="connect_not_found">No encontrado en esta red</string>
+    <string name="connect_found">Encontrado en esta red</string>
+    <string name="connect_toast_not_found">No se encontró %1$s en esta red</string>
+    <string name="connect_toast_lost">%1$s ya no está conectado</string>
+    <string name="connect_toast_unavailable">No disponible mientras controlas %1$s</string>
+    <string name="connect_toast_stop_control">Deja de controlar %1$s para reproducir en este dispositivo</string>
+    <string name="connect_toast_leave_party">Sal primero de la fiesta</string>
+    <string name="connect_toast_stop_casting">Deja de enviar primero</string>
+    <string name="connect_toast_device_only">Las canciones que solo están en este dispositivo no se pueden reproducir en %1$s</string>
+    <string name="connect_key_changed">La clave cambió. Toca para volver a confiar.</string>
+    <string name="connect_trust_again">Volver a confiar</string>
+    <string name="connect_hint_sync">Sincroniza este dispositivo y tu otro dispositivo una vez. Después aparecerán aquí.</string>
+    <string name="connect_hint_provider">Dial Connect necesita la sincronización con Google Drive o WebDAV.</string>
+    <string name="connect_control_other">Controlar Dial en otro dispositivo</string>
+    <string name="connect_searching">Buscando tus dispositivos…</string>
+    <string name="connect_unavailable">Dial Connect no está disponible en este dispositivo</string>
+    <string name="connect_update_peer">Actualizar Dial en %1$s</string>
+    <string name="connect_cd_off">Dial Connect, desactivado</string>
+    <string name="connect_cd_on">Dial Connect, controlando %1$s</string>
+</resources>

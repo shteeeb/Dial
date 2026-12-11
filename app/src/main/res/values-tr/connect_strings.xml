@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">Dial Connect</string>
+    <string name="connect_subtitle">Aynı Wi-Fi ağındayken senkronize ettiğiniz diğer cihazlarda Dial uygulamasını kontrol edin.</string>
+    <string name="connect_show_others">Diğer Cihazlardaki Müziği Göster</string>
+    <string name="connect_show_others_subtitle">Başka bir cihaz çaldığında bu cihaz bunu gösterir.</string>
+    <string name="connect_devices">Bu Cihazı Kontrol Edebilen Cihazlar</string>
+    <string name="connect_this_device">Bu Cihaz</string>
+    <string name="connect_playing_on">%1$s üzerinde çalıyor</string>
+    <string name="connect_playing_line">Çalıyor: %1$s · %2$s</string>
+    <string name="connect_paused">Duraklatıldı</string>
+    <string name="connect_connecting">Bağlanıyor…</string>
+    <string name="connect_not_found">Bu ağda bulunamadı</string>
+    <string name="connect_found">Bu ağda bulundu</string>
+    <string name="connect_toast_not_found">%1$s bu ağda bulunamadı</string>
+    <string name="connect_toast_lost">%1$s artık bağlı değil</string>
+    <string name="connect_toast_unavailable">%1$s kontrol edilirken kullanılamaz</string>
+    <string name="connect_toast_stop_control">Bu cihazda çalmak için %1$s kontrolünü durdurun</string>
+    <string name="connect_toast_leave_party">Önce partiden ayrılın</string>
+    <string name="connect_toast_stop_casting">Önce yayınlamayı durdurun</string>
+    <string name="connect_toast_device_only">Yalnızca bu cihazdaki şarkılar %1$s üzerinde çalınamaz</string>
+    <string name="connect_key_changed">Anahtar değişti. Yeniden güvenmek için dokunun.</string>
+    <string name="connect_trust_again">Yeniden Güven</string>
+    <string name="connect_hint_sync">Bu cihazı ve diğer cihazınızı bir kez senkronize edin. Sonra burada görünürler.</string>
+    <string name="connect_hint_provider">Dial Connect için Google Drive veya WebDAV senkronizasyonu gerekir.</string>
+    <string name="connect_control_other">Başka bir cihazda Dial uygulamasını kontrol et</string>
+    <string name="connect_searching">Cihazlarınız aranıyor…</string>
+    <string name="connect_unavailable">Dial Connect bu cihazda kullanılamıyor</string>
+    <string name="connect_update_peer">%1$s üzerinde Dial uygulamasını güncelle</string>
+    <string name="connect_cd_off">Dial Connect, kapalı</string>
+    <string name="connect_cd_on">Dial Connect, %1$s kontrol ediliyor</string>
+</resources>

@@ -309,4 +309,7 @@
     <string name="mix_view_one_bar">1 compasso</string>
     <string name="mix_view_seconds">%1$d s</string>
     <string name="mix_view_bpm">%1$d bpm</string>
+    <string name="connect_row_title">Dial Connect</string>
+    <string name="connect_row_idle">Controlar o Dial em outro dispositivo</string>
+    <string name="connect_playing_on">Tocando em %1$s</string>
 </resources>

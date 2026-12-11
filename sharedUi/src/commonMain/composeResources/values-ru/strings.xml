@@ -309,4 +309,7 @@
     <string name="mix_view_one_bar">1 такт</string>
     <string name="mix_view_seconds">%1$d сек</string>
     <string name="mix_view_bpm">%1$d bpm</string>
+    <string name="connect_row_title">Dial Connect</string>
+    <string name="connect_row_idle">Управление Dial на другом устройстве</string>
+    <string name="connect_playing_on">Играет на %1$s</string>
 </resources>

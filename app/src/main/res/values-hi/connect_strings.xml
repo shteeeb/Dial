@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">Dial Connect</string>
+    <string name="connect_subtitle">जब आपके दूसरे सिंक किए गए डिवाइस एक ही Wi-Fi नेटवर्क पर हों, तब उन पर Dial को कंट्रोल करें।</string>
+    <string name="connect_show_others">दूसरे डिवाइस का संगीत दिखाएं</string>
+    <string name="connect_show_others_subtitle">जब कोई दूसरा डिवाइस चलाता है, तो यह डिवाइस उसे दिखाता है।</string>
+    <string name="connect_devices">इस डिवाइस को कंट्रोल कर सकने वाले डिवाइस</string>
+    <string name="connect_this_device">यह डिवाइस</string>
+    <string name="connect_playing_on">%1$s पर चल रहा है</string>
+    <string name="connect_playing_line">चल रहा है: %1$s · %2$s</string>
+    <string name="connect_paused">रुका हुआ</string>
+    <string name="connect_connecting">कनेक्ट हो रहा है…</string>
+    <string name="connect_not_found">इस नेटवर्क पर नहीं मिला</string>
+    <string name="connect_found">इस नेटवर्क पर मिला</string>
+    <string name="connect_toast_not_found">इस नेटवर्क पर %1$s नहीं मिला</string>
+    <string name="connect_toast_lost">%1$s अब कनेक्ट नहीं है</string>
+    <string name="connect_toast_unavailable">%1$s को कंट्रोल करते समय उपलब्ध नहीं</string>
+    <string name="connect_toast_stop_control">इस डिवाइस पर चलाने के लिए %1$s का कंट्रोल बंद करें</string>
+    <string name="connect_toast_leave_party">पहले पार्टी छोड़ें</string>
+    <string name="connect_toast_stop_casting">पहले कास्ट करना रोकें</string>
+    <string name="connect_toast_device_only">सिर्फ़ इस डिवाइस पर मौजूद गाने %1$s पर नहीं चल सकते</string>
+    <string name="connect_key_changed">कुंजी बदल गई है। फिर से भरोसा करने के लिए टैप करें।</string>
+    <string name="connect_trust_again">फिर से भरोसा करें</string>
+    <string name="connect_hint_sync">इस डिवाइस और अपने दूसरे डिवाइस को एक बार सिंक करें। फिर वे यहां दिखेंगे।</string>
+    <string name="connect_hint_provider">Dial Connect के लिए Google Drive या WebDAV सिंक ज़रूरी है।</string>
+    <string name="connect_control_other">दूसरे डिवाइस पर Dial को कंट्रोल करें</string>
+    <string name="connect_searching">आपके डिवाइस ढूंढे जा रहे हैं…</string>
+    <string name="connect_unavailable">इस डिवाइस पर Dial Connect उपलब्ध नहीं है</string>
+    <string name="connect_update_peer">%1$s पर Dial अपडेट करें</string>
+    <string name="connect_cd_off">Dial Connect, बंद</string>
+    <string name="connect_cd_on">Dial Connect, %1$s को कंट्रोल कर रहा है</string>
+</resources>
