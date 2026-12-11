@@ -12,6 +12,9 @@
     <string name="connect_connecting">Đang kết nối…</string>
     <string name="connect_not_found">Không tìm thấy trên mạng này</string>
     <string name="connect_found">Đã tìm thấy trên mạng này</string>
+    <string name="connect_awake_title">Có thể tìm thấy khi tắt màn hình</string>
+    <string name="connect_awake_on">Các thiết bị khác có thể tìm thấy thiết bị này khi màn hình tắt.</string>
+    <string name="connect_awake_off">Android ngắt mạng của Dial khi màn hình tắt. Đặt mức dùng pin của Dial thành \"Không hạn chế\" để thiết bị này vẫn được tìm thấy.</string>
     <string name="connect_toast_not_found">Không tìm thấy %1$s trên mạng này</string>
     <string name="connect_toast_lost">%1$s không còn được kết nối</string>
     <string name="connect_toast_unavailable">Không khả dụng khi đang điều khiển %1$s</string>

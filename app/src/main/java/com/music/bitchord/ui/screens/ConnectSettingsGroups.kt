@@ -3,6 +3,12 @@ package com.music.bitchord.ui.screens
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,7 +61,21 @@ internal fun ConnectSettingsGroups(search: SettingsSearch) {
         }
     }
 
+    // While the screen is off Android cuts the network of an app that is not "Unrestricted", so
+    // other devices could not reach this one. The row opens the app's battery page.
+    var unrestricted by remember { mutableStateOf(batteryUnrestricted(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { unrestricted = batteryUnrestricted(context) }
     SearchableSettingsGroup(search, header = stringResource(R.string.connect_devices)) {
+        val awakeTitle = stringResource(R.string.connect_awake_title)
+        row(awakeTitle, "connect", "battery", "screen off", "sleep", "found") {
+            SettingsRow(
+                icon = Icons.Rounded.BatteryChargingFull,
+                title = awakeTitle,
+                subtitle = stringResource(if (unrestricted) R.string.connect_awake_on else R.string.connect_awake_off),
+                enabled = enabled,
+                onClick = { openBatterySettings(context) },
+            )
+        }
         if (trusted.isEmpty()) {
             val hint = if (provider == SyncProvider.GOOGLE_DRIVE || provider == SyncProvider.WEBDAV) {
                 stringResource(R.string.connect_hint_sync)

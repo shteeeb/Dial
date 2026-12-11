@@ -211,7 +211,7 @@ internal fun HighPerformanceRow(title: String, requestedHz: Int) {
  * Whether Android leaves the app's battery use alone: "Unrestricted" on the
  * app's battery page. Where Android will not say, no warning is the answer.
  */
-private fun batteryUnrestricted(context: Context): Boolean = runCatching {
+internal fun batteryUnrestricted(context: Context): Boolean = runCatching {
     context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName)
 }.getOrNull() ?: true
 
@@ -219,7 +219,7 @@ private fun batteryUnrestricted(context: Context): Boolean = runCatching {
  * Opens the app's own page in Android's settings, which has its battery use
  * on it. Android's settings as a whole where a phone has no such page.
  */
-private fun openBatterySettings(context: Context) {
+internal fun openBatterySettings(context: Context) {
     val page = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
         data = Uri.fromParts("package", context.packageName, null)
     }

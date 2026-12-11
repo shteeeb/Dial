@@ -12,6 +12,9 @@
     <string name="connect_connecting">מתחבר…</string>
     <string name="connect_not_found">לא נמצא ברשת זו</string>
     <string name="connect_found">נמצא ברשת זו</string>
+    <string name="connect_awake_title">ניתן למצוא גם כשהמסך כבוי</string>
+    <string name="connect_awake_on">מכשירים אחרים יכולים למצוא את המכשיר הזה כשהמסך שלו כבוי.</string>
+    <string name="connect_awake_off">אנדרואיד מנתקת את הרשת של Dial כשהמסך כבוי. הגדירו את שימוש הסוללה של Dial ל\"ללא הגבלה\" כדי שהמכשיר הזה יישאר ניתן למציאה.</string>
     <string name="connect_toast_not_found">%1$s לא נמצא ברשת זו</string>
     <string name="connect_toast_lost">%1$s אינו מחובר עוד</string>
     <string name="connect_toast_unavailable">לא זמין בזמן השליטה ב-%1$s</string>

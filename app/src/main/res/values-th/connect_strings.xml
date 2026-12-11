@@ -12,6 +12,9 @@
     <string name="connect_connecting">กำลังเชื่อมต่อ…</string>
     <string name="connect_not_found">ไม่พบในเครือข่ายนี้</string>
     <string name="connect_found">พบในเครือข่ายนี้</string>
+    <string name="connect_awake_title">ค้นพบได้เมื่อปิดหน้าจอ</string>
+    <string name="connect_awake_on">อุปกรณ์อื่นสามารถค้นหาอุปกรณ์นี้ได้เมื่อปิดหน้าจอ</string>
+    <string name="connect_awake_off">Android ตัดเครือข่ายของ Dial เมื่อปิดหน้าจอ ตั้งค่าการใช้แบตเตอรี่ของ Dial เป็น \"ไม่จำกัด\" เพื่อให้อุปกรณ์นี้ยังค้นพบได้</string>
     <string name="connect_toast_not_found">ไม่พบ %1$s ในเครือข่ายนี้</string>
     <string name="connect_toast_lost">%1$s ไม่ได้เชื่อมต่ออีกต่อไป</string>
     <string name="connect_toast_unavailable">ใช้ไม่ได้ขณะที่ควบคุม %1$s</string>

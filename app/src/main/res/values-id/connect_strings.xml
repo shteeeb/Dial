@@ -12,6 +12,9 @@
     <string name="connect_connecting">Menghubungkan…</string>
     <string name="connect_not_found">Tidak ditemukan di jaringan ini</string>
     <string name="connect_found">Ditemukan di jaringan ini</string>
+    <string name="connect_awake_title">Terdeteksi saat layar mati</string>
+    <string name="connect_awake_on">Perangkat lain dapat menemukan perangkat ini saat layarnya mati.</string>
+    <string name="connect_awake_off">Android memutus jaringan Dial saat layar mati. Setel penggunaan baterai Dial ke \"Tanpa batasan\" agar perangkat ini tetap dapat ditemukan.</string>
     <string name="connect_toast_not_found">%1$s tidak ditemukan di jaringan ini</string>
     <string name="connect_toast_lost">%1$s tidak terhubung lagi</string>
     <string name="connect_toast_unavailable">Tidak tersedia saat mengontrol %1$s</string>

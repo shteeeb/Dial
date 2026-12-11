@@ -12,6 +12,9 @@
     <string name="connect_connecting">Connessione in corso…</string>
     <string name="connect_not_found">Non trovato su questa rete</string>
     <string name="connect_found">Trovato su questa rete</string>
+    <string name="connect_awake_title">Rilevabile a schermo spento</string>
+    <string name="connect_awake_on">Gli altri dispositivi possono trovare questo dispositivo anche a schermo spento.</string>
+    <string name="connect_awake_off">Android interrompe la rete di Dial quando lo schermo è spento. Imposta l\'uso della batteria di Dial su «Senza restrizioni» per mantenere rilevabile questo dispositivo.</string>
     <string name="connect_toast_not_found">%1$s non è stato trovato su questa rete</string>
     <string name="connect_toast_lost">%1$s non è più connesso</string>
     <string name="connect_toast_unavailable">Non disponibile mentre controlli %1$s</string>

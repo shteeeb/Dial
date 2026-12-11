@@ -12,6 +12,9 @@
     <string name="connect_connecting">Bağlanıyor…</string>
     <string name="connect_not_found">Bu ağda bulunamadı</string>
     <string name="connect_found">Bu ağda bulundu</string>
+    <string name="connect_awake_title">Ekran kapalıyken bulunabilir</string>
+    <string name="connect_awake_on">Ekranı kapalıyken diğer cihazlar bu cihazı bulabilir.</string>
+    <string name="connect_awake_off">Ekran kapalıyken Android, Dial\'ın ağını keser. Bu cihazın bulunabilir kalması için Dial\'ın pil kullanımını \"Kısıtlamasız\" yapın.</string>
     <string name="connect_toast_not_found">%1$s bu ağda bulunamadı</string>
     <string name="connect_toast_lost">%1$s artık bağlı değil</string>
     <string name="connect_toast_unavailable">%1$s kontrol edilirken kullanılamaz</string>
