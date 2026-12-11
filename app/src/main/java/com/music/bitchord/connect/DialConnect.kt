@@ -22,9 +22,13 @@ import com.music.bitchord.R
 import com.music.bitchord.data.sync.CloudSync
 import com.music.bitchord.data.sync.DeviceIdentity
 import com.music.bitchord.data.sync.SyncProvider
+import com.music.bitchord.playback.ACTION_BEGIN_RADIO_QUEUE
 import com.music.bitchord.playback.ACTION_CLEAR_BOUNDED_CONTEXT
 import com.music.bitchord.playback.ACTION_COMMIT_RADIO_QUEUE
 import com.music.bitchord.playback.ACTION_QUEUE_DRAG
+import com.music.bitchord.playback.ACTION_START_BOUNDED_CONTEXT
+import com.music.bitchord.playback.BoundedContextRequests
+import com.music.bitchord.playback.EXTRA_BOUNDED_CONTEXT_SONGS
 import com.music.bitchord.playback.ACTION_TOGGLE_FAVORITE
 import com.music.bitchord.playback.ACTION_TOGGLE_SHUFFLE
 import com.music.bitchord.ui.components.DialToasts
@@ -538,7 +542,15 @@ object DialConnect {
                 clients[_attachedId.value]?.send(WireCommand(name = ConnectCommands.SHUFFLE_TOGGLE))
                 ok
             }
-            ACTION_CLEAR_BOUNDED_CONTEXT, ACTION_QUEUE_DRAG, ACTION_COMMIT_RADIO_QUEUE -> ok
+            // A tap on a song in a list: the host plays that list from that song.
+            ACTION_START_BOUNDED_CONTEXT -> {
+                val token = args.getString(EXTRA_BOUNDED_CONTEXT_SONGS)
+                val request = token?.let { BoundedContextRequests.take(it) }
+                if (request != null) mirror?.playSongs(request.songs, request.startIndex, 0L)
+                ok
+            }
+            // Radio sets its songs afterwards through the player, which the host plays.
+            ACTION_CLEAR_BOUNDED_CONTEXT, ACTION_QUEUE_DRAG, ACTION_COMMIT_RADIO_QUEUE, ACTION_BEGIN_RADIO_QUEUE -> ok
             else -> {
                 toast(app.getString(R.string.connect_toast_unavailable, name), ToastGlyph.INFO)
                 ok
@@ -555,7 +567,8 @@ object DialConnect {
     /** Debug: the state of both roles, for a log line. Never keys or song data. */
     fun summary(): String =
         "enabled=${ConnectSettings.enabled.value} trusted=${book.activeCount()} host=${host?.isRunning == true} " +
-            "controllers=${host?.controllerCount ?: 0} controller=$controllerOn clients=${clients.size} attached=${_attachedId.value?.take(8)}"
+            "controllers=${host?.controllerCount ?: 0} controller=$controllerOn clients=${clients.size} attached=${_attachedId.value?.take(8)} " +
+            "status=" + clients.entries.joinToString(",") { "${it.key.take(8)}:${it.value.status.value}" }
 
     private const val LEAVE_MS = 30_000L
     private const val RETRY_MS = 10_000L

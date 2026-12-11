@@ -129,6 +129,20 @@ internal fun runDebugCommand(cmd: String, key: String?, value: String?, table: M
         }
         // Logging as Settings turns it on, and off as the notification's Stop does: the
         // same broadcast to LoggingStopReceiver, sent from inside the app.
+        // Dial Connect: "connect" shows both roles; "connect --es key attach|detach|tap [--es value <device name>]" drives the link.
+        "connect" -> {
+            val dc = com.music.bitchord.connect.DialConnect
+            when (key?.lowercase(Locale.ROOT)) {
+                "attach" -> dc.devices.value.firstOrNull { value == null || it.name.contains(value, ignoreCase = true) }
+                    ?.let { dc.attach(it.id) } ?: error("no such device")
+                "detach" -> dc.detach(byUser = true)
+                "tap" -> dc.onButtonTap()
+                else -> Unit
+            }
+            dc.summary() + dc.devices.value.joinToString("") {
+                "\n  ${it.name}: allowed=${it.allowed} keyChanged=${it.keyChanged} found=${it.found} connected=${it.connected} playing=${it.playing} attached=${it.attached}"
+            }
+        }
         "logging" -> {
             val app = requireNotNull(DebugSettings.appContext) { "not installed yet" }
             when (value?.lowercase(Locale.ROOT)) {

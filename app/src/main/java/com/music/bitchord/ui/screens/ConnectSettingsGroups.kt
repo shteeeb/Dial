@@ -63,7 +63,7 @@ internal fun ConnectSettingsGroups(search: SettingsSearch) {
                 stringResource(R.string.connect_hint_provider)
             }
             row(hint, "connect", "devices") {
-                SettingsRow(icon = Icons.Rounded.Devices, title = hint)
+                SettingsRow(icon = Icons.Rounded.Devices, title = stringResource(R.string.connect_devices), subtitle = hint)
             }
         }
         trusted.forEach { entry ->

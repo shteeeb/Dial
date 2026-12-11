@@ -183,6 +183,12 @@ class HostPlayerAdapter(
                 bridge()?.playSongs(songs, (c.startIndex ?: 0).coerceIn(0, songs.lastIndex), c.positionMs ?: 0L)
                     ?: return WireResult(c.id, false, "unavailable")
             }
+            ConnectCommands.INSERT -> {
+                val songs = c.songs.map { it.toSong() }
+                if (songs.isEmpty()) return WireResult(c.id, false, "bad")
+                bridge()?.insertSongs((c.index ?: p.mediaItemCount).coerceIn(0, p.mediaItemCount), songs)
+                    ?: return WireResult(c.id, false, "unavailable")
+            }
             else -> return WireResult(c.id, false, "unknown")
         }
         return ok

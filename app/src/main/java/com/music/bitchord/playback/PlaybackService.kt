@@ -2006,6 +2006,11 @@ class PlaybackService : MediaLibraryService() {
             p.prepare()
             p.play()
         }
+
+        override fun insertSongs(index: Int, songs: List<Song>) {
+            val p = localSessionPlayer ?: return
+            p.addMediaItems(index.coerceIn(0, p.mediaItemCount), songs.map { it.toMediaItem() })
+        }
     }
 
     private fun newSessionPlayer(player: Player, crossfade: CrossfadeController) = SessionPlayer(

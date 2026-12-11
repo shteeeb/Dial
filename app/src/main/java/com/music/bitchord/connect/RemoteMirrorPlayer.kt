@@ -229,20 +229,29 @@ class RemoteMirrorPlayer(
     override fun handleDecreaseDeviceVolume(flags: Int): ListenableFuture<*> =
         send(WireCommand(name = ConnectCommands.VOLUME_STEP, delta = -VOLUME_STEP))
 
-    override fun handleSetMediaItems(mediaItems: List<MediaItem>, startIndex: Int, startPositionMs: Long): ListenableFuture<*> {
-        val songs = mediaItems.map { it.toSong() }
+    override fun handleSetMediaItems(mediaItems: List<MediaItem>, startIndex: Int, startPositionMs: Long): ListenableFuture<*> =
+        playSongs(mediaItems.map { it.toSong() }, startIndex, startPositionMs)
+
+    /**
+     * Starts [songs] on the host from [startIndex]. A long list is cut to a window around the
+     * start song, so the message stays small. A start song that cannot play elsewhere says so
+     * and does nothing; other device-only songs are left out.
+     */
+    fun playSongs(songs: List<com.music.bitchord.data.model.Song>, startIndex: Int, startPositionMs: Long): ListenableFuture<*> {
+        val first = startIndex.coerceIn(0, (songs.size - 1).coerceAtLeast(0))
+        val from = (first - WINDOW_BEFORE).coerceAtLeast(0)
+        val to = (first + WINDOW_AFTER).coerceAtMost(songs.size)
         val wire = ArrayList<WireSong>()
         var start = 0
-        songs.forEachIndexed { i, song ->
-            val w = WireSong.from(song)
+        for (i in from until to) {
+            val w = WireSong.from(songs[i])
             if (w == null) {
-                // The tapped song itself cannot play elsewhere: say so and do nothing.
-                if (i == startIndex.coerceAtLeast(0)) {
+                if (i == first) {
                     handler.post(onDeviceOnly)
                     return Futures.immediateVoidFuture()
                 }
             } else {
-                if (i == startIndex.coerceAtLeast(0)) start = wire.size
+                if (i == first) start = wire.size
                 wire += w
             }
         }
@@ -279,6 +288,8 @@ class RemoteMirrorPlayer(
 
     private companion object {
         const val VOLUME_STEP = 7
+        const val WINDOW_BEFORE = 100
+        const val WINDOW_AFTER = 300
         val DEVICE: DeviceInfo = DeviceInfo.Builder(DeviceInfo.PLAYBACK_TYPE_REMOTE).setMinVolume(0).setMaxVolume(100).build()
     }
 }
