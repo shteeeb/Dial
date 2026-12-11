@@ -26,6 +26,7 @@ This update makes Dial start faster. It adds playlist sync between music service
 
 ## Fixes
 - When Dial starts, the top cards of the Library now show at once.
+- The player, the notification, and the widget now show the correct like state for all your liked songs.
 - The Playlists page no longer shows podcast playlists.
 - The Spotify "DJ" playlist no longer shows, because it did not open.
 - The Library page no longer has a Spotify row. To see your Spotify playlists, use the filter on the Playlists page.
