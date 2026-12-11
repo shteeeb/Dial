@@ -450,6 +450,69 @@ object DialConnect {
         publish()
     }
 
+    private var movingFrom: String? = null
+
+    /**
+     * The user takes the music back to this device. The host's song, position, queue, repeat and
+     * play or pause state come to this device: the host pauses first, then this device starts at the
+     * position the host stopped at. A song that cannot play here ends the move (the local queue stays,
+     * paused) with a short toast. When the link is lost no host answers, so [detach] is used as before.
+     */
+    fun detachToThisDevice() {
+        val id = _attachedId.value ?: return
+        if (movingFrom == id) return
+        val c = clients[id]
+        val snap = c?.snapshot?.value
+        val st = snap?.state
+        val queue = snap?.queue
+        val name = book.entry(id)?.name.orEmpty()
+        if (c == null || c.status.value != ClientStatus.Ready || st == null || queue == null || queue.songs.isEmpty() || bridge == null) {
+            detach(byUser = true)
+            return
+        }
+        var current = st.index - queue.offset
+        if (current !in queue.songs.indices || (st.entryId != null && queue.songs[current].queueEntryId != st.entryId)) {
+            val byEntry = st.entryId?.let { e -> queue.songs.indexOfFirst { it.queueEntryId == e } } ?: -1
+            current = if (byEntry >= 0) byEntry else current
+        }
+        val hostPlaying = st.playing || st.playWhenReady
+        val estimate = ConnectRules.positionAt(st.positionMs, snap.stateAt, SystemClock.elapsedRealtime(), st.speed, st.playing, st.durationMs)
+        val plan = ConnectRules.takeOver(queue.songs.map { !WireSong.isDeviceOnly(it.toSong()) }, current, estimate, hostPlaying)
+        if (plan == null) {
+            toast(app.getString(R.string.connect_toast_cannot_move, name), ToastGlyph.INFO)
+            detach(byUser = true)
+            return
+        }
+        val songs = plan.keep.map { queue.songs[it].toSong() }
+        val repeat = st.repeat
+        fun finish(position: Long, play: Boolean) {
+            movingFrom = null
+            if (_attachedId.value != id) return
+            detach(byUser = true)
+            val b = bridge ?: return
+            b.playSongs(songs, plan.startIndex, position, play)
+            b.localPlayer()?.repeatMode = repeat
+            ConnectLog.add("took over ${songs.size} songs, play=$play")
+        }
+        if (!plan.play) {
+            finish(plan.positionMs, false)
+            return
+        }
+        movingFrom = id
+        c.send(WireCommand(name = ConnectCommands.PAUSE), 1_500).whenComplete { result, _ ->
+            main.post {
+                if (result?.ok == true) {
+                    finish(result.positionMs ?: plan.positionMs, true)
+                } else {
+                    // The host did not answer: it may still play. Do not start a second sound here.
+                    movingFrom = null
+                    if (_attachedId.value == id) detach(byUser = true)
+                    toast(app.getString(R.string.connect_toast_lost, name), ToastGlyph.WIFI_OFF)
+                }
+            }
+        }
+    }
+
     private fun onRefused(reason: String?, name: String) {
         when (reason) {
             "locked" -> toast(app.getString(R.string.listen_together_host_only_notice), ToastGlyph.LOCK)
@@ -466,7 +529,7 @@ object DialConnect {
         when (tap) {
             ConnectTap.TOAST_NOT_FOUND -> toast(app.getString(R.string.connect_toast_not_found, only?.name.orEmpty()), ToastGlyph.WIFI_OFF)
             ConnectTap.ATTACH -> only?.let { attach(it.id) }
-            ConnectTap.DETACH -> detach(byUser = true)
+            ConnectTap.DETACH -> detachToThisDevice()
             ConnectTap.OPEN_CHOOSER -> showChooser()
             ConnectTap.NOTHING -> Unit
         }
@@ -474,6 +537,24 @@ object DialConnect {
     }
 
     // ── What the UI reads ───────────────────────────────────────────────────
+
+    private val lastSeen = HashMap<String, Long>()
+    private val republish = Runnable { publish() }
+
+    /** [raw] found now, held for a few seconds after the last sighting so the icon does not flicker. */
+    private fun seen(id: String, raw: Boolean): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        if (raw) {
+            lastSeen[id] = now
+            return true
+        }
+        val held = ConnectRules.heldFound(lastSeen[id], now)
+        if (held) {
+            main.removeCallbacks(republish)
+            main.postDelayed(republish, ConnectRules.FOUND_HOLD_MS + 100)
+        }
+        return held
+    }
 
     private fun publish() {
         if (!inited) return
@@ -492,7 +573,7 @@ object DialConnect {
                 name = t.name,
                 allowed = t.allowed,
                 keyChanged = t.keyChanged,
-                found = ready || found.containsKey(DeviceIdentity.shortId(t.id)),
+                found = seen(t.id, ready || found.containsKey(DeviceIdentity.shortId(t.id))),
                 connected = ready,
                 playing = ready && state?.playing == true,
                 title = song?.title,
@@ -574,6 +655,7 @@ object DialConnect {
     fun summary(): String =
         "enabled=${ConnectSettings.enabled.value} trusted=${book.activeCount()} host=${host?.isRunning == true} " +
             "controllers=${host?.controllerCount ?: 0} controller=$controllerOn clients=${clients.size} attached=${_attachedId.value?.take(8)} " +
+            "mdns=${discovery?.found?.value?.size ?: -1} lock=${wifiLock?.isHeld == true} " +
             "status=" + clients.entries.joinToString(",") { "${it.key.take(8)}:${it.value.status.value}" }
 
     private const val LEAVE_MS = 30_000L

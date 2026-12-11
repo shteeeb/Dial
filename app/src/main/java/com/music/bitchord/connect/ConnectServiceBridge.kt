@@ -30,7 +30,7 @@ interface ConnectServiceBridge {
     fun inParty(): Boolean
 
     /** Plays [songs] from [startIndex] (stage 6), as a local start from a list does. */
-    fun playSongs(songs: List<com.music.bitchord.data.model.Song>, startIndex: Int, positionMs: Long)
+    fun playSongs(songs: List<com.music.bitchord.data.model.Song>, startIndex: Int, positionMs: Long, play: Boolean = true)
 
     /** Adds [songs] to the local queue at [index] (a controller's "add to queue"). */
     fun insertSongs(index: Int, songs: List<com.music.bitchord.data.model.Song>)

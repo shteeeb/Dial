@@ -18,6 +18,7 @@
     <string name="connect_toast_stop_control">Bu cihazda çalmak için %1$s kontrolünü durdurun</string>
     <string name="connect_toast_leave_party">Önce partiden ayrılın</string>
     <string name="connect_toast_stop_casting">Önce yayınlamayı durdurun</string>
+    <string name="connect_toast_cannot_move">Bu şarkı yalnızca %1$s üzerinde</string>
     <string name="connect_toast_device_only">Yalnızca bu cihazdaki şarkılar %1$s üzerinde çalınamaz</string>
     <string name="connect_key_changed">Anahtar değişti. Yeniden güvenmek için dokunun.</string>
     <string name="connect_trust_again">Yeniden Güven</string>

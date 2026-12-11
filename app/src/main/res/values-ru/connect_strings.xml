@@ -18,6 +18,7 @@
     <string name="connect_toast_stop_control">Остановите управление %1$s, чтобы воспроизводить на этом устройстве</string>
     <string name="connect_toast_leave_party">Сначала покиньте вечеринку</string>
     <string name="connect_toast_stop_casting">Сначала остановите трансляцию</string>
+    <string name="connect_toast_cannot_move">Этот трек есть только на %1$s</string>
     <string name="connect_toast_device_only">Песни, которые есть только на этом устройстве, нельзя воспроизвести на %1$s</string>
     <string name="connect_key_changed">Ключ изменён. Нажмите, чтобы снова доверять.</string>
     <string name="connect_trust_again">Доверять снова</string>

@@ -18,6 +18,7 @@
     <string name="connect_toast_stop_control">請先停止控制 %1$s，再在此裝置上播放</string>
     <string name="connect_toast_leave_party">請先離開派對</string>
     <string name="connect_toast_stop_casting">請先停止投放</string>
+    <string name="connect_toast_cannot_move">這首歌只在 %1$s 上</string>
     <string name="connect_toast_device_only">僅存在於此裝置的歌曲無法在 %1$s 上播放</string>
     <string name="connect_key_changed">密鑰已變更。點擊即可重新信任。</string>
     <string name="connect_trust_again">重新信任</string>

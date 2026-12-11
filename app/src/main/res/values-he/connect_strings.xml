@@ -18,6 +18,7 @@
     <string name="connect_toast_stop_control">יש להפסיק את השליטה ב-%1$s כדי לנגן במכשיר זה</string>
     <string name="connect_toast_leave_party">יש לצאת קודם מהמסיבה</string>
     <string name="connect_toast_stop_casting">יש להפסיק קודם את השידור</string>
+    <string name="connect_toast_cannot_move">השיר הזה נמצא רק ב-%1$s</string>
     <string name="connect_toast_device_only">שירים שנמצאים רק במכשיר זה אינם יכולים להתנגן ב-%1$s</string>
     <string name="connect_key_changed">המפתח השתנה. יש להקיש כדי לתת אמון שוב.</string>
     <string name="connect_trust_again">מתן אמון מחדש</string>

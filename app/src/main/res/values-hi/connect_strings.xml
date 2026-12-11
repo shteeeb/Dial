@@ -18,6 +18,7 @@
     <string name="connect_toast_stop_control">इस डिवाइस पर चलाने के लिए %1$s का कंट्रोल बंद करें</string>
     <string name="connect_toast_leave_party">पहले पार्टी छोड़ें</string>
     <string name="connect_toast_stop_casting">पहले कास्ट करना रोकें</string>
+    <string name="connect_toast_cannot_move">यह गाना सिर्फ़ %1$s पर है</string>
     <string name="connect_toast_device_only">सिर्फ़ इस डिवाइस पर मौजूद गाने %1$s पर नहीं चल सकते</string>
     <string name="connect_key_changed">कुंजी बदल गई है। फिर से भरोसा करने के लिए टैप करें।</string>
     <string name="connect_trust_again">फिर से भरोसा करें</string>

@@ -170,7 +170,10 @@ class HostPlayerAdapter(
         if (p.playbackState == Player.STATE_IDLE && p.mediaItemCount > 0 && c.name in NEEDS_PREPARE) p.prepare()
         when (c.name) {
             ConnectCommands.PLAY -> p.play()
-            ConnectCommands.PAUSE -> p.pause()
+            ConnectCommands.PAUSE -> {
+                p.pause()
+                return WireResult(c.id, true, positionMs = p.currentPosition.coerceAtLeast(0L))
+            }
             ConnectCommands.SEEK -> p.seekTo((c.positionMs ?: 0L).coerceAtLeast(0L))
             ConnectCommands.NEXT -> p.seekToNextMediaItem()
             ConnectCommands.PREVIOUS -> p.seekToPrevious()

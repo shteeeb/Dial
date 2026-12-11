@@ -18,6 +18,7 @@
     <string name="connect_toast_stop_control">Arrêtez le contrôle de %1$s pour lire sur cet appareil</string>
     <string name="connect_toast_leave_party">Quittez d\'abord la session</string>
     <string name="connect_toast_stop_casting">Arrêtez d\'abord la diffusion</string>
+    <string name="connect_toast_cannot_move">Ce titre est uniquement sur %1$s</string>
     <string name="connect_toast_device_only">Les titres présents uniquement sur cet appareil ne peuvent pas être lus sur %1$s</string>
     <string name="connect_key_changed">Clé modifiée. Touchez pour faire à nouveau confiance.</string>
     <string name="connect_trust_again">Faire à nouveau confiance</string>

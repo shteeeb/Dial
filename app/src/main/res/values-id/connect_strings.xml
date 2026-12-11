@@ -18,6 +18,7 @@
     <string name="connect_toast_stop_control">Hentikan kontrol %1$s untuk memutar di perangkat ini</string>
     <string name="connect_toast_leave_party">Keluar dari pesta dulu</string>
     <string name="connect_toast_stop_casting">Hentikan transmisi dulu</string>
+    <string name="connect_toast_cannot_move">Lagu ini hanya ada di %1$s</string>
     <string name="connect_toast_device_only">Lagu yang hanya ada di perangkat ini tidak dapat diputar di %1$s</string>
     <string name="connect_key_changed">Kunci berubah. Ketuk untuk memercayai lagi.</string>
     <string name="connect_trust_again">Percayai Lagi</string>

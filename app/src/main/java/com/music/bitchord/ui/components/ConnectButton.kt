@@ -1,6 +1,14 @@
 package com.music.bitchord.ui.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -39,8 +47,11 @@ import com.music.bitchord.ui.haptics.rememberHaptics
 @Composable
 fun ConnectButton(accent: Color, modifier: Modifier = Modifier) {
     val ui by DialConnect.ui.collectAsStateWithLifecycle()
-    val look = ui.look
-    if (look == ConnectLook.HIDDEN) return
+    val visible = ui.look != ConnectLook.HIDDEN
+    // The last look that showed, kept while the icon fades out, so it leaves without a jump.
+    var lastLook by remember { mutableStateOf(ConnectLook.IDLE) }
+    if (visible) lastLook = ui.look
+    val look = lastLook
     val haptics = rememberHaptics()
     val base = MaterialTheme.colorScheme.onBackground
     val tint = when (look) {
@@ -53,35 +64,41 @@ fun ConnectButton(accent: Color, modifier: Modifier = Modifier) {
     } else {
         stringResource(R.string.connect_cd_off)
     }
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(40.dp)
-            .clip(CircleShape)
-            .combinedClickable(
-                role = androidx.compose.ui.semantics.Role.Button,
-                onClick = {
-                    haptics.play(Haptic.Select)
-                    DialConnect.onButtonTap()
-                },
-                onLongClick = {
-                    haptics.play(Haptic.Select)
-                    DialConnect.showChooser()
-                },
-            ),
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn() + expandHorizontally(),
+        exit = fadeOut() + shrinkHorizontally(),
     ) {
-        Icon(
-            imageVector = if (look == ConnectLook.ATTACHED) Icons.Rounded.SpeakerGroup else Icons.Rounded.Speaker,
-            contentDescription = description,
-            tint = tint,
-            modifier = Modifier.size(22.dp),
-        )
-        if (look == ConnectLook.CONNECTING) {
-            CircularProgressIndicator(
-                color = tint,
-                strokeWidth = 1.5.dp,
-                modifier = Modifier.size(32.dp),
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .combinedClickable(
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    onClick = {
+                        haptics.play(Haptic.Select)
+                        DialConnect.onButtonTap()
+                    },
+                    onLongClick = {
+                        haptics.play(Haptic.Select)
+                        DialConnect.showChooser()
+                    },
+                ),
+        ) {
+            Icon(
+                imageVector = if (look == ConnectLook.ATTACHED) Icons.Rounded.SpeakerGroup else Icons.Rounded.Speaker,
+                contentDescription = description,
+                tint = tint,
+                modifier = Modifier.size(22.dp),
             )
+            if (look == ConnectLook.CONNECTING) {
+                CircularProgressIndicator(
+                    color = tint,
+                    strokeWidth = 1.5.dp,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
         }
     }
 }

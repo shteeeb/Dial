@@ -2000,11 +2000,11 @@ class PlaybackService : MediaLibraryService() {
 
         override fun inParty(): Boolean = ListenTogether.state.value.inParty
 
-        override fun playSongs(songs: List<Song>, startIndex: Int, positionMs: Long) {
+        override fun playSongs(songs: List<Song>, startIndex: Int, positionMs: Long, play: Boolean) {
             val p = localSessionPlayer ?: return
             p.setMediaItems(songs.map { it.toMediaItem() }, startIndex, positionMs)
             p.prepare()
-            p.play()
+            if (play) p.play() else p.pause()
         }
 
         override fun insertSongs(index: Int, songs: List<Song>) {

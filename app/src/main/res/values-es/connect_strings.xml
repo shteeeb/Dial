@@ -18,6 +18,7 @@
     <string name="connect_toast_stop_control">Deja de controlar %1$s para reproducir en este dispositivo</string>
     <string name="connect_toast_leave_party">Sal primero de la fiesta</string>
     <string name="connect_toast_stop_casting">Deja de enviar primero</string>
+    <string name="connect_toast_cannot_move">Esta canción solo está en %1$s</string>
     <string name="connect_toast_device_only">Las canciones que solo están en este dispositivo no se pueden reproducir en %1$s</string>
     <string name="connect_key_changed">La clave cambió. Toca para volver a confiar.</string>
     <string name="connect_trust_again">Volver a confiar</string>

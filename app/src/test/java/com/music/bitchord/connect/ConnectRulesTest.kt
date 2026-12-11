@@ -14,7 +14,32 @@ class ConnectRulesTest {
         assertEquals(ConnectLook.HIDDEN, ConnectRules.look(false, 2, true, false, false))
         assertEquals(ConnectLook.HIDDEN, ConnectRules.look(true, 0, true, false, false))
     }
-    @Test fun lookIsWeakWhenNothingIsFound() = assertEquals(ConnectLook.WEAK, ConnectRules.look(true, 1, false, false, false))
+    @Test fun lookIsHiddenWhenNothingIsFound() = assertEquals(ConnectLook.HIDDEN, ConnectRules.look(true, 1, false, false, false))
+    @Test fun attachedStaysEvenIfNothingIsFound() = assertEquals(ConnectLook.ATTACHED, ConnectRules.look(true, 1, false, false, true))
+    @Test fun aFoundDeviceIsHeldForFiveSeconds() {
+        assertTrue(ConnectRules.heldFound(1_000L, 1_000L + 4_900L))
+        assertTrue(ConnectRules.heldFound(1_000L, 1_000L + ConnectRules.FOUND_HOLD_MS))
+        assertFalse(ConnectRules.heldFound(1_000L, 1_000L + ConnectRules.FOUND_HOLD_MS + 1))
+        assertFalse(ConnectRules.heldFound(null, 5_000L))
+        assertFalse(ConnectRules.heldFound(9_000L, 1_000L)) // a clock that went back holds nothing
+    }
+    @Test fun takeOverKeepsPlayableSongsAndTheCurrentOne() {
+        val plan = ConnectRules.takeOver(listOf(true, false, true, true), current = 2, positionMs = 12_345, hostPlaying = true)!!
+        assertEquals(listOf(0, 2, 3), plan.keep)
+        assertEquals(1, plan.startIndex)
+        assertEquals(12_345L, plan.positionMs)
+        assertTrue(plan.play)
+    }
+    @Test fun takeOverFromAPausedHostIsPaused() {
+        val plan = ConnectRules.takeOver(listOf(true, true), current = 0, positionMs = -5, hostPlaying = false)!!
+        assertFalse(plan.play)
+        assertEquals(0L, plan.positionMs)
+    }
+    @Test fun takeOverIsNullWhenTheCurrentSongOnlyPlaysOnTheHost() {
+        assertNull(ConnectRules.takeOver(listOf(true, false), current = 1, positionMs = 0, hostPlaying = true))
+        assertNull(ConnectRules.takeOver(listOf(true), current = 3, positionMs = 0, hostPlaying = true))
+        assertNull(ConnectRules.takeOver(emptyList(), current = 0, positionMs = 0, hostPlaying = true))
+    }
     @Test fun lookIsIdleWhenADeviceIsFound() = assertEquals(ConnectLook.IDLE, ConnectRules.look(true, 1, true, false, false))
     @Test fun lookIsConnectingWithASpinner() = assertEquals(ConnectLook.CONNECTING, ConnectRules.look(true, 1, true, true, false))
     @Test fun lookIsAttached() = assertEquals(ConnectLook.ATTACHED, ConnectRules.look(true, 1, true, false, true))

@@ -68,7 +68,7 @@ fun ColumnScope.ConnectChooserRows(onChosen: () -> Unit) {
         checked = attached == null,
         enabled = true,
         onClick = {
-            DialConnect.detach(byUser = true)
+            DialConnect.detachToThisDevice()
             onChosen()
         },
     )

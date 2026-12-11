@@ -18,6 +18,7 @@
     <string name="connect_toast_stop_control">Przestań sterować %1$s, aby odtwarzać na tym urządzeniu</string>
     <string name="connect_toast_leave_party">Najpierw opuść imprezę</string>
     <string name="connect_toast_stop_casting">Najpierw zatrzymaj przesyłanie</string>
+    <string name="connect_toast_cannot_move">Ten utwór jest tylko na %1$s</string>
     <string name="connect_toast_device_only">Utwory dostępne tylko na tym urządzeniu nie mogą być odtwarzane na %1$s</string>
     <string name="connect_key_changed">Klucz się zmienił. Dotknij, aby ponownie zaufać.</string>
     <string name="connect_trust_again">Zaufaj ponownie</string>

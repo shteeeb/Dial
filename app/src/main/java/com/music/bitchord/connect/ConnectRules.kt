@@ -6,11 +6,8 @@ import java.net.InetAddress
 
 /** How the speaker icon looks (plan 6.1). */
 enum class ConnectLook {
-    /** No icon: the switch is off or no device is trusted. */
+    /** No icon: the switch is off, no device is trusted, or no trusted device is found on this network. */
     HIDDEN,
-
-    /** Grey and weak: no trusted device was found on this network. */
-    WEAK,
 
     /** Grey: a trusted device was found. */
     IDLE,
@@ -42,12 +39,40 @@ enum class ConnectTap {
 /** The pure rules of Dial Connect. They have tests; keep Android out of this file. */
 object ConnectRules {
 
+    /** The icon shows only when attached, connecting, or a trusted device is found now (see [FOUND_HOLD_MS]). */
     fun look(enabled: Boolean, trustedCount: Int, found: Boolean, connecting: Boolean, attached: Boolean): ConnectLook = when {
         !enabled || trustedCount == 0 -> ConnectLook.HIDDEN
         attached -> ConnectLook.ATTACHED
         connecting -> ConnectLook.CONNECTING
         found -> ConnectLook.IDLE
-        else -> ConnectLook.WEAK
+        else -> ConnectLook.HIDDEN
+    }
+
+    /** A device that was found stays "found" this long after the last sighting, so a short blip does not make the icon flicker. */
+    const val FOUND_HOLD_MS = 5_000L
+
+    /** True while [lastSeenAt] (or never, when null) is within [FOUND_HOLD_MS] of [now]. */
+    fun heldFound(lastSeenAt: Long?, now: Long): Boolean = lastSeenAt != null && now - lastSeenAt in 0..FOUND_HOLD_MS
+
+    /** What this device plays when the user takes the music back from the host. */
+    data class TakeOver(
+        /** Indexes (in the host's queue window) of the songs this device can play, in order. */
+        val keep: List<Int>,
+        /** Index of the current song inside [keep]. */
+        val startIndex: Int,
+        val positionMs: Long,
+        val play: Boolean,
+    )
+
+    /**
+     * The plan to move the host's music here. [playable] says for each song of the host's queue window
+     * whether this device can play it (false: only on the host). Null when the current song cannot play
+     * here: the caller then just detaches. A paused host gives a paused start.
+     */
+    fun takeOver(playable: List<Boolean>, current: Int, positionMs: Long, hostPlaying: Boolean): TakeOver? {
+        if (current !in playable.indices || !playable[current]) return null
+        val keep = playable.indices.filter { playable[it] }
+        return TakeOver(keep, keep.indexOf(current), positionMs.coerceAtLeast(0L), hostPlaying)
     }
 
     fun tap(trustedCount: Int, found: Boolean, connecting: Boolean, attached: Boolean): ConnectTap = when {

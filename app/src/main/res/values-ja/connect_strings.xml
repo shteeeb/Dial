@@ -18,6 +18,7 @@
     <string name="connect_toast_stop_control">このデバイスで再生するには、%1$s の操作を停止してください</string>
     <string name="connect_toast_leave_party">先にパーティーを出てください</string>
     <string name="connect_toast_stop_casting">先にキャストを停止してください</string>
+    <string name="connect_toast_cannot_move">この曲は %1$s にしかありません</string>
     <string name="connect_toast_device_only">このデバイスにしかない曲は %1$s で再生できません</string>
     <string name="connect_key_changed">キーが変更されました。タップして再度信頼してください。</string>
     <string name="connect_trust_again">再度信頼する</string>

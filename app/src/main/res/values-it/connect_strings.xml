@@ -18,6 +18,7 @@
     <string name="connect_toast_stop_control">Interrompi il controllo di %1$s per riprodurre su questo dispositivo</string>
     <string name="connect_toast_leave_party">Esci prima dal party</string>
     <string name="connect_toast_stop_casting">Interrompi prima la trasmissione</string>
+    <string name="connect_toast_cannot_move">Questo brano è solo su %1$s</string>
     <string name="connect_toast_device_only">I brani presenti solo su questo dispositivo non possono essere riprodotti su %1$s</string>
     <string name="connect_key_changed">Chiave cambiata. Tocca per fidarti di nuovo.</string>
     <string name="connect_trust_again">Fidati di nuovo</string>

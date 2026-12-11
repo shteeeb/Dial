@@ -207,7 +207,13 @@ data class WireCommand(
 )
 
 @Serializable
-data class WireResult(val id: Int = 0, val ok: Boolean = true, val reason: String? = null)
+data class WireResult(
+    val id: Int = 0,
+    val ok: Boolean = true,
+    val reason: String? = null,
+    /** For pause: where the playhead stopped, so a controller that takes the music over starts there. */
+    val positionMs: Long? = null,
+)
 
 @Serializable
 data class WireBye(val reason: String = "closing")
