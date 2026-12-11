@@ -105,6 +105,7 @@ import com.music.bitchord.data.stats.ListeningStats
 import com.music.bitchord.data.stats.ReplayPeriod
 import com.music.bitchord.ui.components.LIBRARY_GRID_SPACING
 import com.music.bitchord.ui.components.MessageState
+import com.music.bitchord.ui.components.BAR_GUTTER
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.PopupLayer
 import com.music.bitchord.ui.components.PullToRefresh
@@ -237,6 +238,11 @@ fun LibraryHomeScreen(
  * before it. Pulled down, the mark gives way to the app's own square logo
  * lighting up row by row, and spinning while the refresh runs — the same
  * thing Home's mark does.
+ *
+ * With [besideBack] the bar has its back button where the mark goes (the
+ * Playlists page off the bar), so the words start after the button. The app's
+ * own squares are left out, a single library's mark still says which one is
+ * picked, and a pull shows under the bar as on the other pushed pages.
  */
 @Composable
 internal fun LibraryHeading(
@@ -246,6 +252,7 @@ internal fun LibraryHeading(
     pullFraction: () -> Float,
     /** The words beside the mark: "Library", or the Playlists page's own. */
     title: String = stringResource(R.string.library),
+    besideBack: Boolean = false,
 ) {
     Box(Modifier.fillMaxWidth()) {
     Row(
@@ -255,35 +262,41 @@ internal fun LibraryHeading(
             .padding(bottom = 6.dp)
             .height(TopBarContentHeight)
             // Clear of the "…" button and account photo at the other end.
-            .padding(start = PAGE_GUTTER, end = 120.dp),
+            .padding(
+                start = if (besideBack) BAR_GUTTER + 44.dp + 12.dp else PAGE_GUTTER,
+                end = 120.dp,
+            ),
     ) {
         // The Google theme: Material 3's indicator shows the pull (see [MarkPull]); the mark holds still.
-        val handsOff = com.music.bitchord.ui.components.MarkPull.handsOff
+        // Beside the back button the bar shows it, so the mark holds still then too.
+        val handsOff = besideBack || com.music.bitchord.ui.components.MarkPull.handsOff
         if (!handsOff) LogoPullHaptics(refreshing = refreshing, pullFraction = pullFraction)
         val pulling = !handsOff && (refreshing || pullFraction() > 0.02f)
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(34.dp)) {
-            AnimatedContent(
-                targetState = pulling || source == LibrarySource.ALL,
-                transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(160)) },
-                label = "libraryMark",
-            ) { dial ->
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(34.dp)) {
-                    if (dial) {
-                        SquareLogo(
-                            color = accent,
-                            refreshing = refreshing,
-                            pullFraction = pullFraction,
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .aspectRatio(SQUARE_LOGO_ASPECT),
-                        )
-                    } else {
-                        LibrarySourceIcon(source = source, tint = accent, modifier = Modifier.size(30.dp))
+        if (!besideBack || source != LibrarySource.ALL) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(34.dp)) {
+                AnimatedContent(
+                    targetState = pulling || source == LibrarySource.ALL,
+                    transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(160)) },
+                    label = "libraryMark",
+                ) { dial ->
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(34.dp)) {
+                        if (dial) {
+                            SquareLogo(
+                                color = accent,
+                                refreshing = refreshing,
+                                pullFraction = pullFraction,
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .aspectRatio(SQUARE_LOGO_ASPECT),
+                            )
+                        } else {
+                            LibrarySourceIcon(source = source, tint = accent, modifier = Modifier.size(30.dp))
+                        }
                     }
                 }
             }
+            Spacer(Modifier.width(10.dp))
         }
-        Spacer(Modifier.width(10.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.headlineLarge,
@@ -295,12 +308,14 @@ internal fun LibraryHeading(
         )
     }
     // The Google theme: Material 3's indicator for the pull, over the heading, below the bar.
-    com.music.bitchord.ui.components.MarkPull.indicator?.invoke(
-        refreshing,
-        pullFraction,
-        TopBarContentHeight + 6.dp,
-        Modifier.align(Alignment.TopCenter),
-    )
+    if (!besideBack) {
+        com.music.bitchord.ui.components.MarkPull.indicator?.invoke(
+            refreshing,
+            pullFraction,
+            TopBarContentHeight + 6.dp,
+            Modifier.align(Alignment.TopCenter),
+        )
+    }
     }
 }
 

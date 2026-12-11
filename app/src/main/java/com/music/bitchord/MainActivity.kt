@@ -6820,13 +6820,19 @@ private fun BitChordApp(
                     },
                     // Home, the Podcasts page and the Library show a pull in their
                     // own marks, so the bar's puck stays put on all three.
+                    // So does the Playlists page, but not off the bar: its heading
+                    // has no mark there, so its Spotify pull is the puck's.
                     refreshing = rootTab != TAB_HOME && rootTab != TAB_PODCASTS && !libraryRoot && (
                         (currentFeed != null && currentFeed in refreshing) ||
-                            (currentFeed == null && detail != null && detail.browseId in detailRefreshing)
+                            (currentFeed == null && detail != null && detail.browseId in detailRefreshing) ||
+                            (rootTab == TAB_PLAYLISTS && playlistsUnder &&
+                                com.music.bitchord.ui.components.playlistsSpotifyRefreshing())
                         ),
                     pullFraction = {
                         when {
                             rootTab == TAB_HOME || rootTab == TAB_PODCASTS || libraryRoot -> 0f
+                            rootTab == TAB_PLAYLISTS && playlistsUnder ->
+                                com.music.bitchord.ui.components.PlaylistsSource.pullFraction()
                             currentPull != null -> currentPull.distanceFraction
                             detail != null -> detailPull?.distanceFraction ?: 0f
                             else -> 0f
@@ -7251,6 +7257,9 @@ private fun BitChordApp(
                 // The Library's heading and the Playlists page's, pinned over the
                 // page and above the blur at the top of the screen.
                 val playlistsRoot = pageKey == "$TAB_KEY$TAB_PLAYLISTS" && detail == null
+                // Fading out, it stays the heading it was, not the Library's.
+                val lastHeadingPlaylists = remember { booleanArrayOf(false) }
+                if (libraryRoot || playlistsRoot) lastHeadingPlaylists[0] = playlistsRoot
                 androidx.compose.animation.AnimatedVisibility(
                     visible = libraryRoot || playlistsRoot,
                     enter = fadeIn(tween(TAB_FADE_IN_MS)),
@@ -7260,11 +7269,14 @@ private fun BitChordApp(
                         .padding(top = androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding()),
                 ) {
                     androidx.compose.animation.Crossfade(
-                        targetState = playlistsRoot,
+                        targetState = lastHeadingPlaylists[0],
                         animationSpec = tween(TAB_FADE_IN_MS),
                         label = "tabHeading",
                     ) { playlists ->
                         com.music.bitchord.ui.screens.LibraryHeading(
+                            // Off the bar, the Playlists page has a back button.
+                            besideBack = playlists &&
+                                !com.music.bitchord.ui.components.NavParent.playlistsIsTab(barPages, TAB_PLAYLISTS),
                             source = if (playlists) com.music.bitchord.ui.components.playlistsHeadingMark() else librarySource,
                             accent = com.music.bitchord.ui.components.LocalLogoTint.current
                                 ?: com.music.bitchord.ui.components.pageAccent(),
