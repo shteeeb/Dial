@@ -106,6 +106,12 @@ object Innertube {
     private const val WEB_REMIX_VERSION = "1.20250101.01.00"
     private const val WEB_REMIX_CLIENT_ID = "67"
 
+    /** The Android Music app, which [timedLyrics] asks as. */
+    private const val MOBILE_MUSIC_CLIENT_ID = "21"
+    private const val MOBILE_MUSIC_VERSION = "8.39.42"
+    private const val MOBILE_MUSIC_USER_AGENT =
+        "com.google.android.apps.youtube.music/$MOBILE_MUSIC_VERSION (Linux; U; Android 15) gzip"
+
     private const val TAG = "BitChord"
 
     /** Session cookie captured by the login WebView; null = browse as guest. */
@@ -664,6 +670,38 @@ object Innertube {
             params?.let { put("params", it) }
             put("isAudioOnly", true)
         }
+
+    /**
+     * A Lyrics tab page as YouTube Music's Android app gets it. Only the app
+     * clients are given the time of each line; WEB_REMIX gets one block of
+     * text for the same [browseId].
+     *
+     * Sent with no cookie: the times need no account, and the cookie belongs
+     * to the web client.
+     */
+    suspend fun timedLyrics(browseId: String): JsonObject = withRetry {
+        client.post("$MUSIC_BASE/browse") {
+            contentType(ContentType.Application.Json)
+            parameter("prettyPrint", "false")
+            header("User-Agent", MOBILE_MUSIC_USER_AGENT)
+            header("X-YouTube-Client-Name", MOBILE_MUSIC_CLIENT_ID)
+            header("X-YouTube-Client-Version", MOBILE_MUSIC_VERSION)
+            header("Accept-Language", acceptLanguageHeader)
+            setBody(
+                buildJsonObject {
+                    putJsonObject("context") {
+                        putJsonObject("client") {
+                            put("clientName", "ANDROID_MUSIC")
+                            put("clientVersion", MOBILE_MUSIC_VERSION)
+                            put("hl", currentLanguage)
+                            put("gl", currentRegion)
+                        }
+                    }
+                    put("browseId", browseId)
+                },
+            )
+        }.body<JsonObject>()
+    }
 
     /** Timed caption transcript used as a last-resort lyrics source. */
     suspend fun transcript(videoId: String): JsonObject = postMusic("get_transcript") {

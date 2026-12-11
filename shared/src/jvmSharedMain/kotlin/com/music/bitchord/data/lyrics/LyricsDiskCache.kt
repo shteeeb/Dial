@@ -44,6 +44,12 @@ object LyricsDiskCache {
     private const val VERSION = 1
     private const val SUFFIX = ".json.gz"
 
+    /**
+     * Marks a YouTube Music answer saved since its times could be read. One
+     * without the mark and without times is the old plain page, and is dropped.
+     */
+    private const val ASKED_FOR_TIMES = "timesAsked"
+
     private fun fileFor(dir: File, videoId: String): File {
         val hash = MessageDigest.getInstance("SHA-1").digest(videoId.toByteArray(Charsets.UTF_8))
         return File(dir, hash.joinToString("") { "%02x".format(it) } + SUFFIX)
@@ -85,6 +91,7 @@ object LyricsDiskCache {
                 put("id", videoId)
                 put("duration", durationMs)
                 put("source", result.source.name)
+                if (result.source == LyricsSource.YOUTUBE_MUSIC) put(ASKED_FOR_TIMES, true)
                 put("rules", rules)
                 put("at", savedAtMs)
                 put("lines", buildJsonArray { result.lines.forEach { add(lineJson(it)) } })
@@ -133,11 +140,13 @@ object LyricsDiskCache {
         val source = LyricsSource.entries.firstOrNull { it.name == name } ?: return null
         val lines = root.getValue("lines").jsonArray.map { lineFrom(it.jsonObject) }
         if (lines.isEmpty()) return null
+        val result = LyricsRepository.Result(source, lines)
+        if (source == LyricsSource.YOUTUBE_MUSIC && !result.isTimed && ASKED_FOR_TIMES !in root) return null
         return Triple(
             root.getValue("id").jsonPrimitive.content,
             root.getValue("duration").jsonPrimitive.long,
             Kept(
-                LyricsRepository.Result(source, lines),
+                result,
                 root.getValue("rules").jsonPrimitive.content,
                 root.getValue("at").jsonPrimitive.long,
             ),
