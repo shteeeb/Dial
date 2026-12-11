@@ -888,6 +888,21 @@
             </intent-filter>
         </service>
 
+        <!--
+          Dial's tile in the quick settings panel: opens the player. Exported
+          for the system to bind it, which only the permission's holder can.
+        -->
+        <service
+            android:name=".widget.PlayerTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_notification_logo"
+            android:label="@string/tile_player_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- Tells the widgets the app was closed: see AppWindowService. -->
         <service
             android:name=".widget.AppWindowService"

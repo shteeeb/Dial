@@ -83,6 +83,7 @@
     <string name="recent_search_remove">Xóa “%1$s” khỏi tìm kiếm gần đây</string>
     <string name="storage_required_save">Cần quyền truy cập bộ nhớ để lưu bài hát</string>
     <string name="storage_required_read">Cần quyền bộ nhớ để đọc các tệp âm thanh trên thiết bị</string>
+    <string name="storage_permission_toast">Cần quyền truy cập bộ nhớ</string>
     <string name="sharing_coming_soon">Tính năng chia sẻ sắp ra mắt</string>
     <string name="already_downloaded">Đã tải xuống</string>
     <plurals name="downloading_song_count">
@@ -112,7 +113,7 @@
     <string name="login_failed">Đăng nhập thất bại</string>
     <string name="song_cache_cleared">Đã xóa bộ nhớ đệm bài hát</string>
     <string name="image_cache_cleared">Đã xóa bộ nhớ đệm hình ảnh</string>
-    <string name="no_equalizer">Thiết bị này không có bộ chỉnh âm hệ thống</string>
+    <string name="no_equalizer">Không có bộ chỉnh âm hệ thống</string>
     <string name="no_dolby_atmos">Thiết bị này không có bảng điều khiển Dolby Atmos</string>
     <string name="dolby_atmos_open_failed">Không thể mở cài đặt Dolby Atmos</string>
     <string name="update_available">Có bản cập nhật mới: v%1$s</string>
@@ -286,8 +287,6 @@
     <string name="match_files_failed">Quá trình quét đã dừng. Hãy kiểm tra kết nối.</string>
     <string name="match_files_access">Nhấn để cho Dial đọc tệp nhạc của bạn</string>
     <string name="match_files_none">Không có tệp nào cần khớp. Mọi tệp đều đã khớp.</string>
-    <string name="lyric_word_pop">Làm nổi từ đang hát</string>
-    <string name="lyric_word_pop_subtitle">Từ sáng lên ngay một lần và lớn hơn một chút, thay vì được tô dần. Dành cho lời bài hát đồng bộ theo từng từ.</string>
     <string name="song_fix_compare_link">Dùng như bài hát này trên YT Music</string>
     <string name="song_fix_compare_link_about">Hiện lượt thích và bình luận, và mở trang album và nghệ sĩ của bài. Tệp vẫn được phát.</string>
     <string name="match_review">Kết quả khớp cần kiểm tra</string>
@@ -411,7 +410,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">Dữ liệu di động</string>
     <string name="couldnt_load_tracks">Không thể tải các bài hát này</string>
-    <string name="wifi_only_download_refusal">Tải xuống đang bị giới hạn chỉ qua Wi-Fi. Hãy tắt tùy chọn đó trong Cài đặt để sử dụng dữ liệu di động.</string>
+    <string name="wifi_only_download_refusal">Cần Wi-Fi để tải xuống</string>
     <string name="pinned_playlist_limit">Chỉ có thể ghim tối đa %1$d danh sách phát</string>
     <string name="downloaded_playlist">Danh sách phát đã tải</string>
     <string name="library_sign_in_description">Đăng nhập vào tài khoản Google của bạn để xem các bài hát đã thích, danh sách phát và lịch sử YouTube Music.</string>
@@ -1129,7 +1128,7 @@
     <string name="listen_together_share_link">Chia sẻ liên kết</string>
     <string name="listen_together_host_only">Chỉ tôi điều khiển nhạc</string>
     <string name="listen_together_host_only_subtitle">Những người khác cùng nghe và có thể tạm dừng trên thiết bị của họ</string>
-    <string name="listen_together_host_only_notice">Chỉ chủ phòng mới có thể điều khiển nhạc</string>
+    <string name="listen_together_host_only_notice">Chỉ chủ phòng điều khiển nhạc</string>
 
     <string name="listen_together_leave">Rời khỏi phòng nghe</string>
 
@@ -1144,7 +1143,7 @@
 
 
 
-    <string name="party_queue_full">Hàng đợi đã đầy (tối đa %d bài hát trong phòng nghe)</string>
+    <string name="party_queue_full">Hàng chờ đầy (tối đa %d bài)</string>
     <string name="listen_together_profile">Hồ sơ phòng nghe của bạn</string>
     <string name="listen_together_nickname_hint">Biệt danh cho phòng nghe này</string>
     <string name="listen_together_party_size">Sức chứa phòng nghe</string>
@@ -1230,10 +1229,11 @@
     <string name="listen_together_err_no_fragment">URL máy chủ không được bao gồm phân đoạn (fragment)</string>
     <string name="listen_together_err_invalid_port">Cổng máy chủ phải nằm trong khoảng từ 1 đến 65535</string>
     <string name="listen_together_custom_server_connected">Đã kết nối với máy chủ tùy chỉnh</string>
-    <string name="listen_together_custom_server_unreachable_fallback">Không thể kết nối máy chủ tùy chỉnh. Đang sử dụng máy chủ mặc định dự phòng.</string>
+    <string name="listen_together_custom_server_unreachable_fallback">Đang dùng máy chủ mặc định</string>
     <string name="listen_together_status_custom_online">Đã kết nối với máy chủ tùy chỉnh · %1$d ms</string>
     <string name="listen_together_status_custom_fallback">Máy chủ tùy chỉnh không thể kết nối · Đang dùng mặc định dự phòng (%1$d ms)</string>
     <string name="listen_together_status_all_offline">Cả máy chủ tùy chỉnh và máy chủ mặc định đều ngoại tuyến</string>
+    <string name="listen_together_toast_all_offline">Cả hai máy chủ ngoại tuyến</string>
     <string name="listen_together_top_bar_fallback">Dự phòng · %1$s</string>
     <string name="spotify_canvas_auto_hide">Tự động ẩn điều khiển trình phát</string>
     <string name="spotify_canvas_auto_hide_subtitle">Thu gọn nửa trình phát sau 5 giây khi Spotify Canvas đang phát</string>
@@ -1283,7 +1283,7 @@
     <string name="spotify_import_fetching">Đang đọc danh sách phát Spotify…</string>
     <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
     <string name="spotify_import_invalid">Đó không phải liên kết danh sách phát Spotify.</string>
-    <string name="spotify_import_local_fallback">Không tạo được trên YouTube Music, nên ‘%1$s’ đã được lưu trên thiết bị này.</string>
+    <string name="spotify_import_local_fallback">Chỉ lưu trên thiết bị này</string>
     <string name="spotify_import_matching">Đang đối chiếu bài hát %1$d / %2$d</string>
     <string name="spotify_import_none">Không tìm thấy bài hát nào trong số đó trên YouTube Music.</string>
     <string name="spotify_import_title">Nhập danh sách phát Spotify</string>
@@ -1291,7 +1291,7 @@
     <string name="spotify_library_subtitle">Danh sách phát Spotify của bạn</string>
     <string name="spotify_sign_in">Đăng nhập bằng Spotify</string>
     <string name="spotify_use_spdc_token">Dùng token sp_dc</string>
-    <string name="spotify_track_unavailable">Không tìm thấy bài hát đó trên YouTube Music</string>
+    <string name="spotify_track_unavailable">Bài không có trên YouTube Music</string>
     <string name="chinese_simplified">中文（简体）</string>
     <string name="chinese_traditional">中文（繁體）</string>
     <string name="local_only">Cục bộ</string>
@@ -1336,9 +1336,9 @@
     <string name="playlist_sync_ask_text">Nhấn để tải xuống</string>
     <string name="playlist_sync_done_title">Đã thêm vào %1$s: %2$d</string>
     <string name="playlist_updates_channel">Cập nhật danh sách phát</string>
-    <string name="no_audio_version">Không tìm thấy bản âm thanh cho video này</string>
-    <string name="no_video_version">Không tìm thấy bản video cho bài hát này</string>
-    <string name="version_switch_in_party">Mọi người trong Nghe cùng nhau đều nghe cùng một phiên bản</string>
+    <string name="no_audio_version">Không có bản âm thanh</string>
+    <string name="no_video_version">Không có bản video</string>
+    <string name="version_switch_in_party">Mọi người nghe cùng bản</string>
     <string name="bit_perfect_output">Đầu ra bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">Đầu ra bit-perfect đã sẵn sàng nên các cài đặt bị làm mờ sẽ được bỏ qua và các phiên bản Dolby Atmos không được yêu cầu. Chúng hoạt động lại khi ngắt kết nối DAC hoặc tắt chế độ này.</string>
     <string name="bit_perfect_sheet_warning">Gửi bản nhạc đến DAC mà không thay đổi. Bộ chỉnh âm, chuẩn hóa âm lượng, chuyển bài mượt, Automix, tốc độ phát và âm lượng của Dial được bỏ qua.</string>
@@ -1375,7 +1375,7 @@
     <string name="saved_on_this_device">Đã lưu trên thiết bị này</string>
     <string name="search_spotify_hint">Tìm trên Spotify</string>
     <string name="search_spotify_signed_out">Đăng nhập Spotify từ trang Spotify trong Thư viện để tìm kiếm tại đây.</string>
-    <string name="ai_mix_started">AI Mix: các đoạn 50 giây, phối như một set DJ</string>
+    <string name="ai_mix_started">Đã bật AI Mix</string>
     <string name="ai_mix_enabled">(đang bật)</string>
     <string name="ai_mix_stopped">Đã tắt AI Mix</string>
     <string name="fix_canvas_audio_mismatch">Sửa bài hát</string>
@@ -1395,9 +1395,9 @@
     <string name="canvas_fix_resync_detail">Căn lại theo bài hát</string>
     <string name="canvas_fix_reset">Hoàn tác sửa đổi cho bài hát này</string>
     <string name="canvas_fix_saved">Đã lưu cho bài hát này</string>
-    <string name="canvas_fix_resyncing">Đang căn Canvas theo bài hát…</string>
-    <string name="canvas_fix_resynced">Đã căn Canvas theo bài hát</string>
-    <string name="canvas_fix_resync_failed">Không thể căn Canvas theo bài hát này</string>
+    <string name="canvas_fix_resyncing">Đang khớp Canvas…</string>
+    <string name="canvas_fix_resynced">Đã khớp Canvas</string>
+    <string name="canvas_fix_resync_failed">Không khớp được Canvas</string>
     <string name="canvas_fix_reset_done">Đã hoàn tác sửa đổi cho bài hát này</string>
     <string name="speed_dials_setting">Quay số nhanh</string>
     <string name="glass_style">Kiểu</string>
@@ -1406,11 +1406,11 @@
     <string name="song_fix_find_video">Tìm video âm nhạc</string>
     <string name="song_fix_find_video_detail">Tìm video để dùng làm Canvas</string>
     <string name="song_fix_find_video_about">Chọn video âm nhạc hiển thị làm Canvas của bài này. Sẽ được lưu cho bài này.</string>
-    <string name="song_fix_video_paired">Đã đặt video âm nhạc làm Canvas của bài này</string>
+    <string name="song_fix_video_paired">Đã đặt video làm Canvas</string>
     <string name="song_fix_find_song">Tìm đúng bài hát</string>
     <string name="song_fix_find_song_detail">Âm thanh là bài khác</string>
     <string name="song_fix_find_song_about">Chọn bài sẽ phát ở đây. Từ giờ bài đó sẽ phát thay thế.</string>
-    <string name="song_fix_song_picked">Đang phát bài bạn chọn</string>
+    <string name="song_fix_song_picked">Đang phát bài của bạn</string>
     <string name="song_fix_pick_source">Phát từ tiện ích khác</string>
     <string name="song_fix_pick_source_detail">Âm thanh của tiện ích này bị sai</string>
     <string name="song_fix_pick_source_about">Chọn nơi phát bài này. Từ giờ sẽ giữ như vậy.</string>
@@ -1420,7 +1420,7 @@
     <string name="song_fix_source_none">Không khớp</string>
     <string name="song_fix_source_youtube">YouTube</string>
     <string name="song_fix_source_youtube_detail">Bản tải lên gốc</string>
-    <string name="song_fix_source_picked">Đang chuyển sang nguồn bạn chọn</string>
+    <string name="song_fix_source_picked">Đang đổi nguồn</string>
     <string name="song_fix_album_art">Dùng ảnh bìa album động</string>
     <string name="song_fix_album_art_detail">Hiển thị ảnh bìa album chuyển động làm Canvas</string>
     <string name="song_fix_search_hint">Tìm kiếm</string>
@@ -1458,7 +1458,7 @@
     <string name="home_section_top_picks">Lựa chọn hàng đầu cho bạn</string>
     <string name="home_section_moods">Tìm tâm trạng của bạn</string>
     <string name="home_section_feed">Đề xuất của YouTube Music</string>
-    <string name="no_file_manager">Không có ứng dụng nào trên điện thoại này mở được thư mục</string>
+    <string name="no_file_manager">Không ứng dụng nào mở được thư mục</string>
     <string name="delete_download_question">Bạn có chắc muốn xóa tệp đã tải xuống không?</string>
     <string name="yes">Có</string>
     <string name="no">Không</string>
@@ -1469,7 +1469,7 @@
     <string name="top_bar_blur">Làm mờ dưới thanh trên cùng</string>
     <string name="canvas_cover_thumbnail">Bìa bên cạnh tiêu đề khi có Canvas</string>
     <string name="canvas_cover_thumbnail_subtitle">Bìa album hiển thị nhỏ bên cạnh tên bài hát khi Canvas đang phát.</string>
-    <string name="downloads_kept_private">Bản tải xuống được giữ trong Dial, nơi trình quản lý tệp không thấy được. Để lưu chúng vào Music/Dial, hãy bật Xuất bản tải xuống tương thích trong Cài đặt &gt; Tải xuống.</string>
+    <string name="downloads_kept_private">Bản tải nằm trong Dial</string>
     <string name="addon_disclaimer">Dial không cung cấp, không xác nhận và không hỗ trợ tiện ích bổ sung của bên thứ ba.</string>
     <string name="ui_flip">Đảo giao diện</string>
     <string name="ui_flip_subtitle">Chữ và nút chuyển sang màu tối trên bìa sáng</string>
@@ -1518,7 +1518,7 @@
     <string name="playlist_belongs_to_you">Danh sách phát này là của bạn!</string>
     <string name="block_artist">Chặn nghệ sĩ</string>
     <string name="unblock_artist">Bỏ chặn nghệ sĩ</string>
-    <string name="artist_blocked">Đã chặn %1$s: không còn trong gợi ý hay tự động phát</string>
+    <string name="artist_blocked">Đã chặn %1$s</string>
     <string name="artist_unblocked">Đã bỏ chặn %1$s</string>
     <string name="download_canvases_subtitle">Cần cấp cho Dial quyền truy cập toàn bộ tệp để lưu tệp video vào thư mục Nhạc.</string>
     <string name="app_icon_color_glass">Kính</string>
@@ -1666,7 +1666,7 @@
     <string name="add_likes_to_library_subtitle">Khi bạn thích một bài hát, Dial cũng thêm bài đó vào thư viện YouTube Music của bạn. Khi bạn bỏ thích, Dial sẽ xóa bài đó.</string>
     <string name="song_added_to_library">Đã thêm vào thư viện</string>
     <string name="song_removed_from_library">Đã xóa khỏi thư viện</string>
-    <string name="song_library_change_failed">Không thể thay đổi thư viện. Hãy thử lại.</string>
+    <string name="song_library_change_failed">Không đổi được thư viện</string>
     <string name="sync_likes_to_library">Đồng bộ bài đã thích vào thư viện</string>
     <string name="sync_likes_to_library_subtitle">Thêm các bài bạn thích trên YouTube Music, Spotify, Plex và Jellyfin vào thư viện YouTube Music của bạn.</string>
     <string name="sync_likes_confirm">Dial tìm các bài bạn thích trên YouTube Music, Spotify, Plex và Jellyfin. Sau đó Dial thêm chúng vào thư viện YouTube Music của bạn. Dial không xóa bài hát hay lượt thích. Với Plex và Jellyfin, Dial chỉ dùng các bài mà lần quét khớp đã tìm thấy. Danh sách dài có thể mất nhiều phút. Bạn có thể đóng màn hình này khi đang đồng bộ.</string>
@@ -1681,19 +1681,22 @@
     <string name="sync_likes_done">Đồng bộ đã xong.</string>
     <string name="sync_likes_cancelled">Bạn đã dừng đồng bộ. Các bài Dial đã thêm vẫn ở trong thư viện.</string>
     <string name="sync_likes_too_many_errors">Đồng bộ đã dừng vì có quá nhiều lỗi. Hãy thử lại sau.</string>
+    <string name="sync_likes_toast_errors">Dừng đồng bộ: quá nhiều lỗi</string>
     <string name="sync_likes_sign_in">Hãy đăng nhập YouTube Music trước.</string>
-    <string name="sync_likes_toast_done">Đồng bộ bài đã thích đã xong. Đã thêm: %1$d.</string>
+    <string name="sync_likes_toast_done">Đã đồng bộ lượt thích, thêm %1$d</string>
     <string name="sync_likes_results_title">Kết quả đồng bộ</string>
     <string name="sync_likes_results_about">Dial không thể thêm các bài này. Nhấn vào một bài để tìm trên YouTube Music và chọn bài khớp. Quét lại chỉ kiểm tra lại các bài này.</string>
     <string name="sync_likes_results_empty">Không có bài nào để hiển thị. Dial đã thêm tất cả các bài tìm thấy.</string>
     <string name="sync_likes_sync_again">Đồng bộ lại tất cả bài đã thích</string>
     <string name="sync_likes_missed_no_match">Không khớp</string>
     <string name="sync_likes_missed_failed">Thất bại</string>
-    <string name="sync_likes_rescan_done">Quét lại đã xong. Đã thêm: %1$d.</string>
-    <string name="sync_likes_pick_added">Đã liên kết bài và thêm vào thư viện của bạn.</string>
-    <string name="sync_likes_pick_already">Đã liên kết bài. Bài đã có trong thư viện của bạn.</string>
-    <string name="sync_likes_pick_cannot_add">Đã liên kết bài. YouTube Music không thể thêm mục này vào thư viện.</string>
-    <string name="sync_likes_pick_failed">Đã liên kết bài. Dial không thể thêm bài vào thư viện. Hãy dùng Quét lại để thử lại.</string>
+    <string name="sync_likes_rescan_done">Quét xong, thêm %1$d bài</string>
+    <string name="sync_likes_pick_added">Đã liên kết và thêm bài</string>
+    <string name="sync_likes_pick_already">Đã liên kết, đã có trong thư viện</string>
+    <string name="sync_likes_pick_cannot_add">Đã liên kết, không thêm được</string>
+    <string name="sync_likes_pick_failed">Đã liên kết, thêm thất bại</string>
     <string name="hide_liked_icon">Ẩn biểu tượng thích</string>
     <string name="hide_liked_icon_subtitle">Ẩn dấu ngón cái trên các bài hát đã thích trong danh sách</string>
+    <string name="playlists_filter_spotify_subtitle">Danh sách phát Spotify của bạn</string>
+    <string name="playlists_filter_all_subtitle">Playlist từ mọi dịch vụ của bạn</string>
 </resources>

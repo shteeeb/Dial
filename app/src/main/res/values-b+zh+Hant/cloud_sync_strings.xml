@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">立即備份</string>
     <string name="cloud_sync_back_up_now_subtitle">立即將備份寫入 %1$s</string>
     <string name="cloud_sync_backed_up">已備份至 %1$s</string>
-    <string name="cloud_sync_backup_failed">備份失敗：%1$s</string>
+    <string name="cloud_sync_backup_failed">備份失敗</string>
     <string name="cloud_sync_restore">從備份還原</string>
     <string name="cloud_sync_restore_subtitle">列出 %1$s 中的備份，依最新優先排序</string>
     <string name="cloud_sync_restore_title">%1$s 中的備份</string>
     <string name="cloud_sync_restore_none">這裡尚無任何備份。</string>
     <string name="cloud_sync_restore_loading">正在尋找備份…</string>
     <string name="cloud_sync_restore_older">較舊的備份</string>
-    <string name="cloud_sync_restored">已還原來自 %1$s 的備份</string>
-    <string name="cloud_sync_restore_failed">還原失敗：%1$s</string>
+    <string name="cloud_sync_restored">備份已還原</string>
+    <string name="cloud_sync_restore_failed">還原失敗</string>
     <string name="cloud_sync_data_header">統計資料與檔案</string>
     <string name="cloud_sync_import_warning">此操作會以備份檔案取代此裝置上的設定、播放清單與快速撥號釘選項目。備份中來自其他裝置的聆聽記錄會保留為該裝置的記錄，不會重複計算。建議先匯出目前資料以保留副本。</string>
     <string name="cloud_sync_window_title">同步服務</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">Google 登入失敗（代碼 %1$d）：%2$s</string>
     <string name="cloud_sync_drive_delete">從 Google Drive 刪除 Dial 的資料</string>
     <string name="cloud_sync_drive_delete_confirm">確定要刪除 Dial 保存在你 Google Drive 中的所有檔案（包含備份）嗎？裝置上的資料將會保留。</string>
-    <string name="cloud_sync_drive_deleted">已從 Google Drive 刪除 Dial 的資料</string>
+    <string name="cloud_sync_drive_deleted">Google Drive 資料已刪除</string>
     <string name="cloud_sync_delete">刪除</string>
     <string name="cloud_sync_webdav_address">伺服器位址</string>
     <string name="cloud_sync_webdav_user">使用者名稱</string>

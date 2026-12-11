@@ -572,6 +572,8 @@ private fun SpeedDialShelfBody(
     // is swiped away and builds it afresh on the way back, so without this a
     // dealt tile would pop in again on every visit to its page.
     val entered = remember { HashSet<String>() }
+    // With Reduce animation, a tile that changes is swapped with no entrance.
+    val still by com.music.bitchord.ui.player.PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     // The tiles whose art is in, for a sweep to wait on: it starts once every
     // tile on its page has its art, so all come in whole, rim and art as one.
     val artIn = remember(deal) { mutableStateMapOf<String, Boolean>() }
@@ -799,8 +801,8 @@ private fun SpeedDialShelfBody(
                                     first && page in pagerState.currentPage until pagerState.currentPage + pagesAcross && (
                                         (intro && page == 0) ||
                                             sweep ||
-                                            (shownIds.isNotEmpty() && id !in shownIds) ||
-                                            dealt != firstDeal
+                                            (!still && shownIds.isNotEmpty() && id !in shownIds) ||
+                                            (!still && dealt != firstDeal)
                                         )
                                 }
                                 val appear = remember(id) { Animatable(if (entering) 0f else 1f) }
@@ -1104,6 +1106,7 @@ private fun SpeedDialArt(
     onLoaded: (() -> Unit)? = null,
 ) {
     val context = LocalPlatformContext.current
+    val still by com.music.bitchord.ui.player.PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     var shownUrl by remember { mutableStateOf(url) }
     // False from the moment the new art takes the bottom layer until that
     // layer has drawn it, so the swap underneath never shows a grey frame.
@@ -1147,7 +1150,7 @@ private fun SpeedDialArt(
             val wipe = remember(url) { Animatable(0f) }
             LaunchedEffect(url, loaded) {
                 if (!loaded) return@LaunchedEffect
-                wipe.animateTo(1f, tween(ART_WIPE_MS, easing = FastOutSlowInEasing))
+                if (still) wipe.snapTo(1f) else wipe.animateTo(1f, tween(ART_WIPE_MS, easing = FastOutSlowInEasing))
                 settled = false
                 shownUrl = url
             }

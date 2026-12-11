@@ -1,5 +1,10 @@
 package com.music.bitchord.data.settings
 
+import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
+import com.music.bitchord.data.spotify.SpotifyPlaylist
+import com.music.bitchord.data.spotify.decodeSpotifyPins
+import com.music.bitchord.data.spotify.encodeSpotifyPins
+import com.music.bitchord.data.spotify.hasPinRoom
 import com.music.bitchord.data.webdav.update
 import android.content.Context
 import android.content.SharedPreferences
@@ -657,6 +662,16 @@ object AppSettings {
      * drawn again on every frame of a scroll.
      */
     val topBarBlur = MutableStateFlow(true)
+
+    /** How sharp the picture behind the glass is drawn: see [GlassQuality]. This device's alone. */
+    val glassQuality = MutableStateFlow(GlassQuality.DEFAULT)
+
+    /**
+     * The small controls are glass too: each one reads what is behind it for
+     * itself. Off in Settings, Performance, they are plain fills, and only the
+     * bars, the menus and the player's panel are glass. This device's alone.
+     */
+    val glassExtraLayers = MutableStateFlow(true)
     private var lowRamDevice = false
 
     /**
@@ -727,8 +742,12 @@ object AppSettings {
     /** Blurs unfocused lyric lines, keeping the active line sharp. */
     val lyricsBlur = MutableStateFlow(true)
 
-    /** The Pop style for word-synced lyrics: the word being sung lights up whole and grows a little. */
-    val lyricWordPop = MutableStateFlow(false)
+    /**
+     * "Lyrics Style" for word-synced lyrics. True is Word Pop, the default: the
+     * word being sung lights up whole and grows a little. False is Gradient: a
+     * light sweeps across it.
+     */
+    val lyricWordPop = MutableStateFlow(true)
 
     /** The cover, small, beside the song's name while a Canvas has the player's screen. */
     val canvasCoverThumbnail = MutableStateFlow(true)
@@ -1081,8 +1100,14 @@ object AppSettings {
      */
     val pinnedPlaylists = MutableStateFlow<List<String>>(emptyList())
 
-    /** How many playlists [pinnedPlaylists] can hold at once. */
+    /** How many playlists [pinnedPlaylists] can hold at once of each kind: Spotify's, and the rest. */
     const val MAX_PINNED_PLAYLISTS = 5
+
+    /**
+     * What the pinned Spotify playlists look like, for the Playlists page to
+     * draw them. [pinnedPlaylists] says which are pinned, in what order.
+     */
+    val pinnedSpotifyPlaylists = MutableStateFlow<List<SpotifyPlaylist>>(emptyList())
 
     // ── Scrobbling ──────────────────────────────────────────────────────
 
@@ -1395,7 +1420,8 @@ object AppSettings {
         reduceDynamicBlur.value = prefs.getBoolean(KEY_REDUCE_BLUR, false)
         liquidGlass.value = prefs.getBoolean(KEY_LIQUID_GLASS, true)
         lyricsBlur.value = prefs.getBoolean(KEY_LYRICS_BLUR, true)
-        lyricWordPop.value = prefs.getBoolean(KEY_LYRIC_WORD_POP, false)
+        // A choice made with the old "Pop Active Word" switch is kept.
+        lyricWordPop.value = prefs.getBoolean(KEY_LYRIC_WORD_POP, true)
         canvasCoverThumbnail.value = prefs.getBoolean(KEY_CANVAS_COVER_THUMBNAIL, true)
         uiFlip.value = prefs.getBoolean(KEY_UI_FLIP, false)
         lyricsLine.value = prefs.getBoolean(KEY_LYRICS_LINE, true)
@@ -1438,6 +1464,8 @@ object AppSettings {
             if (performanceMode.value) com.music.bitchord.data.sync.SyncPolicy.PERFORMANCE_MODE_KEYS else emptySet()
         keepHome.value = prefs.getBoolean(KEY_KEEP_HOME, !lowRamDevice)
         topBarBlur.value = prefs.getBoolean(KEY_TOP_BAR_BLUR, true)
+        glassQuality.value = GlassQuality.fromSaved(prefs.getString(KEY_GLASS_QUALITY, null))
+        glassExtraLayers.value = prefs.getBoolean(KEY_GLASS_EXTRA_LAYERS, true)
         canvasOverCellular.value = prefs.getBoolean(KEY_CANVAS_OVER_CELLULAR, false)
         videoQualityWifi.value =
             VideoQuality.decode(
@@ -1573,6 +1601,7 @@ object AppSettings {
             webdavPassword.value,
         )
         pinnedPlaylists.value = readPinnedPlaylists()
+        pinnedSpotifyPlaylists.value = decodeSpotifyPins(prefs.getString(KEY_PINNED_SPOTIFY_PLAYLISTS, null))
         discordToken.value = authStore.discordToken.orEmpty()
         discordUsername.value = prefs.getString(KEY_DISCORD_USERNAME, "").orEmpty()
         discordName.value = prefs.getString(KEY_DISCORD_NAME, "").orEmpty()
@@ -2107,6 +2136,16 @@ object AppSettings {
     fun setTopBarBlur(value: Boolean) {
         topBarBlur.value = value
         prefs.edit().putBoolean(KEY_TOP_BAR_BLUR, value).apply()
+    }
+
+    fun setGlassQuality(value: GlassQuality) {
+        glassQuality.value = value
+        prefs.edit().putString(KEY_GLASS_QUALITY, value.name).apply()
+    }
+
+    fun setGlassExtraLayers(value: Boolean) {
+        glassExtraLayers.value = value
+        prefs.edit().putBoolean(KEY_GLASS_EXTRA_LAYERS, value).apply()
     }
 
     fun setKeepHome(value: Boolean) {
@@ -2857,12 +2896,22 @@ object AppSettings {
         val current = pinnedPlaylists.value
         val updated = when {
             browseId in current -> current - browseId
-            current.size >= MAX_PINNED_PLAYLISTS -> return false
+            !hasPinRoom(current, browseId, MAX_PINNED_PLAYLISTS) -> return false
             else -> current + browseId
         }
         pinnedPlaylists.value = updated
         prefs.edit().putString(KEY_PINNED_PLAYLISTS, updated.joinToString(",")).apply()
         return browseId in updated
+    }
+
+    /** [togglePinnedPlaylist] for a Spotify playlist: the same list, and its looks are saved too. */
+    fun togglePinnedSpotifyPlaylist(playlist: SpotifyPlaylist): Boolean {
+        val pinned = togglePinnedPlaylist(SPOTIFY_PAGE_PREFIX + playlist.id)
+        val others = pinnedSpotifyPlaylists.value.filterNot { it.id == playlist.id }
+        val updated = if (pinned) others + playlist else others
+        pinnedSpotifyPlaylists.value = updated
+        prefs.edit().putString(KEY_PINNED_SPOTIFY_PLAYLISTS, encodeSpotifyPins(updated)).apply()
+        return pinned
     }
 
     private fun readDetailSongSorts(): Map<String, SongSort> =
@@ -3057,6 +3106,8 @@ object AppSettings {
     private const val KEY_PERFORMANCE_MODE = "performance_mode"
     private const val KEY_PERFORMANCE_MODE_SAVED = "performance_mode_saved"
     private const val KEY_KEEP_HOME = "keep_home"
+    private const val KEY_GLASS_QUALITY = "glass_quality"
+    private const val KEY_GLASS_EXTRA_LAYERS = "glass_extra_layers"
     private const val KEY_TOP_BAR_BLUR = "top_bar_blur"
     private const val KEY_STOP_ON_TASK_REMOVED = "stop_on_task_removed"
     private const val KEY_HIDE_VOLUME_BAR = "hide_volume_bar"
@@ -3129,6 +3180,7 @@ object AppSettings {
     private const val KEY_SMB_BASE_PATH = "smb_base_path"
     private const val KEY_SMB_USERNAME = "smb_username"
     private const val KEY_PINNED_PLAYLISTS = "pinned_playlists"
+    private const val KEY_PINNED_SPOTIFY_PLAYLISTS = "pinned_spotify_playlists"
 
     private const val KEY_LASTFM_ENABLED = "lastfm_enabled"
     private const val KEY_LASTFM_USERNAME = "lastfm_username"

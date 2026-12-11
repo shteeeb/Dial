@@ -151,7 +151,7 @@ object SpotifyLibrary {
         // Liked Songs is not a playlist to Spotify's library query, so it is
         // always offered first rather than depending on it turning up there.
         listOf(SpotifyPlaylist(id = LIKED_ID, name = "Liked Songs", owner = null, imageUrl = LIKED_COVER)) +
-            SpotifyPlayedList.withoutPlayedList(libraryPlaylists())
+            SpotifyPlayedList.withoutPlayedList(libraryPlaylists()).filterNot(::isSpotifyDj)
     }
 
     /**
@@ -266,6 +266,28 @@ object SpotifyLibrary {
             }
             parsePlaylistHead(gql(SpotifyQueryHashes.FETCH_PLAYLIST, variables, authHeaders()))
         }
+
+    /** Every entry of a playlist, in order, as uid to song uri: what changing a playlist names its rows by. */
+    suspend fun playlistEntries(playlistId: String): List<Pair<String, String>> = withContext(Dispatchers.IO) {
+        val headers = authHeaders()
+        val collected = mutableListOf<Pair<String, String>>()
+        var offset = 0
+        while (true) {
+            val variables = buildJsonObject {
+                put("uri", "spotify:playlist:$playlistId")
+                put("offset", offset)
+                put("limit", ENTRY_PAGE)
+                put("enableWatchFeedEntrypoint", false)
+            }
+            val (total, entries) = parsePlaylistHead(gql(SpotifyQueryHashes.FETCH_PLAYLIST, variables, headers))
+            collected += entries
+            offset += ENTRY_PAGE
+            if (offset >= total) break
+        }
+        collected
+    }
+
+    private const val ENTRY_PAGE = 100
 
     private suspend fun libraryPlaylists(): List<SpotifyPlaylist> {
         val headers = authHeaders()
@@ -537,8 +559,13 @@ internal fun parsePlaylistPage(root: JsonObject): Triple<List<SpotifyPlaylist>, 
     return Triple(items, library.int("totalCount") ?: rawItems.size, rawItems.size)
 }
 
-/** Spotify's DJ: a card on the mixes shelf that is not a playlist with songs to list. */
+/** Spotify's DJ: a card on the mixes shelf and in the library that is not a playlist with songs to list. */
 private const val SPOTIFY_DJ_URI = "spotify:playlist:37i9dQZF1EYkqdzj48dyYq"
+
+/** Whether [playlist] is Spotify's DJ, by its id, or by Spotify's own playlist of that name. */
+fun isSpotifyDj(playlist: SpotifyPlaylist): Boolean =
+    SPOTIFY_PAGE_PREFIX + playlist.id == SPOTIFY_DJ_URI ||
+        (playlist.name.equals("DJ", ignoreCase = true) && playlist.owner.equals("Spotify", ignoreCase = true))
 
 /** The "Your top mixes" shelf of a home page response: found by its uri, or failing that its title. */
 internal fun parseHomeTopMixes(root: JsonObject): List<SpotifyPlaylist> {

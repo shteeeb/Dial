@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">अभी बैकअप लें</string>
     <string name="cloud_sync_back_up_now_subtitle">अभी %1$s में बैकअप लिखता है</string>
     <string name="cloud_sync_backed_up">%1$s में बैकअप लिया गया</string>
-    <string name="cloud_sync_backup_failed">बैकअप विफल रहा: %1$s</string>
+    <string name="cloud_sync_backup_failed">बैकअप विफल</string>
     <string name="cloud_sync_restore">बैकअप से पुनर्स्थापित करें</string>
     <string name="cloud_sync_restore_subtitle">%1$s में मौजूद बैकअप सूचीबद्ध करता है, सबसे नए पहले</string>
     <string name="cloud_sync_restore_title">%1$s में बैकअप</string>
     <string name="cloud_sync_restore_none">यहाँ अभी कोई बैकअप नहीं है।</string>
     <string name="cloud_sync_restore_loading">बैकअप खोजे जा रहे हैं…</string>
     <string name="cloud_sync_restore_older">पुराना बैकअप</string>
-    <string name="cloud_sync_restored">%1$s से बैकअप पुनर्स्थापित किया गया</string>
-    <string name="cloud_sync_restore_failed">पुनर्स्थापना विफल रही: %1$s</string>
+    <string name="cloud_sync_restored">बैकअप रीस्टोर हुआ</string>
+    <string name="cloud_sync_restore_failed">रीस्टोर विफल</string>
     <string name="cloud_sync_data_header">आंकड़े और फ़ाइलें</string>
     <string name="cloud_sync_import_warning">यह इस डिवाइस की सेटिंग्स, प्लेलिस्ट और स्पीड डायल पिन को बैकअप फ़ाइल से बदल देता है। इसमें किसी अन्य डिवाइस का सुनने का डेटा उसी डिवाइस का बना रहता है और दो बार नहीं गिना जाता। प्रति रखने के लिए पहले अपना वर्तमान डेटा निर्यात करें।</string>
     <string name="cloud_sync_window_title">सिंक प्रदाता</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">Google साइन-इन विफल रहा (कोड %1$d): %2$s</string>
     <string name="cloud_sync_drive_delete">Google Drive से Dial का डेटा हटाएं</string>
     <string name="cloud_sync_drive_delete_confirm">क्या आपके Google Drive में Dial द्वारा रखी गई सभी फ़ाइलें, बैकअप सहित, हटाएं? आपके डिवाइस पर जो है वह बना रहेगा।</string>
-    <string name="cloud_sync_drive_deleted">Google Drive से Dial का डेटा हटा दिया गया</string>
+    <string name="cloud_sync_drive_deleted">Google Drive डेटा मिटाया गया</string>
     <string name="cloud_sync_delete">हटाएं</string>
     <string name="cloud_sync_webdav_address">सर्वर का पता</string>
     <string name="cloud_sync_webdav_user">उपयोगकर्ता नाम</string>

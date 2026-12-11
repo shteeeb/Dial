@@ -71,6 +71,7 @@ import com.music.bitchord.data.canvas.CanvasArtwork
 import com.music.bitchord.data.canvas.kind
 import com.music.bitchord.data.canvas.CanvasCache
 import com.music.bitchord.data.canvas.CanvasDownloads
+import com.music.bitchord.data.canvas.CanvasRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -357,6 +358,9 @@ internal fun AndroidCanvasArtworkPlayer(
                 retryJob[0]?.cancel()
                 CanvasFailures.mark(clipKeys)
                 CanvasFrameMemory.forget(clipKeys)
+                // A link that no longer answers is looked up again next time. A
+                // clip the decoder can't play is the same clip either way.
+                if (kind != CanvasFailure.DECODER) CanvasRepository.forgetClip(clipKeys)
                 failed = true
             }
         }

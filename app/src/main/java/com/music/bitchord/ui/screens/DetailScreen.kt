@@ -1,5 +1,8 @@
 package com.music.bitchord.ui.screens
 
+import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.Check
+import com.music.bitchord.data.playlistsync.linkTouching
 import com.music.bitchord.ui.components.cardPress
 import com.music.bitchord.ui.components.compactRowPress
 import com.music.bitchord.ui.components.insetRowPress
@@ -863,6 +866,7 @@ fun DetailScreen(
     // an album's track numbers stay the album's rather than becoming positions
     // in the filtered list.
     val matches = remember(songs, query) { songs.matching(query) }
+    val rowKeys = remember(songs, swapsInPlace) { detailRowKeys(songs, swapsInPlace) }
     // An artist page's search reads its songs (only the local ones while the
     // page is narrowed to this device).
     val artistMatches = remember(artistSongs, query) { artistSongs.matching(query).map { it.value } }
@@ -1180,6 +1184,15 @@ fun DetailScreen(
     // again on coming back to the page, nor when a refresh reloads it.
     val songsLoaded = page.songs is UiState.Success
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+    // Once the list has been up a moment, a row that is new to it fades in.
+    // Before that the page's own entrance brings the rows in.
+    var rowsSettled by remember(page.browseId) { mutableStateOf(false) }
+    LaunchedEffect(page.browseId, songsLoaded) {
+        if (songsLoaded) {
+            delay(DETAIL_ROWS_SETTLE_MS)
+            rowsSettled = true
+        }
+    }
     val entrance = remember(page.browseId, songsLoaded) {
         if (songsLoaded && !reduceAnimation && PageEntrance.claim(listState)) {
             PageEntrance.Run(System.currentTimeMillis())
@@ -1660,7 +1673,7 @@ fun DetailScreen(
                     }
                     itemsIndexed(
                         items = matches,
-                        key = { _, entry -> songRowKey(entry.index, entry.value.videoId, swapsInPlace) },
+                        key = { _, entry -> rowKeys[entry.index] },
                     ) { position, entry ->
                         val song = entry.value
                         val isCurrent = song.isSameTrackAs(currentSong)
@@ -1676,11 +1689,18 @@ fun DetailScreen(
                             placeholder = { SongRowSkeleton(index = position) },
                             // Moved down by what comes in late above (the About
                             // text), over a moment rather than in one frame.
-                            modifier = Modifier.animateItem(
-                                fadeInSpec = null,
-                                placementSpec = tween(DETAIL_LATE_MOVE_MS, easing = FastOutSlowInEasing),
-                                fadeOutSpec = null,
-                            ),
+                            modifier = if (reduceAnimation) {
+                                Modifier
+                            } else {
+                                // Also what a re-read changes: a row that comes
+                                // fades in, one that goes fades out, and the
+                                // rest move to their places.
+                                Modifier.animateItem(
+                                    fadeInSpec = if (rowsSettled) tween(DETAIL_ROW_FADE_MS) else null,
+                                    placementSpec = tween(DETAIL_LATE_MOVE_MS, easing = FastOutSlowInEasing),
+                                    fadeOutSpec = if (rowsSettled) tween(DETAIL_ROW_FADE_MS) else null,
+                                )
+                            },
                         ) {
                         // An episode's own row where its row says more than a track's
                         // does, as on its show's page. One listed among tracks (a
@@ -1922,6 +1942,13 @@ fun DetailScreen(
                     label = "searchOpen",
                 )
 
+                // Edit Playlist lies over the page, and the name in the bar,
+                // which the app draws above both, has to go with the page.
+                val editOpen by animateFloatAsState(
+                    targetValue = if (com.music.bitchord.ui.components.PlaylistEdit.isOn(page.browseId)) 1f else 0f,
+                    label = "editOpen",
+                )
+
                 // The name in the bar: drawn over the header's own copy the
                 // whole way in, and alone once it is there. Drawn by the app
                 // over the bar's blur (see [DockedTitles]): drawn here, in the
@@ -1941,7 +1968,7 @@ fun DetailScreen(
                             dock = titleDock,
                             slotWidthPx = (rightPx - dockLeftPx).coerceAtLeast(0f),
                             headerTop = { headerStopTop - (controlsOvershoot() ?: 0f).coerceAtMost(0f) },
-                            shown = { 1f - searchOpen },
+                            shown = { (1f - searchOpen) * (1f - editOpen) },
                         )
                     }
                 }
@@ -2141,6 +2168,7 @@ private fun ReleaseHeader(
                     searching = searching,
                     playRowShown = playRowShown,
                     savePageId = page.browseId,
+                    savePageTitle = page.title,
                     ownedByUser = ownedByUser,
                     modifier = Modifier
                         .onGloballyPositioned { row ->
@@ -2185,6 +2213,8 @@ private fun ReleaseActions(
     playRowShown: Boolean = true,
     /** The page whose save "+" stands right of Play; null where there is none (an artist). */
     savePageId: String? = null,
+    /** That page's name, for the sync button of a Spotify playlist. */
+    savePageTitle: String = "",
     /** A playlist of the user's own: with nothing to save, the circle stands greyed out. */
     ownedByUser: Boolean = false,
     /** The artist page whose favourite star stands right of Play, where a release's save does. */
@@ -2193,6 +2223,9 @@ private fun ReleaseActions(
     val context = LocalContext.current
     val starred = if (ArtistChrome.owns(starPageId)) ArtistChrome.subscribed else null
     val saved = if (ReleaseChrome.owns(savePageId)) ReleaseChrome.saved else null
+    // A Spotify playlist has nothing to save: its third button syncs it.
+    val spotifyPage = savePageId?.startsWith(SPOTIFY_PAGE_PREFIX) == true
+    val sync = com.music.bitchord.ui.components.rememberPageSync(savePageId, savePageTitle)
     // While the page loads, whether it is saved is not known yet: the save
     // circle's place is held wherever the page may offer saving, so the circle
     // has a placeholder as Shuffle and Play have. Not a page of this device.
@@ -2203,8 +2236,11 @@ private fun ReleaseActions(
     // button's place from the first frame. Left to the page's library state,
     // which some pages get only with the full page, the button popped in
     // beside Play a moment after the page opened.
-    val thirdComes = saveMayCome || starPageId != null ||
-        (savePageId != null && !savePageId.startsWith("local:"))
+    val thirdComes = if (spotifyPage) {
+        sync != null
+    } else {
+        saveMayCome || starPageId != null || (savePageId != null && !savePageId.startsWith("local:"))
+    }
     // Shuffle and Play shrink away while the search is open, and pop back
     // as it closes; the row keeps its height, the field takes it over.
     val rowFold by animateFloatAsState(
@@ -2255,7 +2291,7 @@ private fun ReleaseActions(
                 )
                 return@Box
             }
-            val hasSave = saved != null || ownedByUser || starred != null
+            val hasSave = saved != null || ownedByUser || starred != null || sync != null
             val firstShape = if (split) {
                 com.music.bitchord.ui.components.splitSegmentShape(first = true, last = false, inner = RELEASE_INNER_CORNER)
             } else {
@@ -2274,8 +2310,17 @@ private fun ReleaseActions(
             // The save button's place while it is not known whether the
             // release is saved: held by a bar, which then cross-fades into
             // the button where it stands.
-            val waitingForSave = saved == null && !ownedByUser && starred == null && thirdComes
-            val realSave: (@Composable (Modifier) -> Unit)? = if (saved != null) {
+            val waitingForSave = saved == null && !ownedByUser && starred == null && sync == null && thirdComes
+            val realSave: (@Composable (Modifier) -> Unit)? = if (sync != null) {
+                {
+                    SyncCircle(
+                        sync = sync,
+                        enabled = !searching,
+                        shape = lastShape,
+                        modifier = it.then(folding),
+                    )
+                }
+            } else if (saved != null) {
                 {
                     SaveCircle(
                         saved = saved,
@@ -2291,7 +2336,7 @@ private fun ReleaseActions(
                         saved = false,
                         greyed = true,
                         onToggle = {
-                            com.music.bitchord.ui.components.DialToast.makeText(context, R.string.playlist_belongs_to_you, Toast.LENGTH_SHORT).show()
+                            com.music.bitchord.ui.components.DialToast.makeText(context, R.string.playlist_belongs_to_you, Toast.LENGTH_SHORT, com.music.bitchord.ui.components.ToastGlyph.INFO).show()
                         },
                         enabled = !searching,
                         shape = lastShape,
@@ -2486,6 +2531,57 @@ private fun SaveCircle(
     }
 }
 
+/**
+ * The round sync button right of a Spotify playlist's Play: the sync arrows, a
+ * spinner while the copy is made, and a tick once it is synced.
+ */
+@Composable
+private fun SyncCircle(
+    sync: com.music.bitchord.ui.components.PageSyncButton,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    /** Its outline: a circle alone, a segment of the row's split button beside the others. */
+    shape: androidx.compose.foundation.shape.CornerBasedShape = CircleShape,
+) {
+    val haptics = rememberHaptics()
+    val dent = rememberPressDent()
+    val ink = com.music.bitchord.ui.components.LocalDetailButtonColors.current?.ink ?: MaterialTheme.colorScheme.onSurface
+    Box(
+        modifier = modifier
+            .pressSink(dent)
+            .headerGlass(shape)
+            .clip(shape)
+            .pressShade(dent)
+            .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled) {
+                haptics.play(Haptic.Tap)
+                sync.onClick()
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.animation.Crossfade(targetState = sync.state, label = "pageSync") { state ->
+            if (state == com.music.bitchord.ui.components.PageSyncState.COPYING) {
+                androidx.compose.material3.CircularProgressIndicator(
+                    color = ink,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(20.dp),
+                )
+            } else {
+                val on = state == com.music.bitchord.ui.components.PageSyncState.ON
+                androidx.compose.material3.Icon(
+                    imageVector = if (on) {
+                        androidx.compose.material.icons.Icons.Rounded.Check
+                    } else {
+                        androidx.compose.material.icons.Icons.Rounded.Sync
+                    },
+                    contentDescription = stringResource(if (on) R.string.sync_stop else R.string.sync_playlist),
+                    tint = ink,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+    }
+}
+
 /** The round favourite star right of an artist's Play: the star the top bar's pill had, with its burst. */
 @Composable
 private fun StarCircle(
@@ -2584,6 +2680,8 @@ internal fun creditLineHeight(lineHeight: androidx.compose.ui.unit.TextUnit, den
 
 /** How long what arrives late on a page (the About text) takes to move the rows under it. */
 private const val DETAIL_LATE_MOVE_MS = 340
+private const val DETAIL_ROW_FADE_MS = 220
+private const val DETAIL_ROWS_SETTLE_MS = 400L
 
 /** How much of the row's width Play takes, in its middle. */
 private const val RELEASE_PLAY_SHARE = 0.42f
@@ -2636,7 +2734,7 @@ private fun Modifier.headerGlass(shape: androidx.compose.foundation.shape.Corner
     return if (glass != null) {
         // The real thing, as on the bars: the page under the button, blurred
         // and bent at the rim.
-        this.liquidGlass(shape, backdrop = glass, exportedBackdrop = null, pageButton = true)
+        this.liquidGlass(shape, backdrop = glass, exportedBackdrop = null, pageButton = true, extra = true)
     } else {
         this.lightweightLiquidGlass(
             shape = shape,
@@ -3761,6 +3859,7 @@ private fun PlayPill(
             // In Frost too the fill is this button's own, over the blurred
             // page: the frost's fill under it left Play all but opaque.
             pageButton = true,
+            extra = true,
         )
     } else {
         Modifier.glassSheen(shape)
@@ -3884,7 +3983,7 @@ private fun CircleIconButton(
                 } else if (glass != null) {
                     // The real thing, as on the bars: the page under the
                     // button, blurred and bent at the rim.
-                    Modifier.liquidGlass(CircleShape, backdrop = glass, exportedBackdrop = null)
+                    Modifier.liquidGlass(CircleShape, backdrop = glass, exportedBackdrop = null, extra = true)
                 } else if (lightFill) {
                     Modifier.artistVeil(CircleShape)
                 } else {
@@ -4522,8 +4621,12 @@ private fun DetailPage.headerLines(trackCount: Int, playtime: String? = null): P
     val meta = if (browseId.startsWith(PODCAST_SHOW_PREFIX)) {
         stringResource(R.string.podcast).uppercase(Locale.getDefault())
     } else {
+        // A playlist says where it is from, where its page would say "playlist".
+        val links by com.music.bitchord.data.playlistsync.PlaylistLinks.links.collectAsStateWithLifecycle()
+        val source = playlistKindOf(browseId, synced = links.linkTouching(browseId) != null)
+            ?.takeIf { type == BrowseType.PLAYLIST && (kind == null || kind.equals("playlist", ignoreCase = true)) }
         listOfNotNull(
-            kind ?: type.localizedLabel(),
+            source?.let { stringResource(it.label) } ?: kind ?: type.localizedLabel(),
             year,
             trackCount.takeIf { it > 0 }?.let {
                 pluralStringResource(R.plurals.track_count_plural, it, it)

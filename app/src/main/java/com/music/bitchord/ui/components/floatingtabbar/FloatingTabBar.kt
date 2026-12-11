@@ -134,6 +134,9 @@ import kotlin.math.roundToInt
 /** Hoisted so the default is one stable lambda rather than a new one per call. */
 private val DefaultTabBarContentModifier: @Composable () -> Modifier = { Modifier }
 
+/** What the standalone tab wears in place of the bar's own surface, where the caller has something else for it. */
+internal val LocalStandaloneTabModifier = androidx.compose.runtime.compositionLocalOf<(@Composable () -> Modifier)?> { null }
+
 /**
  * A floating tab bar that can transition between inline and expanded states.
  *
@@ -610,7 +613,7 @@ private fun SharedTransitionScope.InlineStandaloneTab(
                 shape = shapes.standaloneTabShape
             )
             .clip(shapes.standaloneTabShape)
-            .then(tabBarContentModifier())
+            .then((LocalStandaloneTabModifier.current ?: tabBarContentModifier)())
             .navTabClickable(
                 com.music.bitchord.ui.components.BottomTab(
                     label = "",
@@ -817,8 +820,10 @@ private fun SharedTransitionScope.ExpandedTabs(
     pill.reduceMotion = reduceAnimation
     // The lens is liquid glass's own. The Frost style bends nothing, and the
     // Solid style records no page for a lens to sample: in both the flat pill
-    // carries the whole motion on its own.
-    val glassPill = isGlassSupported() && appStyle() == AppStyle.GLASS
+    // carries the whole motion on its own. So it does with Extra glass layers
+    // off: the lens is glass on the bar's glass.
+    val glassPill = isGlassSupported() && appStyle() == AppStyle.GLASS &&
+        com.music.bitchord.ui.components.extraGlassLayers()
     val barGlass = rememberLayerBackdrop()
     val tabRow = rememberLayerBackdrop()
 
@@ -1137,7 +1142,7 @@ private fun SharedTransitionScope.ExpandedStandaloneTab(
                 shape = shapes.standaloneTabShape
             )
             .clip(shapes.standaloneTabShape)
-            .then(tabBarContentModifier())
+            .then((LocalStandaloneTabModifier.current ?: tabBarContentModifier)())
             .navTabClickable(
                 com.music.bitchord.ui.components.BottomTab(
                     label = "",

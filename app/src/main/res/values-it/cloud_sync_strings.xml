@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">Esegui backup ora</string>
     <string name="cloud_sync_back_up_now_subtitle">Salva subito un backup su %1$s</string>
     <string name="cloud_sync_backed_up">Backup salvato su %1$s</string>
-    <string name="cloud_sync_backup_failed">Backup non riuscito: %1$s</string>
+    <string name="cloud_sync_backup_failed">Backup non riuscito</string>
     <string name="cloud_sync_restore">Ripristina da un backup</string>
     <string name="cloud_sync_restore_subtitle">Mostra i backup in %1$s, dal più recente</string>
     <string name="cloud_sync_restore_title">Backup in %1$s</string>
     <string name="cloud_sync_restore_none">Non ci sono ancora backup qui.</string>
     <string name="cloud_sync_restore_loading">Ricerca backup…</string>
     <string name="cloud_sync_restore_older">Backup precedente</string>
-    <string name="cloud_sync_restored">Ripristinato il backup del %1$s</string>
-    <string name="cloud_sync_restore_failed">Ripristino non riuscito: %1$s</string>
+    <string name="cloud_sync_restored">Backup ripristinato</string>
+    <string name="cloud_sync_restore_failed">Ripristino non riuscito</string>
     <string name="cloud_sync_data_header">Statistiche e file</string>
     <string name="cloud_sync_import_warning">Questa operazione sostituisce impostazioni, playlist ed elementi fissati nella selezione rapida su questo dispositivo con il file di backup. Gli ascolti di un altro dispositivo restano associati a quel dispositivo e non vengono mai contati due volte. Esporta prima i dati attuali per conservarne una copia.</string>
     <string name="cloud_sync_window_title">Provider di sincronizzazione</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">Accesso a Google non riuscito (codice %1$d): %2$s</string>
     <string name="cloud_sync_drive_delete">Elimina i dati di Dial da Google Drive</string>
     <string name="cloud_sync_drive_delete_confirm">Eliminare tutti i file che Dial conserva sul tuo Google Drive, inclusi i backup? Ciò che è sui tuoi dispositivi resta intatto.</string>
-    <string name="cloud_sync_drive_deleted">I dati di Dial sono stati eliminati da Google Drive</string>
+    <string name="cloud_sync_drive_deleted">Dati su Google Drive eliminati</string>
     <string name="cloud_sync_delete">Elimina</string>
     <string name="cloud_sync_webdav_address">Indirizzo del server</string>
     <string name="cloud_sync_webdav_user">Nome utente</string>

@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BubbleChart
 import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.HighQuality
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MotionPhotosOff
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.CustomizationSettings
+import com.music.bitchord.data.settings.GlassQuality
 import com.music.bitchord.ui.components.IosSwitch
 import com.music.bitchord.ui.icons.BitChordIcons
 
@@ -113,6 +116,45 @@ internal fun KeepHomeRow(title: String) {
         subtitle = stringResource(R.string.keep_home_subtitle),
         trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setKeepHome) },
         onClick = { AppSettings.setKeepHome(!on) },
+    )
+}
+
+/** Performance's "Glass quality": see [GlassQuality]. */
+@Composable
+internal fun GlassQualityRow(title: String) {
+    val quality by AppSettings.glassQuality.collectAsStateWithLifecycle()
+    val names = GlassQuality.entries.map {
+        stringResource(
+            when (it) {
+                GlassQuality.LOW -> R.string.glass_quality_low
+                GlassQuality.MEDIUM -> R.string.glass_quality_medium
+                GlassQuality.HIGH -> R.string.glass_quality_high
+            },
+        )
+    }
+    SettingsRow(
+        icon = Icons.Rounded.HighQuality,
+        title = title,
+        subtitle = stringResource(R.string.glass_quality_subtitle),
+    )
+    SegmentedControl(
+        options = names,
+        selectedIndex = GlassQuality.entries.indexOf(quality),
+        onSelect = { AppSettings.setGlassQuality(GlassQuality.entries[it]) },
+        modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
+    )
+}
+
+/** Performance's "Extra glass layers": see [AppSettings.glassExtraLayers]. */
+@Composable
+internal fun GlassExtraLayersRow(title: String) {
+    val on by AppSettings.glassExtraLayers.collectAsStateWithLifecycle()
+    SettingsRow(
+        icon = Icons.Rounded.Layers,
+        title = title,
+        subtitle = stringResource(R.string.glass_extra_layers_subtitle),
+        trailing = { IosSwitch(checked = on, onCheckedChange = AppSettings::setGlassExtraLayers) },
+        onClick = { AppSettings.setGlassExtraLayers(!on) },
     )
 }
 

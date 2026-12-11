@@ -228,6 +228,7 @@ fun rememberSongFixChoices(song: Song, onClose: () -> Unit): List<SongMenuChoice
                     label = context.getString(R.string.song_fix_album_art),
                 ) {
                     close()
+                    CanvasRepository.forget(song)
                     CanvasAudioFixes.useAlbumArt(song.videoId)
                 },
             )
@@ -244,7 +245,7 @@ fun rememberSongFixChoices(song: Song, onClose: () -> Unit): List<SongMenuChoice
 fun SongFixHost(
     controller: MediaController?,
     currentSong: Song?,
-    onNotice: (String) -> Unit,
+    onNotice: (ToastGlyph, String) -> Unit,
     /** The player's recording, for the sheet's glass when it opens over the player. */
     backdrop: com.music.bitchord.ui.components.backdrop.Backdrop? = null,
     /** The player's style, when it opens over the player. */
@@ -273,7 +274,7 @@ fun SongFixHost(
         val base = c?.currentMediaItem?.toSong() ?: restoring.song
         val original = SongMetadataFixes.restore(base) ?: return@LaunchedEffect
         c?.retagCurrent(original)
-        onNotice(context.getString(R.string.song_fix_details_restored))
+        onNotice(ToastGlyph.DONE, context.getString(R.string.song_fix_details_restored))
     }
     // Saving the details into the file itself, for a listener who asked for
     // that in Settings. [song] is the song as it now reads.
@@ -285,6 +286,7 @@ fun SongFixHost(
             playing(song)?.swapToVersion(song, fromStart = false)
         }
         onNotice(
+            if (outcome == FileRetagger.Outcome.Saved) ToastGlyph.DONE else ToastGlyph.WARNING,
             context.getString(
                 when (outcome) {
                     FileRetagger.Outcome.Saved -> R.string.song_fix_details_saved
@@ -333,9 +335,10 @@ fun SongFixHost(
                 current = CanvasAudioFixes.pairedVideo(open.song.videoId) ?: VideoCanvases.pictureFor(open.song.videoId),
                 search = YtMusicRepository::searchVideos,
             ) { video ->
+                CanvasRepository.forget(open.song)
                 CanvasAudioFixes.pairVideo(open.song.videoId, video.videoId)
                 dismiss()
-                onNotice(context.getString(R.string.song_fix_video_paired))
+                onNotice(ToastGlyph.DONE, context.getString(R.string.song_fix_video_paired))
             }
             SongFixRequests.Kind.SONG -> SearchPicker(
                 title = stringResource(R.string.song_fix_find_song),
@@ -361,7 +364,7 @@ fun SongFixHost(
                         fromStart = c.currentPosition < FRESH_START_MS,
                     )
                 }
-                onNotice(context.getString(R.string.song_fix_song_picked))
+                onNotice(ToastGlyph.DONE, context.getString(R.string.song_fix_song_picked))
             }
             SongFixRequests.Kind.DETAILS -> {
                 // The song picked from the search, while its details are
@@ -429,7 +432,7 @@ fun SongFixHost(
                             c?.retagCurrent(renamed)
                             val file = FileRetagger.fileOf(playingNow).takeIf { AppSettings.writeSongFixToFile.value }
                             if (file == null) {
-                                onNotice(context.getString(R.string.song_fix_details_picked))
+                                onNotice(ToastGlyph.DONE, context.getString(R.string.song_fix_details_picked))
                                 return@launch
                             }
                             // Only the found cover is fetched and written: keeping the
@@ -457,7 +460,7 @@ fun SongFixHost(
             SongFixRequests.Kind.SOURCE -> SourcePicker(song = open.song) { configId ->
                 dismiss()
                 controller?.takeIf { it.currentMediaItem?.mediaId == open.song.videoId }?.useSource(configId)
-                onNotice(context.getString(R.string.song_fix_source_picked))
+                onNotice(ToastGlyph.DONE, context.getString(R.string.song_fix_source_picked))
             }
         }
     }

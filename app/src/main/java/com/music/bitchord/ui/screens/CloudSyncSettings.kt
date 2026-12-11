@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.music.bitchord.ui.components.ToastGlyph
 import com.music.bitchord.R
 import com.music.bitchord.data.stats.AutoBackup
 import com.music.bitchord.data.stats.DeviceTotal
@@ -363,9 +364,10 @@ internal fun CloudSyncGroups(search: SettingsSearch) {
                         busy = false
                         val text = result.fold(
                             onSuccess = { context.getString(R.string.cloud_sync_backed_up, where) },
-                            onFailure = { context.getString(R.string.cloud_sync_backup_failed, it.message.orEmpty()) },
+                            onFailure = { context.getString(R.string.cloud_sync_backup_failed) },
                         )
-                        DialToast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+                        val glyph = if (result.isSuccess) ToastGlyph.DONE else ToastGlyph.ERROR
+                        DialToast.makeText(context, text, android.widget.Toast.LENGTH_SHORT, glyph).show()
                     }
                 },
             )
@@ -524,17 +526,16 @@ private fun RestoreSheet(where: String, onDismiss: () -> Unit) {
                     confirming = null
                     restoring = true
                     scope.launch {
-                        val text = CloudSync.restore(row.entry.name).fold(
+                        val result = CloudSync.restore(row.entry.name)
+                        val text = result.fold(
                             onSuccess = {
-                                context.getString(
-                                    R.string.cloud_sync_restored,
-                                    DateUtils.formatDateTime(context, row.entry.madeAt, DateUtils.FORMAT_SHOW_DATE),
-                                )
+                                context.getString(R.string.cloud_sync_restored)
                             },
-                            onFailure = { context.getString(R.string.cloud_sync_restore_failed, it.message.orEmpty()) },
+                            onFailure = { context.getString(R.string.cloud_sync_restore_failed) },
                         )
                         restoring = false
-                        DialToast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
+                        val glyph = if (result.isSuccess) ToastGlyph.DONE else ToastGlyph.ERROR
+                        DialToast.makeText(context, text, android.widget.Toast.LENGTH_LONG, glyph).show()
                         sheetState.hide()
                         onDismiss()
                     }

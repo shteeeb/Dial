@@ -89,6 +89,7 @@
     <string name="recent_search_remove">Удалить «%1$s» из недавних запросов</string>
     <string name="storage_required_save">Для сохранения песен нужен доступ к хранилищу</string>
     <string name="storage_required_read">Для чтения локальных аудиофайлов нужно разрешение на доступ к хранилищу</string>
+    <string name="storage_permission_toast">Нужен доступ к памяти</string>
     <string name="sharing_coming_soon">Функция «Поделиться» скоро появится</string>
     <string name="already_downloaded">Уже загружено</string>
     <plurals name="downloading_song_count">
@@ -120,7 +121,7 @@
     <string name="login_failed">Не удалось войти</string>
     <string name="song_cache_cleared">Кэш песен очищен</string>
     <string name="image_cache_cleared">Кэш изображений очищен</string>
-    <string name="no_equalizer">На этом устройстве нет системного эквалайзера</string>
+    <string name="no_equalizer">Нет системного эквалайзера</string>
     <string name="no_dolby_atmos">На этом устройстве нет панели Dolby Atmos</string>
     <string name="dolby_atmos_open_failed">Не удалось открыть настройки Dolby Atmos</string>
     <string name="update_available">Доступно обновление: v%1$s</string>
@@ -346,7 +347,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">Мобильные данные</string>
     <string name="couldnt_load_tracks">Не удалось загрузить эти треки</string>
-    <string name="wifi_only_download_refusal">Загрузки ограничены сетью Wi-Fi. Отключите это в настройках, чтобы использовать мобильные данные.</string>
+    <string name="wifi_only_download_refusal">Для загрузки нужен Wi-Fi</string>
     <string name="pinned_playlist_limit">Можно закрепить не более %1$d плейлистов</string>
     <string name="downloaded_playlist">Загруженный плейлист</string>
     <string name="library_sign_in_description">Войдите в свой аккаунт Google, чтобы видеть понравившиеся песни, плейлисты и историю YouTube Music.</string>
@@ -762,7 +763,7 @@
     <string name="listen_together_invite">Пригласить</string>
     <string name="listen_together_host_only">Только я управляю музыкой</string>
     <string name="listen_together_host_only_subtitle">Остальные слушают вместе и могут ставить паузу на своём устройстве</string>
-    <string name="listen_together_host_only_notice">Только хозяин может управлять музыкой</string>
+    <string name="listen_together_host_only_notice">Музыкой управляет только хост</string>
     <string name="listen_together_leave">Покинуть вечеринку</string>
     <string name="listen_together_leave_subtitle">Остальные продолжат слушать</string>
     <string name="listen_together_reconnecting">Переподключение…</string>
@@ -785,10 +786,11 @@
     <string name="listen_together_err_no_fragment">URL сервера не должен содержать фрагменты</string>
     <string name="listen_together_err_invalid_port">Порт сервера должен быть от 1 до 65535</string>
     <string name="listen_together_custom_server_connected">Подключено к своему серверу</string>
-    <string name="listen_together_custom_server_unreachable_fallback">Свой сервер недоступен. Используется сервер по умолчанию.</string>
+    <string name="listen_together_custom_server_unreachable_fallback">Используется сервер по умолчанию</string>
     <string name="listen_together_status_custom_online">Подключено к своему серверу · %1$d мс</string>
     <string name="listen_together_status_custom_fallback">Свой сервер недоступен · Используется резервный по умолчанию (%1$d мс)</string>
     <string name="listen_together_status_all_offline">И свой сервер, и сервер по умолчанию недоступны</string>
+    <string name="listen_together_toast_all_offline">Оба сервера недоступны</string>
     <string name="listen_together_top_bar_fallback">Резерв · %1$s</string>
 
     <string name="vietnamese">Вьетнамский</string>
@@ -893,8 +895,6 @@
     <string name="match_files_failed">Сканирование остановлено. Проверьте подключение.</string>
     <string name="match_files_access">Нажмите, чтобы Dial мог читать ваши музыкальные файлы</string>
     <string name="match_files_none">Нет файлов для сопоставления. Каждый файл уже сопоставлен.</string>
-    <string name="lyric_word_pop">Выделять поющееся слово</string>
-    <string name="lyric_word_pop_subtitle">Слово загорается сразу целиком и немного увеличивается, а не заполняется постепенно. Для текстов с синхронизацией по словам.</string>
     <string name="song_fix_compare_link">Использовать как этот трек YT Music</string>
     <string name="song_fix_compare_link_about">Показывает его лайки и комментарии и открывает страницы альбома и исполнителя. Воспроизводится по-прежнему файл.</string>
     <string name="match_review">Совпадения для проверки</string>
@@ -1336,7 +1336,7 @@
         <item quantity="many">Добавлено в %1$d плейлистов</item>
         <item quantity="other">Добавлено в %1$d плейлиста</item>
     </plurals>
-    <string name="party_queue_full">Очередь заполнена (максимум %d песен на вечеринке)</string>
+    <string name="party_queue_full">Очередь заполнена (макс. %d)</string>
 
 
 
@@ -1394,7 +1394,7 @@
     <string name="spotify_import_fetching">Читаем плейлист Spotify…</string>
     <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
     <string name="spotify_import_invalid">Это не ссылка на плейлист Spotify.</string>
-    <string name="spotify_import_local_fallback">Не удалось создать её на YouTube Music, поэтому «%1$s» сохранена на этом устройстве.</string>
+    <string name="spotify_import_local_fallback">Сохранено только на этом устройстве</string>
     <string name="spotify_import_matching">Сопоставление треков %1$d из %2$d</string>
     <string name="spotify_import_none">Ни один из этих треков не найден на YouTube Music.</string>
     <string name="spotify_import_title">Импорт плейлиста из Spotify</string>
@@ -1402,7 +1402,7 @@
     <string name="spotify_library_subtitle">Ваши плейлисты Spotify</string>
     <string name="spotify_sign_in">Войти через Spotify</string>
     <string name="spotify_use_spdc_token">Использовать токен sp_dc</string>
-    <string name="spotify_track_unavailable">Не удалось найти этот трек на YouTube Music</string>
+    <string name="spotify_track_unavailable">Трека нет в YouTube Music</string>
     <string name="chinese_simplified">中文（简体）</string>
     <string name="chinese_traditional">中文（繁體）</string>
     <string name="local_only">Локально</string>
@@ -1447,9 +1447,9 @@
     <string name="playlist_sync_ask_text">Нажмите, чтобы загрузить</string>
     <string name="playlist_sync_done_title">Добавлено в «%1$s»: %2$d</string>
     <string name="playlist_updates_channel">Обновления плейлистов</string>
-    <string name="no_audio_version">Для этого видео не найдена аудиоверсия</string>
-    <string name="no_video_version">Для этого трека не найдена видеоверсия</string>
-    <string name="version_switch_in_party">Все участники «Слушать вместе» слышат одну и ту же версию</string>
+    <string name="no_audio_version">Аудиоверсии нет</string>
+    <string name="no_video_version">Видеоверсии нет</string>
+    <string name="version_switch_in_party">Одна версия для всех</string>
     <string name="bit_perfect_output">Вывод bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">Вывод bit-perfect готов, поэтому затенённые настройки не применяются, а версии Dolby Atmos не запрашиваются. Они снова заработают, когда ЦАП будет отключён или режим выключен.</string>
     <string name="bit_perfect_sheet_warning">Отправляет трек на ЦАП без изменений. Эквалайзер, нормализация громкости, кроссфейд, автомикс, скорость воспроизведения и громкость Dial не применяются.</string>
@@ -1486,7 +1486,7 @@
     <string name="saved_on_this_device">Сохранено на этом устройстве</string>
     <string name="search_spotify_hint">Поиск в Spotify</string>
     <string name="search_spotify_signed_out">Войдите в Spotify на странице Spotify в Медиатеке, чтобы искать здесь.</string>
-    <string name="ai_mix_started">AI Mix: 50-секундные фрагменты, сведённые как DJ-сет</string>
+    <string name="ai_mix_started">AI Mix включён</string>
     <string name="ai_mix_enabled">(включён)</string>
     <string name="ai_mix_stopped">AI Mix выключен</string>
     <string name="fix_canvas_audio_mismatch">Исправления трека</string>
@@ -1506,9 +1506,9 @@
     <string name="canvas_fix_resync_detail">Заново выровнять по песне</string>
     <string name="canvas_fix_reset">Отменить исправления для этой песни</string>
     <string name="canvas_fix_saved">Сохранено для этой песни</string>
-    <string name="canvas_fix_resyncing">Выравнивание Canvas по песне…</string>
-    <string name="canvas_fix_resynced">Canvas выровнен по песне</string>
-    <string name="canvas_fix_resync_failed">Не удалось выровнять Canvas по этой песне</string>
+    <string name="canvas_fix_resyncing">Подгоняем Canvas…</string>
+    <string name="canvas_fix_resynced">Canvas подогнан</string>
+    <string name="canvas_fix_resync_failed">Не удалось подогнать Canvas</string>
     <string name="canvas_fix_reset_done">Исправления для этой песни отменены</string>
     <string name="speed_dials_setting">Быстрый набор</string>
     <string name="glass_style">Стиль</string>
@@ -1517,11 +1517,11 @@
     <string name="song_fix_find_video">Найти клип</string>
     <string name="song_fix_find_video_detail">Найти видео для Canvas</string>
     <string name="song_fix_find_video_about">Выберите клип, который будет Canvas этой песни. Он сохранится для неё.</string>
-    <string name="song_fix_video_paired">Клип установлен как Canvas этой песни</string>
+    <string name="song_fix_video_paired">Видео выбрано как Canvas</string>
     <string name="song_fix_find_song">Найти правильную песню</string>
     <string name="song_fix_find_song_detail">Звучит другая песня</string>
     <string name="song_fix_find_song_about">Выберите песню, которая должна играть здесь. Теперь она будет играть вместо этой.</string>
-    <string name="song_fix_song_picked">Играет выбранная песня</string>
+    <string name="song_fix_song_picked">Играет ваш трек</string>
     <string name="song_fix_pick_source">Играть из другого дополнения</string>
     <string name="song_fix_pick_source_detail">Звук этого дополнения неверный</string>
     <string name="song_fix_pick_source_about">Выберите, откуда играет эта песня. Так и останется.</string>
@@ -1531,7 +1531,7 @@
     <string name="song_fix_source_none">Нет совпадения</string>
     <string name="song_fix_source_youtube">YouTube</string>
     <string name="song_fix_source_youtube_detail">Оригинальная загрузка</string>
-    <string name="song_fix_source_picked">Переключаемся на выбранный источник</string>
+    <string name="song_fix_source_picked">Меняем источник</string>
     <string name="song_fix_album_art">Использовать анимированную обложку</string>
     <string name="song_fix_album_art_detail">Показывать движущуюся обложку альбома как Canvas</string>
     <string name="song_fix_search_hint">Поиск</string>
@@ -1569,7 +1569,7 @@
     <string name="home_section_top_picks">Лучшее для вас</string>
     <string name="home_section_moods">Найдите настроение</string>
     <string name="home_section_feed">Рекомендации YouTube Music</string>
-    <string name="no_file_manager">На этом телефоне нет приложения, которое может открыть папку</string>
+    <string name="no_file_manager">Нечем открыть папку</string>
     <string name="delete_download_question">Удалить скачанный файл?</string>
     <string name="yes">Да</string>
     <string name="no">Нет</string>
@@ -1580,7 +1580,7 @@
     <string name="top_bar_blur">Размытие под верхней панелью</string>
     <string name="canvas_cover_thumbnail">Обложка рядом с названием поверх Canvas</string>
     <string name="canvas_cover_thumbnail_subtitle">Обложка альбома показывается в уменьшенном виде рядом с названием трека, пока воспроизводится Canvas.</string>
-    <string name="downloads_kept_private">Загрузки хранятся внутри Dial, и файловые менеджеры их не видят. Чтобы сохранять их в Music/Dial, включите «Экспорт совместимых загрузок» в Настройки &gt; Загрузки.</string>
+    <string name="downloads_kept_private">Загрузки хранятся внутри Dial</string>
     <string name="addon_disclaimer">Dial не предоставляет, не одобряет и не поддерживает сторонние дополнения.</string>
     <string name="ui_flip">Инверсия интерфейса</string>
     <string name="ui_flip_subtitle">Текст и кнопки темнеют поверх светлой обложки</string>
@@ -1629,7 +1629,7 @@
     <string name="playlist_belongs_to_you">Это ваш плейлист!</string>
     <string name="block_artist">Заблокировать исполнителя</string>
     <string name="unblock_artist">Разблокировать исполнителя</string>
-    <string name="artist_blocked">%1$s заблокирован: больше не будет в рекомендациях и автовоспроизведении</string>
+    <string name="artist_blocked">%1$s заблокирован</string>
     <string name="artist_unblocked">%1$s разблокирован</string>
     <string name="download_canvases_subtitle">Нужно дать Dial полный доступ к файлам, чтобы сохранять видео в папку «Музыка».</string>
     <string name="app_icon_color_glass">Стекло</string>
@@ -1777,7 +1777,7 @@
     <string name="add_likes_to_library_subtitle">Когда вам нравится трек, Dial также добавляет его в вашу библиотеку YouTube Music. Если убрать лайк, Dial уберёт трек из библиотеки.</string>
     <string name="song_added_to_library">Добавлено в библиотеку</string>
     <string name="song_removed_from_library">Убрано из библиотеки</string>
-    <string name="song_library_change_failed">Не удалось изменить библиотеку. Попробуйте ещё раз.</string>
+    <string name="song_library_change_failed">Не удалось изменить библиотеку</string>
     <string name="sync_likes_to_library">Синхронизировать лайки с библиотекой</string>
     <string name="sync_likes_to_library_subtitle">Добавить в библиотеку YouTube Music треки, которые вам нравятся в YouTube Music, Spotify, Plex и Jellyfin.</string>
     <string name="sync_likes_confirm">Dial находит треки, которые вам нравятся в YouTube Music, Spotify, Plex и Jellyfin. Затем Dial добавляет их в вашу библиотеку YouTube Music. Dial не удаляет треки и лайки. Для Plex и Jellyfin Dial берёт только треки, найденные сканированием совпадений. Длинный список может занять много минут. Этот экран можно закрыть во время синхронизации.</string>
@@ -1792,19 +1792,22 @@
     <string name="sync_likes_done">Синхронизация завершена.</string>
     <string name="sync_likes_cancelled">Вы остановили синхронизацию. Треки, которые добавил Dial, остаются в библиотеке.</string>
     <string name="sync_likes_too_many_errors">Синхронизация остановлена из-за слишком большого числа ошибок. Попробуйте позже.</string>
+    <string name="sync_likes_toast_errors">Синхронизация прервана: ошибки</string>
     <string name="sync_likes_sign_in">Сначала войдите в YouTube Music.</string>
-    <string name="sync_likes_toast_done">Синхронизация лайков завершена. Добавлено: %1$d.</string>
+    <string name="sync_likes_toast_done">Лайки синхронизированы: +%1$d</string>
     <string name="sync_likes_results_title">Результаты синхронизации</string>
     <string name="sync_likes_results_about">Dial не смог добавить эти треки. Нажмите на трек, чтобы найти его в YouTube Music и выбрать совпадение. Повторить поиск проверяет только эти треки.</string>
     <string name="sync_likes_results_empty">Нет треков для показа. Dial добавил все найденные треки.</string>
     <string name="sync_likes_sync_again">Снова синхронизировать все лайки</string>
     <string name="sync_likes_missed_no_match">Нет совпадения</string>
     <string name="sync_likes_missed_failed">Ошибка</string>
-    <string name="sync_likes_rescan_done">Повторный поиск завершён. Добавлено: %1$d.</string>
-    <string name="sync_likes_pick_added">Трек связан и добавлен в вашу библиотеку.</string>
-    <string name="sync_likes_pick_already">Трек связан. Он уже есть в вашей библиотеке.</string>
-    <string name="sync_likes_pick_cannot_add">Трек связан. YouTube Music не может добавить этот элемент в библиотеку.</string>
-    <string name="sync_likes_pick_failed">Трек связан. Dial не смог добавить его в библиотеку. Нажмите «Повторить поиск», чтобы попробовать снова.</string>
+    <string name="sync_likes_rescan_done">Проверка готова, добавлено: %1$d</string>
+    <string name="sync_likes_pick_added">Трек связан и добавлен</string>
+    <string name="sync_likes_pick_already">Связан, уже в библиотеке</string>
+    <string name="sync_likes_pick_cannot_add">Связан, но добавить нельзя</string>
+    <string name="sync_likes_pick_failed">Связан, но не добавлен</string>
     <string name="hide_liked_icon">Скрыть значок лайка</string>
     <string name="hide_liked_icon_subtitle">Скрывает значок «палец вверх» у понравившихся песен в списках</string>
+    <string name="playlists_filter_spotify_subtitle">Ваши плейлисты Spotify</string>
+    <string name="playlists_filter_all_subtitle">Плейлисты из всех ваших сервисов</string>
 </resources>

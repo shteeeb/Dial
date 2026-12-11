@@ -4,7 +4,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -38,6 +41,7 @@ import com.music.bitchord.data.model.SearchFilter
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.plex.PlexMatchScan
+import com.music.bitchord.ui.screens.SegmentedControl
 import com.music.bitchord.ui.theme.LocalNowPlayingTint
 import kotlinx.coroutines.launch
 
@@ -138,6 +142,11 @@ fun PlexMatchPickSheet(
 @Composable
 fun MatchPickSheet(
     song: Song,
+    /** The service searched where it is not YouTube Music, by name, and how to search it. */
+    service: String? = null,
+    search: (suspend (String) -> Result<List<Song>>)? = null,
+    /** A search for videos, where one can stand in for the song: puts a Songs or Videos choice under the box. */
+    videoSearch: (suspend (String) -> Result<List<Song>>)? = null,
     onPicked: suspend (Song) -> Unit,
 ) {
     val accent = LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary
@@ -148,14 +157,19 @@ fun MatchPickSheet(
     // Null while the search runs.
     var found by remember(song.videoId) { mutableStateOf<Result<List<Song>>?>(null) }
     var saving by remember { mutableStateOf(false) }
-    LaunchedEffect(asked) {
+    var videos by remember(song.videoId) { mutableStateOf(false) }
+    LaunchedEffect(asked, videos) {
         found = null
-        found = YtMusicRepository.search(asked, SearchFilter.SONGS).map { rows -> rows.tracks() }
+        found = if (videos && videoSearch != null) {
+            videoSearch(asked)
+        } else {
+            search?.invoke(asked) ?: YtMusicRepository.search(asked, SearchFilter.SONGS).map { rows -> rows.tracks() }
+        }
     }
 
     Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
         Text(
-            text = stringResource(R.string.plex_pick_title),
+            text = if (service == null) stringResource(R.string.plex_pick_title) else stringResource(R.string.sync_pick_title, service),
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(horizontal = PAGE_GUTTER),
@@ -169,45 +183,78 @@ fun MatchPickSheet(
         PillTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = stringResource(R.string.plex_search_hint),
+            placeholder = if (service == null) stringResource(R.string.plex_search_hint) else stringResource(R.string.sync_search_hint, service),
             modifier = Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 8.dp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { if (query.isNotBlank()) asked = query.trim() }),
         )
-        val result = found
-        when {
-            result == null || saving -> Box(
-                Modifier.fillMaxWidth().padding(vertical = 32.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator(color = accent, modifier = Modifier.size(28.dp))
-            }
-            result.isFailure || result.getOrNull().isNullOrEmpty() -> Text(
-                text = stringResource(
-                    if (result.isFailure) R.string.link_to_youtube_music_failed else R.string.plex_search_none,
-                ),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 32.dp),
+        if (videoSearch != null) {
+            SegmentedControl(
+                options = listOf(stringResource(R.string.songs), stringResource(R.string.sync_videos)),
+                selectedIndex = if (videos) 1 else 0,
+                onSelect = {
+                    // Words typed and not yet searched for are searched for now.
+                    if (query.isNotBlank()) asked = query.trim()
+                    videos = it == 1
+                },
+                modifier = Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 8.dp),
+                enabled = !saving,
             )
-            else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
-                items(result.getOrThrow(), key = { it.videoId }) { track ->
-                    SongRow(
-                        song = track,
-                        onClick = {
-                            saving = true
-                            scope.launch { onPicked(track) }
-                        },
-                        activeTint = accent,
-                        showMore = false,
-                        rowBackground = Color.Transparent,
-                    )
+        }
+        val result = found
+        // One height for the spinner, a message and the list, so the window
+        // does not shrink and grow while a search runs.
+        Box(Modifier.fillMaxWidth().height(PICK_RESULTS_HEIGHT), contentAlignment = Alignment.Center) {
+            when {
+                result == null || saving -> MatchSpinner(accent)
+                result.isFailure || result.getOrNull().isNullOrEmpty() -> Text(
+                    text = if (service == null) {
+                        stringResource(if (result.isFailure) R.string.link_to_youtube_music_failed else R.string.plex_search_none)
+                    } else {
+                        stringResource(if (result.isFailure) R.string.sync_search_failed else R.string.sync_search_none, service)
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp),
+                )
+                else -> LazyColumn(Modifier.fillMaxSize()) {
+                    items(result.getOrThrow(), key = { it.videoId }) { track ->
+                        SongRow(
+                            song = track,
+                            onClick = {
+                                saving = true
+                                scope.launch { onPicked(track) }
+                            },
+                            activeTint = accent,
+                            showMore = false,
+                            rowBackground = Color.Transparent,
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+/**
+ * A search's wait: Material 3's contained loading indicator in the Google
+ * theme, in its second accent as the queue's has it, else the plain ring.
+ */
+@Composable
+internal fun MatchSpinner(accent: Color) {
+    val second = googleSecondAccent()
+    if (second != null) {
+        // Near white as the queue's is, or darker where the accent is too pale for that.
+        val shape = com.music.bitchord.ui.player.readableOn(lerp(second, Color.White, 0.85f), second, 3f)
+        ContainedLoadingIndicator(container = second, indicator = shape)
+    } else {
+        CircularProgressIndicator(color = accent, modifier = Modifier.size(28.dp))
+    }
+}
+
+/** The room [MatchPickSheet] keeps for its results; less where the screen has less. */
+private val PICK_RESULTS_HEIGHT = 480.dp
 
 private fun List<SearchResult>.tracks(): List<Song> = mapNotNull {
     when (it) {

@@ -1,6 +1,7 @@
 package com.music.bitchord
 
 import androidx.compose.material.icons.rounded.Block
+import com.music.bitchord.ui.components.ToastGlyph
 import com.music.bitchord.data.AudioOnlyVideos
 import com.music.bitchord.data.CanvasAudioFixes
 import com.music.bitchord.data.VideoCanvases
@@ -478,6 +479,7 @@ import com.music.bitchord.ui.screens.ExploreScreen
 import com.music.bitchord.ui.screens.LocalMusicScreen
 import com.music.bitchord.ui.screens.HomeScreen
 import com.music.bitchord.ui.screens.LibraryGridPage
+import com.music.bitchord.ui.screens.toSpotifyPlaylist
 import com.music.bitchord.ui.screens.MoodGenrePlaylistsScreen
 import com.music.bitchord.ui.screens.SearchScreen
 import com.music.bitchord.data.settings.SongSort
@@ -1874,14 +1876,14 @@ private fun BitChordApp(
     val controlsLocked = partyState.controlsLocked
     val aiMixActive by AiMix.active.collectAsStateWithLifecycle()
     // The app's one toast: see [com.music.bitchord.ui.components.DialToasts].
-    val showQueueNotice: (String) -> Unit = { message ->
-        com.music.bitchord.ui.components.DialToasts.show(message)
+    val showQueueNotice: (ToastGlyph, String) -> Unit = { glyph, message ->
+        com.music.bitchord.ui.components.DialToasts.show(message, glyph)
     }
     // Why a control did nothing, on the same strip above the mini player that
     // already answers "added to queue". Reached from every surface that had a
     // control taken away — see [ListenTogether.State.controlsLocked].
     val hostOnlyMessage = stringResource(R.string.listen_together_host_only_notice)
-    val showHostOnlyNotice: () -> Unit = { showQueueNotice(hostOnlyMessage) }
+    val showHostOnlyNotice: () -> Unit = { showQueueNotice(ToastGlyph.LOCK, hostOnlyMessage) }
 
     /**
      * Whether the host has taken the music, and say so if they have.
@@ -2007,6 +2009,7 @@ private fun BitChordApp(
     val libraryShowAllGridState = rememberLazyGridState()
     val searchListState = rememberLazyListState()
     val playlistsGridState = rememberLazyGridState()
+    val playlistsSpotifyGridState = rememberLazyGridState()
     val playlistsListState = rememberLazyListState()
     val currentListState = when (selectedTab) {
         TAB_HOME -> homeListState
@@ -2182,6 +2185,7 @@ private fun BitChordApp(
             scope.launch {
                 val ok = com.music.bitchord.data.CustomCovers.set(context, id, uri)
                 showQueueNotice(
+                    if (ok) ToastGlyph.DONE else ToastGlyph.ERROR,
                     context.getString(if (ok) R.string.custom_cover_set else R.string.custom_cover_failed),
                 )
             }
@@ -2201,7 +2205,10 @@ private fun BitChordApp(
             },
             onSaved = { ok ->
                 coverDialogFor = null
-                showQueueNotice(context.getString(if (ok) R.string.custom_cover_set else R.string.custom_cover_failed))
+                showQueueNotice(
+                    if (ok) ToastGlyph.DONE else ToastGlyph.ERROR,
+                    context.getString(if (ok) R.string.custom_cover_set else R.string.custom_cover_failed),
+                )
             },
             onDismiss = { coverDialogFor = null },
         )
@@ -2215,6 +2222,7 @@ private fun BitChordApp(
             val summary = com.music.bitchord.data.webdav.WebDavUploads.upload(context, songs)
             if (summary.total > 0) {
                 showQueueNotice(
+                    if (summary.failed > 0) ToastGlyph.ERROR else ToastGlyph.DONE,
                     context.getString(
                         R.string.webdav_upload_summary,
                         summary.uploaded,
@@ -2296,7 +2304,7 @@ private fun BitChordApp(
                     // The switch is always offered, so say when there was nothing to switch to.
                     missingVersions += song.videoId
                     if (stillCurrent && !pauseWhileResolving) {
-                        showQueueNotice(versionContext.getString(R.string.no_audio_version))
+                        showQueueNotice(ToastGlyph.ERROR, versionContext.getString(R.string.no_audio_version))
                     }
                 }
                 if (stillCurrent && resumeAfterResolution) c.play()
@@ -2395,7 +2403,7 @@ private fun BitChordApp(
             if (video == null || video.videoId == song.videoId) {
                 TrackLog.w("Player", "video switch found no distinct video", song.videoId)
                 if (song.videoId !in missingVersions) missingVersions += song.videoId
-                if (stillCurrent) showQueueNotice(versionContext.getString(R.string.no_video_version))
+                if (stillCurrent) showQueueNotice(ToastGlyph.ERROR, versionContext.getString(R.string.no_video_version))
                 if (stillCurrent && resumeAfterResolution) c.play()
                 return
             }
@@ -2633,13 +2641,13 @@ private fun BitChordApp(
                     limit = INITIAL_RADIO_TRACKS,
                 ).getOrElse {
                     if (request == playRequestGeneration) {
-                        com.music.bitchord.ui.components.DialToast.makeText(context, R.string.couldnt_load_tracks, Toast.LENGTH_SHORT).show()
+                        com.music.bitchord.ui.components.DialToast.makeText(context, R.string.couldnt_load_tracks, Toast.LENGTH_SHORT, ToastGlyph.ERROR).show()
                     }
                     return@launch
                 }
                 if (related.isEmpty()) {
                     if (request == playRequestGeneration) {
-                        com.music.bitchord.ui.components.DialToast.makeText(context, R.string.couldnt_load_tracks, Toast.LENGTH_SHORT).show()
+                        com.music.bitchord.ui.components.DialToast.makeText(context, R.string.couldnt_load_tracks, Toast.LENGTH_SHORT, ToastGlyph.ERROR).show()
                     }
                     return@launch
                 }
@@ -2702,7 +2710,7 @@ private fun BitChordApp(
                 if (ListenTogether.state.value.inParty) {
                     val upcoming = (it.mediaItemCount - (it.currentMediaItemIndex + 1)).coerceAtLeast(0)
                     if (upcoming >= 25) {
-                        showQueueNotice(context.getString(R.string.party_queue_full, 25))
+                        showQueueNotice(ToastGlyph.WARNING, context.getString(R.string.party_queue_full, 25))
                         return@launch
                     }
                 }
@@ -2721,7 +2729,7 @@ private fun BitChordApp(
                     playbackSourceId = current?.playbackSourceId,
                 ).asQueueEntry(QueueTier.USER_QUEUE)
                 it.addMediaItem(at, queued.toMediaItem())
-                showQueueNotice(context.getString(R.string.song_added_to_queue))
+                showQueueNotice(ToastGlyph.DONE, context.getString(R.string.song_added_to_queue))
             }
         }
     }
@@ -2732,7 +2740,7 @@ private fun BitChordApp(
                 if (ListenTogether.state.value.inParty) {
                     val upcoming = (it.mediaItemCount - (it.currentMediaItemIndex + 1)).coerceAtLeast(0)
                     if (upcoming >= 25) {
-                        showQueueNotice(context.getString(R.string.party_queue_full, 25))
+                        showQueueNotice(ToastGlyph.WARNING, context.getString(R.string.party_queue_full, 25))
                         return@launch
                     }
                 }
@@ -2751,7 +2759,7 @@ private fun BitChordApp(
                     playbackSourceId = current?.playbackSourceId,
                 ).asQueueEntry(QueueTier.USER_QUEUE)
                 it.addMediaItem(at, queued.toMediaItem())
-                showQueueNotice(context.getString(R.string.song_will_play_next))
+                showQueueNotice(ToastGlyph.DONE, context.getString(R.string.song_will_play_next))
             }
         }
     }
@@ -2806,6 +2814,7 @@ private fun BitChordApp(
                     context,
                     context.getString(R.string.couldnt_find, name),
                     Toast.LENGTH_SHORT,
+                    ToastGlyph.ERROR,
                 ).show()
             } else {
                 viewModel.openDetail(
@@ -2848,7 +2857,7 @@ private fun BitChordApp(
                         val upcoming = (c.mediaItemCount - (c.currentMediaItemIndex + 1)).coerceAtLeast(0)
                         val slotsLeft = (25 - upcoming).coerceAtLeast(0)
                         if (slotsLeft <= 0) {
-                            showQueueNotice(context.getString(R.string.party_queue_full, 25))
+                            showQueueNotice(ToastGlyph.WARNING, context.getString(R.string.party_queue_full, 25))
                             return@launch
                         }
                         songs.take(slotsLeft)
@@ -2880,7 +2889,7 @@ private fun BitChordApp(
                         toAdd.size,
                         toAdd.size,
                     )
-                    showQueueNotice(message)
+                    showQueueNotice(ToastGlyph.DONE, message)
                 }
             }
         }
@@ -2914,6 +2923,7 @@ private fun BitChordApp(
                         context,
                         context.getString(R.string.couldnt_open_link),
                         Toast.LENGTH_SHORT,
+                        ToastGlyph.ERROR,
                     ).show()
                 } else {
                     // A link is one song named on purpose, which is exactly the
@@ -3060,7 +3070,7 @@ private fun BitChordApp(
                 if (request != playRequestGeneration) return@launch
                 val activeController = controller ?: return@launch
                 if (songs.isEmpty()) {
-                    com.music.bitchord.ui.components.DialToast.makeText(context, R.string.couldnt_load_tracks, Toast.LENGTH_SHORT).show()
+                    com.music.bitchord.ui.components.DialToast.makeText(context, R.string.couldnt_load_tracks, Toast.LENGTH_SHORT, ToastGlyph.ERROR).show()
                     return@launch
                 }
                 val sourceId = pick.watch?.playlistId ?: pick.mood?.name
@@ -3134,7 +3144,7 @@ private fun BitChordApp(
                     if (roll != null) {
                         latestStartLucky(roll, landed)
                     } else {
-                        com.music.bitchord.ui.components.DialToast.makeText(context, R.string.feeling_lucky_empty, Toast.LENGTH_SHORT).show()
+                        com.music.bitchord.ui.components.DialToast.makeText(context, R.string.feeling_lucky_empty, Toast.LENGTH_SHORT, ToastGlyph.DICE).show()
                         landed()
                     }
                 }
@@ -3176,12 +3186,12 @@ private fun BitChordApp(
         when {
             target.songs.isNotEmpty() -> stamp(target.songs)
             target.browseId == null ->
-                com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.no_tracks_here), Toast.LENGTH_SHORT).show()
+                com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.no_tracks_here), Toast.LENGTH_SHORT, ToastGlyph.INFO).show()
             // An artist card: the songs their page plays, rather than the
             // page read as if it were a playlist.
             target.type == BrowseType.ARTIST -> viewModel.loadArtistSongs(target.browseId) { songs ->
                 if (songs.isEmpty()) {
-                    com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.couldnt_load_tracks), Toast.LENGTH_SHORT).show()
+                    com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.couldnt_load_tracks), Toast.LENGTH_SHORT, ToastGlyph.ERROR).show()
                 } else {
                     stamp(songs)
                 }
@@ -3190,11 +3200,41 @@ private fun BitChordApp(
                 result.fold(
                     onSuccess = stamp,
                     onFailure = {
-                        val message = it.message ?: context.getString(R.string.couldnt_load_tracks)
-                        com.music.bitchord.ui.components.DialToast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                        val message = com.music.bitchord.ui.components.shortToastText(it.message, context.getString(R.string.couldnt_load_tracks))
+                        com.music.bitchord.ui.components.DialToast.makeText(context, message, Toast.LENGTH_SHORT, ToastGlyph.ERROR).show()
                     },
                 )
             }
+        }
+    }
+
+    // The Playlists page's Shuffle button: the picked playlist, played shuffled
+    // as a hold on its card and Shuffle would.
+    val shufflePlaylist: (ShelfItem) -> Unit = pick@{ item ->
+        val id = item.browseId ?: return@pick
+        showQueueNotice(ToastGlyph.SHUFFLE, context.getString(R.string.shuffling_playlist, item.title))
+        viewModel.collectSongsToShuffle(id, item.thumbnailUrl) { result ->
+            result.fold(
+                onSuccess = { found ->
+                    withBrowseSongs(
+                        BrowseTarget(
+                            browseId = id,
+                            title = item.title,
+                            subtitle = item.subtitle,
+                            thumbnailUrl = item.thumbnailUrl,
+                            type = BrowseType.PLAYLIST,
+                            songs = found,
+                        ),
+                    ) { songs ->
+                        QueueShuffle.enableForNextQueue()
+                        play(songs, songs.indices.random())
+                    }
+                },
+                onFailure = {
+                    val message = com.music.bitchord.ui.components.shortToastText(it.message, context.getString(R.string.couldnt_load_tracks))
+                    com.music.bitchord.ui.components.DialToast.makeText(context, message, Toast.LENGTH_SHORT, ToastGlyph.ERROR).show()
+                },
+            )
         }
     }
 
@@ -3245,7 +3285,7 @@ private fun BitChordApp(
             viewModel.reloadLocalDetail(ALL_LIBRARY_BROWSE_ID)
             viewModel.loadLibrarySongs()
         } else {
-            com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.storage_required_read), Toast.LENGTH_SHORT).show()
+            com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.storage_permission_toast), Toast.LENGTH_SHORT, ToastGlyph.ERROR).show()
         }
     }
     val mediaPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -3393,6 +3433,7 @@ private fun BitChordApp(
                 context,
                 context.getString(R.string.wifi_only_download_refusal),
                 Toast.LENGTH_LONG,
+                ToastGlyph.WIFI_OFF,
             ).show()
             requested.size > 1 -> {
                 val message = if (songs.isEmpty()) {
@@ -3404,7 +3445,8 @@ private fun BitChordApp(
                         songs.size,
                     )
                 }
-                com.music.bitchord.ui.components.DialToast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                val glyph = if (songs.isEmpty()) ToastGlyph.INFO else ToastGlyph.DOWNLOAD
+                com.music.bitchord.ui.components.DialToast.makeText(context, message, Toast.LENGTH_SHORT, glyph).show()
             }
         }
     }
@@ -3424,7 +3466,7 @@ private fun BitChordApp(
     val removeFromCache: (List<Song>) -> Unit = { songs ->
         scope.launch {
             val removed = songs.sumOf { AudioCache.remove(it.videoId) }
-            if (removed > 0) showQueueNotice(removedFromCacheMessage)
+            if (removed > 0) showQueueNotice(ToastGlyph.REMOVED, removedFromCacheMessage)
         }
     }
     /**
@@ -3662,11 +3704,11 @@ private fun BitChordApp(
                         val saved = savedDownloads[song.videoId]
                         if (com.music.bitchord.download.DownloadFolder.isPrivate(context, saved)) {
                             // Kept inside the app: no folder a file manager can show.
-                            com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.downloads_kept_private), Toast.LENGTH_LONG).show()
+                            com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.downloads_kept_private), Toast.LENGTH_SHORT, ToastGlyph.INFO).show()
                         } else {
                             val opened = com.music.bitchord.download.DownloadFolder.open(context, saved)
                             if (!opened) {
-                                com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.no_file_manager), Toast.LENGTH_SHORT).show()
+                                com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.no_file_manager), Toast.LENGTH_SHORT, ToastGlyph.ERROR).show()
                             }
                         }
                     }
@@ -3961,7 +4003,7 @@ private fun BitChordApp(
                             stepOutOfOverlays()
                             viewModel.openDetail(browseId = showId, title = name, subtitle = "", thumbnailUrl = null)
                         } else {
-                            com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.couldnt_find, name), Toast.LENGTH_SHORT)
+                            com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.couldnt_find, name), Toast.LENGTH_SHORT, ToastGlyph.ERROR)
                                 .show()
                         }
                     }
@@ -3991,6 +4033,7 @@ private fun BitChordApp(
                                 context,
                                 context.getString(R.string.couldnt_find, name),
                                 Toast.LENGTH_SHORT,
+                                ToastGlyph.ERROR,
                             ).show()
                         }
                     }
@@ -4381,6 +4424,15 @@ private fun BitChordApp(
         ) {
             selectedTab = TAB_LIBRARY
         }
+        // The Playlists page filtered to one service: back is all of its playlists first.
+        BackHandler(
+            enabled = detail == null && !showSettings && !showAccountScrobbling && !showSpotify &&
+                !showSources && !showListenTogether && !showEqualizer && !showStats &&
+                selectedMoodGenre == null && libraryShowAll == null && selectedTab == TAB_PLAYLISTS &&
+                com.music.bitchord.ui.components.PlaylistsSource.isFiltered,
+        ) {
+            com.music.bitchord.ui.components.PlaylistsSource.reset()
+        }
         BackHandler(enabled = showUpdateDialog) { showUpdateDialog = false }
         BackHandler(enabled = showListenBrainzLogin) { showListenBrainzLogin = false }
         BackHandler(enabled = showLastfmLogin) { showLastfmLogin = false }
@@ -4426,8 +4478,7 @@ private fun BitChordApp(
                     YtMusicRepository.PLAYLISTS_SHELF,
                     com.music.bitchord.ui.screens.libraryPlaylistItems(
                         source = librarySource,
-                        youTube = libraryShelves.firstOrNull { it.title == YtMusicRepository.PLAYLISTS_SHELF }
-                            ?.items.orEmpty(),
+                        youTube = com.music.bitchord.ui.screens.musicPlaylists(libraryShelves),
                         device = libraryDeviceCards,
                     ),
                 )
@@ -4443,6 +4494,8 @@ private fun BitChordApp(
                 LaunchedEffect(librarySource, signedIn, libraryDeals) {
                     val source = librarySource
                     if (libraryFeed?.source != source) libraryFeed = null
+                    // The six cards kept from the last run stand until this deal is in.
+                    if (libraryFeed == null) viewModel.loadLibraryTop(source)
                     // The deal reads the whole library: every page of the
                     // account's songs and the device's files. It waits until
                     // the Library is opened, so a session that never opens it
@@ -4453,6 +4506,7 @@ private fun BitChordApp(
                             selectedTab == TAB_LIBRARY || selectedTab == TAB_PLAYLISTS
                         }.first { it }
                     }
+                    val topOwner = viewModel.libraryTopOwner()
                     try {
                         coroutineScope {
                             val songs = async {
@@ -4514,6 +4568,7 @@ private fun BitChordApp(
                                 )
                                 libraryFeed = initial
                                 libraryRedealing = false
+                                viewModel.saveLibraryTop(topOwner, initial)
                                 val allSongs = songs.await()
                                 if (allSongs.isNotEmpty()) {
                                     libraryFeed = initial.withRecentlyAdded(allSongs, libraryFeedLabels.recentlyAdded)
@@ -4527,7 +4582,7 @@ private fun BitChordApp(
                                     homeShelves = homeShelves.await(),
                                     labels = libraryFeedLabels,
                                     random = kotlin.random.Random(System.nanoTime()),
-                                )
+                                ).also { viewModel.saveLibraryTop(topOwner, it) }
                             }
                         }
                     } finally {
@@ -4705,7 +4760,9 @@ private fun BitChordApp(
                     pageKey == "history" -> pageKeyFor(history = false) to { showHistory = false }
                     pageKey == "spotify" -> pageKeyFor(spotify = false) to { showSpotify = false }
                     pageKey == "library_show_all" -> pageKeyFor(showAll = null) to { libraryShowAll = null }
-                    pageKey == "$TAB_KEY$TAB_PLAYLISTS" && playlistsUnder -> "$TAB_KEY$TAB_LIBRARY" to { selectedTab = TAB_LIBRARY }
+                    pageKey == "$TAB_KEY$TAB_PLAYLISTS" && playlistsUnder &&
+                        !com.music.bitchord.ui.components.PlaylistsSource.isFiltered ->
+                        "$TAB_KEY$TAB_LIBRARY" to { selectedTab = TAB_LIBRARY }
                     detail != null -> pageKeyFor(top = detailStack.getOrNull(detailStack.size - 2)) to
                         { closeDetailPage(); Unit }
                     else -> null
@@ -4979,7 +5036,7 @@ private fun BitChordApp(
                             onRetry = if (homeFeed.filtered) HomeCategory::reload else viewModel::loadHome,
                             refreshing = MainViewModel.Feed.HOME in refreshing,
                             onRefresh = {
-                                viewModel.refresh(MainViewModel.Feed.HOME)
+                                viewModel.refresh(MainViewModel.Feed.HOME, pulled = true)
                                 HomeCategory.reload()
                             },
                             pullState = homePull,
@@ -5343,24 +5400,7 @@ private fun BitChordApp(
                                     type = BrowseType.PLAYLIST,
                                 )
                             },
-                            // Pinned under the same id its page opens with, so
-                            // the dial tile opens it the way this row does.
-                            onToggleSpeedDial = { playlist ->
-                                val pinned = CustomizationSettings.toggleSpeedDial(
-                                    ShelfItem(
-                                        title = playlist.name,
-                                        subtitle = playlist.owner ?: context.getString(R.string.spotify),
-                                        thumbnailUrl = playlist.imageUrl,
-                                        videoId = null,
-                                        browseId = SPOTIFY_PAGE_PREFIX + playlist.id,
-                                    ),
-                                )
-                                showQueueNotice(
-                                    context.getString(
-                                        if (pinned) R.string.added_to_speed_dial else R.string.removed_from_speed_dial,
-                                    ),
-                                )
-                            },
+                            onMenu = onBrowseLongPress,
                             isInSpeedDial = { playlist -> (SPOTIFY_PAGE_PREFIX + playlist.id) in speedDialPinnedIds },
                             onOpenLogin = { showSpotifyLogin = true },
                             onOpenTokenSetup = { showSpotifyCanvasAuth = true },
@@ -5744,6 +5784,7 @@ private fun BitChordApp(
                         ) {
                         val pagePull = rememberPullToRefreshState()
                         if (key == detail?.browseId) androidx.compose.runtime.SideEffect { detailPull = pagePull }
+                        Box(Modifier.fillMaxSize()) {
                         com.music.bitchord.ui.components.PullToRefresh(
                             refreshing = page.browseId in detailRefreshing,
                             onRefresh = { viewModel.refreshDetail(page.browseId) },
@@ -5856,6 +5897,9 @@ private fun BitChordApp(
                             songSort = songSort,
                             contentPadding = listPadding,
                         )
+                        }
+                        // Edit Playlist, over the page it edits.
+                        com.music.bitchord.ui.components.PlaylistEditLayer(page.browseId, listPadding)
                         }
                         }
                     } else when (
@@ -6176,38 +6220,71 @@ private fun BitChordApp(
                             },
                         )
                         TAB_PLAYLISTS -> {
-                            val playlistShelf = (libraryState as? UiState.Success)?.data?.shelves
-                                ?.firstOrNull { it.title == YtMusicRepository.PLAYLISTS_SHELF }
-                            val items = playlistShelf?.items.orEmpty() + localPlaylistItems
-                            if (libraryState is UiState.Success || localPlaylistItems.isNotEmpty()) {
-                                LibraryGridPage(
-                                    shelf = HomeShelf(YtMusicRepository.PLAYLISTS_SHELF, items),
-                                    gridState = playlistsGridState,
-                                    onItemClick = onLibraryItemClick,
-                                    onItemLongPress = onBrowseLongPress,
-                                    onNewPlaylist = if (signedIn) {
-                                        { creatingPlaylist = true }
-                                    } else {
-                                        null
-                                    },
-                                    contentPadding = listPadding,
-                                    // Two or three across on a phone: the page's own grid button.
-                                    columns = com.music.bitchord.data.settings.CustomizationSettings.playlistsGridColumns
-                                        .collectAsStateWithLifecycle().value,
+                            val columns = com.music.bitchord.data.settings.CustomizationSettings.playlistsGridColumns
+                                .collectAsStateWithLifecycle().value
+                            com.music.bitchord.ui.components.PlaylistsPageSwitch(
+                                spotify = {
+                                    com.music.bitchord.ui.screens.SpotifyPlaylistsGrid(
+                                        gridState = playlistsSpotifyGridState,
+                                        columns = columns,
+                                        onItemClick = onLibraryItemClick,
+                                        onItemLongPress = onBrowseLongPress,
+                                        contentPadding = listPadding,
+                                    )
+                                },
+                                server = { source ->
+                                    com.music.bitchord.ui.screens.ServerPlaylistsGrid(
+                                        source = source,
+                                        columns = columns,
+                                        onItemClick = onLibraryItemClick,
+                                        onItemLongPress = onBrowseLongPress,
+                                        contentPadding = listPadding,
+                                    )
+                                },
+                            ) { filter ->
+                                val items = com.music.bitchord.ui.screens.rememberOwnPlaylists(
+                                    (libraryState as? UiState.Success)?.data?.shelves.orEmpty(),
+                                    localPlaylistItems,
+                                    filter,
                                 )
-                            } else {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    if (libraryState is UiState.Loading) {
-                                        CircularProgressIndicator()
-                                    } else {
-                                        TextButton(
-                                            onClick = if (signedIn) {
-                                                viewModel::loadLibrary
-                                            } else {
-                                                { webSession = WebSessionMode.SIGN_IN }
-                                            },
-                                        ) {
-                                            Text(stringResource(if (signedIn) R.string.retry else R.string.sign_in))
+                                val local = filter == com.music.bitchord.ui.components.PlaylistsFilter.LOCAL
+                                if (local && items.isEmpty()) {
+                                    com.music.bitchord.ui.screens.NoPlaylists(listPadding)
+                                } else if (libraryState is UiState.Success || items.isNotEmpty()) {
+                                    LibraryGridPage(
+                                        shelf = HomeShelf(YtMusicRepository.PLAYLISTS_SHELF, items),
+                                        // All keeps its place; a filtered list has its own.
+                                        gridState = if (filter == com.music.bitchord.ui.components.PlaylistsFilter.ALL) {
+                                            playlistsGridState
+                                        } else {
+                                            rememberLazyGridState()
+                                        },
+                                        // Two or three across on a phone: the page's own grid button.
+                                        columns = columns,
+                                        onItemClick = onLibraryItemClick,
+                                        onItemLongPress = onBrowseLongPress,
+                                        // A new playlist is made on YouTube Music.
+                                        onNewPlaylist = if (signedIn && !local) {
+                                            { creatingPlaylist = true }
+                                        } else {
+                                            null
+                                        },
+                                        contentPadding = listPadding,
+                                    )
+                                } else {
+                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                        if (libraryState is UiState.Loading) {
+                                            CircularProgressIndicator()
+                                        } else {
+                                            TextButton(
+                                                onClick = if (signedIn) {
+                                                    viewModel::loadLibrary
+                                                } else {
+                                                    { webSession = WebSessionMode.SIGN_IN }
+                                                },
+                                            ) {
+                                                Text(stringResource(if (signedIn) R.string.retry else R.string.sign_in))
+                                            }
                                         }
                                     }
                                 }
@@ -6230,10 +6307,11 @@ private fun BitChordApp(
                             // Its Songs / Artists / Albums page, listed while the
                             // Library is up, so the first tap slides in a full page.
                             LaunchedEffect(librarySource) { viewModel.warmLibrary(librarySource.browseId) }
+                            val keptTop by viewModel.libraryTop.collectAsStateWithLifecycle()
                             LibraryHomeScreen(
                                 source = librarySource,
                                 signedIn = signedIn,
-                                feed = libraryFeed?.takeIf { it.source == librarySource },
+                                feed = (libraryFeed ?: keptTop)?.takeIf { it.source == librarySource },
                                 accent = pageAccent(),
                                 listState = libraryListState,
                                 currentSong = player.song,
@@ -6307,11 +6385,13 @@ private fun BitChordApp(
                                 onSongLongPress = openSongMenu,
                                 // The Playlists page itself: its tab when it is on the bar,
                                 // else the same page opened under the Library (see [NavParent]).
-                                onOpenPlaylists = { selectedTab = TAB_PLAYLISTS },
+                                onOpenPlaylists = {
+                                    com.music.bitchord.ui.components.PlaylistsSource.reset()
+                                    selectedTab = TAB_PLAYLISTS
+                                },
                                 onOpenArtists = { openLibraryTab(1) },
                                 onOpenAlbums = { openLibraryTab(2) },
                                 onOpenSongs = { openLibraryTab(0) },
-                                onOpenSpotify = { showSpotify = true },
                                 extraLinks = libraryExtraLinks(),
                                 onLinkClick = onLibraryItemClick,
                                 onSignIn = { webSession = WebSessionMode.SIGN_IN },
@@ -6771,12 +6851,17 @@ private fun BitChordApp(
                         settingsSubScreen != null -> ({ settingsSubScreen = null })
                         showSettings && settingsPageSection != null -> ({ MenuNav.settingsSection = null })
                         showSettings -> ({ showSettings = false })
+                        com.music.bitchord.ui.components.PlaylistEdit.isOn(detail?.browseId) ->
+                            ({ com.music.bitchord.ui.components.PlaylistEdit.end() })
                         detailActiveShelf != null -> ({ detailActiveShelf = null })
                         detail != null -> ({ closeDetailPage(); Unit })
                         selectedMoodGenre != null -> ({ viewModel.closeMoodGenre(); Unit })
                         rootTab == TAB_PLAYLISTS &&
                             com.music.bitchord.ui.components.NavParent.playlistsUnderLibrary(selectedTab, barPages, TAB_PLAYLISTS) ->
-                            ({ selectedTab = TAB_LIBRARY })
+                            ({
+                                val source = com.music.bitchord.ui.components.PlaylistsSource
+                                if (source.isFiltered) source.reset() else selectedTab = TAB_LIBRARY
+                            })
                         else -> null
                     },
                     modifier = Modifier.align(Alignment.TopCenter),
@@ -6837,7 +6922,12 @@ private fun BitChordApp(
                     accessoryReturns = folderReturns,
                     accessoryCovered = coveredFolderId != null,
                     pageSearchId = detail?.browseId?.takeIf { detailActiveShelf == null && !showStats },
-                    actions = {
+                    actions = actions@{
+                        // Editing a playlist: the pill is its Cancel or Save alone.
+                        if (com.music.bitchord.ui.components.PlaylistEdit.isOn(detail?.browseId) && !showSettings) {
+                            com.music.bitchord.ui.components.PlaylistEditActions(viewModel)
+                            return@actions
+                        }
                         // This is intentionally scoped to Listen together: the
                         // round-trip time is meaningful while coordinating a
                         // party, but would be noise in the rest of the app.
@@ -6975,10 +7065,10 @@ private fun BitChordApp(
                                     )
                                 }
                             }
-                            // The same place on the Playlists page: its grid's columns,
-                            // and Spotify's own playlists with Spotify signed in.
+                            // The same place on the Playlists page: its filter and
+                            // its grid's columns.
                             if (rootTab == TAB_PLAYLISTS) {
-                                com.music.bitchord.ui.components.PlaylistsTopActions(onSpotify = { showSpotify = true })
+                                com.music.bitchord.ui.components.PlaylistsTopActions()
                             }
                             // The Podcasts page's Subscriptions (its library), left of its ⋯.
                             if (rootTab == TAB_PODCASTS && signedIn) {
@@ -7175,13 +7265,27 @@ private fun BitChordApp(
                         label = "tabHeading",
                     ) { playlists ->
                         com.music.bitchord.ui.screens.LibraryHeading(
-                            source = if (playlists) LibrarySource.ALL else librarySource,
+                            source = if (playlists) com.music.bitchord.ui.components.playlistsHeadingMark() else librarySource,
                             accent = com.music.bitchord.ui.components.LocalLogoTint.current
                                 ?: com.music.bitchord.ui.components.pageAccent(),
-                            refreshing = !playlists &&
-                                (libraryRedealing || MainViewModel.Feed.LIBRARY in refreshing),
-                            pullFraction = { if (playlists) 0f else libraryPull.distanceFraction },
-                            title = if (playlists) playlistsLabel else stringResource(R.string.library),
+                            // The Playlists page is pulled only while it shows Spotify.
+                            refreshing = if (playlists) {
+                                com.music.bitchord.ui.components.playlistsSpotifyRefreshing()
+                            } else {
+                                libraryRedealing || MainViewModel.Feed.LIBRARY in refreshing
+                            },
+                            pullFraction = {
+                                if (playlists) {
+                                    com.music.bitchord.ui.components.PlaylistsSource.pullFraction()
+                                } else {
+                                    libraryPull.distanceFraction
+                                }
+                            },
+                            title = if (playlists) {
+                                com.music.bitchord.ui.components.playlistsHeading(playlistsLabel)
+                            } else {
+                                stringResource(R.string.library)
+                            },
                         )
                     }
                 }
@@ -7213,14 +7317,13 @@ private fun BitChordApp(
                 // queue. Outside the page's backdrop layer so its glass samples
                 // the list beneath it, and lifted off the bars by their measured
                 // height — read at layout, so it rides the glass bar as it folds.
-                val libraryShuffleSongs = remember(libraryState) {
-                    (libraryState as? UiState.Success)?.data
-                        ?.let { (it.likedSongs + it.librarySongs).distinctBy { song -> song.videoId } }
-                        .orEmpty()
+                // On the Playlists page the button plays one of the playlists
+                // the page shows, picked at random.
+                val shuffleChoices = if (pageKey == "$TAB_KEY$TAB_PLAYLISTS") {
+                    com.music.bitchord.ui.screens.rememberPlaylistsOnPage(libraryShelves, localPlaylistItems)
+                } else {
+                    emptyList()
                 }
-                // Not on the Library page itself, nor the Playlists page its menu
-                // opens: the button belongs to the lists of songs, below.
-                val onLibraryPage = pageKey == "$TAB_KEY$TAB_PLAYLISTS"
                 // A library's Songs, Artists or Albums page shuffles what it
                 // holds: that library's songs, as the page has them.
                 val folderPage = detail?.takeIf { pageKey == it.browseId && it.browseId.isDeviceFolder() }
@@ -7236,7 +7339,7 @@ private fun BitChordApp(
                 val showLibraryShuffle = if (folderPage != null) {
                     folderSongs.isNotEmpty()
                 } else {
-                    onLibraryPage && (librarySource != LibrarySource.YOUTUBE_MUSIC || libraryShuffleSongs.isNotEmpty())
+                    shuffleChoices.isNotEmpty()
                 }
                 // Pops in as one of those pages comes up, and away as it goes;
                 // tucks away while the page scrolls down and is back on the
@@ -7264,25 +7367,15 @@ private fun BitChordApp(
                 ) {
                     LibraryShuffleButton(
                         onClick = {
-                            when {
-                                folderPage != null -> shuffleAll(
+                            if (folderPage != null) {
+                                shuffleAll(
                                     folderSongs,
                                     QueueSource(folderPage.title, PlaybackSourceType.BROWSE, folderPage.browseId),
                                 )
-                                librarySource == LibrarySource.YOUTUBE_MUSIC -> shuffleAll(
-                                    libraryShuffleSongs,
-                                    QueueSource(libraryLabel, PlaybackSourceType.BROWSE),
-                                )
-                                // The device's songs aren't in hand on the Library
-                                // page itself, so they are read on the tap.
-                                else -> viewModel.collectSongs(librarySource.browseId) { result ->
-                                    result.onSuccess { songs ->
-                                        shuffleAll(
-                                            songs,
-                                            QueueSource(libraryLabel, PlaybackSourceType.BROWSE, librarySource.browseId),
-                                        )
-                                    }
-                                }
+                            } else {
+                                com.music.bitchord.ui.screens
+                                    .randomPlaylist(shuffleChoices, player.song?.playbackSourceId)
+                                    ?.let(shufflePlaylist)
                             }
                         },
                         hazeState = hazeState,
@@ -7648,7 +7741,7 @@ private fun BitChordApp(
                     // A party plays one cut for everyone in it — see
                     // [PlaybackService.smoothSwapCurrentTrackVersion].
                     if (partyState.inParty) {
-                        showQueueNotice(versionContext.getString(R.string.version_switch_in_party))
+                        showQueueNotice(ToastGlyph.PEOPLE, versionContext.getString(R.string.version_switch_in_party))
                         return@toggle
                     }
                     if (switchingAudioVersion) return@toggle
@@ -7754,7 +7847,7 @@ private fun BitChordApp(
                     val shownHere = canvasShowing?.takeIf { it.songVideoId == song.videoId }
                     // The music video this song stands in for, when it does.
                     val sourceVideo = VideoCanvases.sourceOf(song.videoId)
-                    val saved = { showQueueNotice(context.getString(R.string.canvas_fix_saved)) }
+                    val saved = { showQueueNotice(ToastGlyph.DONE, context.getString(R.string.canvas_fix_saved)) }
                     buildList {
                         if (sourceVideo != null) {
                             add(
@@ -7785,6 +7878,7 @@ private fun BitChordApp(
                                     label = context.getString(R.string.canvas_fix_wrong_canvas),
                                 ) {
                                     songActions = null
+                                    com.music.bitchord.data.canvas.CanvasRepository.forget(song)
                                     CanvasAudioFixes.hideCanvas(song.videoId)
                                     saved()
                                 },
@@ -7810,14 +7904,14 @@ private fun BitChordApp(
                                     description = context.getString(R.string.canvas_fix_resync_detail),
                                 ) {
                                     songActions = null
-                                    showQueueNotice(context.getString(R.string.canvas_fix_resyncing))
+                                    showQueueNotice(ToastGlyph.SYNC, context.getString(R.string.canvas_fix_resyncing))
                                     scope.launch {
                                         val measured = CanvasPictureSync.measure(context, picture, song, force = true)
                                         if (measured != null) {
                                             CanvasAudioFixes.setSyncOffset(picture, song.videoId, measured)
-                                            showQueueNotice(context.getString(R.string.canvas_fix_resynced))
+                                            showQueueNotice(ToastGlyph.DONE, context.getString(R.string.canvas_fix_resynced))
                                         } else {
-                                            showQueueNotice(context.getString(R.string.canvas_fix_resync_failed))
+                                            showQueueNotice(ToastGlyph.ERROR, context.getString(R.string.canvas_fix_resync_failed))
                                         }
                                     }
                                 },
@@ -7833,8 +7927,9 @@ private fun BitChordApp(
                                 ) {
                                     songActions = null
                                     CanvasAudioFixes.reset(*listOfNotNull(song.videoId, sourceVideo).toTypedArray())
+                                    com.music.bitchord.data.canvas.CanvasRepository.forget(song)
                                     VideoCanvases.forget(song.videoId)
-                                    showQueueNotice(context.getString(R.string.canvas_fix_reset_done))
+                                    showQueueNotice(ToastGlyph.DONE, context.getString(R.string.canvas_fix_reset_done))
                                 },
                             )
                         }
@@ -7872,10 +7967,10 @@ private fun BitChordApp(
                             songActions = null
                             if (aiMixActive) {
                                 AiMix.stop()
-                                showQueueNotice(context.getString(R.string.ai_mix_stopped))
+                                showQueueNotice(ToastGlyph.STOPPED, context.getString(R.string.ai_mix_stopped))
                             } else {
                                 AiMix.startNow()
-                                showQueueNotice(context.getString(R.string.ai_mix_started))
+                                showQueueNotice(ToastGlyph.DONE, context.getString(R.string.ai_mix_started))
                             }
                         }
                     }
@@ -7884,7 +7979,7 @@ private fun BitChordApp(
                             songActions = null
                             AiMix.arm()
                             startRadioFrom(song, false)
-                            showQueueNotice(context.getString(R.string.ai_mix_started))
+                            showQueueNotice(ToastGlyph.DONE, context.getString(R.string.ai_mix_started))
                         }
                     }
                     else -> null
@@ -7902,6 +7997,7 @@ private fun BitChordApp(
                         )
                         songActions = null
                         showQueueNotice(
+                            if (pinned) ToastGlyph.DONE else ToastGlyph.REMOVED,
                             context.getString(
                                 if (pinned) R.string.added_to_speed_dial else R.string.removed_from_speed_dial,
                             ),
@@ -7915,7 +8011,7 @@ private fun BitChordApp(
                     {
                         songActions = null
                         CustomizationSettings.removeFromDial(item)
-                        showQueueNotice(context.getString(R.string.removed_from_dial))
+                        showQueueNotice(ToastGlyph.REMOVED, context.getString(R.string.removed_from_dial))
                     }
                 },
                 onToggleDialLabel = dialMenuItem?.takeIf { it.videoId == song.videoId }?.let { item ->
@@ -8060,7 +8156,7 @@ private fun BitChordApp(
                     {
                         songActions = null
                         viewModel.removeFromPlaylist(playlistBrowseId, song) { title ->
-                            showQueueNotice(context.getString(R.string.could_not_remove_from_playlist, title))
+                            showQueueNotice(ToastGlyph.ERROR, context.getString(R.string.could_not_remove_from_playlist, title))
                         }
                     }
                 } ?: detail?.browseId
@@ -8083,7 +8179,7 @@ private fun BitChordApp(
                     {
                         songActions = null
                         viewModel.removeFromHistory(token, onFailure = {
-                            com.music.bitchord.ui.components.DialToast.makeText(context, R.string.remove_from_history_failed, Toast.LENGTH_SHORT).show()
+                            com.music.bitchord.ui.components.DialToast.makeText(context, R.string.remove_from_history_failed, Toast.LENGTH_SHORT, ToastGlyph.ERROR).show()
                         })
                     }
                 },
@@ -8174,7 +8270,7 @@ private fun BitChordApp(
                 onPickSource = { configId ->
                     songActions = null
                     controller?.takeIf { it.currentMediaItem?.mediaId == song.videoId }?.useSource(configId)
-                    showQueueNotice(context.getString(R.string.song_fix_source_picked))
+                    showQueueNotice(ToastGlyph.DONE, context.getString(R.string.song_fix_source_picked))
                 },
                 upgradeQualityInProgress = fromPlayer && song.videoId in qualityUpgradesInFlight,
                 onToggleAudioVersion = onToggleVersion,
@@ -8598,7 +8694,7 @@ private fun BitChordApp(
                     holder = account?.name.orEmpty(),
                     onClose = closeDialWrapped,
                     onPlaylistCreated = { title ->
-                        showQueueNotice(context.getString(R.string.wrapped_playlist_created) + " · " + title)
+                        showQueueNotice(ToastGlyph.DONE, context.getString(R.string.wrapped_playlist_created) + " · " + title)
                     },
                 )
             }
@@ -8832,10 +8928,10 @@ private fun BitChordApp(
                         target?.let { songs ->
                             val result = OfflinePlaylists.add(picked.mapTo(HashSet()) { it.playlistId }, songs)
                             com.music.bitchord.ui.components.DialToasts.show(
-                                glyph = if (result.added > 0) {
-                                    com.music.bitchord.ui.components.ToastGlyph.ADDED
-                                } else {
-                                    com.music.bitchord.ui.components.ToastGlyph.NONE
+                                glyph = when {
+                                    result.added > 0 -> ToastGlyph.DONE
+                                    result.alreadyThere > 0 -> ToastGlyph.INFO
+                                    else -> ToastGlyph.ERROR
                                 },
                                 text = when {
                                     result.added > 1 -> context.resources.getQuantityString(
@@ -8854,7 +8950,7 @@ private fun BitChordApp(
                         if (!target.isNullOrEmpty()) {
                             com.music.bitchord.ui.components.DialToasts.show(
                                 context.getString(R.string.song_added_to_playlist),
-                                glyph = com.music.bitchord.ui.components.ToastGlyph.ADDED,
+                                glyph = ToastGlyph.DONE,
                             )
                         }
                         dismiss()
@@ -8876,6 +8972,7 @@ private fun BitChordApp(
                         songs,
                     ) { browseId, pTitle, savedLocally ->
                         showQueueNotice(
+                            if (savedLocally && signedIn) ToastGlyph.WARNING else ToastGlyph.DONE,
                             context.getString(
                                 if (savedLocally && signedIn) R.string.spotify_import_local_fallback
                                 else R.string.spotify_import_done,
@@ -8912,6 +9009,8 @@ private fun BitChordApp(
             },
             onDownload = { songs -> startDownload(songs, null) },
         )
+
+        com.music.bitchord.ui.components.EndPlaylistEditElsewhere(detail?.browseId)
 
         // ---- Album / playlist actions ----
         // Opened by holding a card on any tab, or from the release page's own
@@ -8995,6 +9094,17 @@ private fun BitChordApp(
             } else {
                 null
             }
+            // A Spotify card has no tracks in hand and no page on YouTube
+            // Music: nothing that needs either is offered on it.
+            val spotify = target.browseId?.startsWith(SPOTIFY_PAGE_PREFIX) == true
+            val spotifyCard = spotify && target.fromCard
+            // A synced playlist, or one of the account's on Spotify, asks in a window.
+            val deleteWindow = com.music.bitchord.ui.components.deleteWindowFor(
+                browseId = target.browseId?.takeIf { target.type == BrowseType.PLAYLIST },
+                title = target.title,
+                ownYouTube = playlist != null,
+                onDone = { browseActions = null },
+            )
             BrowseActionsSheet(
                 // The live answer, not the one the target was built with.
                 target = target.copy(
@@ -9009,20 +9119,34 @@ private fun BitChordApp(
                     browseMenuOrigin = null
                 },
                 startRenaming = browseRenameInSheet,
+                sync = com.music.bitchord.ui.components.syncMenuRow(
+                    browseId = target.browseId?.takeIf { target.type == BrowseType.PLAYLIST },
+                    title = target.title,
+                    youTubeSignedIn = signedIn,
+                    onDone = { browseActions = null },
+                ),
+                onEditPlaylist = target.browseId
+                    ?.takeIf { !target.fromCard && target.type == BrowseType.PLAYLIST && viewModel.playlistEditable(it) }
+                    ?.let { id ->
+                        {
+                            browseActions = null
+                            com.music.bitchord.ui.components.startPlaylistEdit(context, viewModel, id, target.title)
+                        }
+                    },
                 // Its own page's menu: picking several songs starts here now.
                 onMultiSelect = com.music.bitchord.ui.components.ListSelection.startHandler
                     ?.takeIf { !target.fromCard }
                     ?.let { start -> { browseActions = null; start() } },
-                onPlayNext = act(playSongsNext),
-                onAddToQueue = act(addSongsToQueue),
-                onPlay = act { songs -> play(songs, 0) }.takeIf { target.fromCard },
+                onPlayNext = act(playSongsNext).takeUnless { spotifyCard },
+                onAddToQueue = act(addSongsToQueue).takeUnless { spotifyCard },
+                onPlay = act { songs -> play(songs, 0) }.takeIf { target.fromCard && !spotify },
                 onShuffle = act { songs ->
                     // As on a release page: shuffle goes on before the queue
                     // is built, so it is built shuffled rather than played
                     // out of order.
                     QueueShuffle.enableForNextQueue()
                     play(songs, songs.indices.random())
-                }.takeIf { target.fromCard },
+                }.takeIf { target.fromCard && !spotify },
                 onOpen = target.browseId
                     ?.takeIf { target.fromCard }
                     ?.let { id ->
@@ -9059,7 +9183,7 @@ private fun BitChordApp(
                                 )
                             },
                     )
-                }.takeIf { downloadable },
+                }.takeIf { downloadable && !spotifyCard },
                 // The same link a share off YouTube Music's own overflow
                 // gives — built from the browse id rather than fetched,
                 // since nothing about it depends on the tracks or the
@@ -9100,6 +9224,7 @@ private fun BitChordApp(
                         )
                         browseActions = null
                         showQueueNotice(
+                            if (pinned) ToastGlyph.DONE else ToastGlyph.REMOVED,
                             context.getString(
                                 if (pinned) R.string.added_to_speed_dial else R.string.removed_from_speed_dial,
                             ),
@@ -9107,9 +9232,23 @@ private fun BitChordApp(
                     }
                 },
                 isPinned = pinnableId != null && pinnableId in pinnedPlaylists,
+                pinLabel = if (spotify) {
+                    stringResource(
+                        if (pinnableId in pinnedPlaylists) R.string.unpin_from_playlists_page else R.string.pin_to_playlists_page,
+                    )
+                } else {
+                    null
+                },
                 onTogglePin = pinnableId?.let { id ->
                     {
-                        val nowPinned = AppSettings.togglePinnedPlaylist(id)
+                        // A Spotify playlist saves its looks with the pin.
+                        val spotify = ShelfItem(target.title, target.subtitle, target.thumbnailUrl, null, id)
+                            .toSpotifyPlaylist()
+                        val nowPinned = if (spotify != null) {
+                            AppSettings.togglePinnedSpotifyPlaylist(spotify)
+                        } else {
+                            AppSettings.togglePinnedPlaylist(id)
+                        }
                         if (!nowPinned && id !in pinnedPlaylists) {
                             com.music.bitchord.ui.components.DialToast.makeText(
                                 context,
@@ -9118,6 +9257,7 @@ private fun BitChordApp(
                                     AppSettings.MAX_PINNED_PLAYLISTS,
                                 ),
                                 Toast.LENGTH_SHORT,
+                                ToastGlyph.WARNING,
                             ).show()
                         }
                         browseActions = null
@@ -9153,7 +9293,7 @@ private fun BitChordApp(
                 // Local to this device: YouTube Music's own cover upload isn't
                 // something the app's API can do, so any playlist can take one.
                 // One row at a time: Remove takes its place once a cover is set.
-                onSetCustomCover = pinnableId?.takeIf { customCover == null }?.let { id ->
+                onSetCustomCover = pinnableId?.takeIf { customCover == null && !spotify }?.let { id ->
                     {
                         browseActions = null
                         coverDialogFor = id
@@ -9173,7 +9313,8 @@ private fun BitChordApp(
                             albumArtPick = album
                         }
                     },
-                onDelete = playlist?.let { p ->
+                deleteAsks = deleteWindow != null,
+                onDelete = deleteWindow ?: playlist?.let { p ->
                     {
                         browseActions = null
                         viewModel.deletePlaylist(p)
@@ -9194,15 +9335,15 @@ private fun BitChordApp(
                 },
                 onStartRadio = act { songs ->
                     songs.firstOrNull()?.let(startRadio)
-                }.takeIf { target.fromCard && remote },
+                }.takeIf { target.fromCard && remote && !spotify },
                 aiMixActive = aiMixActive,
                 onAiMix = act { songs ->
                     if (songs.isNotEmpty()) {
                         AiMix.arm()
                         play(songs, 0)
-                        showQueueNotice(context.getString(R.string.ai_mix_started))
+                        showQueueNotice(ToastGlyph.DONE, context.getString(R.string.ai_mix_started))
                     }
-                },
+                }.takeUnless { spotifyCard },
                 favorite = artistFollow?.subscribed,
                 favoritePending = artistId != null && signedIn && !artistFollowAsked,
                 onToggleFavorite = artistId?.let { id ->
@@ -9221,7 +9362,7 @@ private fun BitChordApp(
                     {
                         browseActions = null
                         CustomizationSettings.removeFromDial(item)
-                        showQueueNotice(context.getString(R.string.removed_from_dial))
+                        showQueueNotice(ToastGlyph.REMOVED, context.getString(R.string.removed_from_dial))
                     }
                 },
                 onToggleDialLabel = dialMenuItem?.takeIf { it.browseId != null && it.browseId == target.browseId }?.let { item ->
@@ -9400,6 +9541,7 @@ private fun BitChordApp(
                         viewModel.reorderPlaylist(target, original, reordered) { saved ->
                             reorderSaving = false
                             showQueueNotice(
+                                if (saved) ToastGlyph.DONE else ToastGlyph.ERROR,
                                 context.getString(if (saved) R.string.playlist_reordered else R.string.reorder_failed),
                             )
                             if (saved && reorderTarget == target) reorderTarget = null
@@ -9632,6 +9774,8 @@ private fun BitChordApp(
             com.music.bitchord.ui.components.EpisodeFilterMenuHost(hazeState)
         }
 
+        com.music.bitchord.ui.screens.PlaylistsFilterMenu(signedIn = signedIn, hazeState = hazeState)
+
         run {
             BackHandler(enabled = libraryMenuOpen) { libraryMenuOpen = false }
             LibraryMenu(
@@ -9772,6 +9916,7 @@ private fun BitChordApp(
             }
             val announcePin: (Boolean) -> Unit = { pinned ->
                 showQueueNotice(
+                    if (pinned) ToastGlyph.DONE else ToastGlyph.REMOVED,
                     context.getString(if (pinned) R.string.added_to_speed_dial else R.string.removed_from_speed_dial),
                 )
             }
@@ -9820,6 +9965,7 @@ private fun BitChordApp(
                         val block = page.browseId !in blockedArtists
                         AppSettings.setArtistBlocked(page.browseId, page.title, block)
                         showQueueNotice(
+                            if (block) ToastGlyph.BLOCKED else ToastGlyph.DONE,
                             context.getString(if (block) R.string.artist_blocked else R.string.artist_unblocked, page.title),
                         )
                     }
@@ -9889,6 +10035,7 @@ private fun BitChordApp(
         // ---- Options windows opened with GlassAlert, from Settings and Home ----
         com.music.bitchord.ui.components.GlassAlertHost(hazeState)
         com.music.bitchord.ui.components.DownloadSourceHost(hazeState)
+        com.music.bitchord.ui.components.PlaylistSyncHost(hazeState)
 
         if (showAppLanguage) {
             BackHandler { showAppLanguage = false }
@@ -10641,7 +10788,7 @@ private enum class HomePage { DIAL, ARTISTS, EXPLORE }
 private const val SPLASH_MAX_MS = 5_000L
 
 /** How long the splash waits for the dial's artwork before lifting anyway. */
-private const val DIAL_ART_WAIT_MS = 1_500L
+private const val DIAL_ART_WAIT_MS = 800L
 
 private const val TAB_EXPLORE = 1
 private const val TAB_LIBRARY = 2
@@ -10737,10 +10884,12 @@ private fun rememberHomeFeed(
         (homeState as? UiState.Success)?.data.orEmpty()
     }
     val dealt = dialSource == SpeedDialSource.HISTORY || dealtPicks != null
-    // The Mixes Dial, to the left of the speed dial: dealt afresh each round.
+    // The Mixes Dial, to the left of the speed dial: its last deal is kept
+    // across starts, and dealt again when it is old or Home is pulled.
     val mixesDialSetting by CustomizationSettings.mixesDial.collectAsStateWithLifecycle()
     val mixesDialOn = speedDialsOn && mixesDialSetting
-    val mixes = rememberMixesDial(mixesDialOn, dialRound, dealReady, spotifyToken.isNotBlank(), hiddenFromDial) {
+    val mixesPulledAtMs by viewModel.mixesPulledAtMs.collectAsStateWithLifecycle()
+    val mixes = rememberMixesDial(mixesDialOn, dialRound, dealReady, mixesPulledAtMs, spotifyToken.isNotBlank(), hiddenFromDial) {
         (homeState as? UiState.Success)?.data.orEmpty()
     }
     val mixesNamed by MixesDial.named.collectAsStateWithLifecycle()

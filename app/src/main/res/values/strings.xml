@@ -113,6 +113,7 @@
     <string name="recent_search_remove">Remove “%1$s” from recent searches</string>
     <string name="storage_required_save">Storage access is needed to save songs</string>
     <string name="storage_required_read">Storage permission is required to read local audio files</string>
+    <string name="storage_permission_toast">Storage permission needed</string>
     <string name="sharing_coming_soon">Sharing is coming soon</string>
     <string name="already_downloaded">Already downloaded</string>
     <plurals name="downloading_song_count">
@@ -141,7 +142,7 @@
     <string name="spotify_disconnect">Disconnect</string>
     <string name="spotify_empty_playlists">No playlists on this account</string>
     <string name="spotify_empty_tracks">This playlist has no tracks</string>
-    <string name="spotify_track_unavailable">Couldn\'t find that song on YouTube Music</string>
+    <string name="spotify_track_unavailable">Song not on YouTube Music</string>
     <string name="account_scrobbling">Account &amp; scrobbling</string>
     <string name="rich_presence">Rich presence</string>
     <string name="scrobbling">Scrobbling</string>
@@ -153,7 +154,7 @@
     <string name="login_failed">Login failed</string>
     <string name="song_cache_cleared">Song cache cleared</string>
     <string name="image_cache_cleared">Image cache cleared</string>
-    <string name="no_equalizer">No system equalizer on this device</string>
+    <string name="no_equalizer">No system equalizer</string>
     <string name="no_dolby_atmos">No Dolby Atmos panel on this device</string>
     <string name="dolby_atmos_open_failed">Couldn’t open Dolby Atmos settings</string>
     <string name="update_available">Update available: v%1$s</string>
@@ -186,6 +187,8 @@
     <string name="source_unreachable">Can’t reach it right now · %1$s</string>
     <string name="checking">Checking…</string>
     <string name="failed">Failed</string>
+    <!-- The quick settings tile: the app's name. -->
+    <string name="tile_player_label" translatable="false">Dial</string>
     <string name="widget_square_label">Dial</string>
     <string name="widget_wide_label">Dial</string>
     <string name="widget_square_description">Album art with playback controls, in a square.</string>
@@ -222,18 +225,18 @@
     <string name="canvas_fix_resync_detail">Line it up with the song again</string>
     <string name="canvas_fix_reset">Undo fixes for this song</string>
     <string name="canvas_fix_saved">Saved for this song</string>
-    <string name="canvas_fix_resyncing">Lining the Canvas up with the song…</string>
-    <string name="canvas_fix_resynced">Canvas lined up with the song</string>
-    <string name="canvas_fix_resync_failed">Couldn\'t line the Canvas up with this song</string>
+    <string name="canvas_fix_resyncing">Lining up the Canvas…</string>
+    <string name="canvas_fix_resynced">Canvas lined up</string>
+    <string name="canvas_fix_resync_failed">Couldn’t line up the Canvas</string>
     <string name="canvas_fix_reset_done">Fixes for this song undone</string>
     <string name="song_fix_find_video">Search for music video</string>
     <string name="song_fix_find_video_detail">to use as canvas.</string>
     <string name="song_fix_find_video_about">Pick the music video to show as this song\'s Canvas. It\'s kept for this song from now on.</string>
-    <string name="song_fix_video_paired">Music video set as this song\'s Canvas</string>
+    <string name="song_fix_video_paired">Video set as Canvas</string>
     <string name="song_fix_find_song">Incorrect song version</string>
     <string name="song_fix_find_song_detail">The audio is the wrong song</string>
     <string name="song_fix_find_song_about">Pick the song that should play here. It plays in its place from now on.</string>
-    <string name="song_fix_song_picked">Playing the song you picked</string>
+    <string name="song_fix_song_picked">Playing your song</string>
     <string name="song_fix_pick_source">Change add-on source</string>
     <string name="song_fix_pick_source_detail">This addon\'s audio is wrong</string>
     <string name="song_fix_pick_source_about">Pick where this song plays from. It stays there from now on.</string>
@@ -243,7 +246,7 @@
     <string name="song_fix_source_none">No match</string>
     <string name="song_fix_source_youtube">YouTube</string>
     <string name="song_fix_source_youtube_detail">The original upload</string>
-    <string name="song_fix_source_picked">Switching to the source you picked</string>
+    <string name="song_fix_source_picked">Switching source</string>
     <string name="song_fix_album_art">Use the animated album art</string>
     <string name="song_fix_album_art_detail">Show the album\'s moving cover as the Canvas</string>
     <string name="song_fix_search_hint">Search</string>
@@ -420,8 +423,6 @@
     <string name="match_files_failed">The scan stopped. Check the connection.</string>
     <string name="match_files_access">Tap to let Dial read your music files</string>
     <string name="match_files_none">No files to match. Each file has a match.</string>
-    <string name="lyric_word_pop">Pop Active Word</string>
-    <string name="lyric_word_pop_subtitle">Highlights and expands the active word instead of using a sweep effect. Applies to word-synced lyrics.</string>
     <string name="song_fix_compare_link">Use as this YT Music song</string>
     <string name="song_fix_compare_link_about">Shows its likes and comments, and opens its album and artist pages. The file still plays.</string>
     <string name="match_review">Matches to Check</string>
@@ -598,7 +599,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">Mobile data</string>
     <string name="couldnt_load_tracks">Could not load these tracks</string>
-    <string name="wifi_only_download_refusal">Downloads are limited to Wi-Fi. Turn that off in Settings to use mobile data.</string>
+    <string name="wifi_only_download_refusal">Downloads need Wi-Fi</string>
     <string name="pinned_playlist_limit">Only %1$d playlists can be pinned</string>
     <string name="downloaded_playlist">Downloaded playlist</string>
     <string name="library_sign_in_description">Sign in to your Google account to see your liked songs, playlists, and YouTube Music history.</string>
@@ -610,7 +611,7 @@
     <string name="ai_mix" translatable="false">AI Mix (beta)</string>
     <string name="ai_mix_enabled">(enabled)</string>
     <string name="ai_mix_stopped">AI Mix off</string>
-    <string name="ai_mix_started">AI Mix: 50-second samples, mixed like a DJ set</string>
+    <string name="ai_mix_started">AI Mix Enabled</string>
     <string name="shared_link">Shared link</string>
     <string name="radio_started">%1$s radio started</string>
     <string name="saved_to_bitchord_folder">Saved to Music/Dial</string>
@@ -713,7 +714,7 @@
         <item quantity="one">Added to %1$d playlist</item>
         <item quantity="other">Added to %1$d playlists</item>
     </plurals>
-    <string name="party_queue_full">Queue is full (maximum %d songs in party)</string>
+    <string name="party_queue_full">Queue is full (%d songs max)</string>
     <plurals name="log_copied_line_count">
         <item quantity="one">Log copied · %1$d line</item>
         <item quantity="other">Log copied · %1$d lines</item>
@@ -1079,7 +1080,7 @@
     <string name="listen_together_invite">Invite</string>
     <string name="listen_together_host_only">Only I control the music</string>
     <string name="listen_together_host_only_subtitle">Everyone else listens along and can pause on their own device</string>
-    <string name="listen_together_host_only_notice">Only the host can control the music</string>
+    <string name="listen_together_host_only_notice">Only the host can control music</string>
     <string name="listen_together_leave">Leave the party</string>
     <string name="listen_together_leave_subtitle">The others carry on listening</string>
     <string name="listen_together_reconnecting">Reconnecting…</string>
@@ -1102,10 +1103,11 @@
     <string name="listen_together_err_no_fragment">Server URL must not include fragments</string>
     <string name="listen_together_err_invalid_port">Server port must be between 1 and 65535</string>
     <string name="listen_together_custom_server_connected">Connected to custom server</string>
-    <string name="listen_together_custom_server_unreachable_fallback">Custom server unreachable. Using default server fallback.</string>
+    <string name="listen_together_custom_server_unreachable_fallback">Using the default server</string>
     <string name="listen_together_status_custom_online">Connected to custom server · %1$d ms</string>
     <string name="listen_together_status_custom_fallback">Custom server unreachable · Using default fallback (%1$d ms)</string>
     <string name="listen_together_status_all_offline">Both custom server and default server are offline</string>
+    <string name="listen_together_toast_all_offline">Both servers are offline</string>
     <string name="listen_together_top_bar_fallback">Fallback · %1$s</string>
 
     <string name="vietnamese">Vietnamese</string>
@@ -1301,7 +1303,7 @@
     <string name="spotify_import_none">None of those songs were found on YouTube Music.</string>
     <string name="spotify_import_failed">Couldn\'t import the playlist: %1$s</string>
     <string name="spotify_import_button">Import</string>
-    <string name="spotify_import_local_fallback">Couldn\'t create it on YouTube Music, so \'%1$s\' was saved on this device instead.</string>
+    <string name="spotify_import_local_fallback">Saved on this device only</string>
     <string name="spotify_import_done">Imported \'%1$s\'</string>
     <string name="spotify_import_unmatched">%1$d songs weren\'t found on YouTube Music</string>
     <string name="local_playlist_subtitle">%1$d songs · On this device</string>
@@ -1340,9 +1342,9 @@
     <string name="playlist_sync_ask_text">Tap to download</string>
     <string name="playlist_sync_done_title">Added to %1$s: %2$d</string>
     <string name="playlist_updates_channel">Playlist updates</string>
-    <string name="no_audio_version">No audio version found for this video</string>
-    <string name="no_video_version">No video version found for this song</string>
-    <string name="version_switch_in_party">Everyone in Listen Together hears the same version</string>
+    <string name="no_audio_version">No audio version found</string>
+    <string name="no_video_version">No video version found</string>
+    <string name="version_switch_in_party">Same version for everyone</string>
     <string name="opened_file">Opened file</string>
     <!-- Local Music's own playlists and folders: the offline player. -->
     <string name="folders">Folders</string>
@@ -1386,7 +1388,7 @@
     <string name="home_section_top_picks">Top Picks for You</string>
     <string name="home_section_moods">Find Your Mood</string>
     <string name="home_section_feed">YouTube Music recommendations</string>
-    <string name="no_file_manager">No app on this phone can open the folder</string>
+    <string name="no_file_manager">No app can open the folder</string>
     <string name="delete_download_question">Are you sure you want to delete the downloaded file?</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
@@ -1397,7 +1399,7 @@
     <string name="top_bar_blur">Progressive Blur</string>
     <string name="canvas_cover_thumbnail">Cover beside the title over a Canvas</string>
     <string name="canvas_cover_thumbnail_subtitle">The album cover shows small beside the song name while a Canvas plays.</string>
-    <string name="downloads_kept_private">Downloads are kept inside Dial, where file managers cannot see them. To save them in Music/Dial, turn on Export compatible downloads in Settings &gt; Downloads.</string>
+    <string name="downloads_kept_private">Downloads stay inside Dial</string>
     <string name="addon_disclaimer">Dial does not supply, approve, or support third-party addons.</string>
     <string name="ui_flip">Adaptive Contrast</string>
     <string name="ui_flip_subtitle">Uses dark text and buttons on bright cover art</string>
@@ -1447,7 +1449,7 @@
     <string name="playlist_belongs_to_you">This playlist belongs to you!</string>
     <string name="block_artist">Block artist</string>
     <string name="unblock_artist">Unblock artist</string>
-    <string name="artist_blocked">%1$s is blocked: no more suggestions or AutoPlay</string>
+    <string name="artist_blocked">%1$s is blocked</string>
     <string name="artist_unblocked">%1$s is unblocked</string>
     <string name="app_font">Font</string>
     <string name="app_font_classic">Classic</string>
@@ -1602,7 +1604,7 @@
     <string name="add_likes_to_library_subtitle">When you like a song, Dial also adds it to your YouTube Music library. When you remove the like, Dial removes it.</string>
     <string name="song_added_to_library">Added to library</string>
     <string name="song_removed_from_library">Removed from library</string>
-    <string name="song_library_change_failed">Couldn’t change your library. Try again.</string>
+    <string name="song_library_change_failed">Couldn’t change your library</string>
     <string name="sync_likes_to_library">Sync likes to library</string>
     <string name="sync_likes_to_library_subtitle">Add the songs that you like on YouTube Music, Spotify, Plex and Jellyfin to your YouTube Music library.</string>
     <string name="sync_likes_confirm">Dial finds the songs that you like on YouTube Music, Spotify, Plex and Jellyfin. Then Dial adds them to your YouTube Music library. Dial does not remove songs or likes. For Plex and Jellyfin, Dial uses only the songs that the match scan found. A long list can take many minutes. You can close this screen while the sync runs.</string>
@@ -1617,19 +1619,22 @@
     <string name="sync_likes_done">The sync is complete.</string>
     <string name="sync_likes_cancelled">You stopped the sync. The songs that Dial added stay in the library.</string>
     <string name="sync_likes_too_many_errors">The sync stopped because of too many errors. Try again later.</string>
+    <string name="sync_likes_toast_errors">Sync stopped: too many errors</string>
     <string name="sync_likes_sign_in">Sign in to YouTube Music first.</string>
-    <string name="sync_likes_toast_done">Sync likes to library is complete. Added: %1$d.</string>
+    <string name="sync_likes_toast_done">Likes synced, %1$d added</string>
     <string name="sync_likes_results_title">Sync results</string>
     <string name="sync_likes_results_about">Dial could not add these songs. Tap a song to search YouTube Music and pick its match. Rescan tries only these songs again.</string>
     <string name="sync_likes_results_empty">There are no songs to show. Dial added all the songs that it found.</string>
     <string name="sync_likes_sync_again">Sync all likes again</string>
     <string name="sync_likes_missed_no_match">No match</string>
     <string name="sync_likes_missed_failed">Failed</string>
-    <string name="sync_likes_rescan_done">Rescan is complete. Added: %1$d.</string>
-    <string name="sync_likes_pick_added">Song linked and added to your library.</string>
-    <string name="sync_likes_pick_already">Song linked. It is already in your library.</string>
-    <string name="sync_likes_pick_cannot_add">Song linked. YouTube Music cannot add this item to the library.</string>
-    <string name="sync_likes_pick_failed">Song linked. Dial could not add it to your library. Use Rescan to try again.</string>
+    <string name="sync_likes_rescan_done">Rescan done, %1$d added</string>
+    <string name="sync_likes_pick_added">Song linked and added</string>
+    <string name="sync_likes_pick_already">Linked, already in library</string>
+    <string name="sync_likes_pick_cannot_add">Linked, but can’t be added</string>
+    <string name="sync_likes_pick_failed">Linked, but adding failed</string>
     <string name="hide_liked_icon">Hide like icon</string>
     <string name="hide_liked_icon_subtitle">Hides the thumbs-up mark on liked songs in song lists.</string>
+    <string name="playlists_filter_spotify_subtitle">Your Spotify playlists</string>
+    <string name="playlists_filter_all_subtitle">Playlists from all your services</string>
 </resources>

@@ -13,6 +13,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.clickable
 import com.music.bitchord.ui.components.longPressMenuClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -425,6 +426,7 @@ fun LibraryGridPage(
     // more deliberate signal than a pin and is left to reorder the whole grid,
     // pinned cards included.
     val sortedShelf = shelf.pinnedFirst(pinnedPlaylists).sortedForLibrary(librarySort)
+    val reduceAnimation by com.music.bitchord.ui.player.PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     BoxWithConstraints(modifier.fillMaxSize()) {
         val grid = libraryGrid(maxWidth - PAGE_GUTTER * 2)
         val count = columns?.let { playlistGridColumns(it, grid.columns) } ?: grid.columns
@@ -448,14 +450,17 @@ fun LibraryGridPage(
                 }
             }
             items(sortedShelf.items, key = { it.browseId ?: it.title }) { item ->
-                ShelfCard(
-                    item = item,
-                    onClick = { onItemClick(item) },
-                    onLongPress = { onItemLongPress(item) },
-                    // A change of columns flows the cards to their new places.
-                    modifier = Modifier.fillMaxWidth().animateItem(),
-                    isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
-                )
+                // A change of columns flows the cards to their new places; a new
+                // card fades in and a removed one fades out.
+                Box(Modifier.fillMaxWidth().then(if (reduceAnimation) Modifier else Modifier.animateItem())) {
+                    ShelfCard(
+                        item = item,
+                        onClick = { onItemClick(item) },
+                        onLongPress = { onItemLongPress(item) },
+                        modifier = Modifier.fillMaxWidth(),
+                        isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
+                    )
+                }
             }
         }
     }

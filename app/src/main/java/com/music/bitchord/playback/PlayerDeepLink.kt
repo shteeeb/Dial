@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 object PlayerDeepLink {
 
-    /** Set on the widget's artwork intent. Nothing else sets it. */
+    /** Set on the widget's artwork intent and by the quick settings tile. */
     const val EXTRA_OPEN_PLAYER = "bitchord.openPlayer"
 
     /**

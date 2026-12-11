@@ -81,6 +81,7 @@
     <string name="recent_search_remove">हाल की खोजों से “%1$s” हटाएं</string>
     <string name="storage_required_save">गाने सेव करने के लिए स्टोरेज एक्सेस ज़रूरी है</string>
     <string name="storage_required_read">लोकल ऑडियो फ़ाइलें पढ़ने के लिए स्टोरेज अनुमति ज़रूरी है</string>
+    <string name="storage_permission_toast">स्टोरेज अनुमति चाहिए</string>
     <string name="sharing_coming_soon">शेयरिंग जल्द आ रही है</string>
     <string name="already_downloaded">पहले से डाउनलोड है</string>
     <plurals name="downloading_song_count">
@@ -110,7 +111,7 @@
     <string name="login_failed">लॉगिन विफल रहा</string>
     <string name="song_cache_cleared">गाना कैश साफ़ किया गया</string>
     <string name="image_cache_cleared">इमेज कैश साफ़ किया गया</string>
-    <string name="no_equalizer">इस डिवाइस पर कोई सिस्टम इक्वलाइज़र नहीं है</string>
+    <string name="no_equalizer">सिस्टम इक्वलाइज़र नहीं है</string>
     <string name="no_dolby_atmos">इस डिवाइस पर कोई Dolby Atmos पैनल नहीं है</string>
     <string name="dolby_atmos_open_failed">Dolby Atmos सेटिंग्स नहीं खोली जा सकीं</string>
     <string name="update_available">अपडेट उपलब्ध है: v%1$s</string>
@@ -336,7 +337,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">मोबाइल डेटा</string>
     <string name="couldnt_load_tracks">ये ट्रैक लोड नहीं हो सके</string>
-    <string name="wifi_only_download_refusal">डाउनलोड केवल Wi-Fi तक सीमित हैं। मोबाइल डेटा इस्तेमाल करने के लिए सेटिंग्स में इसे बंद करें।</string>
+    <string name="wifi_only_download_refusal">डाउनलोड के लिए Wi-Fi चाहिए</string>
     <string name="pinned_playlist_limit">केवल %1$d प्लेलिस्ट पिन की जा सकती हैं</string>
     <string name="downloaded_playlist">डाउनलोड की गई प्लेलिस्ट</string>
     <string name="library_sign_in_description">अपने पसंदीदा गाने, प्लेलिस्ट और YouTube Music इतिहास देखने के लिए अपने Google खाते में साइन इन करें।</string>
@@ -740,7 +741,7 @@
     <string name="listen_together_invite">आमंत्रित करें</string>
     <string name="listen_together_host_only">संगीत सिर्फ़ मैं कंट्रोल करूँ</string>
     <string name="listen_together_host_only_subtitle">बाकी सब साथ सुनते हैं और अपने डिवाइस पर रोक सकते हैं</string>
-    <string name="listen_together_host_only_notice">सिर्फ़ होस्ट संगीत कंट्रोल कर सकता है</string>
+    <string name="listen_together_host_only_notice">सिर्फ़ होस्ट संगीत चला सकता है</string>
     <string name="listen_together_leave">पार्टी छोड़ें</string>
     <string name="listen_together_leave_subtitle">बाकी लोग सुनते रहेंगे</string>
     <string name="listen_together_reconnecting">दोबारा जुड़ रहे हैं…</string>
@@ -763,10 +764,11 @@
     <string name="listen_together_err_no_fragment">सर्वर URL में फ़्रैगमेंट नहीं होने चाहिए</string>
     <string name="listen_together_err_invalid_port">सर्वर पोर्ट 1 से 65535 के बीच होना चाहिए</string>
     <string name="listen_together_custom_server_connected">कस्टम सर्वर से कनेक्ट हो गया</string>
-    <string name="listen_together_custom_server_unreachable_fallback">कस्टम सर्वर तक नहीं पहुँच सके। डिफ़ॉल्ट फ़ॉलबैक सर्वर इस्तेमाल हो रहा है।</string>
+    <string name="listen_together_custom_server_unreachable_fallback">डिफ़ॉल्ट सर्वर इस्तेमाल हो रहा है</string>
     <string name="listen_together_status_custom_online">कस्टम सर्वर से कनेक्टेड · %1$d मि.से.</string>
     <string name="listen_together_status_custom_fallback">कस्टम सर्वर तक नहीं पहुँच सके · डिफ़ॉल्ट फ़ॉलबैक इस्तेमाल हो रहा है (%1$d मि.से.)</string>
     <string name="listen_together_status_all_offline">कस्टम सर्वर और डिफ़ॉल्ट सर्वर दोनों ऑफ़लाइन हैं</string>
+    <string name="listen_together_toast_all_offline">दोनों सर्वर ऑफ़लाइन हैं</string>
     <string name="listen_together_top_bar_fallback">फ़ॉलबैक · %1$s</string>
 
     <string name="vietnamese">वियतनामी</string>
@@ -869,8 +871,6 @@
     <string name="match_files_failed">स्कैन रुक गया। कनेक्शन जाँचें।</string>
     <string name="match_files_access">Dial को आपकी संगीत फ़ाइलें पढ़ने देने के लिए टैप करें</string>
     <string name="match_files_none">मिलाने के लिए कोई फ़ाइल नहीं। हर फ़ाइल मिल चुकी है।</string>
-    <string name="lyric_word_pop">गाया जा रहा शब्द उभारें</string>
-    <string name="lyric_word_pop_subtitle">शब्द एक साथ चमकता है और थोड़ा बड़ा होता है, धीरे-धीरे भरने के बजाय। शब्द-दर-शब्द सिंक किए गए बोलों के लिए।</string>
     <string name="song_fix_compare_link">इस YT Music गाने के रूप में इस्तेमाल करें</string>
     <string name="song_fix_compare_link_about">इसके लाइक और टिप्पणियाँ दिखती हैं, और इसके एल्बम और कलाकार पेज खुलते हैं। फ़ाइल ही चलती है।</string>
     <string name="match_review">जाँचने वाले मिलान</string>
@@ -1308,7 +1308,7 @@
         <item quantity="one">%1$d प्लेलिस्ट में जोड़ा गया</item>
         <item quantity="other">%1$d प्लेलिस्ट में जोड़ा गया</item>
     </plurals>
-    <string name="party_queue_full">कतार भर गई है (पार्टी में अधिकतम %d गाने)</string>
+    <string name="party_queue_full">कतार भरी है (ज़्यादा से ज़्यादा %d)</string>
 
 
 
@@ -1366,7 +1366,7 @@
     <string name="spotify_import_fetching">Spotify प्लेलिस्ट पढ़ी जा रही है…</string>
     <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
     <string name="spotify_import_invalid">यह Spotify प्लेलिस्ट लिंक नहीं है.</string>
-    <string name="spotify_import_local_fallback">इसे YouTube Music पर नहीं बनाया जा सका, इसलिए ‘%1$s’ इस डिवाइस पर सहेज ली गई.</string>
+    <string name="spotify_import_local_fallback">सिर्फ़ इस डिवाइस पर सेव हुआ</string>
     <string name="spotify_import_matching">गाने मिलाए जा रहे हैं %1$d / %2$d</string>
     <string name="spotify_import_none">वे गाने YouTube Music पर नहीं मिले.</string>
     <string name="spotify_import_title">Spotify प्लेलिस्ट आयात करें</string>
@@ -1374,7 +1374,7 @@
     <string name="spotify_library_subtitle">आपकी Spotify प्लेलिस्ट</string>
     <string name="spotify_sign_in">Spotify से साइन इन करें</string>
     <string name="spotify_use_spdc_token">sp_dc टोकन इस्तेमाल करें</string>
-    <string name="spotify_track_unavailable">वह गाना YouTube Music पर नहीं मिला</string>
+    <string name="spotify_track_unavailable">गाना YouTube Music पर नहीं है</string>
     <string name="chinese_simplified">中文（简体）</string>
     <string name="chinese_traditional">中文（繁體）</string>
     <string name="local_only">लोकल</string>
@@ -1419,9 +1419,9 @@
     <string name="playlist_sync_ask_text">डाउनलोड करने के लिए टैप करें</string>
     <string name="playlist_sync_done_title">%1$s में जोड़े गए: %2$d</string>
     <string name="playlist_updates_channel">प्लेलिस्ट अपडेट</string>
-    <string name="no_audio_version">इस वीडियो के लिए कोई ऑडियो संस्करण नहीं मिला</string>
-    <string name="no_video_version">इस गाने के लिए कोई वीडियो संस्करण नहीं मिला</string>
-    <string name="version_switch_in_party">साथ सुनें में हर कोई एक ही संस्करण सुनता है</string>
+    <string name="no_audio_version">ऑडियो वर्शन नहीं मिला</string>
+    <string name="no_video_version">वीडियो वर्शन नहीं मिला</string>
+    <string name="version_switch_in_party">सबके लिए एक ही वर्शन</string>
     <string name="bit_perfect_output">बिट-परफ़ेक्ट आउटपुट</string>
     <string name="bit_perfect_bypassed_footer">बिट-परफ़ेक्ट आउटपुट तैयार है, इसलिए धुंधली सेटिंग्स बायपास हैं और Dolby Atmos वर्शन नहीं माँगे जाते। DAC डिस्कनेक्ट होने या मोड बंद होने पर ये फिर से काम करेंगी।</string>
     <string name="bit_perfect_sheet_warning">ट्रैक को बिना बदलाव DAC पर भेजता है। इक्वलाइज़र, लाउडनेस नॉर्मलाइज़ेशन, क्रॉसफ़ेड, ऑटोमिक्स, प्लेबैक स्पीड और Dial का वॉल्यूम बायपास हो जाते हैं।</string>
@@ -1458,7 +1458,7 @@
     <string name="saved_on_this_device">इस डिवाइस पर सेव किया गया</string>
     <string name="search_spotify_hint">Spotify में खोजें</string>
     <string name="search_spotify_signed_out">यहाँ खोजने के लिए लाइब्रेरी के Spotify पेज से Spotify में साइन इन करें।</string>
-    <string name="ai_mix_started">AI Mix: 50 सेकंड के नमूने, DJ सेट की तरह मिक्स किए गए</string>
+    <string name="ai_mix_started">AI Mix चालू है</string>
     <string name="ai_mix_enabled">(चालू)</string>
     <string name="ai_mix_stopped">AI Mix बंद</string>
     <string name="fix_canvas_audio_mismatch">गाने के सुधार</string>
@@ -1478,9 +1478,9 @@
     <string name="canvas_fix_resync_detail">इसे गाने के साथ फिर से मिलाएँ</string>
     <string name="canvas_fix_reset">इस गाने के सुधार पूर्ववत करें</string>
     <string name="canvas_fix_saved">इस गाने के लिए सहेजा गया</string>
-    <string name="canvas_fix_resyncing">Canvas को गाने के साथ मिलाया जा रहा है…</string>
-    <string name="canvas_fix_resynced">Canvas गाने के साथ मिल गया</string>
-    <string name="canvas_fix_resync_failed">Canvas को इस गाने के साथ नहीं मिलाया जा सका</string>
+    <string name="canvas_fix_resyncing">Canvas मिलाया जा रहा है…</string>
+    <string name="canvas_fix_resynced">Canvas मिल गया</string>
+    <string name="canvas_fix_resync_failed">Canvas मिलाया नहीं जा सका</string>
     <string name="canvas_fix_reset_done">इस गाने के सुधार पूर्ववत किए गए</string>
     <string name="speed_dials_setting">स्पीड डायल</string>
     <string name="glass_style">शैली</string>
@@ -1489,11 +1489,11 @@
     <string name="song_fix_find_video">म्यूज़िक वीडियो खोजें</string>
     <string name="song_fix_find_video_detail">Canvas के रूप में इस्तेमाल के लिए वीडियो खोजें</string>
     <string name="song_fix_find_video_about">इस गाने के Canvas के रूप में दिखाने के लिए म्यूज़िक वीडियो चुनें। यह इस गाने के लिए सहेजा रहेगा।</string>
-    <string name="song_fix_video_paired">म्यूज़िक वीडियो इस गाने का Canvas बना दिया गया</string>
+    <string name="song_fix_video_paired">वीडियो Canvas बन गया</string>
     <string name="song_fix_find_song">सही गाना खोजें</string>
     <string name="song_fix_find_song_detail">ऑडियो कोई दूसरा गाना है</string>
     <string name="song_fix_find_song_about">वह गाना चुनें जो यहाँ बजना चाहिए। अब से यह उसकी जगह बजेगा।</string>
-    <string name="song_fix_song_picked">आपका चुना गाना बज रहा है</string>
+    <string name="song_fix_song_picked">आपका गाना चल रहा है</string>
     <string name="song_fix_pick_source">दूसरे ऐड-ऑन से चलाएँ</string>
     <string name="song_fix_pick_source_detail">इस ऐड-ऑन का ऑडियो गलत है</string>
     <string name="song_fix_pick_source_about">चुनें कि यह गाना कहाँ से बजे। अब से ऐसा ही रहेगा।</string>
@@ -1503,7 +1503,7 @@
     <string name="song_fix_source_none">कोई मेल नहीं</string>
     <string name="song_fix_source_youtube">YouTube</string>
     <string name="song_fix_source_youtube_detail">मूल अपलोड</string>
-    <string name="song_fix_source_picked">आपके चुने स्रोत पर जा रहे हैं</string>
+    <string name="song_fix_source_picked">स्रोत बदल रहे हैं</string>
     <string name="song_fix_album_art">एनिमेटेड एल्बम आर्ट इस्तेमाल करें</string>
     <string name="song_fix_album_art_detail">एल्बम का चलता कवर Canvas के रूप में दिखाएँ</string>
     <string name="song_fix_search_hint">खोजें</string>
@@ -1541,7 +1541,7 @@
     <string name="home_section_top_picks">आपके लिए टॉप पिक्स</string>
     <string name="home_section_moods">अपना मूड चुनें</string>
     <string name="home_section_feed">YouTube Music के सुझाव</string>
-    <string name="no_file_manager">इस फ़ोन पर कोई ऐप फ़ोल्डर नहीं खोल सकता</string>
+    <string name="no_file_manager">फ़ोल्डर खोलने वाला ऐप नहीं</string>
     <string name="delete_download_question">क्या आप वाकई डाउनलोड की गई फ़ाइल हटाना चाहते हैं?</string>
     <string name="yes">हाँ</string>
     <string name="no">नहीं</string>
@@ -1552,7 +1552,7 @@
     <string name="top_bar_blur">ऊपरी बार के नीचे धुंधलापन</string>
     <string name="canvas_cover_thumbnail">Canvas पर शीर्षक के पास कवर</string>
     <string name="canvas_cover_thumbnail_subtitle">Canvas चलते समय एल्बम कवर गाने के नाम के पास छोटा दिखता है।</string>
-    <string name="downloads_kept_private">डाउनलोड Dial के अंदर रखे जाते हैं, जहाँ फ़ाइल मैनेजर उन्हें नहीं देख सकते। उन्हें Music/Dial में सहेजने के लिए सेटिंग्स &gt; डाउनलोड में संगत डाउनलोड निर्यात करें चालू करें।</string>
+    <string name="downloads_kept_private">डाउनलोड Dial के अंदर रहते हैं</string>
     <string name="addon_disclaimer">Dial किसी भी तृतीय-पक्ष ऐडऑन को उपलब्ध नहीं कराता, उनका समर्थन नहीं करता और उनके लिए सहायता नहीं देता।</string>
     <string name="ui_flip">UI फ़्लिप</string>
     <string name="ui_flip_subtitle">चमकीले कवर पर टेक्स्ट और बटन गहरे हो जाते हैं</string>
@@ -1601,7 +1601,7 @@
     <string name="playlist_belongs_to_you">यह प्लेलिस्ट आपकी है!</string>
     <string name="block_artist">कलाकार ब्लॉक करें</string>
     <string name="unblock_artist">कलाकार अनब्लॉक करें</string>
-    <string name="artist_blocked">%1$s ब्लॉक है: अब सुझावों या ऑटोप्ले में नहीं</string>
+    <string name="artist_blocked">%1$s ब्लॉक है</string>
     <string name="artist_unblocked">%1$s अनब्लॉक है</string>
     <string name="download_canvases_subtitle">Music फ़ोल्डर में वीडियो फ़ाइलें रखने के लिए Dial को पूरी फ़ाइल ऐक्सेस देनी होगी।</string>
     <string name="app_icon_color_glass">ग्लास</string>
@@ -1749,7 +1749,7 @@
     <string name="add_likes_to_library_subtitle">जब आप कोई गाना पसंद करते हैं, तो Dial उसे आपकी YouTube Music लाइब्रेरी में भी जोड़ देता है। पसंद हटाने पर Dial उसे हटा देता है।</string>
     <string name="song_added_to_library">लाइब्रेरी में जोड़ा गया</string>
     <string name="song_removed_from_library">लाइब्रेरी से हटाया गया</string>
-    <string name="song_library_change_failed">आपकी लाइब्रेरी नहीं बदली जा सकी। फिर से कोशिश करें।</string>
+    <string name="song_library_change_failed">लाइब्रेरी बदली नहीं जा सकी</string>
     <string name="sync_likes_to_library">पसंद किए गए गाने लाइब्रेरी से सिंक करें</string>
     <string name="sync_likes_to_library_subtitle">YouTube Music, Spotify, Plex और Jellyfin पर पसंद किए गए गाने अपनी YouTube Music लाइब्रेरी में जोड़ें।</string>
     <string name="sync_likes_confirm">Dial, YouTube Music, Spotify, Plex और Jellyfin पर आपके पसंद किए गए गाने ढूँढता है। फिर Dial उन्हें आपकी YouTube Music लाइब्रेरी में जोड़ता है। Dial गाने या पसंद नहीं हटाता। Plex और Jellyfin के लिए Dial केवल वही गाने लेता है जो मिलान स्कैन ने ढूँढे। लंबी सूची में कई मिनट लग सकते हैं। सिंक चलते समय आप यह स्क्रीन बंद कर सकते हैं।</string>
@@ -1764,19 +1764,22 @@
     <string name="sync_likes_done">सिंक पूरा हुआ।</string>
     <string name="sync_likes_cancelled">आपने सिंक रोक दिया। Dial द्वारा जोड़े गए गाने लाइब्रेरी में रहते हैं।</string>
     <string name="sync_likes_too_many_errors">बहुत ज़्यादा त्रुटियों के कारण सिंक रुक गया। बाद में फिर से कोशिश करें।</string>
+    <string name="sync_likes_toast_errors">सिंक रुका: बहुत गड़बड़ियाँ</string>
     <string name="sync_likes_sign_in">पहले YouTube Music में साइन इन करें।</string>
-    <string name="sync_likes_toast_done">पसंद किए गए गानों का सिंक पूरा हुआ। जोड़े गए: %1$d।</string>
+    <string name="sync_likes_toast_done">पसंद सिंक हुईं, %1$d जोड़े</string>
     <string name="sync_likes_results_title">सिंक के परिणाम</string>
     <string name="sync_likes_results_about">Dial ये गाने नहीं जोड़ सका। YouTube Music में खोजने और मेल चुनने के लिए किसी गाने पर टैप करें। फिर से स्कैन करें केवल इन गानों को दोबारा जाँचता है।</string>
     <string name="sync_likes_results_empty">दिखाने के लिए कोई गाना नहीं है। Dial ने मिले सभी गाने जोड़ दिए।</string>
     <string name="sync_likes_sync_again">सभी पसंद किए गए गाने फिर से सिंक करें</string>
     <string name="sync_likes_missed_no_match">कोई मेल नहीं</string>
     <string name="sync_likes_missed_failed">विफल</string>
-    <string name="sync_likes_rescan_done">फिर से स्कैन पूरा हुआ। जोड़े गए: %1$d।</string>
-    <string name="sync_likes_pick_added">गाना लिंक हुआ और आपकी लाइब्रेरी में जोड़ा गया।</string>
-    <string name="sync_likes_pick_already">गाना लिंक हुआ। यह पहले से आपकी लाइब्रेरी में है।</string>
-    <string name="sync_likes_pick_cannot_add">गाना लिंक हुआ। YouTube Music इसे लाइब्रेरी में नहीं जोड़ सकता।</string>
-    <string name="sync_likes_pick_failed">गाना लिंक हुआ। Dial इसे आपकी लाइब्रेरी में नहीं जोड़ सका। फिर से कोशिश करने के लिए फिर से स्कैन करें का उपयोग करें।</string>
+    <string name="sync_likes_rescan_done">स्कैन पूरा, %1$d जोड़े</string>
+    <string name="sync_likes_pick_added">गाना लिंक होकर जुड़ गया</string>
+    <string name="sync_likes_pick_already">लिंक हुआ, पहले से लाइब्रेरी में</string>
+    <string name="sync_likes_pick_cannot_add">लिंक हुआ, पर जोड़ा नहीं जा सकता</string>
+    <string name="sync_likes_pick_failed">लिंक हुआ, पर जुड़ा नहीं</string>
     <string name="hide_liked_icon">पसंद आइकन छिपाएं</string>
     <string name="hide_liked_icon_subtitle">सूचियों में पसंद किए गए गानों पर अंगूठे का निशान छिपाता है</string>
+    <string name="playlists_filter_spotify_subtitle">आपकी Spotify प्लेलिस्ट</string>
+    <string name="playlists_filter_all_subtitle">आपकी सभी सेवाओं की प्लेलिस्ट</string>
 </resources>

@@ -110,6 +110,7 @@
     <string name="recent_search_remove">최근 검색에서 “%1$s” 제거</string>
     <string name="storage_required_save">곡을 저장하려면 저장공간 권한이 필요합니다</string>
     <string name="storage_required_read">로컬 오디오 파일을 읽으려면 저장공간 권한이 필요합니다</string>
+    <string name="storage_permission_toast">저장공간 권한이 필요합니다</string>
     <string name="sharing_coming_soon">공유 기능은 출시 예정입니다</string>
     <string name="already_downloaded">이미 다운로드함</string>
     <plurals name="downloading_song_count">
@@ -136,7 +137,7 @@
     <string name="spotify_disconnect">연결 해제</string>
     <string name="spotify_empty_playlists">이 계정에 재생목록이 없습니다</string>
     <string name="spotify_empty_tracks">이 재생목록에 곡이 없습니다</string>
-    <string name="spotify_track_unavailable">YouTube Music에서 해당 곡을 찾을 수 없습니다</string>
+    <string name="spotify_track_unavailable">YouTube Music에 없는 곡입니다</string>
     <string name="account_scrobbling">계정 및 스크로블</string>
     <string name="rich_presence">활동 공유</string>
     <string name="scrobbling">스크로블</string>
@@ -148,7 +149,7 @@
     <string name="login_failed">로그인 실패</string>
     <string name="song_cache_cleared">음악 캐시 지우기 완료</string>
     <string name="image_cache_cleared">이미지 캐시 지우기 완료</string>
-    <string name="no_equalizer">이 기기에는 시스템 이퀄라이저가 없습니다</string>
+    <string name="no_equalizer">시스템 이퀄라이저가 없습니다</string>
     <string name="no_dolby_atmos">이 기기에는 Dolby Atmos 패널이 없습니다</string>
     <string name="dolby_atmos_open_failed">Dolby Atmos 설정을 열 수 없습니다</string>
     <string name="update_available">업데이트 가능: v%1$s</string>
@@ -351,8 +352,6 @@
     <string name="match_files_failed">검색이 중지되었습니다. 연결을 확인하세요.</string>
     <string name="match_files_access">탭하여 Dial이 음악 파일을 읽도록 허용</string>
     <string name="match_files_none">일치시킬 파일이 없습니다. 모든 파일이 일치되었습니다.</string>
-    <string name="lyric_word_pop">부르는 단어 강조</string>
-    <string name="lyric_word_pop_subtitle">단어가 조금씩 채워지는 대신 한 번에 밝아지고 약간 커집니다. 단어 단위로 동기화된 가사에 적용됩니다.</string>
     <string name="song_fix_compare_link">이 YT Music 노래로 사용</string>
     <string name="song_fix_compare_link_about">좋아요와 댓글을 표시하고 앨범 및 아티스트 페이지를 엽니다. 파일은 계속 재생됩니다.</string>
     <string name="match_review">확인할 일치 항목</string>
@@ -528,7 +527,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">모바일 데이터</string>
     <string name="couldnt_load_tracks">음악을 불러올 수 없습니다</string>
-    <string name="wifi_only_download_refusal">Wi-Fi에서만 다운로드하도록 제한되었습니다. 모바일 데이터를 사용하려면 제한 설정을 끄세요.</string>
+    <string name="wifi_only_download_refusal">다운로드에는 Wi-Fi가 필요합니다</string>
     <string name="pinned_playlist_limit">재생목록은 %1$d개만 고정할 수 있습니다</string>
     <string name="downloaded_playlist">다운로드한 재생목록</string>
     <string name="library_sign_in_description">Google 계정에 로그인하여 좋아요 표시한 음악, 재생목록, YouTube Music 기록을 확인하세요.</string>
@@ -639,7 +638,7 @@
         <item quantity="one">재생목록 %1$d개에 추가했습니다</item>
         <item quantity="other">재생목록 %1$d개에 추가했습니다</item>
     </plurals>
-    <string name="party_queue_full">대기열이 꽉 찼습니다 (파티 내 최대 %d곡 제한)</string>
+    <string name="party_queue_full">대기열이 가득 찼습니다 (최대 %d곡)</string>
     <plurals name="log_copied_line_count">
         <item quantity="one">로그 복사함 · %1$d줄</item>
         <item quantity="other">로그 복사함 · %1$d줄</item>
@@ -1001,7 +1000,7 @@
     <string name="listen_together_invite">초대</string>
     <string name="listen_together_host_only">나만 음악 제어</string>
     <string name="listen_together_host_only_subtitle">다른 이들은 음악을 함께 감상하며 스스로의 기기에서만 일시정지할 수 있습니다</string>
-    <string name="listen_together_host_only_notice">호스트만 음악을 제어할 수 있습니다</string>
+    <string name="listen_together_host_only_notice">호스트만 음악을 제어합니다</string>
     <string name="listen_together_leave">파티 나가기</string>
     <string name="listen_together_leave_subtitle">다른 이들은 계속해서 듣습니다</string>
     <string name="listen_together_reconnecting">다시 연결 중…</string>
@@ -1024,10 +1023,11 @@
     <string name="listen_together_err_no_fragment">서버 URL은 앵커를 포함할 수 없습니다</string>
     <string name="listen_together_err_invalid_port">서버 포트는 1과 65535 사이여야 합니다</string>
     <string name="listen_together_custom_server_connected">맞춤 서버로 연결함</string>
-    <string name="listen_together_custom_server_unreachable_fallback">맞춤 서버 연결 불가. 기본 서버 폴백을 사용합니다.</string>
+    <string name="listen_together_custom_server_unreachable_fallback">기본 서버를 사용합니다</string>
     <string name="listen_together_status_custom_online">맞춤 서버에 연결됨 · %1$d ms</string>
     <string name="listen_together_status_custom_fallback">맞춤 서버 연결 불가 · 기본 폴백 사용 중 (%1$d ms)</string>
     <string name="listen_together_status_all_offline">맞춤 서버와 기본 서버 모두 오프라인입니다</string>
+    <string name="listen_together_toast_all_offline">두 서버 모두 오프라인입니다</string>
     <string name="listen_together_top_bar_fallback">폴백 · %1$s</string>
     <string name="vietnamese">베트남어</string>
     <string name="miscellaneous_footer">켠 경우 최근 앱 화면에서 앱을 닫으면 음악 재생도 멈춥니다.</string>
@@ -1123,7 +1123,7 @@
     <string name="spotify_import_none">이 곡들은 YouTube Music에서 찾을 수 없습니다.</string>
     <string name="spotify_import_failed">플레이리스트 가져오기 실패: %1$s</string>
     <string name="spotify_import_button">가져오기</string>
-    <string name="spotify_import_local_fallback">\'%1$s\' 항목을 YouTube Music에 생성할 수 없어, 대신 이 기기에 저장했습니다.</string>
+    <string name="spotify_import_local_fallback">이 기기에만 저장했습니다</string>
     <string name="spotify_import_done">\'%1$s\' 항목을 가져왔습니다</string>
     <string name="spotify_import_unmatched">%1$d곡은 YouTube Music에서 찾을 수 없었습니다</string>
     <string name="local_playlist_subtitle">%1$d곡 · 이 기기</string>
@@ -1184,9 +1184,9 @@
     <string name="playlist_sync_ask_text">탭하여 다운로드</string>
     <string name="playlist_sync_done_title">%1$s에 추가됨: %2$d</string>
     <string name="playlist_updates_channel">재생목록 업데이트</string>
-    <string name="no_audio_version">이 동영상의 오디오 버전을 찾을 수 없습니다</string>
-    <string name="no_video_version">이 노래의 동영상 버전을 찾을 수 없습니다</string>
-    <string name="version_switch_in_party">함께 듣기에서는 모두가 같은 버전을 듣습니다</string>
+    <string name="no_audio_version">오디오 버전이 없습니다</string>
+    <string name="no_video_version">동영상 버전이 없습니다</string>
+    <string name="version_switch_in_party">모두 같은 버전을 듣습니다</string>
     <string name="bit_perfect_output">비트 퍼펙트 출력</string>
     <string name="bit_perfect_bypassed_footer">비트 퍼펙트 출력이 준비되어 흐리게 표시된 설정은 우회되고 Dolby Atmos 버전은 요청되지 않습니다. DAC를 분리하거나 모드를 끄면 다시 작동합니다.</string>
     <string name="bit_perfect_sheet_warning">트랙을 변경 없이 DAC로 보냅니다. 이퀄라이저, 체감 음량 평준화, 크로스페이드, 자동 믹스, 재생 속도, Dial 음량은 우회됩니다.</string>
@@ -1223,7 +1223,7 @@
     <string name="saved_on_this_device">이 기기에 저장됨</string>
     <string name="search_spotify_hint">Spotify 검색</string>
     <string name="search_spotify_signed_out">여기서 검색하려면 보관함의 Spotify 페이지에서 Spotify에 로그인하세요.</string>
-    <string name="ai_mix_started">AI Mix: 50초 샘플을 DJ 세트처럼 믹스</string>
+    <string name="ai_mix_started">AI Mix 켜짐</string>
     <string name="ai_mix_enabled">(사용 중)</string>
     <string name="ai_mix_stopped">AI Mix 꺼짐</string>
     <string name="fix_canvas_audio_mismatch">곡 수정</string>
@@ -1243,9 +1243,9 @@
     <string name="canvas_fix_resync_detail">곡에 다시 맞추기</string>
     <string name="canvas_fix_reset">이 곡의 수정 취소</string>
     <string name="canvas_fix_saved">이 곡에 저장됨</string>
-    <string name="canvas_fix_resyncing">Canvas를 곡에 맞추는 중…</string>
-    <string name="canvas_fix_resynced">Canvas를 곡에 맞춤</string>
-    <string name="canvas_fix_resync_failed">Canvas를 이 곡에 맞출 수 없음</string>
+    <string name="canvas_fix_resyncing">Canvas 맞추는 중…</string>
+    <string name="canvas_fix_resynced">Canvas를 맞췄습니다</string>
+    <string name="canvas_fix_resync_failed">Canvas를 맞출 수 없습니다</string>
     <string name="canvas_fix_reset_done">이 곡의 수정을 취소함</string>
     <string name="speed_dials_setting">단축 다이얼</string>
     <string name="glass_style">스타일</string>
@@ -1254,11 +1254,11 @@
     <string name="song_fix_find_video">뮤직비디오 찾기</string>
     <string name="song_fix_find_video_detail">Canvas로 쓸 동영상 검색</string>
     <string name="song_fix_find_video_about">이 곡의 Canvas로 보여줄 뮤직비디오를 고르세요. 이 곡에 저장됩니다.</string>
-    <string name="song_fix_video_paired">뮤직비디오를 이 곡의 Canvas로 설정했습니다</string>
+    <string name="song_fix_video_paired">동영상을 Canvas로 설정했습니다</string>
     <string name="song_fix_find_song">올바른 곡 찾기</string>
     <string name="song_fix_find_song_detail">오디오가 다른 곡입니다</string>
     <string name="song_fix_find_song_about">여기서 재생할 곡을 고르세요. 이제부터 그 곡이 대신 재생됩니다.</string>
-    <string name="song_fix_song_picked">선택한 곡을 재생 중</string>
+    <string name="song_fix_song_picked">선택한 곡 재생 중</string>
     <string name="song_fix_pick_source">다른 애드온에서 재생</string>
     <string name="song_fix_pick_source_detail">이 애드온의 오디오가 잘못되었습니다</string>
     <string name="song_fix_pick_source_about">이 곡을 재생할 곳을 고르세요. 이제부터 그대로 유지됩니다.</string>
@@ -1268,7 +1268,7 @@
     <string name="song_fix_source_none">일치 없음</string>
     <string name="song_fix_source_youtube">YouTube</string>
     <string name="song_fix_source_youtube_detail">원본 업로드</string>
-    <string name="song_fix_source_picked">선택한 소스로 전환 중</string>
+    <string name="song_fix_source_picked">소스 전환 중</string>
     <string name="song_fix_album_art">움직이는 앨범 아트 사용</string>
     <string name="song_fix_album_art_detail">앨범의 움직이는 커버를 Canvas로 표시</string>
     <string name="song_fix_search_hint">검색</string>
@@ -1306,7 +1306,7 @@
     <string name="home_section_top_picks">추천 픽</string>
     <string name="home_section_moods">기분별 찾기</string>
     <string name="home_section_feed">YouTube Music 추천</string>
-    <string name="no_file_manager">이 휴대폰에 폴더를 열 수 있는 앱이 없습니다</string>
+    <string name="no_file_manager">폴더를 열 앱이 없습니다</string>
     <string name="delete_download_question">다운로드한 파일을 삭제할까요?</string>
     <string name="yes">예</string>
     <string name="no">아니요</string>
@@ -1317,7 +1317,7 @@
     <string name="top_bar_blur">상단 바 아래 흐림 효과</string>
     <string name="canvas_cover_thumbnail">Canvas 위 제목 옆에 커버 표시</string>
     <string name="canvas_cover_thumbnail_subtitle">Canvas가 재생되는 동안 앨범 커버를 곡 이름 옆에 작게 표시합니다.</string>
-    <string name="downloads_kept_private">다운로드는 Dial 안에 저장되어 파일 관리자에서 볼 수 없습니다. Music/Dial에 저장하려면 설정 &gt; 다운로드에서 호환되는 다운로드 내보내기를 켜세요.</string>
+    <string name="downloads_kept_private">다운로드는 Dial 안에 보관됩니다</string>
     <string name="addon_disclaimer">Dial은 서드파티 애드온을 제공하거나 보증하거나 지원하지 않습니다.</string>
     <string name="ui_flip">UI 반전</string>
     <string name="ui_flip_subtitle">밝은 커버 위에서는 글자와 버튼이 어두워집니다</string>
@@ -1366,7 +1366,7 @@
     <string name="playlist_belongs_to_you">내가 만든 재생목록이에요!</string>
     <string name="block_artist">아티스트 차단</string>
     <string name="unblock_artist">아티스트 차단 해제</string>
-    <string name="artist_blocked">%1$s 차단됨: 추천과 자동재생에 더 이상 나오지 않아요</string>
+    <string name="artist_blocked">%1$s 차단됨</string>
     <string name="artist_unblocked">%1$s 차단 해제됨</string>
     <string name="download_canvases_subtitle">음악 폴더에 동영상 파일을 저장하려면 Dial에 전체 파일 액세스 권한을 허용해야 해요.</string>
     <string name="app_icon_color_glass">글라스</string>
@@ -1514,7 +1514,7 @@
     <string name="add_likes_to_library_subtitle">곡에 좋아요를 누르면 Dial이 YouTube Music 라이브러리에도 추가합니다. 좋아요를 취소하면 Dial이 라이브러리에서 제거합니다.</string>
     <string name="song_added_to_library">라이브러리에 추가됨</string>
     <string name="song_removed_from_library">라이브러리에서 제거됨</string>
-    <string name="song_library_change_failed">라이브러리를 변경할 수 없습니다. 다시 시도하세요.</string>
+    <string name="song_library_change_failed">보관함을 바꿀 수 없습니다</string>
     <string name="sync_likes_to_library">좋아요 곡을 라이브러리와 동기화</string>
     <string name="sync_likes_to_library_subtitle">YouTube Music, Spotify, Plex, Jellyfin에서 좋아요 표시한 곡을 YouTube Music 라이브러리에 추가합니다.</string>
     <string name="sync_likes_confirm">Dial이 YouTube Music, Spotify, Plex, Jellyfin에서 좋아요 표시한 곡을 찾습니다. 그다음 YouTube Music 라이브러리에 추가합니다. Dial은 곡이나 좋아요를 삭제하지 않습니다. Plex와 Jellyfin은 일치 검사에서 찾은 곡만 사용합니다. 목록이 길면 여러 분이 걸릴 수 있습니다. 동기화 중에 이 화면을 닫아도 됩니다.</string>
@@ -1529,19 +1529,22 @@
     <string name="sync_likes_done">동기화가 완료되었습니다.</string>
     <string name="sync_likes_cancelled">동기화를 중지했습니다. Dial이 추가한 곡은 라이브러리에 남습니다.</string>
     <string name="sync_likes_too_many_errors">오류가 너무 많아 동기화가 중지되었습니다. 나중에 다시 시도하세요.</string>
+    <string name="sync_likes_toast_errors">동기화 중지: 오류가 너무 많음</string>
     <string name="sync_likes_sign_in">먼저 YouTube Music에 로그인하세요.</string>
-    <string name="sync_likes_toast_done">좋아요 동기화가 완료되었습니다. 추가됨: %1$d</string>
+    <string name="sync_likes_toast_done">좋아요 동기화, %1$d곡 추가</string>
     <string name="sync_likes_results_title">동기화 결과</string>
     <string name="sync_likes_results_about">Dial이 이 곡들을 추가하지 못했습니다. 곡을 탭해 YouTube Music에서 검색하고 일치하는 곡을 고르세요. 다시 스캔은 이 곡들만 다시 확인합니다.</string>
     <string name="sync_likes_results_empty">표시할 곡이 없습니다. Dial이 찾은 곡을 모두 추가했습니다.</string>
     <string name="sync_likes_sync_again">모든 좋아요 다시 동기화</string>
     <string name="sync_likes_missed_no_match">일치 없음</string>
     <string name="sync_likes_missed_failed">실패</string>
-    <string name="sync_likes_rescan_done">다시 스캔이 완료되었습니다. 추가됨: %1$d</string>
-    <string name="sync_likes_pick_added">곡을 연결하고 라이브러리에 추가했습니다.</string>
-    <string name="sync_likes_pick_already">곡을 연결했습니다. 이미 라이브러리에 있습니다.</string>
-    <string name="sync_likes_pick_cannot_add">곡을 연결했습니다. YouTube Music에서 이 항목을 라이브러리에 추가할 수 없습니다.</string>
-    <string name="sync_likes_pick_failed">곡을 연결했습니다. 라이브러리에 추가하지 못했습니다. 다시 스캔으로 다시 시도하세요.</string>
+    <string name="sync_likes_rescan_done">다시 검사 완료, %1$d곡 추가</string>
+    <string name="sync_likes_pick_added">곡을 연결하고 추가했습니다</string>
+    <string name="sync_likes_pick_already">연결됨, 이미 보관함에 있습니다</string>
+    <string name="sync_likes_pick_cannot_add">연결됨, 추가할 수 없습니다</string>
+    <string name="sync_likes_pick_failed">연결됨, 추가에 실패했습니다</string>
     <string name="hide_liked_icon">좋아요 아이콘 숨기기</string>
     <string name="hide_liked_icon_subtitle">목록에서 좋아요한 곡의 엄지 아이콘을 숨깁니다</string>
+    <string name="playlists_filter_spotify_subtitle">내 Spotify 재생목록</string>
+    <string name="playlists_filter_all_subtitle">모든 서비스의 재생목록</string>
 </resources>

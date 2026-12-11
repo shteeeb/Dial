@@ -100,6 +100,21 @@ class SpotifyPlayedListTest {
     }
 
     @Test
+    fun aDeletedPlaylistIsTakenOutOfTheLibraryByItsName() {
+        assertEquals(
+            """{"deltas":[{"ops":[{"kind":"REM","rem":{"items":[{"uri":"spotify:playlist:p1"}],"itemsAsKey":true}}],"info":{"source":{"client":"WEBPLAYER"}}}]}""",
+            SpotifyPlayedList.rootlistRemoveBody("p1"),
+        )
+        assertEquals("https://api.spotify.com/v1/playlists/p1/followers", SpotifyPlayedList.unfollowUrl("p1"))
+    }
+
+    @Test
+    fun readsTheAccountsName() {
+        assertEquals("Me", SpotifyPlayedList.displayName("""{"data":{"me":{"profile":{"name":"Me","username":"u1"}}}}"""))
+        assertEquals(null, SpotifyPlayedList.displayName("""{"data":{}}"""))
+    }
+
+    @Test
     fun readsTheAccountsUsername() {
         assertEquals(
             """{"variables":{},"operationName":"profileAttributes","extensions":{"persistedQuery":{"version":1,"sha256Hash":"h"}}}""",

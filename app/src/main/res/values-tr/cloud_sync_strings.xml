@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">Şimdi Yedekle</string>
     <string name="cloud_sync_back_up_now_subtitle">Şimdi %1$s konumuna bir yedek yazar</string>
     <string name="cloud_sync_backed_up">%1$s konumuna yedeklendi</string>
-    <string name="cloud_sync_backup_failed">Yedekleme başarısız: %1$s</string>
+    <string name="cloud_sync_backup_failed">Yedekleme başarısız</string>
     <string name="cloud_sync_restore">Yedekten Geri Yükle</string>
     <string name="cloud_sync_restore_subtitle">%1$s konumundaki yedekleri en yeniden başlayarak listeler</string>
     <string name="cloud_sync_restore_title">%1$s Yedekleri</string>
     <string name="cloud_sync_restore_none">Burada henüz yedek yok.</string>
     <string name="cloud_sync_restore_loading">Yedekler aranıyor…</string>
     <string name="cloud_sync_restore_older">Daha eski yedek</string>
-    <string name="cloud_sync_restored">%1$s tarihli yedek geri yüklendi</string>
-    <string name="cloud_sync_restore_failed">Geri yükleme başarısız: %1$s</string>
+    <string name="cloud_sync_restored">Yedek geri yüklendi</string>
+    <string name="cloud_sync_restore_failed">Geri yükleme başarısız</string>
     <string name="cloud_sync_data_header">İstatistikler ve Dosyalar</string>
     <string name="cloud_sync_import_warning">Bu işlem, bu cihazdaki ayarları, çalma listelerini ve Hızlı Erişim sabitlerini yedek dosyasıyla değiştirir. Başka bir cihazdan gelen dinlemeler o cihaza ait olarak korunur ve asla iki kez sayılmaz. Bir kopya saklamak için önce mevcut verilerini dışa aktar.</string>
     <string name="cloud_sync_window_title">Senkronizasyon Sağlayıcısı</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">Google oturum açma başarısız (kod %1$d): %2$s</string>
     <string name="cloud_sync_drive_delete">Dial Verilerini Google Drive\'dan Sil</string>
     <string name="cloud_sync_drive_delete_confirm">Yedekler dahil Dial\'ın Google Drive\'da tuttuğu tüm dosyalar silinsin mi? Cihazlarındaki veriler kalır.</string>
-    <string name="cloud_sync_drive_deleted">Dial verileri Google Drive\'dan silindi</string>
+    <string name="cloud_sync_drive_deleted">Google Drive verileri silindi</string>
     <string name="cloud_sync_delete">Sil</string>
     <string name="cloud_sync_webdav_address">Sunucu adresi</string>
     <string name="cloud_sync_webdav_user">Kullanıcı adı</string>

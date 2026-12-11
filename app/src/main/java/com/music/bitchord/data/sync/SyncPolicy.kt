@@ -40,6 +40,7 @@ object SyncPolicy {
         "bitchord_original_versions",
         "bitchord_local_playlists",
         "bitchord_offline_playlists",
+        "dial_playlist_links",
         "song_audio_fx",
     )
 
@@ -75,7 +76,7 @@ object SyncPolicy {
         "duplicates_kept_apart", "duplicates_play_stream", "duplicates_file_details",
         // Refresh rate and performance.
         "high_performance_mode", "performance_refresh_rate", "performance_mode", "performance_mode_saved",
-        "reduce_animation",
+        "reduce_animation", "glass_quality", "glass_extra_layers",
         // Screen size and layout of this device.
         "custom_tablet_layout", "custom_tablet_player_full_screen", "custom_speed_dial_rows", "custom_playlists_grid_columns",
         "custom_library_grid_columns", "custom_library_grid_columns_songs", "custom_library_grid_columns_artists",
@@ -147,7 +148,7 @@ object SyncPolicy {
         "spotify_played_playlist", "spotify_played_keep", "replay_genres", "write_song_fix_to_file",
         "filter_non_music_audio", "hide_combined_duplicates", "show_cache_folder", "local_music_sort",
         "downloaded_music_sort", "library_sort", "detail_song_sorts", "home_recents_view_type",
-        "pinned_playlists",
+        "pinned_playlists", "pinned_spotify_playlists",
         // Scrobbling and Discord choices (not the sign-ins).
         "lastfm_endpoint", "lastfm_scrobble_enabled", "lastfm_now_playing", "lastfm_primary_artist_only",
         "scrobble_min_duration", "scrobble_delay_percent", "scrobble_delay_seconds",

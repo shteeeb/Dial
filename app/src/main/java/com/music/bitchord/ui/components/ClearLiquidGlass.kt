@@ -69,6 +69,8 @@ internal fun Modifier.clearLiquidGlass(
     caustic: Float,
     /** How much of its shadow is cast this frame, 0 to 1; read while drawing. */
     shadowFade: () -> Float = { 1f },
+    /** The share of the screen's resolution the picture behind it is drawn at: Glass quality's. */
+    resolution: Float = 1f,
 ): Modifier {
     val darkF = if (dark) 1f else 0f
     val shadowAlpha = 0.35f * (1f - darkF) * 0.6f
@@ -130,9 +132,9 @@ internal fun Modifier.clearLiquidGlass(
         },
         onDrawSurface = { drawRect(color = surfaceColor, size = size) },
         exportedBackdrop = exportedBackdrop,
-        // Full resolution: there is next to no blur to hide an upscale, and
-        // the rim light is a pixel or two wide.
-        backdropScale = 1f,
+        // Full resolution unless Glass quality says less: there is next to no
+        // blur to hide an upscale, and the rim light is a pixel or two wide.
+        backdropScale = resolution,
     )
 }
 

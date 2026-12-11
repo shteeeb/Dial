@@ -284,9 +284,9 @@ object SpotifyPlayedSync {
      * web player's way takes two steps, making it and putting it in the
      * library, and it only counts once both are done.
      */
-    private fun createViaWeb(headers: Map<String, String>): Pair<String?, String> {
+    private fun createViaWeb(headers: Map<String, String>, name: String = SpotifyPlayedList.NAME): Pair<String?, String> {
         val user = username(headers) ?: return null to "no username"
-        val (code, body) = send("POST", SpotifyPlayedList.WEB_CREATE_URL, SpotifyPlayedList.webCreateBody(), headers)
+        val (code, body) = send("POST", SpotifyPlayedList.WEB_CREATE_URL, SpotifyPlayedList.webCreateBody(name), headers)
         val id = body?.let(SpotifyPlayedList::webCreatedId) ?: return null to "http $code"
         val (listCode, listed) = send(
             "POST",
@@ -306,9 +306,44 @@ object SpotifyPlayedSync {
         return if (name == null && !isRetry) username(headers, isRetry = true) else name
     }
 
+    /** A new, private, empty playlist called [name]: its id, or null when Spotify would not make one. */
+    internal fun createPlaylist(name: String, headers: Map<String, String>): String? =
+        createViaWeb(headers, name).first
+            ?: send("POST", SpotifyPlayedList.CREATE_URL, SpotifyPlayedList.createBody(name, ""), headers)
+                .second?.let(SpotifyPlayedList::createdId)
+
+    /**
+     * Takes the playlist out of the account's library, which is Spotify's
+     * Delete: the web player's way, then the Web API's. False when neither did.
+     */
+    internal fun deletePlaylist(playlistId: String, headers: Map<String, String>): Boolean {
+        val user = username(headers)
+        if (user != null) {
+            val answer = send(
+                "POST",
+                SpotifyPlayedList.rootlistUrl(user),
+                SpotifyPlayedList.rootlistRemoveBody(playlistId),
+                headers,
+            ).second
+            if (answer != null && SpotifyPlayedList.rootlistChanged(answer)) return true
+        }
+        return send("DELETE", SpotifyPlayedList.unfollowUrl(playlistId), null, headers).first in 200..299
+    }
+
+    /** The account's name as its own playlists show it; null where Spotify would not say. */
+    internal fun accountName(headers: Map<String, String>): String? {
+        if ("Client-Token" !in headers) return null
+        for (retry in listOf(false, true)) {
+            val hash = SpotifyQueryHashes.hash(SpotifyPlayedList.PROFILE_OPERATION, forceRefresh = retry)
+            val body = pathfinder(SpotifyPlayedList.queryBody(SpotifyPlayedList.PROFILE_OPERATION, hash), headers).second
+            body?.let(SpotifyPlayedList::displayName)?.let { return it }
+        }
+        return null
+    }
+
     // ---- HTTP -----------------------------------------------------------
 
-    private fun pathfinder(body: String, headers: Map<String, String>): Pair<Int, String?> =
+    internal fun pathfinder(body: String, headers: Map<String, String>): Pair<Int, String?> =
         send("POST", SpotifyCanvasQuery.ENDPOINT, body, headers + ("App-platform" to "WebPlayer"))
 
     /** The status of a request and, when it went through, what it answered. */

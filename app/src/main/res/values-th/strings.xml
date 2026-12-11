@@ -80,6 +80,7 @@
     <string name="recent_search_remove">นำ “%1$s” ออกจากการค้นหาล่าสุด</string>
     <string name="storage_required_save">ต้องได้รับสิทธิ์เข้าถึงพื้นที่จัดเก็บเพื่อบันทึกเพลง</string>
     <string name="storage_required_read">ต้องได้รับสิทธิ์เข้าถึงพื้นที่จัดเก็บเพื่ออ่านไฟล์เสียงในเครื่อง</string>
+    <string name="storage_permission_toast">ต้องให้สิทธิ์ที่เก็บข้อมูล</string>
     <string name="sharing_coming_soon">ฟีเจอร์แชร์กำลังจะมาเร็ว ๆ นี้</string>
     <string name="already_downloaded">ดาวน์โหลดไว้แล้ว</string>
     <plurals name="downloading_song_count">
@@ -109,7 +110,7 @@
     <string name="login_failed">เข้าสู่ระบบไม่สำเร็จ</string>
     <string name="song_cache_cleared">ล้างแคชเพลงแล้ว</string>
     <string name="image_cache_cleared">ล้างแคชรูปภาพแล้ว</string>
-    <string name="no_equalizer">อุปกรณ์นี้ไม่มีอีควอไลเซอร์ของระบบ</string>
+    <string name="no_equalizer">ไม่มีอีควอไลเซอร์ของระบบ</string>
     <string name="no_dolby_atmos">อุปกรณ์นี้ไม่มีแผงควบคุม Dolby Atmos</string>
     <string name="dolby_atmos_open_failed">เปิดการตั้งค่า Dolby Atmos ไม่ได้</string>
     <string name="update_available">มีอัปเดต: v%1$s</string>
@@ -369,7 +370,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">เน็ตมือถือ</string>
     <string name="couldnt_load_tracks">โหลดแทร็กเหล่านี้ไม่ได้</string>
-    <string name="wifi_only_download_refusal">การดาวน์โหลดจำกัดไว้เฉพาะ Wi-Fi ปิดการตั้งค่านี้เพื่อใช้เน็ตมือถือ</string>
+    <string name="wifi_only_download_refusal">ต้องใช้ Wi-Fi เพื่อดาวน์โหลด</string>
     <string name="pinned_playlist_limit">ปักหมุดได้สูงสุด %1$d เพลย์ลิสต์</string>
     <string name="downloaded_playlist">เพลย์ลิสต์ที่ดาวน์โหลดไว้</string>
     <string name="library_sign_in_description">ลงชื่อเข้าใช้บัญชี Google เพื่อดูเพลงที่ถูกใจ เพลย์ลิสต์ และประวัติ YouTube Music ของคุณ</string>
@@ -783,7 +784,7 @@
     <string name="listen_together_invite">เชิญ</string>
     <string name="listen_together_host_only">ฉันควบคุมเพลงเพียงผู้เดียว</string>
     <string name="listen_together_host_only_subtitle">คนอื่นฟังไปด้วยกันและหยุดชั่วคราวบนอุปกรณ์ของตัวเองได้</string>
-    <string name="listen_together_host_only_notice">เฉพาะโฮสต์เท่านั้นที่ควบคุมเพลงได้</string>
+    <string name="listen_together_host_only_notice">เฉพาะโฮสต์ควบคุมเพลงได้</string>
     <string name="listen_together_leave">ออกจากปาร์ตี้</string>
     <string name="listen_together_leave_subtitle">คนอื่นยังฟังต่อไป</string>
     <string name="listen_together_reconnecting">กำลังเชื่อมต่ออีกครั้ง…</string>
@@ -806,10 +807,11 @@
     <string name="listen_together_err_no_fragment">URL ของเซิร์ฟเวอร์ต้องไม่มีแฟรกเมนต์</string>
     <string name="listen_together_err_invalid_port">พอร์ตของเซิร์ฟเวอร์ต้องอยู่ระหว่าง 1 ถึง 65535</string>
     <string name="listen_together_custom_server_connected">เชื่อมต่อกับเซิร์ฟเวอร์ที่กำหนดเองแล้ว</string>
-    <string name="listen_together_custom_server_unreachable_fallback">เชื่อมต่อเซิร์ฟเวอร์ที่กำหนดเองไม่ได้ กำลังใช้เซิร์ฟเวอร์สำรองเริ่มต้น</string>
+    <string name="listen_together_custom_server_unreachable_fallback">กำลังใช้เซิร์ฟเวอร์เริ่มต้น</string>
     <string name="listen_together_status_custom_online">เชื่อมต่อกับเซิร์ฟเวอร์ที่กำหนดเอง · %1$d มิลลิวินาที</string>
     <string name="listen_together_status_custom_fallback">เชื่อมต่อเซิร์ฟเวอร์ที่กำหนดเองไม่ได้ · ใช้สำรองเริ่มต้น (%1$d มิลลิวินาที)</string>
     <string name="listen_together_status_all_offline">ทั้งเซิร์ฟเวอร์ที่กำหนดเองและเซิร์ฟเวอร์เริ่มต้นออฟไลน์อยู่</string>
+    <string name="listen_together_toast_all_offline">เซิร์ฟเวอร์ทั้งสองออฟไลน์</string>
     <string name="listen_together_top_bar_fallback">สำรอง · %1$s</string>
 
     <string name="lyrics_offset">ชดเชยเวลาเนื้อเพลง</string>
@@ -977,8 +979,6 @@
     <string name="match_files_failed">การสแกนหยุดแล้ว โปรดตรวจสอบการเชื่อมต่อ</string>
     <string name="match_files_access">แตะเพื่อให้ Dial อ่านไฟล์เพลงของคุณได้</string>
     <string name="match_files_none">ไม่มีไฟล์ที่ต้องจับคู่ ทุกไฟล์จับคู่แล้ว</string>
-    <string name="lyric_word_pop">เน้นคำที่กำลังร้อง</string>
-    <string name="lyric_word_pop_subtitle">คำจะสว่างขึ้นทั้งคำในครั้งเดียวและขยายเล็กน้อย แทนการค่อยๆ เติมสี สำหรับเนื้อเพลงที่ซิงค์ทีละคำ</string>
     <string name="song_fix_compare_link">ใช้เป็นเพลงนี้ใน YT Music</string>
     <string name="song_fix_compare_link_about">แสดงยอดถูกใจและความคิดเห็น และเปิดหน้าอัลบั้มและศิลปินของเพลงนี้ ไฟล์ยังคงเล่นอยู่</string>
     <string name="match_review">รายการจับคู่ที่ต้องตรวจ</string>
@@ -1116,7 +1116,7 @@
     <plurals name="added_to_playlists_notice">
         <item quantity="other">เพิ่มลงใน %1$d เพลย์ลิสต์แล้ว</item>
     </plurals>
-    <string name="party_queue_full">คิวเต็มแล้ว (ปาร์ตี้มีได้สูงสุด %d เพลง)</string>
+    <string name="party_queue_full">คิวเต็ม (สูงสุด %d เพลง)</string>
 
 
 
@@ -1352,7 +1352,7 @@
     <string name="spotify_import_fetching">กำลังอ่านเพลย์ลิสต์ Spotify…</string>
     <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
     <string name="spotify_import_invalid">นี่ไม่ใช่ลิงก์เพลย์ลิสต์ของ Spotify</string>
-    <string name="spotify_import_local_fallback">สร้างบน YouTube Music ไม่สำเร็จ จึงบันทึก ‘%1$s’ ไว้ในเครื่องนี้แทน</string>
+    <string name="spotify_import_local_fallback">บันทึกในเครื่องนี้เท่านั้น</string>
     <string name="spotify_import_matching">กำลังจับคู่เพลง %1$d จาก %2$d</string>
     <string name="spotify_import_none">ไม่พบเพลงเหล่านั้นบน YouTube Music</string>
     <string name="spotify_import_title">นำเข้าเพลย์ลิสต์จาก Spotify</string>
@@ -1360,7 +1360,7 @@
     <string name="spotify_library_subtitle">เพลย์ลิสต์ Spotify ของคุณ</string>
     <string name="spotify_sign_in">ลงชื่อเข้าใช้ด้วย Spotify</string>
     <string name="spotify_use_spdc_token">ใช้โทเค็น sp_dc</string>
-    <string name="spotify_track_unavailable">หาเพลงนั้นบน YouTube Music ไม่พบ</string>
+    <string name="spotify_track_unavailable">ไม่มีเพลงนี้ใน YouTube Music</string>
     <string name="chinese_simplified">中文（简体）</string>
     <string name="chinese_traditional">中文（繁體）</string>
     <string name="local_only">ในเครื่อง</string>
@@ -1405,9 +1405,9 @@
     <string name="playlist_sync_ask_text">แตะเพื่อดาวน์โหลด</string>
     <string name="playlist_sync_done_title">เพิ่มไปยัง %1$s แล้ว: %2$d</string>
     <string name="playlist_updates_channel">การอัปเดตเพลย์ลิสต์</string>
-    <string name="no_audio_version">ไม่พบเวอร์ชันเสียงสำหรับวิดีโอนี้</string>
-    <string name="no_video_version">ไม่พบเวอร์ชันวิดีโอสำหรับเพลงนี้</string>
-    <string name="version_switch_in_party">ทุกคนใน Listen Together จะได้ยินเวอร์ชันเดียวกัน</string>
+    <string name="no_audio_version">ไม่มีเวอร์ชันเสียง</string>
+    <string name="no_video_version">ไม่มีเวอร์ชันวิดีโอ</string>
+    <string name="version_switch_in_party">ทุกคนฟังเวอร์ชันเดียวกัน</string>
     <string name="bit_perfect_output">เอาต์พุต Bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">เอาต์พุต Bit-perfect พร้อมแล้ว การตั้งค่าที่จางจึงถูกข้ามและจะไม่ขอเวอร์ชัน Dolby Atmos การตั้งค่าเหล่านี้จะกลับมาทำงานเมื่อถอด DAC หรือปิดโหมดนี้</string>
     <string name="bit_perfect_sheet_warning">ส่งแทร็กไปยัง DAC โดยไม่เปลี่ยนแปลง อีควอไลเซอร์ การปรับระดับความดัง ครอสเฟด Automix ความเร็วในการเล่น และระดับเสียงของ Dial จะถูกข้าม</string>
@@ -1444,7 +1444,7 @@
     <string name="saved_on_this_device">บันทึกไว้ในอุปกรณ์นี้</string>
     <string name="search_spotify_hint">ค้นหาใน Spotify</string>
     <string name="search_spotify_signed_out">ลงชื่อเข้าใช้ Spotify จากหน้า Spotify ในคลังเพลงเพื่อค้นหาที่นี่</string>
-    <string name="ai_mix_started">AI Mix: ตัวอย่าง 50 วินาที มิกซ์แบบเซ็ต DJ</string>
+    <string name="ai_mix_started">เปิด AI Mix แล้ว</string>
     <string name="ai_mix_enabled">(เปิดอยู่)</string>
     <string name="ai_mix_stopped">ปิด AI Mix</string>
     <string name="fix_canvas_audio_mismatch">แก้ไขเพลง</string>
@@ -1464,9 +1464,9 @@
     <string name="canvas_fix_resync_detail">จัดให้ตรงกับเพลงอีกครั้ง</string>
     <string name="canvas_fix_reset">เลิกทำการแก้ไขของเพลงนี้</string>
     <string name="canvas_fix_saved">บันทึกไว้สำหรับเพลงนี้</string>
-    <string name="canvas_fix_resyncing">กำลังจัด Canvas ให้ตรงกับเพลง…</string>
-    <string name="canvas_fix_resynced">จัด Canvas ให้ตรงกับเพลงแล้ว</string>
-    <string name="canvas_fix_resync_failed">จัด Canvas ให้ตรงกับเพลงนี้ไม่ได้</string>
+    <string name="canvas_fix_resyncing">กำลังจัด Canvas…</string>
+    <string name="canvas_fix_resynced">จัด Canvas แล้ว</string>
+    <string name="canvas_fix_resync_failed">จัด Canvas ให้ตรงไม่ได้</string>
     <string name="canvas_fix_reset_done">เลิกทำการแก้ไขของเพลงนี้แล้ว</string>
     <string name="speed_dials_setting">โทรด่วน</string>
     <string name="glass_style">สไตล์</string>
@@ -1475,11 +1475,11 @@
     <string name="song_fix_find_video">ค้นหามิวสิกวิดีโอ</string>
     <string name="song_fix_find_video_detail">ค้นหาวิดีโอเพื่อใช้เป็น Canvas</string>
     <string name="song_fix_find_video_about">เลือกมิวสิกวิดีโอที่จะแสดงเป็น Canvas ของเพลงนี้ จะบันทึกไว้สำหรับเพลงนี้</string>
-    <string name="song_fix_video_paired">ตั้งมิวสิกวิดีโอเป็น Canvas ของเพลงนี้แล้ว</string>
+    <string name="song_fix_video_paired">ตั้งวิดีโอเป็น Canvas แล้ว</string>
     <string name="song_fix_find_song">ค้นหาเพลงที่ถูกต้อง</string>
     <string name="song_fix_find_song_detail">เสียงเป็นเพลงอื่น</string>
     <string name="song_fix_find_song_about">เลือกเพลงที่ควรเล่นตรงนี้ จากนี้ไปจะเล่นแทน</string>
-    <string name="song_fix_song_picked">กำลังเล่นเพลงที่คุณเลือก</string>
+    <string name="song_fix_song_picked">กำลังเล่นเพลงที่เลือก</string>
     <string name="song_fix_pick_source">เล่นจากส่วนเสริมอื่น</string>
     <string name="song_fix_pick_source_detail">เสียงจากส่วนเสริมนี้ไม่ถูกต้อง</string>
     <string name="song_fix_pick_source_about">เลือกแหล่งที่เพลงนี้จะเล่น จากนี้ไปจะเป็นแบบนี้</string>
@@ -1489,7 +1489,7 @@
     <string name="song_fix_source_none">ไม่ตรงกัน</string>
     <string name="song_fix_source_youtube">YouTube</string>
     <string name="song_fix_source_youtube_detail">การอัปโหลดต้นฉบับ</string>
-    <string name="song_fix_source_picked">กำลังเปลี่ยนไปยังแหล่งที่คุณเลือก</string>
+    <string name="song_fix_source_picked">กำลังเปลี่ยนแหล่ง</string>
     <string name="song_fix_album_art">ใช้ปกอัลบั้มแบบเคลื่อนไหว</string>
     <string name="song_fix_album_art_detail">แสดงปกอัลบั้มที่เคลื่อนไหวเป็น Canvas</string>
     <string name="song_fix_search_hint">ค้นหา</string>
@@ -1527,7 +1527,7 @@
     <string name="home_section_top_picks">เลือกมาเพื่อคุณ</string>
     <string name="home_section_moods">ค้นหาอารมณ์ของคุณ</string>
     <string name="home_section_feed">คำแนะนำจาก YouTube Music</string>
-    <string name="no_file_manager">ไม่มีแอปในโทรศัพท์นี้ที่เปิดโฟลเดอร์ได้</string>
+    <string name="no_file_manager">ไม่มีแอปเปิดโฟลเดอร์นี้</string>
     <string name="delete_download_question">แน่ใจหรือไม่ว่าต้องการลบไฟล์ที่ดาวน์โหลด</string>
     <string name="yes">ใช่</string>
     <string name="no">ไม่</string>
@@ -1538,7 +1538,7 @@
     <string name="top_bar_blur">เบลอใต้แถบด้านบน</string>
     <string name="canvas_cover_thumbnail">ปกข้างชื่อเพลงเมื่อมี Canvas</string>
     <string name="canvas_cover_thumbnail_subtitle">ปกอัลบั้มจะแสดงขนาดเล็กข้างชื่อเพลงขณะที่ Canvas เล่นอยู่</string>
-    <string name="downloads_kept_private">ไฟล์ที่ดาวน์โหลดเก็บไว้ใน Dial ซึ่งตัวจัดการไฟล์มองไม่เห็น หากต้องการบันทึกไว้ใน Music/Dial ให้เปิด ส่งออกการดาวน์โหลดที่เข้ากันได้ ใน การตั้งค่า &gt; ดาวน์โหลด</string>
+    <string name="downloads_kept_private">ไฟล์ดาวน์โหลดอยู่ใน Dial</string>
     <string name="addon_disclaimer">Dial ไม่จัดหา ไม่รับรอง และไม่ให้การสนับสนุนส่วนเสริมจากบุคคลที่สาม</string>
     <string name="ui_flip">สลับสี UI</string>
     <string name="ui_flip_subtitle">ข้อความและปุ่มจะเป็นสีเข้มเมื่ออยู่บนปกที่สว่าง</string>
@@ -1587,7 +1587,7 @@
     <string name="playlist_belongs_to_you">เพลย์ลิสต์นี้เป็นของคุณ!</string>
     <string name="block_artist">บล็อกศิลปิน</string>
     <string name="unblock_artist">เลิกบล็อกศิลปิน</string>
-    <string name="artist_blocked">บล็อก %1$s แล้ว: จะไม่ปรากฏในคำแนะนำหรือเล่นอัตโนมัติ</string>
+    <string name="artist_blocked">บล็อก %1$s แล้ว</string>
     <string name="artist_unblocked">เลิกบล็อก %1$s แล้ว</string>
     <string name="download_canvases_subtitle">ต้องให้ Dial เข้าถึงไฟล์ทั้งหมดเพื่อบันทึกไฟล์วิดีโอในโฟลเดอร์เพลง</string>
     <string name="app_icon_color_glass">กระจก</string>
@@ -1735,7 +1735,7 @@
     <string name="add_likes_to_library_subtitle">เมื่อคุณกดชอบเพลง Dial จะเพิ่มเพลงนั้นลงคลังเพลง YouTube Music ของคุณด้วย เมื่อคุณยกเลิกการชอบ Dial จะนำเพลงออก</string>
     <string name="song_added_to_library">เพิ่มลงคลังเพลงแล้ว</string>
     <string name="song_removed_from_library">นำออกจากคลังเพลงแล้ว</string>
-    <string name="song_library_change_failed">เปลี่ยนคลังเพลงไม่ได้ ลองอีกครั้ง</string>
+    <string name="song_library_change_failed">เปลี่ยนคลังไม่ได้</string>
     <string name="sync_likes_to_library">ซิงค์เพลงที่ชอบไปยังคลังเพลง</string>
     <string name="sync_likes_to_library_subtitle">เพิ่มเพลงที่คุณชอบใน YouTube Music, Spotify, Plex และ Jellyfin ลงในคลังเพลง YouTube Music ของคุณ</string>
     <string name="sync_likes_confirm">Dial ค้นหาเพลงที่คุณชอบใน YouTube Music, Spotify, Plex และ Jellyfin จากนั้น Dial จะเพิ่มเพลงเหล่านั้นลงในคลังเพลง YouTube Music ของคุณ Dial ไม่ลบเพลงหรือการกดชอบ สำหรับ Plex และ Jellyfin นั้น Dial ใช้เฉพาะเพลงที่การสแกนจับคู่พบ รายการยาวอาจใช้เวลาหลายนาที คุณปิดหน้าจอนี้ได้ระหว่างการซิงค์</string>
@@ -1750,19 +1750,22 @@
     <string name="sync_likes_done">ซิงค์เสร็จแล้ว</string>
     <string name="sync_likes_cancelled">คุณหยุดการซิงค์แล้ว เพลงที่ Dial เพิ่มไว้ยังอยู่ในคลังเพลง</string>
     <string name="sync_likes_too_many_errors">การซิงค์หยุดเพราะเกิดข้อผิดพลาดมากเกินไป ลองอีกครั้งภายหลัง</string>
+    <string name="sync_likes_toast_errors">หยุดซิงค์: ข้อผิดพลาดมากเกินไป</string>
     <string name="sync_likes_sign_in">ลงชื่อเข้าใช้ YouTube Music ก่อน</string>
-    <string name="sync_likes_toast_done">ซิงค์เพลงที่ชอบเสร็จแล้ว เพิ่มแล้ว: %1$d</string>
+    <string name="sync_likes_toast_done">ซิงค์เพลงที่ถูกใจ เพิ่ม %1$d</string>
     <string name="sync_likes_results_title">ผลการซิงค์</string>
     <string name="sync_likes_results_about">Dial เพิ่มเพลงเหล่านี้ไม่ได้ แตะเพลงเพื่อค้นหาใน YouTube Music และเลือกคู่ของเพลงนั้น สแกนใหม่จะตรวจเฉพาะเพลงเหล่านี้อีกครั้ง</string>
     <string name="sync_likes_results_empty">ไม่มีเพลงที่จะแสดง Dial เพิ่มเพลงทั้งหมดที่พบแล้ว</string>
     <string name="sync_likes_sync_again">ซิงค์เพลงที่ชอบทั้งหมดอีกครั้ง</string>
     <string name="sync_likes_missed_no_match">ไม่มีคู่</string>
     <string name="sync_likes_missed_failed">ล้มเหลว</string>
-    <string name="sync_likes_rescan_done">สแกนใหม่เสร็จแล้ว เพิ่มแล้ว: %1$d</string>
-    <string name="sync_likes_pick_added">ลิงก์เพลงและเพิ่มลงคลังเพลงของคุณแล้ว</string>
-    <string name="sync_likes_pick_already">ลิงก์เพลงแล้ว เพลงนี้อยู่ในคลังเพลงของคุณแล้ว</string>
-    <string name="sync_likes_pick_cannot_add">ลิงก์เพลงแล้ว YouTube Music เพิ่มรายการนี้ลงคลังเพลงไม่ได้</string>
-    <string name="sync_likes_pick_failed">ลิงก์เพลงแล้ว Dial เพิ่มลงคลังเพลงไม่ได้ ใช้สแกนใหม่เพื่อลองอีกครั้ง</string>
+    <string name="sync_likes_rescan_done">สแกนเสร็จ เพิ่ม %1$d</string>
+    <string name="sync_likes_pick_added">ลิงก์และเพิ่มเพลงแล้ว</string>
+    <string name="sync_likes_pick_already">ลิงก์แล้ว มีในคลังอยู่แล้ว</string>
+    <string name="sync_likes_pick_cannot_add">ลิงก์แล้ว แต่เพิ่มไม่ได้</string>
+    <string name="sync_likes_pick_failed">ลิงก์แล้ว แต่เพิ่มไม่สำเร็จ</string>
     <string name="hide_liked_icon">ซ่อนไอคอนถูกใจ</string>
     <string name="hide_liked_icon_subtitle">ซ่อนเครื่องหมายนิ้วโป้งบนเพลงที่ถูกใจในรายการ</string>
+    <string name="playlists_filter_spotify_subtitle">เพลย์ลิสต์ Spotify ของคุณ</string>
+    <string name="playlists_filter_all_subtitle">เพลย์ลิสต์จากทุกบริการของคุณ</string>
 </resources>

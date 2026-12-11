@@ -58,8 +58,8 @@
     <string name="listen_together_you">Bạn</string>
     <string name="mixing">Đang mix</string>
     <string name="lossless">Lossless</string>
-    <string name="lyrics_already_in_language">Lời bài hát này đã ở ngôn ngữ %1$s</string>
-    <string name="lyrics_already_romanized">Lời bài hát này đã dùng ký tự Latinh</string>
+    <string name="lyrics_already_in_language">Lời đã là %1$s</string>
+    <string name="lyrics_already_romanized">Lời đã dùng chữ Latinh</string>
     <string name="lyrics_by">Lời bài hát bởi %1$s</string>
     <string-array name="lyrics_loading_lines">
         <item>Đang tải lời bài hát</item>
@@ -84,12 +84,12 @@
     <string name="lyrics_provider_found">Đã tìm thấy lời bài hát · Chạm để dùng</string>
     <string name="lyrics_provider_not_fetched">Chạm để tải</string>
     <string name="lyrics_provider_not_found">Không tìm thấy lời bài hát</string>
-    <string name="lyrics_romanization_unavailable">Không thể chuyển lời bài hát này sang chữ Latinh</string>
+    <string name="lyrics_romanization_unavailable">Không thể phiên âm Latinh</string>
     <string name="lyrics_romanized">Phiên âm Latinh</string>
     <string name="lyrics_saved_with_download">Lời bài hát được lưu kèm bản tải này</string>
     <string name="lyrics_share_pick_limit">Thẻ đã đầy</string>
     <string name="lyrics_translated_to">Đã dịch sang %1$s</string>
-    <string name="lyrics_translation_unavailable">Hiện không thể dịch lời bài hát</string>
+    <string name="lyrics_translation_unavailable">Không thể dịch</string>
     <string name="medium_quality">Chất lượng trung bình</string>
     <string name="mono">Mono</string>
     <string name="more">Thêm</string>

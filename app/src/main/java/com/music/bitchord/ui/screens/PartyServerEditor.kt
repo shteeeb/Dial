@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.music.bitchord.ui.components.ToastGlyph
 import com.music.bitchord.R
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.listentogether.ServerConnectionState
@@ -72,14 +73,20 @@ fun PartyServerEditor(hazeState: HazeState, onDismiss: () -> Unit) {
                             R.string.listen_together_switched_to_default
                         is ServerConnectionState.Offline ->
                             if (ListenTogether.customServerUrl.value.isNotBlank()) {
-                                R.string.listen_together_status_all_offline
+                                R.string.listen_together_toast_all_offline
                             } else {
                                 R.string.listen_together_server_offline
                             }
                         ServerConnectionState.Checking -> null
                     }
                     if (messageRes != null) {
-                        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(messageRes), Toast.LENGTH_SHORT).show()
+                        val glyph = when (resolved) {
+                            is ServerConnectionState.CustomOnline, is ServerConnectionState.DefaultOnline -> ToastGlyph.DONE
+                            is ServerConnectionState.Offline -> ToastGlyph.ERROR
+                            is ServerConnectionState.CustomFallback -> ToastGlyph.WARNING
+                            ServerConnectionState.Checking -> ToastGlyph.NONE
+                        }
+                        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(messageRes), Toast.LENGTH_SHORT, glyph).show()
                     }
                     onDismiss()
                 }
@@ -97,6 +104,7 @@ fun PartyServerEditor(hazeState: HazeState, onDismiss: () -> Unit) {
                 context,
                 context.getString(R.string.listen_together_switched_to_default),
                 Toast.LENGTH_SHORT,
+                ToastGlyph.DONE,
             ).show()
             onDismiss()
         }

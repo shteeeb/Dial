@@ -58,8 +58,8 @@
     <string name="listen_together_you">Ty</string>
     <string name="mixing">Miksowanie</string>
     <string name="lossless">Bezstratna</string>
-    <string name="lyrics_already_in_language">Ten tekst jest już w języku %1$s</string>
-    <string name="lyrics_already_romanized">Ten tekst jest już zapisany alfabetem łacińskim</string>
+    <string name="lyrics_already_in_language">Tekst jest już w języku: %1$s</string>
+    <string name="lyrics_already_romanized">Tekst jest już alfabetem łacińskim</string>
     <string name="lyrics_by">Tekst przez %1$s</string>
     <string-array name="lyrics_loading_lines">
         <item>Pobieranie tekstów</item>
@@ -84,12 +84,12 @@
     <string name="lyrics_provider_found">Tekst znaleziony · Dotknij, aby użyć</string>
     <string name="lyrics_provider_not_fetched">Dotknij, aby pobrać</string>
     <string name="lyrics_provider_not_found">Nie znaleziono tekstu</string>
-    <string name="lyrics_romanization_unavailable">Latynizacja jest niedostępna dla tego tekstu</string>
+    <string name="lyrics_romanization_unavailable">Romanizacja niedostępna</string>
     <string name="lyrics_romanized">Wymowa w alfabecie łacińskim</string>
     <string name="lyrics_saved_with_download">Teksty zapisane wraz z tym pobieraniem</string>
     <string name="lyrics_share_pick_limit">Karta jest pełna</string>
     <string name="lyrics_translated_to">Przetłumaczono na %1$s</string>
-    <string name="lyrics_translation_unavailable">Tłumaczenie jest teraz niedostępne</string>
+    <string name="lyrics_translation_unavailable">Tłumaczenie niedostępne</string>
     <string name="medium_quality">Średnia jakość</string>
     <string name="mono">Mono</string>
     <string name="more">Więcej</string>

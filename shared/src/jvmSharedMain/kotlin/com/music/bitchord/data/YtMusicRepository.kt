@@ -177,10 +177,30 @@ object YtMusicRepository {
      * it's empty and there's nothing more to fetch.
      */
     suspend fun home(): Result<HomeFeed> = call("home") {
+        homeReads.fresh(Innertube.identityKey) { readHome() }
+    }
+
+    /**
+     * [home] for a caller that only needs Home's shelves, not today's newest:
+     * an answer from the last minute, or the one on its way, is used. Not for
+     * the Home page itself.
+     */
+    suspend fun homeRecent(): Result<HomeFeed> = call("home:shared") {
+        homeReads.recent(Innertube.identityKey) { readHome() }
+    }
+
+    private suspend fun readHome(): HomeFeed {
         val home = Innertube.browse("FEmusic_home")
         InnertubeParser.parseHomeChips(home).takeIf { it.isNotEmpty() }?.let { _homeChips.value = it }
-        HomeFeed(AiMusicFilter.shelves(InnertubeParser.parseHome(home)), InnertubeParser.continuationToken(home))
+        return HomeFeed(AiMusicFilter.shelves(InnertubeParser.parseHome(home)), InnertubeParser.continuationToken(home))
     }
+
+    /** How long a read made at launch serves the others that want the same. */
+    private const val SHARE_MS = 60_000L
+    private val homeReads = SharedRead<String, HomeFeed>(SHARE_MS)
+    private val radioReads = SharedRead<Triple<String, String, Boolean>, RadioStation>(SHARE_MS, maxEntries = 8)
+    private val moodReads = SharedRead<String, List<MoodGenreSection>>(SHARE_MS)
+    private val mixedReads = SharedRead<String, List<ShelfItem>>(SHARE_MS)
 
     private val _homeChips = MutableStateFlow<List<HomeChip>>(emptyList())
 
@@ -427,6 +447,10 @@ object YtMusicRepository {
      */
     fun onContentCountryChanged() {
         moodGenreShelfCache.clear()
+        homeReads.clear()
+        radioReads.clear()
+        moodReads.clear()
+        mixedReads.clear()
     }
 
     /** Forgets the shared history, so the next read fetches it fresh. */
@@ -533,7 +557,9 @@ object YtMusicRepository {
 
     /** The server-defined mood and genre categories used by Explore. */
     suspend fun moodAndGenres(): Result<List<MoodGenreSection>> = call("moods-and-genres") {
-        InnertubeParser.parseMoodAndGenres(Innertube.browse("FEmusic_moods_and_genres"))
+        moodReads.recent(Innertube.identityKey) {
+            InnertubeParser.parseMoodAndGenres(Innertube.browse("FEmusic_moods_and_genres"))
+        }
     }
 
     /**
@@ -907,8 +933,11 @@ object YtMusicRepository {
      * every saved collection has its own browse id. They're fetched in
      * parallel and a feed that fails or is simply empty (a fresh account has
      * no saved albums) is dropped rather than failing the whole page.
+     *
+     * [songPages] is how many pages of the added songs to read: one is enough
+     * to see whether the list changed (see [LibraryPage.librarySongsPartial]).
      */
-    suspend fun library(): Result<LibraryPage> = call("library") {
+    suspend fun library(songPages: Int = MAX_PAGES): Result<LibraryPage> = call("library") {
         coroutineScope {
             // Liked Music is read one page at a time. The first page is what
             // the Library tab needs to fill and is published straight away;
@@ -921,9 +950,9 @@ object YtMusicRepository {
                 browseSongs(LIKED_MUSIC).getOrNull().also { if (it == null) failed += LIBRARY_PART_LIKED }
             }
             val added = async {
-                runCatching { songsPaged(LIBRARY_SONGS) }
+                runCatching { pagedSongs(LIBRARY_SONGS, songPages) }
                     .onFailure { if (it is CancellationException) throw it else failed += LIBRARY_PART_SONGS }
-                    .getOrDefault(emptyList())
+                    .getOrNull()
             }
             val shelves = LIBRARY_FEEDS
                 .map { (title, browseId) ->
@@ -943,15 +972,21 @@ object YtMusicRepository {
             val likedSongs = likedPage?.songs.orEmpty()
             val likedIds = likedSongs.mapTo(HashSet()) { it.videoId }
             LikeState.seedLiked(likedIds)
+            val songs = added.await()
+            // A list that stopped short is not the account's list: a copy
+            // held from before is kept in its place.
+            if (songs?.cutShort == true) failed += LIBRARY_PART_SONGS
             LibraryPage(
                 likedSongs = likedSongs,
                 // Thumbs-up'd tracks are also in the library feed; only what
                 // the "Liked Music" list doesn't already cover is worth a
                 // second section.
-                librarySongs = added.await().filterNot { it.videoId in likedIds },
+                librarySongs = songs?.songs.orEmpty().filterNot { it.videoId in likedIds },
                 shelves = shelves,
                 likedContinuation = likedPage?.continuation,
                 failedParts = failed.toSet(),
+                librarySongsHead = songs?.head.orEmpty(),
+                librarySongsPartial = songPages < MAX_PAGES && songs?.moreLeft == true,
             )
         }
     }
@@ -1010,11 +1045,14 @@ object YtMusicRepository {
      */
     suspend fun radioStation(videoId: String, preferVideo: Boolean = false): Result<RadioStation> =
         call("radio:$videoId:$preferVideo") {
-            val response = Innertube.next(videoId)
-            RadioStation(
-                songs = InnertubeParser.parseWatchQueue(response, preferVideo = preferVideo),
-                styles = InnertubeParser.parseRadioStyles(response),
-            )
+            // AutoPlay and the styles above the queue ask for the same song at once.
+            radioReads.recent(Triple(Innertube.identityKey, videoId, preferVideo)) {
+                val response = Innertube.next(videoId)
+                RadioStation(
+                    songs = InnertubeParser.parseWatchQueue(response, preferVideo = preferVideo),
+                    styles = InnertubeParser.parseRadioStyles(response),
+                )
+            }
         }.map { it.copy(songs = AiMusicFilter.songs(it.songs, keepVideoId = videoId)) }
 
     /**
@@ -1410,22 +1448,37 @@ object YtMusicRepository {
      * pages; instead it guards against a repeated continuation token, the same
      * way [syncLikedMusic] does.
      */
-    suspend fun wholeLibrarySongs(): Result<List<Song>> = call("whole-library") {
+    suspend fun wholeLibrarySongs(
+        /** Called with the added songs' first page when both lists were read to their ends. */
+        onComplete: (head: List<String>) -> Unit = {},
+    ): Result<List<Song>> = call("whole-library") {
         coroutineScope {
             val added = async {
-                runCatching { songsPaged(LIBRARY_SONGS, maxPages = null) }
+                runCatching { pagedSongs(LIBRARY_SONGS, maxPages = null) }
                     .onFailure { if (it is CancellationException) throw it }
-                    .getOrDefault(emptyList())
+                    .getOrNull()
             }
             val uploads = async {
-                runCatching { songsPaged(LIBRARY_UPLOADS, maxPages = null) }
+                runCatching { pagedSongs(LIBRARY_UPLOADS, maxPages = null) }
                     .onFailure { if (it is CancellationException) throw it }
-                    .getOrDefault(emptyList())
+                    .getOrNull()
             }
-            (added.await() + uploads.await())
+            val first = added.await()
+            val second = uploads.await()
+            (first?.songs.orEmpty() + second?.songs.orEmpty())
                 .distinctBy { it.videoId }
                 .ifEmpty { error("No songs in your library yet") }
+                .also {
+                    if (first != null && !first.cutShort && second != null && !second.cutShort) onComplete(first.head)
+                }
         }
+    }
+
+    /** The added songs alone, as many pages as [library] reads. Fails when a page does. */
+    suspend fun addedSongs(): Result<List<Song>> = call("library:songs") {
+        val read = pagedSongs(LIBRARY_SONGS, MAX_PAGES)
+        check(!read.cutShort) { "the library's songs stopped short" }
+        read.songs
     }
 
     /**
@@ -1456,8 +1509,25 @@ object YtMusicRepository {
      * nobody is watching — the library sync, an artist's back catalogue. For
      * anything a screen is waiting on, use [browseSongs] and [moreSongs].
      */
-    private suspend fun songsPaged(browseId: String, maxPages: Int? = MAX_PAGES): List<Song> {
+    private suspend fun songsPaged(browseId: String, maxPages: Int? = MAX_PAGES): List<Song> =
+        pagedSongs(browseId, maxPages).songs
+
+    /**
+     * What [pagedSongs] read: the songs, the ids on the first page, whether it
+     * stopped at its page limit with more left, and whether a page failed.
+     */
+    private class PagedSongs(
+        val songs: List<Song>,
+        val head: List<String>,
+        val moreLeft: Boolean,
+        val cutShort: Boolean,
+    )
+
+    private suspend fun pagedSongs(browseId: String, maxPages: Int?): PagedSongs {
         val out = LinkedHashMap<String, Song>()
+        var head: List<String>? = null
+        var moreLeft = false
+        var cutShort = false
         val seenTokens = HashSet<String>()
         val endlessMix = MixPaging.isEndlessMix(browseId)
         var response = Innertube.browse(browseId)
@@ -1474,16 +1544,26 @@ object YtMusicRepository {
             // shelf so a trailing "Suggested tracks" shelf never joins in.
             val shelf = InnertubeParser.parsePlaylistShelf(response)
             (shelf?.songs ?: InnertubeParser.collectSongsDeep(response, show)).forEach { out[it.videoId] = it }
+            if (head == null) head = out.keys.toList()
             val token = shelf?.continuation ?: InnertubeParser.continuationToken(response)
             if (token == null || !seenTokens.add(token)) break
-            if (maxPages != null && page++ >= maxPages) break
+            if (maxPages != null && page++ >= maxPages) {
+                moreLeft = true
+                break
+            }
             // An endless mix has no last page to reach; see [MixPaging].
             if (endlessMix && out.size >= MixPaging.MAX_SONGS) break
-            response = runCatching { Innertube.browseContinuation(token) }
+            val next = runCatching { Innertube.browseContinuation(token) }
                 .onFailure { if (it is CancellationException) throw it }
-                .getOrNull() ?: break
+                .getOrNull()
+            if (next == null) {
+                cutShort = true
+                break
+            }
+            response = next
         }
-        return if (endlessMix) out.values.take(MixPaging.MAX_SONGS) else out.values.toList()
+        val songs = if (endlessMix) out.values.take(MixPaging.MAX_SONGS) else out.values.toList()
+        return PagedSongs(songs, head.orEmpty(), moreLeft, cutShort)
     }
 
     /**
@@ -1665,15 +1745,17 @@ object YtMusicRepository {
     /**
      * Rearranges a playlist from [current] to [target], both its entries'
      * set-video-ids — see [playlistMoves]. Sent in batches so a large
-     * rearrangement doesn't become one oversized request.
+     * rearrangement doesn't become one oversized request. [ownerNames] as for
+     * [addToPlaylist].
      */
     suspend fun reorderPlaylist(
         playlistId: String,
         current: List<String>,
         target: List<String>,
+        ownerNames: List<String> = emptyList(),
     ): Result<Unit> = call("playlist:reorder") {
         playlistMoves(current, target).chunked(MOVE_BATCH).forEach { batch ->
-            Innertube.movePlaylistItems(playlistId, batch)
+            asOwnerWhenDenied(ownerNames) { Innertube.movePlaylistItems(playlistId, batch) }
         }
     }
 
@@ -1784,7 +1866,9 @@ object YtMusicRepository {
      */
     suspend fun mixedForYou(): Result<List<ShelfItem>> = call("mixedForYou") {
         if (Innertube.cookie == null) return@call emptyList()
-        InnertubeParser.parseTwoRowItemsDeep(Innertube.browse("FEmusic_mixed_for_you"))
+        mixedReads.recent(Innertube.identityKey) {
+            InnertubeParser.parseTwoRowItemsDeep(Innertube.browse("FEmusic_mixed_for_you"))
+        }
     }
 
     /**

@@ -250,7 +250,9 @@ fun runNavShortcut(
         NavShortcut.HOME_FOR_YOU -> com.music.bitchord.ui.screens.HomeJump.request(com.music.bitchord.ui.screens.HomeJumpTarget.FOR_YOU)
         NavShortcut.PLAYLISTS_SPOTIFY -> onSpotify()
         NavShortcut.PLAYLISTS_NEW -> onNewPlaylist()
-        NavShortcut.PLAYLISTS_LIBRARY, NavShortcut.PLAYLISTS_PLAYLISTS -> Unit
+        NavShortcut.PLAYLISTS_LIBRARY -> Unit
+        // All of the Playlists page's playlists, not a filter left on from before.
+        NavShortcut.PLAYLISTS_PLAYLISTS -> PlaylistsSource.reset()
         NavShortcut.PLAYLISTS_SONGS -> onLibraryTab(LIBRARY_TAB_SONGS)
         NavShortcut.PLAYLISTS_ARTISTS -> onLibraryTab(LIBRARY_TAB_ARTISTS)
         NavShortcut.PLAYLISTS_ALBUMS -> onLibraryTab(LIBRARY_TAB_ALBUMS)

@@ -200,7 +200,7 @@ internal fun rememberLyricsPicker(
             // words, and a line that stays dim is the answer.
             else -> {
                 overBudget = true
-                PlayerPlatform.host.showMessage(cardFullMessage)
+                PlayerPlatform.host.showMessage(cardFullMessage, PlayerMessageTone.WARNING)
             }
         }
     }

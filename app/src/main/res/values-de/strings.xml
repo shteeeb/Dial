@@ -81,6 +81,7 @@
     <string name="recent_search_remove">„%1$s“ aus letzten Suchanfragen entfernen</string>
     <string name="storage_required_save">Speicherzugriff ist erforderlich, um Songs zu speichern</string>
     <string name="storage_required_read">Speicherberechtigung ist erforderlich, um lokale Audiodateien zu lesen</string>
+    <string name="storage_permission_toast">Speicherzugriff nötig</string>
     <string name="sharing_coming_soon">Teilen ist bald verfügbar</string>
     <string name="already_downloaded">Bereits heruntergeladen</string>
     <plurals name="downloading_song_count">
@@ -110,7 +111,7 @@
     <string name="login_failed">Anmeldung fehlgeschlagen</string>
     <string name="song_cache_cleared">Song-Cache geleert</string>
     <string name="image_cache_cleared">Bild-Cache geleert</string>
-    <string name="no_equalizer">Kein System-Equalizer auf diesem Gerät</string>
+    <string name="no_equalizer">Kein System-Equalizer</string>
     <string name="no_dolby_atmos">Kein Dolby-Atmos-Panel auf diesem Gerät</string>
     <string name="dolby_atmos_open_failed">Dolby-Atmos-Einstellungen konnten nicht geöffnet werden</string>
     <string name="update_available">Update verfügbar: v%1$s</string>
@@ -336,7 +337,7 @@
     <string name="wifi">WLAN</string>
     <string name="mobile_data">Mobile Daten</string>
     <string name="couldnt_load_tracks">Diese Titel konnten nicht geladen werden</string>
-    <string name="wifi_only_download_refusal">Downloads sind auf WLAN beschränkt. Schalte das in den Einstellungen aus, um mobile Daten zu nutzen.</string>
+    <string name="wifi_only_download_refusal">Downloads brauchen WLAN</string>
     <string name="pinned_playlist_limit">Es können nur %1$d Playlists angeheftet werden</string>
     <string name="downloaded_playlist">Heruntergeladene Playlist</string>
     <string name="library_sign_in_description">Melde dich mit deinem Google-Konto an, um deine gelikten Songs, Playlists und den YouTube-Music-Verlauf zu sehen.</string>
@@ -740,7 +741,7 @@
     <string name="listen_together_invite">Einladen</string>
     <string name="listen_together_host_only">Nur ich steuere die Musik</string>
     <string name="listen_together_host_only_subtitle">Alle anderen hören mit und können auf ihrem eigenen Gerät pausieren</string>
-    <string name="listen_together_host_only_notice">Nur der Host kann die Musik steuern</string>
+    <string name="listen_together_host_only_notice">Nur der Host steuert die Musik</string>
     <string name="listen_together_leave">Party verlassen</string>
     <string name="listen_together_leave_subtitle">Die anderen hören weiter</string>
     <string name="listen_together_reconnecting">Neu verbinden…</string>
@@ -763,10 +764,11 @@
     <string name="listen_together_err_no_fragment">Die Server-URL darf keine Fragmente enthalten</string>
     <string name="listen_together_err_invalid_port">Der Server-Port muss zwischen 1 und 65535 liegen</string>
     <string name="listen_together_custom_server_connected">Mit eigenem Server verbunden</string>
-    <string name="listen_together_custom_server_unreachable_fallback">Eigener Server nicht erreichbar. Standardserver wird verwendet.</string>
+    <string name="listen_together_custom_server_unreachable_fallback">Standardserver wird verwendet</string>
     <string name="listen_together_status_custom_online">Mit eigenem Server verbunden · %1$d ms</string>
     <string name="listen_together_status_custom_fallback">Eigener Server nicht erreichbar · Standard-Fallback aktiv (%1$d ms)</string>
     <string name="listen_together_status_all_offline">Eigener Server und Standardserver sind beide offline</string>
+    <string name="listen_together_toast_all_offline">Beide Server sind offline</string>
     <string name="listen_together_top_bar_fallback">Fallback · %1$s</string>
 
     <string name="vietnamese">Vietnamesisch</string>
@@ -869,8 +871,6 @@
     <string name="match_files_failed">Der Scan wurde angehalten. Prüfe die Verbindung.</string>
     <string name="match_files_access">Tippe, damit Dial deine Musikdateien lesen kann</string>
     <string name="match_files_none">Keine Dateien abzugleichen. Jede Datei ist zugeordnet.</string>
-    <string name="lyric_word_pop">Gesungenes Wort hervorheben</string>
-    <string name="lyric_word_pop_subtitle">Das Wort leuchtet sofort ganz auf und wird etwas größer, statt nach und nach gefüllt zu werden. Für wortgenau synchronisierte Songtexte.</string>
     <string name="song_fix_compare_link">Als diesen YT Music-Song verwenden</string>
     <string name="song_fix_compare_link_about">Zeigt seine Likes und Kommentare und öffnet seine Album- und Künstlerseiten. Die Datei wird weiter abgespielt.</string>
     <string name="match_review">Zu prüfende Treffer</string>
@@ -1308,7 +1308,7 @@
         <item quantity="one">Zu %1$d Playlist hinzugefügt</item>
         <item quantity="other">Zu %1$d Playlists hinzugefügt</item>
     </plurals>
-    <string name="party_queue_full">Warteschlange ist voll (maximal %d Songs in der Party)</string>
+    <string name="party_queue_full">Warteschlange voll (max. %d Songs)</string>
 
 
 
@@ -1366,7 +1366,7 @@
     <string name="spotify_import_fetching">Spotify-Playlist wird gelesen…</string>
     <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
     <string name="spotify_import_invalid">Das ist kein Spotify-Playlist-Link.</string>
-    <string name="spotify_import_local_fallback">Konnte sie nicht auf YouTube Music anlegen, darum wurde „%1$s“ auf diesem Gerät gespeichert.</string>
+    <string name="spotify_import_local_fallback">Nur auf diesem Gerät gespeichert</string>
     <string name="spotify_import_matching">Titel werden abgeglichen %1$d von %2$d</string>
     <string name="spotify_import_none">Keiner dieser Titel wurde auf YouTube Music gefunden.</string>
     <string name="spotify_import_title">Spotify-Playlist importieren</string>
@@ -1374,7 +1374,7 @@
     <string name="spotify_library_subtitle">Deine Spotify-Playlists</string>
     <string name="spotify_sign_in">Bei Spotify anmelden</string>
     <string name="spotify_use_spdc_token">sp_dc-Token verwenden</string>
-    <string name="spotify_track_unavailable">Diesen Titel gab es nicht auf YouTube Music</string>
+    <string name="spotify_track_unavailable">Song nicht auf YouTube Music</string>
     <string name="chinese_simplified">中文（简体）</string>
     <string name="chinese_traditional">中文（繁體）</string>
     <string name="local_only">Lokal</string>
@@ -1419,9 +1419,9 @@
     <string name="playlist_sync_ask_text">Zum Herunterladen tippen</string>
     <string name="playlist_sync_done_title">Zu %1$s hinzugefügt: %2$d</string>
     <string name="playlist_updates_channel">Playlist-Updates</string>
-    <string name="no_audio_version">Keine Audioversion für dieses Video gefunden</string>
-    <string name="no_video_version">Keine Videoversion für diesen Song gefunden</string>
-    <string name="version_switch_in_party">Alle in „Gemeinsam hören“ hören dieselbe Version</string>
+    <string name="no_audio_version">Keine Audioversion gefunden</string>
+    <string name="no_video_version">Keine Videoversion gefunden</string>
+    <string name="version_switch_in_party">Gleiche Version für alle</string>
     <string name="bit_perfect_output">Bit-perfekte Ausgabe</string>
     <string name="bit_perfect_bypassed_footer">Die bit-perfekte Ausgabe ist bereit, daher werden die ausgegrauten Einstellungen umgangen und keine Dolby-Atmos-Versionen angefordert. Sie funktionieren wieder, wenn der DAC getrennt oder der Modus ausgeschaltet wird.</string>
     <string name="bit_perfect_sheet_warning">Sendet den Titel unverändert an den DAC. Equalizer, Lautstärkenormalisierung, Überblendung, Automix, Wiedergabegeschwindigkeit und die Lautstärke von Dial werden umgangen.</string>
@@ -1458,7 +1458,7 @@
     <string name="saved_on_this_device">Auf diesem Gerät gespeichert</string>
     <string name="search_spotify_hint">Spotify durchsuchen</string>
     <string name="search_spotify_signed_out">Melde dich auf der Spotify-Seite der Mediathek bei Spotify an, um hier zu suchen.</string>
-    <string name="ai_mix_started">AI Mix: 50-Sekunden-Ausschnitte, gemischt wie ein DJ-Set</string>
+    <string name="ai_mix_started">AI Mix aktiviert</string>
     <string name="ai_mix_enabled">(aktiviert)</string>
     <string name="ai_mix_stopped">AI Mix aus</string>
     <string name="fix_canvas_audio_mismatch">Song-Korrekturen</string>
@@ -1478,9 +1478,9 @@
     <string name="canvas_fix_resync_detail">Neu am Song ausrichten</string>
     <string name="canvas_fix_reset">Korrekturen für diesen Song rückgängig machen</string>
     <string name="canvas_fix_saved">Für diesen Song gespeichert</string>
-    <string name="canvas_fix_resyncing">Canvas wird am Song ausgerichtet…</string>
-    <string name="canvas_fix_resynced">Canvas am Song ausgerichtet</string>
-    <string name="canvas_fix_resync_failed">Canvas konnte nicht am Song ausgerichtet werden</string>
+    <string name="canvas_fix_resyncing">Canvas wird abgeglichen…</string>
+    <string name="canvas_fix_resynced">Canvas abgeglichen</string>
+    <string name="canvas_fix_resync_failed">Canvas-Abgleich fehlgeschlagen</string>
     <string name="canvas_fix_reset_done">Korrekturen für diesen Song rückgängig gemacht</string>
     <string name="speed_dials_setting">Kurzwahl</string>
     <string name="glass_style">Stil</string>
@@ -1489,11 +1489,11 @@
     <string name="song_fix_find_video">Musikvideo suchen</string>
     <string name="song_fix_find_video_detail">Ein Video als Canvas suchen</string>
     <string name="song_fix_find_video_about">Wähle das Musikvideo, das als Canvas dieses Songs angezeigt wird. Es bleibt für diesen Song gespeichert.</string>
-    <string name="song_fix_video_paired">Musikvideo als Canvas dieses Songs festgelegt</string>
+    <string name="song_fix_video_paired">Video als Canvas festgelegt</string>
     <string name="song_fix_find_song">Richtigen Song suchen</string>
     <string name="song_fix_find_song_detail">Der Ton ist ein anderer Song</string>
     <string name="song_fix_find_song_about">Wähle den Song, der hier laufen soll. Er läuft ab jetzt an seiner Stelle.</string>
-    <string name="song_fix_song_picked">Der gewählte Song wird abgespielt</string>
+    <string name="song_fix_song_picked">Dein Song läuft</string>
     <string name="song_fix_pick_source">Von einem anderen Add-on abspielen</string>
     <string name="song_fix_pick_source_detail">Der Ton dieses Add-ons ist falsch</string>
     <string name="song_fix_pick_source_about">Wähle, woher dieser Song kommt. Das bleibt ab jetzt so.</string>
@@ -1503,7 +1503,7 @@
     <string name="song_fix_source_none">Kein Treffer</string>
     <string name="song_fix_source_youtube">YouTube</string>
     <string name="song_fix_source_youtube_detail">Der Original-Upload</string>
-    <string name="song_fix_source_picked">Wechsle zur gewählten Quelle</string>
+    <string name="song_fix_source_picked">Quelle wird gewechselt</string>
     <string name="song_fix_album_art">Animiertes Albumcover verwenden</string>
     <string name="song_fix_album_art_detail">Das bewegte Albumcover als Canvas zeigen</string>
     <string name="song_fix_search_hint">Suchen</string>
@@ -1541,7 +1541,7 @@
     <string name="home_section_top_picks">Top-Tipps für dich</string>
     <string name="home_section_moods">Finde deine Stimmung</string>
     <string name="home_section_feed">Empfehlungen von YouTube Music</string>
-    <string name="no_file_manager">Keine App auf diesem Telefon kann den Ordner öffnen</string>
+    <string name="no_file_manager">Keine App kann den Ordner öffnen</string>
     <string name="delete_download_question">Möchtest du die heruntergeladene Datei wirklich löschen?</string>
     <string name="yes">Ja</string>
     <string name="no">Nein</string>
@@ -1552,7 +1552,7 @@
     <string name="top_bar_blur">Unschärfe unter der oberen Leiste</string>
     <string name="canvas_cover_thumbnail">Cover neben dem Titel über einem Canvas</string>
     <string name="canvas_cover_thumbnail_subtitle">Das Albumcover wird klein neben dem Songnamen gezeigt, während ein Canvas läuft.</string>
-    <string name="downloads_kept_private">Downloads werden in Dial gespeichert, wo Dateimanager sie nicht sehen. Um sie in Music/Dial zu speichern, schalte in Einstellungen &gt; Downloads „Kompatible Downloads exportieren“ ein.</string>
+    <string name="downloads_kept_private">Downloads bleiben in Dial</string>
     <string name="addon_disclaimer">Dial beschafft keine Addons von Drittanbietern, empfiehlt sie nicht und bietet keinen Support dafür.</string>
     <string name="ui_flip">UI-Umkehr</string>
     <string name="ui_flip_subtitle">Text und Tasten werden über einem hellen Cover dunkel</string>
@@ -1601,7 +1601,7 @@
     <string name="playlist_belongs_to_you">Diese Playlist gehört dir!</string>
     <string name="block_artist">Künstler blockieren</string>
     <string name="unblock_artist">Blockierung aufheben</string>
-    <string name="artist_blocked">%1$s ist blockiert: keine Vorschläge und kein AutoPlay mehr</string>
+    <string name="artist_blocked">%1$s ist blockiert</string>
     <string name="artist_unblocked">%1$s ist nicht mehr blockiert</string>
     <string name="download_canvases_subtitle">Dial braucht vollen Dateizugriff, um Videodateien im Musikordner abzulegen.</string>
     <string name="app_icon_color_glass">Glas</string>
@@ -1749,7 +1749,7 @@
     <string name="add_likes_to_library_subtitle">Wenn du einen Song likest, fügt Dial ihn auch deiner YouTube Music-Bibliothek hinzu. Entfernst du das Like, entfernt Dial ihn.</string>
     <string name="song_added_to_library">Zur Bibliothek hinzugefügt</string>
     <string name="song_removed_from_library">Aus Bibliothek entfernt</string>
-    <string name="song_library_change_failed">Bibliothek konnte nicht geändert werden. Versuche es erneut.</string>
+    <string name="song_library_change_failed">Mediathek nicht geändert</string>
     <string name="sync_likes_to_library">Likes mit Bibliothek synchronisieren</string>
     <string name="sync_likes_to_library_subtitle">Füge Songs, die dir auf YouTube Music, Spotify, Plex und Jellyfin gefallen, zu deiner YouTube Music-Bibliothek hinzu.</string>
     <string name="sync_likes_confirm">Dial sucht die Songs, die dir auf YouTube Music, Spotify, Plex und Jellyfin gefallen. Dann fügt Dial sie zu deiner YouTube Music-Bibliothek hinzu. Dial entfernt keine Songs und keine Likes. Bei Plex und Jellyfin nimmt Dial nur Songs, die der Abgleich gefunden hat. Eine lange Liste kann viele Minuten dauern. Du kannst diesen Bildschirm während der Synchronisierung schließen.</string>
@@ -1764,19 +1764,22 @@
     <string name="sync_likes_done">Die Synchronisierung ist fertig.</string>
     <string name="sync_likes_cancelled">Du hast die Synchronisierung gestoppt. Die Songs, die Dial hinzugefügt hat, bleiben in der Bibliothek.</string>
     <string name="sync_likes_too_many_errors">Die Synchronisierung wurde wegen zu vieler Fehler gestoppt. Versuche es später erneut.</string>
+    <string name="sync_likes_toast_errors">Sync gestoppt: zu viele Fehler</string>
     <string name="sync_likes_sign_in">Melde dich zuerst bei YouTube Music an.</string>
-    <string name="sync_likes_toast_done">Likes-Synchronisierung fertig. Hinzugefügt: %1$d.</string>
+    <string name="sync_likes_toast_done">Likes synchronisiert, %1$d neu</string>
     <string name="sync_likes_results_title">Ergebnisse der Synchronisierung</string>
     <string name="sync_likes_results_about">Dial konnte diese Songs nicht hinzufügen. Tippe auf einen Song, um YouTube Music zu durchsuchen und den passenden auszuwählen. Erneut prüfen prüft nur diese Songs.</string>
     <string name="sync_likes_results_empty">Keine Songs. Dial hat alle gefundenen Songs hinzugefügt.</string>
     <string name="sync_likes_sync_again">Alle Likes erneut synchronisieren</string>
     <string name="sync_likes_missed_no_match">Kein Treffer</string>
     <string name="sync_likes_missed_failed">Fehlgeschlagen</string>
-    <string name="sync_likes_rescan_done">Prüfung fertig. Hinzugefügt: %1$d.</string>
-    <string name="sync_likes_pick_added">Song verknüpft und zu deiner Bibliothek hinzugefügt.</string>
-    <string name="sync_likes_pick_already">Song verknüpft. Er ist schon in deiner Bibliothek.</string>
-    <string name="sync_likes_pick_cannot_add">Song verknüpft. YouTube Music kann dieses Element nicht zur Bibliothek hinzufügen.</string>
-    <string name="sync_likes_pick_failed">Song verknüpft. Dial konnte ihn nicht zur Bibliothek hinzufügen. Nutze Erneut prüfen für einen neuen Versuch.</string>
+    <string name="sync_likes_rescan_done">Neu geprüft, %1$d hinzugefügt</string>
+    <string name="sync_likes_pick_added">Song verknüpft und hinzugefügt</string>
+    <string name="sync_likes_pick_already">Verknüpft, schon in der Mediathek</string>
+    <string name="sync_likes_pick_cannot_add">Verknüpft, nicht hinzufügbar</string>
+    <string name="sync_likes_pick_failed">Verknüpft, Hinzufügen fehlgeschlagen</string>
     <string name="hide_liked_icon">Gefällt-mir-Symbol ausblenden</string>
     <string name="hide_liked_icon_subtitle">Blendet den Daumen hoch bei gemochten Songs in Listen aus</string>
+    <string name="playlists_filter_spotify_subtitle">Deine Spotify-Playlists</string>
+    <string name="playlists_filter_all_subtitle">Playlists aus allen deinen Diensten</string>
 </resources>

@@ -58,9 +58,9 @@ object SpotifyPlayedList {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    fun createBody(): String = buildJsonObject {
-        put("name", NAME)
-        put("description", DESCRIPTION)
+    fun createBody(name: String = NAME, description: String = DESCRIPTION): String = buildJsonObject {
+        put("name", name)
+        put("description", description)
         put("public", false)
     }.toString()
 
@@ -122,12 +122,12 @@ object SpotifyPlayedList {
         "https://spclient.wg.spotify.com/playlist/v2/user/${escape(username)}/rootlist/changes"
 
     /** The body that makes the playlist. It carries only the name: that is all the web player sends. */
-    fun webCreateBody(): String = buildJsonObject {
+    fun webCreateBody(name: String = NAME): String = buildJsonObject {
         putJsonArray("ops") {
             add(buildJsonObject {
                 put("kind", "UPDATE_LIST_ATTRIBUTES")
                 putJsonObject("updateListAttributes") {
-                    putJsonObject("newAttributes") { putJsonObject("values") { put("name", NAME) } }
+                    putJsonObject("newAttributes") { putJsonObject("values") { put("name", name) } }
                 }
             })
         }
@@ -160,6 +160,30 @@ object SpotifyPlayedList {
         }
     }.toString()
 
+    /** The body that takes the playlist [playlistId] out of the library, which is what Delete is on Spotify. */
+    fun rootlistRemoveBody(playlistId: String): String = buildJsonObject {
+        putJsonArray("deltas") {
+            add(buildJsonObject {
+                putJsonArray("ops") {
+                    add(buildJsonObject {
+                        put("kind", "REM")
+                        putJsonObject("rem") {
+                            putJsonArray("items") {
+                                add(buildJsonObject { put("uri", "spotify:playlist:$playlistId") })
+                            }
+                            // By its name, wherever in the library it is.
+                            put("itemsAsKey", true)
+                        }
+                    })
+                }
+                putJsonObject("info") { putJsonObject("source") { put("client", "WEBPLAYER") } }
+            })
+        }
+    }.toString()
+
+    /** The Web API's way to do the same: the account stops following the playlist. */
+    fun unfollowUrl(playlistId: String): String = "https://api.spotify.com/v1/playlists/${escape(playlistId)}/followers"
+
     /** Whether the library took the change: it answers with its new revision. */
     fun rootlistChanged(body: String): Boolean = parse(body)?.get("revision").let { it != null && it !is JsonNull }
 
@@ -167,13 +191,22 @@ object SpotifyPlayedList {
     fun queryBody(operation: String, hash: String): String = pathfinderBody(operation, hash) {}
 
     /** The account's username out of the answer to [PROFILE_OPERATION]. */
-    fun username(body: String): String? =
-        text(((parse(body)?.get("data") as? JsonObject)?.get("me") as? JsonObject)?.get("profile") as? JsonObject, "username")
+    fun username(body: String): String? = text(profile(body), "username")
+
+    /** The account's name as its own playlists show it, out of the same answer. */
+    fun displayName(body: String): String? = text(profile(body), "name")
+
+    private fun profile(body: String): JsonObject? =
+        ((parse(body)?.get("data") as? JsonObject)?.get("me") as? JsonObject)?.get("profile") as? JsonObject
 
     /** The body that adds [trackUri] to the end of the playlist. */
     fun webAddBody(playlistId: String, trackUri: String, hash: String): String =
+        webAddBody(playlistId, listOf(trackUri), hash)
+
+    /** The body that adds [trackUris], in this order, to the end of the playlist. */
+    fun webAddBody(playlistId: String, trackUris: List<String>, hash: String): String =
         pathfinderBody(ADD_OPERATION, hash) {
-            putJsonArray("playlistItemUris") { add(JsonPrimitive(trackUri)) }
+            putJsonArray("playlistItemUris") { trackUris.forEach { add(JsonPrimitive(it)) } }
             put("playlistUri", "spotify:playlist:$playlistId")
             putJsonObject("newPosition") {
                 put("moveType", "BOTTOM_OF_PLAYLIST")
@@ -199,6 +232,19 @@ object SpotifyPlayedList {
     fun webAdded(body: String): Answer = changed(body, "addItemsToPlaylist", "AddItemsToPlaylistPayload")
 
     fun webRemoved(body: String): Answer = changed(body, "removeItemsFromPlaylist", "RemoveItemsFromPlaylistPayload")
+
+    /** The body that moves the entry [uid] to just after the entry [afterUid], or to the top where that is null. */
+    fun webMoveBody(playlistId: String, uid: String, afterUid: String?, hash: String): String =
+        pathfinderBody(SpotifyQueryHashes.MOVE_IN_PLAYLIST, hash) {
+            putJsonArray("uids") { add(JsonPrimitive(uid)) }
+            put("playlistUri", "spotify:playlist:$playlistId")
+            putJsonObject("newPosition") {
+                put("moveType", if (afterUid == null) "TOP_OF_PLAYLIST" else "AFTER_UID")
+                put("fromUid", afterUid?.let(::JsonPrimitive) ?: JsonNull)
+            }
+        }
+
+    fun webMoved(body: String): Answer = changed(body, "moveItemsInPlaylist", "MoveItemsInPlaylistPayload")
 
     /** A change went through when its [field] came back as [payload]; anything else is Spotify saying why not. */
     private fun changed(body: String, field: String, payload: String): Answer {

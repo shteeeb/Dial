@@ -17,14 +17,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import org.jetbrains.compose.resources.painterResource
 import com.music.bitchord.sharedui.resources.spotify_logo
 import com.music.bitchord.sharedui.resources.Res
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
@@ -51,22 +50,31 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.music.bitchord.R
 import com.music.bitchord.ui.icons.BitChordIcons
+import com.music.bitchord.data.model.HomeShelf
+import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.spotify.SpotifyLibrary
 import com.music.bitchord.data.spotify.SpotifyPlaylist
+import com.music.bitchord.data.spotify.SpotifyPlaylistsState
+import com.music.bitchord.data.spotify.SpotifyPlaylistsStore
+import com.music.bitchord.ui.components.PlaylistsSource
+import com.music.bitchord.ui.components.PullToRefresh
+import com.music.bitchord.ui.components.menuAnchor
+import com.music.bitchord.data.YtMusicRepository
+import androidx.compose.ui.platform.LocalContext
 import com.music.bitchord.data.spotify.SpotifyTrack
 
 /**
  * The signed-in Spotify account's playlists. A tap opens one as an ordinary
  * playlist page ([onOpenPlaylist]) — this screen is only the way in. Holding
- * a row, or its overflow, offers pinning it to the speed dial
- * ([onToggleSpeedDial]), with [isInSpeedDial] saying which way the row reads.
+ * a row, or its overflow, opens the app's usual card menu ([onMenu]);
+ * [isInSpeedDial] marks the rows already on the speed dial.
  */
 @Composable
 fun SpotifyLibraryScreen(
     onOpenPlaylist: (SpotifyPlaylist) -> Unit,
-    onToggleSpeedDial: (SpotifyPlaylist) -> Unit,
+    onMenu: (ShelfItem) -> Unit,
     isInSpeedDial: (SpotifyPlaylist) -> Boolean,
     onOpenLogin: () -> Unit,
     onOpenTokenSetup: () -> Unit,
@@ -76,30 +84,11 @@ fun SpotifyLibraryScreen(
     listState: LazyListState = rememberLazyListState(),
 ) {
     val cookie by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
-    // Starts as the list last read for this account: back from a playlist's
-    // page, its row is there at once for the page to shrink into.
-    var playlists by remember {
-        mutableStateOf(lastPlaylists?.takeIf { it.first == cookie }?.second ?: emptyList())
-    }
-    var loading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(cookie) {
-        if (cookie.isBlank()) {
-            playlists = emptyList()
-            error = null
-            return@LaunchedEffect
-        }
-        loading = playlists.isEmpty()
-        error = null
-        runCatching { SpotifyLibrary.playlists() }
-            .onSuccess {
-                playlists = it
-                lastPlaylists = cookie to it
-            }
-            .onFailure { error = it.message }
-        loading = false
-    }
+    val read = rememberSpotifyPlaylists(cookie)
+    val playlists = read.playlists
+    val loading = read.loading
+    val error = read.error
+    val spotify = stringResource(R.string.spotify)
 
     LazyColumn(
         state = listState,
@@ -168,10 +157,74 @@ fun SpotifyLibraryScreen(
                     onClick = { onOpenPlaylist(item) },
                     launchKey = SPOTIFY_PAGE_PREFIX + item.id,
                     inSpeedDial = isInSpeedDial(item),
-                    onToggleSpeedDial = { onToggleSpeedDial(item) },
+                    onMenu = { onMenu(item.toShelfItem(spotify)) },
                 )
             }
         }
+    }
+}
+
+/** The account's Spotify playlists from [SpotifyPlaylistsStore], read again each time a view of them opens. */
+@Composable
+private fun rememberSpotifyPlaylists(cookie: String): SpotifyPlaylistsState {
+    val kept by SpotifyPlaylistsStore.state.collectAsStateWithLifecycle()
+    LaunchedEffect(cookie) { SpotifyPlaylistsStore.refresh() }
+    // For the moment between a new sign-in and the store's own change to it.
+    return kept.takeIf { it.account == cookie } ?: SpotifyPlaylistsState(account = cookie, loading = true)
+}
+
+/**
+ * The Spotify account's playlists in the Playlists page's own grid, with its
+ * column choice: what the page's Spotify filter shows. Holding a card opens
+ * the app's usual card menu ([onItemLongPress]). The kept list is up at once; a playlist added or removed
+ * since then fades in or out when the fresh read lands. A pull down reads
+ * again.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun SpotifyPlaylistsGrid(
+    gridState: LazyGridState,
+    columns: Int,
+    onItemClick: (ShelfItem) -> Unit,
+    onItemLongPress: (ShelfItem) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    val cookie by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
+    val read = rememberSpotifyPlaylists(cookie)
+    val spotify = stringResource(R.string.spotify)
+    val items = remember(read.playlists, spotify) { read.playlists.map { it.toShelfItem(spotify) } }
+    if (items.isEmpty()) {
+        Box(modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
+            val error = read.error
+            if (read.loading || error == null) {
+                CircularProgressIndicator()
+            } else {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                ) {
+                    Text(text = error, color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { SpotifyPlaylistsStore.refresh() }) { Text(stringResource(R.string.retry)) }
+                }
+            }
+        }
+        return
+    }
+    PullToRefresh(
+        refreshing = read.pulled,
+        onRefresh = { SpotifyPlaylistsStore.refresh(byPull = true) },
+        state = PlaylistsSource.pull,
+        modifier = modifier,
+    ) {
+        LibraryGridPage(
+            shelf = HomeShelf(spotify, items),
+            gridState = gridState,
+            onItemClick = onItemClick,
+            onItemLongPress = onItemLongPress,
+            contentPadding = contentPadding,
+            columns = columns,
+        )
     }
 }
 
@@ -183,18 +236,17 @@ private fun LibraryRow(
     imageUrl: String?,
     onClick: () -> Unit,
     inSpeedDial: Boolean,
-    onToggleSpeedDial: () -> Unit,
+    onMenu: () -> Unit,
     /** The page a tap opens, by key, for it to grow out of the row's picture. */
     launchKey: String? = null,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
     val launch = rememberCardLaunch(launchKey, imageUrl, 8.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(
                 onClick = launching(launch, onClick),
-                onLongClick = { menuOpen = true },
+                onLongClick = onMenu,
             )
             .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -233,33 +285,12 @@ private fun LibraryRow(
                 modifier = Modifier.size(18.dp),
             )
         }
-        Box {
-            IconButton(onClick = { menuOpen = true }) {
-                Icon(
-                    imageVector = Icons.Rounded.MoreVert,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(
-                                if (inSpeedDial) R.string.remove_from_speed_dial else R.string.add_to_speed_dial,
-                            ),
-                        )
-                    },
-                    leadingIcon = { Icon(BitChordIcons.Pin, contentDescription = null) },
-                    onClick = {
-                        menuOpen = false
-                        onToggleSpeedDial()
-                    },
-                )
-            }
+        IconButton(onClick = onMenu, modifier = Modifier.menuAnchor()) {
+            Icon(
+                imageVector = Icons.Rounded.MoreVert,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
-
-/** The playlists last read, and the sign-in they were read for. */
-private var lastPlaylists: Pair<String, List<SpotifyPlaylist>>? = null

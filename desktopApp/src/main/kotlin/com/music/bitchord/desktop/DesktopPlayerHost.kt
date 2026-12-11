@@ -27,6 +27,7 @@ import com.music.bitchord.ui.player.MIN_LYRICS_OFFSET_MS
 import com.music.bitchord.ui.player.OutputFormatUi
 import com.music.bitchord.ui.player.PartyUi
 import com.music.bitchord.ui.player.PlayerHost
+import com.music.bitchord.ui.player.PlayerMessageTone
 import com.music.bitchord.ui.player.PlayerSettingsSource
 import com.music.bitchord.ui.player.SystemVolume
 import dev.chrisbanes.haze.HazeState
@@ -160,7 +161,7 @@ internal object DesktopPlayerHost : PlayerHost {
     /** The newest notice, for the window to show and clear. */
     val messages = MutableStateFlow<String?>(null)
 
-    override fun showMessage(message: String) {
+    override fun showMessage(message: String, tone: PlayerMessageTone) {
         messages.value = message
     }
 

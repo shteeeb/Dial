@@ -116,6 +116,7 @@ private fun SyncLikesResultsPage(onDismiss: () -> Unit) {
     picking?.let { entry ->
         SlideDownBottomSheet(
             onDismissRequest = { picking = null },
+            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = MaterialTheme.colorScheme.background,
         ) {
             MatchPickSheet(song = rowSong(entry, subtitle = entry.artist)) { track ->

@@ -77,6 +77,7 @@
     <string name="recent_search_remove">Hapus “%1$s” dari pencarian terbaru</string>
     <string name="storage_required_save">Akses penyimpanan diperlukan untuk menyimpan lagu</string>
     <string name="storage_required_read">Izin penyimpanan diperlukan untuk membaca file audio lokal</string>
+    <string name="storage_permission_toast">Perlu izin penyimpanan</string>
     <string name="sharing_coming_soon">Fitur berbagi akan segera hadir</string>
     <string name="already_downloaded">Sudah diunduh</string>
     <plurals name="downloading_song_count">
@@ -105,7 +106,7 @@
     <string name="login_failed">Login gagal</string>
     <string name="song_cache_cleared">Cache lagu dibersihkan</string>
     <string name="image_cache_cleared">Cache gambar dibersihkan</string>
-    <string name="no_equalizer">Tidak ada equalizer sistem di perangkat ini</string>
+    <string name="no_equalizer">Tanpa ekualiser sistem</string>
     <string name="no_dolby_atmos">Tidak ada panel Dolby Atmos di perangkat ini</string>
     <string name="dolby_atmos_open_failed">Tidak dapat membuka pengaturan Dolby Atmos</string>
     <string name="update_available">Pembaruan tersedia: v%1$s</string>
@@ -331,7 +332,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">Data seluler</string>
     <string name="couldnt_load_tracks">Tidak dapat memuat trek ini</string>
-    <string name="wifi_only_download_refusal">Unduhan dibatasi hanya lewat Wi-Fi. Nonaktifkan itu di Pengaturan untuk menggunakan data seluler.</string>
+    <string name="wifi_only_download_refusal">Unduhan butuh Wi-Fi</string>
     <string name="pinned_playlist_limit">Hanya %1$d playlist yang dapat disematkan</string>
     <string name="downloaded_playlist">Playlist yang diunduh</string>
     <string name="library_sign_in_description">Masuk ke akun Google Anda untuk melihat lagu yang disukai, playlist, dan riwayat YouTube Music Anda.</string>
@@ -723,7 +724,7 @@
     <string name="listen_together_invite">Undang</string>
     <string name="listen_together_host_only">Hanya aku yang mengatur musik</string>
     <string name="listen_together_host_only_subtitle">Yang lain ikut mendengarkan dan bisa menjeda di perangkat masing-masing</string>
-    <string name="listen_together_host_only_notice">Hanya host yang bisa mengatur musik</string>
+    <string name="listen_together_host_only_notice">Hanya host yang mengatur musik</string>
     <string name="listen_together_leave">Keluar dari pesta</string>
     <string name="listen_together_leave_subtitle">Yang lain tetap mendengarkan</string>
     <string name="listen_together_reconnecting">Menyambung ulang…</string>
@@ -746,10 +747,11 @@
     <string name="listen_together_err_no_fragment">URL server tidak boleh menyertakan fragmen</string>
     <string name="listen_together_err_invalid_port">Port server harus antara 1 dan 65535</string>
     <string name="listen_together_custom_server_connected">Terhubung ke server kustom</string>
-    <string name="listen_together_custom_server_unreachable_fallback">Server kustom tidak terjangkau. Memakai server cadangan bawaan.</string>
+    <string name="listen_together_custom_server_unreachable_fallback">Memakai server bawaan</string>
     <string name="listen_together_status_custom_online">Terhubung ke server kustom · %1$d ms</string>
     <string name="listen_together_status_custom_fallback">Server kustom tidak terjangkau · Memakai cadangan bawaan (%1$d ms)</string>
     <string name="listen_together_status_all_offline">Server kustom dan server bawaan sama-sama offline</string>
+    <string name="listen_together_toast_all_offline">Kedua server offline</string>
     <string name="listen_together_top_bar_fallback">Cadangan · %1$s</string>
 
     <string name="vietnamese">Vietnam</string>
@@ -851,8 +853,6 @@
     <string name="match_files_failed">Pemindaian berhenti. Periksa koneksi.</string>
     <string name="match_files_access">Ketuk agar Dial dapat membaca file musik Anda</string>
     <string name="match_files_none">Tidak ada file untuk dicocokkan. Setiap file sudah cocok.</string>
-    <string name="lyric_word_pop">Tonjolkan kata yang dinyanyikan</string>
-    <string name="lyric_word_pop_subtitle">Kata menyala sekaligus dan sedikit membesar, bukan terisi sedikit demi sedikit. Untuk lirik yang disinkronkan per kata.</string>
     <string name="song_fix_compare_link">Gunakan sebagai lagu YT Music ini</string>
     <string name="song_fix_compare_link_about">Menampilkan suka dan komentarnya, serta membuka halaman album dan artisnya. File tetap diputar.</string>
     <string name="match_review">Kecocokan untuk diperiksa</string>
@@ -1288,7 +1288,7 @@
     <plurals name="added_to_playlists_notice">
         <item quantity="other">Ditambahkan ke %1$d playlist</item>
     </plurals>
-    <string name="party_queue_full">Antrean penuh (maksimal %d lagu di pesta)</string>
+    <string name="party_queue_full">Antrean penuh (maks. %d lagu)</string>
 
 
 
@@ -1346,7 +1346,7 @@
     <string name="spotify_import_fetching">Membaca playlist Spotify…</string>
     <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
     <string name="spotify_import_invalid">Itu bukan tautan playlist Spotify.</string>
-    <string name="spotify_import_local_fallback">Tidak bisa dibuat di YouTube Music, jadi ‘%1$s’ disimpan di perangkat ini.</string>
+    <string name="spotify_import_local_fallback">Hanya disimpan di perangkat ini</string>
     <string name="spotify_import_matching">Mencocokkan lagu %1$d dari %2$d</string>
     <string name="spotify_import_none">Tidak ada lagu itu yang ditemukan di YouTube Music.</string>
     <string name="spotify_import_title">Impor playlist Spotify</string>
@@ -1354,7 +1354,7 @@
     <string name="spotify_library_subtitle">Playlist Spotify Anda</string>
     <string name="spotify_sign_in">Masuk dengan Spotify</string>
     <string name="spotify_use_spdc_token">Gunakan token sp_dc</string>
-    <string name="spotify_track_unavailable">Lagu itu tidak ditemukan di YouTube Music</string>
+    <string name="spotify_track_unavailable">Lagu tak ada di YouTube Music</string>
     <string name="chinese_simplified">中文（简体）</string>
     <string name="chinese_traditional">中文（繁體）</string>
     <string name="local_only">Lokal</string>
@@ -1399,9 +1399,9 @@
     <string name="playlist_sync_ask_text">Ketuk untuk mengunduh</string>
     <string name="playlist_sync_done_title">Ditambahkan ke %1$s: %2$d</string>
     <string name="playlist_updates_channel">Pembaruan playlist</string>
-    <string name="no_audio_version">Tidak ada versi audio yang ditemukan untuk video ini</string>
-    <string name="no_video_version">Tidak ada versi video yang ditemukan untuk lagu ini</string>
-    <string name="version_switch_in_party">Semua orang di Dengarkan Bersama mendengar versi yang sama</string>
+    <string name="no_audio_version">Versi audio tidak ada</string>
+    <string name="no_video_version">Versi video tidak ada</string>
+    <string name="version_switch_in_party">Versi sama untuk semua</string>
     <string name="bit_perfect_output">Output bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">Output bit-perfect sudah siap, jadi pengaturan yang redup dilewati dan versi Dolby Atmos tidak diminta. Semuanya berfungsi lagi saat DAC dilepas atau mode dimatikan.</string>
     <string name="bit_perfect_sheet_warning">Mengirim trek ke DAC tanpa perubahan. Equalizer, normalisasi kenyaringan, crossfade, Automix, kecepatan putar, dan volume Dial dilewati.</string>
@@ -1438,7 +1438,7 @@
     <string name="saved_on_this_device">Disimpan di perangkat ini</string>
     <string name="search_spotify_hint">Cari di Spotify</string>
     <string name="search_spotify_signed_out">Masuk ke Spotify dari halaman Spotify di Pustaka untuk mencari di sini.</string>
-    <string name="ai_mix_started">AI Mix: cuplikan 50 detik, dimiks seperti set DJ</string>
+    <string name="ai_mix_started">AI Mix aktif</string>
     <string name="ai_mix_enabled">(aktif)</string>
     <string name="ai_mix_stopped">AI Mix nonaktif</string>
     <string name="fix_canvas_audio_mismatch">Perbaikan lagu</string>
@@ -1458,9 +1458,9 @@
     <string name="canvas_fix_resync_detail">Selaraskan lagi dengan lagu</string>
     <string name="canvas_fix_reset">Urungkan perbaikan untuk lagu ini</string>
     <string name="canvas_fix_saved">Disimpan untuk lagu ini</string>
-    <string name="canvas_fix_resyncing">Menyelaraskan Canvas dengan lagu…</string>
-    <string name="canvas_fix_resynced">Canvas diselaraskan dengan lagu</string>
-    <string name="canvas_fix_resync_failed">Tidak dapat menyelaraskan Canvas dengan lagu ini</string>
+    <string name="canvas_fix_resyncing">Menyelaraskan Canvas…</string>
+    <string name="canvas_fix_resynced">Canvas selaras</string>
+    <string name="canvas_fix_resync_failed">Gagal menyelaraskan Canvas</string>
     <string name="canvas_fix_reset_done">Perbaikan untuk lagu ini diurungkan</string>
     <string name="speed_dials_setting">Panggilan cepat</string>
     <string name="glass_style">Gaya</string>
@@ -1469,11 +1469,11 @@
     <string name="song_fix_find_video">Cari video musik</string>
     <string name="song_fix_find_video_detail">Cari video untuk dipakai sebagai Canvas</string>
     <string name="song_fix_find_video_about">Pilih video musik yang ditampilkan sebagai Canvas lagu ini. Disimpan untuk lagu ini.</string>
-    <string name="song_fix_video_paired">Video musik dijadikan Canvas lagu ini</string>
+    <string name="song_fix_video_paired">Video dijadikan Canvas</string>
     <string name="song_fix_find_song">Cari lagu yang benar</string>
     <string name="song_fix_find_song_detail">Audionya lagu lain</string>
     <string name="song_fix_find_song_about">Pilih lagu yang seharusnya diputar di sini. Lagu itu diputar sebagai gantinya mulai sekarang.</string>
-    <string name="song_fix_song_picked">Memutar lagu yang kamu pilih</string>
+    <string name="song_fix_song_picked">Memutar lagu Anda</string>
     <string name="song_fix_pick_source">Putar dari add-on lain</string>
     <string name="song_fix_pick_source_detail">Audio add-on ini salah</string>
     <string name="song_fix_pick_source_about">Pilih sumber pemutaran lagu ini. Tetap begitu mulai sekarang.</string>
@@ -1483,7 +1483,7 @@
     <string name="song_fix_source_none">Tidak cocok</string>
     <string name="song_fix_source_youtube">YouTube</string>
     <string name="song_fix_source_youtube_detail">Unggahan asli</string>
-    <string name="song_fix_source_picked">Beralih ke sumber yang kamu pilih</string>
+    <string name="song_fix_source_picked">Mengganti sumber</string>
     <string name="song_fix_album_art">Pakai sampul album animasi</string>
     <string name="song_fix_album_art_detail">Tampilkan sampul album bergerak sebagai Canvas</string>
     <string name="song_fix_search_hint">Cari</string>
@@ -1521,7 +1521,7 @@
     <string name="home_section_top_picks">Pilihan Teratas untuk Anda</string>
     <string name="home_section_moods">Temukan Suasana Hati Anda</string>
     <string name="home_section_feed">Rekomendasi YouTube Music</string>
-    <string name="no_file_manager">Tidak ada aplikasi di ponsel ini yang dapat membuka folder</string>
+    <string name="no_file_manager">Tak ada aplikasi pembuka folder</string>
     <string name="delete_download_question">Yakin ingin menghapus file yang diunduh?</string>
     <string name="yes">Ya</string>
     <string name="no">Tidak</string>
@@ -1532,7 +1532,7 @@
     <string name="top_bar_blur">Blur di bawah bilah atas</string>
     <string name="canvas_cover_thumbnail">Sampul di samping judul di atas Canvas</string>
     <string name="canvas_cover_thumbnail_subtitle">Sampul album tampil kecil di samping nama lagu saat Canvas diputar.</string>
-    <string name="downloads_kept_private">Unduhan disimpan di dalam Dial, tempat pengelola file tidak dapat melihatnya. Untuk menyimpannya di Music/Dial, aktifkan Ekspor unduhan yang kompatibel di Setelan &gt; Unduhan.</string>
+    <string name="downloads_kept_private">Unduhan tersimpan di Dial</string>
     <string name="addon_disclaimer">Dial tidak menyediakan, mendukung, atau memberi bantuan untuk add-on pihak ketiga.</string>
     <string name="ui_flip">Balik UI</string>
     <string name="ui_flip_subtitle">Teks dan tombol menjadi gelap di atas sampul yang terang</string>
@@ -1581,7 +1581,7 @@
     <string name="playlist_belongs_to_you">Playlist ini milik Anda!</string>
     <string name="block_artist">Blokir artis</string>
     <string name="unblock_artist">Buka blokir artis</string>
-    <string name="artist_blocked">%1$s diblokir: tidak muncul lagi di saran atau putar otomatis</string>
+    <string name="artist_blocked">%1$s diblokir</string>
     <string name="artist_unblocked">Blokir %1$s dibuka</string>
     <string name="download_canvases_subtitle">Dial memerlukan akses file penuh untuk menyimpan file video di folder Musik.</string>
     <string name="app_icon_color_glass">Kaca</string>
@@ -1729,7 +1729,7 @@
     <string name="add_likes_to_library_subtitle">Saat Anda menyukai lagu, Dial juga menambahkannya ke perpustakaan YouTube Music Anda. Jika Anda menghapus suka, Dial menghapusnya.</string>
     <string name="song_added_to_library">Ditambahkan ke perpustakaan</string>
     <string name="song_removed_from_library">Dihapus dari perpustakaan</string>
-    <string name="song_library_change_failed">Tidak dapat mengubah perpustakaan Anda. Coba lagi.</string>
+    <string name="song_library_change_failed">Gagal mengubah koleksi</string>
     <string name="sync_likes_to_library">Sinkronkan suka ke perpustakaan</string>
     <string name="sync_likes_to_library_subtitle">Tambahkan lagu yang Anda sukai di YouTube Music, Spotify, Plex, dan Jellyfin ke perpustakaan YouTube Music Anda.</string>
     <string name="sync_likes_confirm">Dial mencari lagu yang Anda sukai di YouTube Music, Spotify, Plex, dan Jellyfin. Lalu Dial menambahkannya ke perpustakaan YouTube Music Anda. Dial tidak menghapus lagu atau suka. Untuk Plex dan Jellyfin, Dial hanya memakai lagu yang ditemukan oleh pemindaian kecocokan. Daftar yang panjang bisa memakan banyak menit. Anda dapat menutup layar ini selama sinkronisasi berjalan.</string>
@@ -1744,19 +1744,22 @@
     <string name="sync_likes_done">Sinkronisasi selesai.</string>
     <string name="sync_likes_cancelled">Anda menghentikan sinkronisasi. Lagu yang ditambahkan Dial tetap di perpustakaan.</string>
     <string name="sync_likes_too_many_errors">Sinkronisasi berhenti karena terlalu banyak kesalahan. Coba lagi nanti.</string>
+    <string name="sync_likes_toast_errors">Sinkronisasi henti: banyak galat</string>
     <string name="sync_likes_sign_in">Masuk ke YouTube Music terlebih dahulu.</string>
-    <string name="sync_likes_toast_done">Sinkronisasi suka selesai. Ditambahkan: %1$d.</string>
+    <string name="sync_likes_toast_done">Suka tersinkron, %1$d ditambahkan</string>
     <string name="sync_likes_results_title">Hasil sinkronisasi</string>
     <string name="sync_likes_results_about">Dial tidak dapat menambahkan lagu ini. Ketuk lagu untuk mencari di YouTube Music dan memilih kecocokannya. Pindai ulang hanya memeriksa lagu ini lagi.</string>
     <string name="sync_likes_results_empty">Tidak ada lagu untuk ditampilkan. Dial menambahkan semua lagu yang ditemukan.</string>
     <string name="sync_likes_sync_again">Sinkronkan semua suka lagi</string>
     <string name="sync_likes_missed_no_match">Tidak ada kecocokan</string>
     <string name="sync_likes_missed_failed">Gagal</string>
-    <string name="sync_likes_rescan_done">Pindai ulang selesai. Ditambahkan: %1$d.</string>
-    <string name="sync_likes_pick_added">Lagu ditautkan dan ditambahkan ke perpustakaan Anda.</string>
-    <string name="sync_likes_pick_already">Lagu ditautkan. Lagu sudah ada di perpustakaan Anda.</string>
-    <string name="sync_likes_pick_cannot_add">Lagu ditautkan. YouTube Music tidak dapat menambahkan item ini ke perpustakaan.</string>
-    <string name="sync_likes_pick_failed">Lagu ditautkan. Dial tidak dapat menambahkannya ke perpustakaan. Gunakan Pindai ulang untuk mencoba lagi.</string>
+    <string name="sync_likes_rescan_done">Pindai selesai, %1$d ditambahkan</string>
+    <string name="sync_likes_pick_added">Lagu ditautkan dan ditambahkan</string>
+    <string name="sync_likes_pick_already">Tertaut, sudah di koleksi</string>
+    <string name="sync_likes_pick_cannot_add">Tertaut, tak bisa ditambahkan</string>
+    <string name="sync_likes_pick_failed">Tertaut, gagal menambahkan</string>
     <string name="hide_liked_icon">Sembunyikan ikon suka</string>
     <string name="hide_liked_icon_subtitle">Menyembunyikan tanda jempol pada lagu yang disukai di daftar lagu</string>
+    <string name="playlists_filter_spotify_subtitle">Playlist Spotify Anda</string>
+    <string name="playlists_filter_all_subtitle">Playlist dari semua layanan Anda</string>
 </resources>

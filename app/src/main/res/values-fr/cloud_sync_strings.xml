@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">Sauvegarder maintenant</string>
     <string name="cloud_sync_back_up_now_subtitle">Écrit une sauvegarde dans %1$s maintenant</string>
     <string name="cloud_sync_backed_up">Sauvegardé dans %1$s</string>
-    <string name="cloud_sync_backup_failed">Échec de la sauvegarde : %1$s</string>
+    <string name="cloud_sync_backup_failed">Échec de la sauvegarde</string>
     <string name="cloud_sync_restore">Restaurer depuis une sauvegarde</string>
     <string name="cloud_sync_restore_subtitle">Liste les sauvegardes dans %1$s, de la plus récente à la plus ancienne</string>
     <string name="cloud_sync_restore_title">Sauvegardes dans %1$s</string>
     <string name="cloud_sync_restore_none">Il n\'y a pas encore de sauvegarde ici.</string>
     <string name="cloud_sync_restore_loading">Recherche des sauvegardes…</string>
     <string name="cloud_sync_restore_older">Sauvegarde plus ancienne</string>
-    <string name="cloud_sync_restored">Sauvegarde du %1$s restaurée</string>
-    <string name="cloud_sync_restore_failed">Échec de la restauration : %1$s</string>
+    <string name="cloud_sync_restored">Sauvegarde restaurée</string>
+    <string name="cloud_sync_restore_failed">Échec de la restauration</string>
     <string name="cloud_sync_data_header">Statistiques et fichiers</string>
     <string name="cloud_sync_import_warning">Cela remplace les paramètres, playlists et épingles d\'accès rapide de cet appareil par ceux du fichier de sauvegarde. Les écoutes provenant d\'un autre appareil restent attribuées à cet appareil et ne sont jamais comptées deux fois. Exportez d\'abord vos données actuelles pour en garder une copie.</string>
     <string name="cloud_sync_window_title">Fournisseur de synchronisation</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">Échec de la connexion Google (code %1$d) : %2$s</string>
     <string name="cloud_sync_drive_delete">Supprimer les données de Dial sur Google Drive</string>
     <string name="cloud_sync_drive_delete_confirm">Supprimer tous les fichiers conservés par Dial dans votre Google Drive, sauvegardes comprises ? Ce qui se trouve sur vos appareils reste intact.</string>
-    <string name="cloud_sync_drive_deleted">Les données de Dial ont été supprimées de Google Drive</string>
+    <string name="cloud_sync_drive_deleted">Données Google Drive supprimées</string>
     <string name="cloud_sync_delete">Supprimer</string>
     <string name="cloud_sync_webdav_address">Adresse du serveur</string>
     <string name="cloud_sync_webdav_user">Nom d\'utilisateur</string>

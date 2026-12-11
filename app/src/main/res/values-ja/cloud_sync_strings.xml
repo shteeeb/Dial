@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">今すぐバックアップ</string>
     <string name="cloud_sync_back_up_now_subtitle">今すぐ %1$s にバックアップを書き込みます</string>
     <string name="cloud_sync_backed_up">%1$s にバックアップしました</string>
-    <string name="cloud_sync_backup_failed">バックアップに失敗しました: %1$s</string>
+    <string name="cloud_sync_backup_failed">バックアップに失敗しました</string>
     <string name="cloud_sync_restore">バックアップから復元</string>
     <string name="cloud_sync_restore_subtitle">%1$s 内のバックアップを新しい順に表示します</string>
     <string name="cloud_sync_restore_title">%1$s 内のバックアップ</string>
     <string name="cloud_sync_restore_none">ここにはまだバックアップがありません。</string>
     <string name="cloud_sync_restore_loading">バックアップを検索中…</string>
     <string name="cloud_sync_restore_older">古いバックアップ</string>
-    <string name="cloud_sync_restored">%1$s のバックアップを復元しました</string>
-    <string name="cloud_sync_restore_failed">復元に失敗しました: %1$s</string>
+    <string name="cloud_sync_restored">バックアップを復元しました</string>
+    <string name="cloud_sync_restore_failed">復元に失敗しました</string>
     <string name="cloud_sync_data_header">統計とファイル</string>
     <string name="cloud_sync_import_warning">このデバイスの設定、プレイリスト、スピードダイヤルのピン留めがバックアップファイルの内容で置き換わります。他のデバイスの再生履歴はそのデバイスの記録として保持され、重複カウントされません。念のため、現在のデータを先にエクスポートしてください。</string>
     <string name="cloud_sync_window_title">同期プロバイダー</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">Google ログインに失敗しました（コード %1$d）: %2$s</string>
     <string name="cloud_sync_drive_delete">Google Drive から Dial のデータを削除</string>
     <string name="cloud_sync_drive_delete_confirm">Google Drive に保存されている Dial のすべてのファイル（バックアップを含む）を削除しますか？デバイス上のデータは残ります。</string>
-    <string name="cloud_sync_drive_deleted">Google Drive から Dial のデータを削除しました</string>
+    <string name="cloud_sync_drive_deleted">Google Driveのデータを削除しました</string>
     <string name="cloud_sync_delete">削除</string>
     <string name="cloud_sync_webdav_address">サーバーアドレス</string>
     <string name="cloud_sync_webdav_user">ユーザー名</string>

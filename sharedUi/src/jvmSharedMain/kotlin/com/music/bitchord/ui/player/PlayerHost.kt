@@ -22,6 +22,9 @@ import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
+/** What a [PlayerHost.showMessage] notice says, for its mark. */
+enum class PlayerMessageTone { PLAIN, FAILED, WARNING, INFO }
+
 /**
  * Everything the player takes from the application it is drawn in.
  *
@@ -140,8 +143,11 @@ interface PlayerHost {
         targetLanguageTag: String,
     ): LyricsRomanizationResult
 
-    /** A short, non-blocking notice — a Toast on the phone. */
-    fun showMessage(message: String)
+    /**
+     * A short, non-blocking notice — a Toast on the phone, with the mark
+     * [tone] asks for.
+     */
+    fun showMessage(message: String, tone: PlayerMessageTone = PlayerMessageTone.PLAIN)
 
     /** The full signal-chain readout, opened from the output drawer. */
     @Composable

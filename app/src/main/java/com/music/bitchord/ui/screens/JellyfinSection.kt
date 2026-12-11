@@ -192,6 +192,7 @@ internal fun JellyfinSection(hideUserInfo: Boolean) {
     picking?.let { song ->
         SlideDownBottomSheet(
             onDismissRequest = { picking = null },
+            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = MaterialTheme.colorScheme.background,
         ) {
             com.music.bitchord.ui.components.PlexMatchPickSheet(song = song, onDone = { picking = null }, matchScan = JellyfinMatchScan)

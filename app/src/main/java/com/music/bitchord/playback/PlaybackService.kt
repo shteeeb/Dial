@@ -471,7 +471,7 @@ class PlaybackService : MediaLibraryService() {
         }
         val feed = try {
             withTimeoutOrNull(HOME_NETWORK_TIMEOUT_MS) {
-                YtMusicRepository.home().getOrNull()
+                YtMusicRepository.homeRecent().getOrNull()
             }
         } catch (_: Exception) {
             null
@@ -814,7 +814,15 @@ class PlaybackService : MediaLibraryService() {
         scope = scope,
         localPlayer = { player },
         resolve = ::resolveForCast,
-        say = { message -> com.music.bitchord.ui.components.DialToast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show() },
+        // Every message from casting says that something failed.
+        say = { message ->
+            com.music.bitchord.ui.components.DialToast.makeText(
+                applicationContext,
+                message,
+                Toast.LENGTH_SHORT,
+                com.music.bitchord.ui.components.ToastGlyph.ERROR,
+            ).show()
+        },
     )
 
     /**
@@ -1449,7 +1457,7 @@ class PlaybackService : MediaLibraryService() {
                 }
         }
         scope.launch {
-            LikeState.overrides
+            LikeState.statuses
                 .map { it[player?.currentMediaItem?.mediaId] }
                 .distinctUntilChanged()
                 .collectLatest {
@@ -2095,6 +2103,9 @@ class PlaybackService : MediaLibraryService() {
         if (song.isEpisode) return null
         return kotlinx.coroutines.withTimeoutOrNull(LOOP_MIX_LYRICS_TIMEOUT_MS) {
             song.localUri?.let { EmbeddedLyrics.forUri(this@PlaybackService, it) }
+                ?: withContext(Dispatchers.IO) {
+                    com.music.bitchord.data.lyrics.LyricsDiskCache.kept(song.videoId, durationMs)?.result?.lines
+                }
                 ?: LyricsRepository.lyrics(
                     videoId = song.videoId,
                     title = song.title,
@@ -2117,7 +2128,7 @@ class PlaybackService : MediaLibraryService() {
         return if (song.localUri != null) {
             OfflinePlaylists.isLiked(song)
         } else {
-            LikeState.overrides.value[song.videoId] == LikeStatus.LIKE
+            LikeState.statuses.value[song.videoId] == LikeStatus.LIKE
         }
     }
 
@@ -3735,7 +3746,7 @@ class PlaybackService : MediaLibraryService() {
 
     private fun toggleFavoriteFromNotification(videoId: String) {
         favoriteActionJob?.cancel()
-        val previous = LikeState.overrides.value[videoId] ?: LikeStatus.INDIFFERENT
+        val previous = LikeState.statuses.value[videoId] ?: LikeStatus.INDIFFERENT
         val target = if (previous == LikeStatus.LIKE) {
             LikeStatus.INDIFFERENT
         } else {
@@ -7415,7 +7426,7 @@ class PlaybackService : MediaLibraryService() {
         // it. Unknown is not "not liked", so keep what was last published for
         // this same track rather than emptying a heart that was right.
         val liked = (if (song.localUri != null) OfflinePlaylists.isLiked(song) else null)
-            ?: LikeState.overrides.value[song.videoId]?.let { it == LikeStatus.LIKE }
+            ?: LikeState.statuses.value[song.videoId]?.let { it == LikeStatus.LIKE }
             ?: MediaWidgetSnapshot.load(this).takeIf { it.mediaId == song.videoId }?.isLiked
             ?: false
         MediaWidgetSnapshot.save(
@@ -7517,6 +7528,7 @@ class PlaybackService : MediaLibraryService() {
             val label = getString(com.music.bitchord.ui.screens.sponsorBlockCategoryLabel(category))
             com.music.bitchord.ui.components.DialToasts.show(
                 text = getString(com.music.bitchord.R.string.sponsorblock_skipped, label),
+                glyph = com.music.bitchord.ui.components.ToastGlyph.SKIPPED,
                 actionLabel = getString(com.music.bitchord.R.string.undo),
                 onAction = undo,
             )

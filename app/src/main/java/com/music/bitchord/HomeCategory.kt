@@ -485,7 +485,7 @@ private fun CategoryChip(title: String, selected: Boolean, overPage: Boolean, on
                 } else if (overPage) {
                     // Over the pages, as the bars are: the real glass (or
                     // frost, or solid fill) of the page scrolling under it.
-                    Modifier.liquidGlass(CHIP_SHAPE, carriesText = true)
+                    Modifier.liquidGlass(CHIP_SHAPE, carriesText = true, extra = true)
                 } else {
                     // In Home's list, which is what the bars' glass samples,
                     // so nothing is sampled here: Glass gives the bars' tint,

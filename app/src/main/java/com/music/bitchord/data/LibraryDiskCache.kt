@@ -1,12 +1,17 @@
 package com.music.bitchord.data
 
 import android.content.Context
+import com.music.bitchord.data.mixes.MixesDeal
 import com.music.bitchord.data.model.ArtistRef
+import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.LibraryPage
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.ShelfLayout
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.settings.LibrarySource
+import com.music.bitchord.data.spotify.SpotifyPlaylist
+import com.music.bitchord.ui.screens.LibrarySuggestion
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -21,9 +26,11 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.Locale
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
@@ -37,7 +44,13 @@ import java.util.zip.GZIPOutputStream
  * podcasts, and the first page of liked and added songs), the whole list of
  * the library's songs, which the Songs, Artists and Albums pages are built
  * from, and the ids of every liked song, for the like mark on a row (the
- * Library page holds only the first page of those). The cache folder is the device's own: Android does not back it up or
+ * Library page holds only the first page of those), with one small file that
+ * says when the long lists were last read in full (see [LibraryFreshness]). Beside them, one file for
+ * each library source holds the six cards at the head of the Library page, so
+ * a cold start shows them at once. And one file holds the Spotify account's
+ * playlists, for the Playlists page's Spotify view (see [SpotifyPlaylistsStore]
+ * in `data.spotify`), and one for each listener holds Home's Mixes Dial (see
+ * [com.music.bitchord.data.mixes.MixesDialStore]). The cache folder is the device's own: Android does not back it up or
  * move it to another phone, and Cloud Sync only reads settings, so neither
  * carries a copy anywhere. It is also the folder the system empties first when
  * storage runs low, which costs one slower launch.
@@ -77,6 +90,66 @@ object LibraryDiskCache {
     fun writeSongs(context: Context, listener: String?, songs: List<Song>) =
         writeSongs(context.cacheDir, listener, songs)
 
+    internal fun metaFile(dir: File, listener: String?): File =
+        File(dir, "library_meta_${hashOf(listener)}.json.gz")
+
+    fun readMeta(context: Context, listener: String?): LibraryMeta? = readMeta(context.cacheDir, listener)
+
+    /** Changes what is kept about the full reads; call it on the caches' one thread ([AccountCaches.disk]). */
+    fun updateMeta(context: Context, listener: String?, change: (LibraryMeta) -> LibraryMeta) =
+        writeMeta(context.cacheDir, listener, change(readMeta(context.cacheDir, listener) ?: LibraryMeta()))
+
+    internal fun readMeta(dir: File, listener: String?): LibraryMeta? =
+        readFile(metaFile(dir, listener), ::decodeMeta)
+
+    internal fun writeMeta(dir: File, listener: String?, meta: LibraryMeta) =
+        writeFile(metaFile(dir, listener)) { encodeMeta(meta) }
+
+    internal fun topFile(dir: File, listener: String?, source: LibrarySource): File =
+        File(dir, "library_top_${source.name.lowercase(Locale.ROOT)}_${hashOf(listener)}.json.gz")
+
+    /** The Library page's top cards for [source], as the last deal left them; null when none are held. */
+    fun readTop(context: Context, listener: String?, source: LibrarySource): List<LibrarySuggestion>? =
+        readTop(context.cacheDir, listener, source)
+
+    fun writeTop(context: Context, listener: String?, source: LibrarySource, cards: List<LibrarySuggestion>) =
+        writeTop(context.cacheDir, listener, source, cards)
+
+    internal fun readTop(dir: File, listener: String?, source: LibrarySource): List<LibrarySuggestion>? =
+        readFile(topFile(dir, listener, source), ::decodeTop)
+
+    internal fun writeTop(dir: File, listener: String?, source: LibrarySource, cards: List<LibrarySuggestion>) =
+        writeFile(topFile(dir, listener, source)) { encodeTop(cards) }
+
+    internal fun mixesFile(dir: File, listener: String?): File =
+        File(dir, "mixes_dial_${hashOf(listener)}.json.gz")
+
+    internal fun readMixes(dir: File, listener: String?): MixesDeal? =
+        readFile(mixesFile(dir, listener), ::decodeMixes)
+
+    internal fun writeMixes(dir: File, listener: String?, deal: MixesDeal) =
+        writeFile(mixesFile(dir, listener)) { encodeMixes(deal) }
+
+    private const val SPOTIFY_FILE_PREFIX = "spotify_playlists_"
+
+    /** [account] is the Spotify session cookie; only a hash of it is in the name. */
+    internal fun spotifyFile(dir: File, account: String): File =
+        File(dir, "$SPOTIFY_FILE_PREFIX${hashOf(account)}.json.gz")
+
+    internal fun readSpotify(dir: File, account: String): List<SpotifyPlaylist>? =
+        readFile(spotifyFile(dir, account), ::decodeSpotify)
+
+    internal fun writeSpotify(dir: File, account: String, playlists: List<SpotifyPlaylist>) =
+        writeFile(spotifyFile(dir, account)) { encodeSpotify(playlists) }
+
+    /** Deletes every Spotify list but [account]'s: all of them when it is null, at sign-out. */
+    internal fun keepOnlySpotify(dir: File, account: String?) {
+        val kept = account?.let { spotifyFile(dir, it).name }
+        dir.listFiles().orEmpty()
+            .filter { it.name.startsWith(SPOTIFY_FILE_PREFIX) && it.name != kept }
+            .forEach { runCatching { it.delete() } }
+    }
+
     /** Forgets what is held for [listener]: when the account signs out. */
     fun clear(context: Context, listener: String?) = clear(context.cacheDir, listener)
 
@@ -102,6 +175,8 @@ object LibraryDiskCache {
         runCatching { likedFile(dir, listener).delete() }
         runCatching { pageFile(dir, listener).delete() }
         runCatching { songsFile(dir, listener).delete() }
+        runCatching { metaFile(dir, listener).delete() }
+        LibrarySource.entries.forEach { source -> runCatching { topFile(dir, listener, source).delete() } }
     }
 
     private fun <T> readFile(file: File, decode: (ByteArray) -> T?): T? {
@@ -174,6 +249,131 @@ object LibraryDiskCache {
         return root["ids"]!!.jsonArray.mapTo(LinkedHashSet()) { it.jsonPrimitive.content.also { id -> require(id.isNotEmpty()) } }
     }
 
+    internal fun encodeMeta(meta: LibraryMeta): ByteArray = gzip(
+        buildJsonObject {
+            put("v", VERSION)
+            put("kind", "meta")
+            put("likedHead", idsJson(meta.likedHead))
+            put("likedAt", meta.likedFullAtMs)
+            put("songsHead", idsJson(meta.songsHead))
+            put("songsAt", meta.songsFullAtMs)
+            put("wholeHead", idsJson(meta.wholeHead))
+            put("wholeAt", meta.wholeFullAtMs)
+        },
+    )
+
+    /** What [bytes] says of the full reads; null when it is not a file this version wrote, or is damaged. */
+    internal fun decodeMeta(bytes: ByteArray): LibraryMeta? {
+        val root = parse(bytes, "meta") ?: return null
+        return LibraryMeta(
+            likedHead = idsFrom(root["likedHead"]),
+            likedFullAtMs = root["likedAt"]?.jsonPrimitive?.longOrNull ?: 0,
+            songsHead = idsFrom(root["songsHead"]),
+            songsFullAtMs = root["songsAt"]?.jsonPrimitive?.longOrNull ?: 0,
+            wholeHead = idsFrom(root["wholeHead"]),
+            wholeFullAtMs = root["wholeAt"]?.jsonPrimitive?.longOrNull ?: 0,
+        )
+    }
+
+    internal fun encodeMixes(deal: MixesDeal): ByteArray = gzip(
+        buildJsonObject {
+            put("v", VERSION)
+            put("kind", "mixes")
+            put("at", deal.dealtAtMs)
+            put("sleep", deal.sleepTime)
+            put("spotify", deal.spotify)
+            put("tiles", buildJsonArray { deal.tiles.forEach { add(itemJson(it)) } })
+            put("named", idsJson(deal.named.sorted()))
+        },
+    )
+
+    /** The Mixes Dial's deal in [bytes]; null when it is not a file this version wrote, or is damaged, or empty. */
+    internal fun decodeMixes(bytes: ByteArray): MixesDeal? {
+        val root = parse(bytes, "mixes") ?: return null
+        val tiles = root["tiles"]!!.jsonArray.map { itemFrom(it.jsonObject) }
+        if (tiles.isEmpty()) return null
+        return MixesDeal(
+            dealtAtMs = root["at"]!!.jsonPrimitive.longOrNull ?: return null,
+            sleepTime = root.bool("sleep") ?: false,
+            spotify = root.bool("spotify") ?: false,
+            tiles = tiles,
+            named = idsFrom(root["named"]).toSet(),
+        )
+    }
+
+    private fun idsJson(ids: List<String>): JsonArray = buildJsonArray { ids.forEach { add(JsonPrimitive(it)) } }
+
+    private fun idsFrom(element: JsonElement?): List<String> =
+        element?.jsonArray.orEmpty().map { it.jsonPrimitive.content }
+
+    internal fun encodeTop(cards: List<LibrarySuggestion>): ByteArray = gzip(
+        buildJsonObject {
+            put("v", VERSION)
+            put("kind", "top")
+            put("cards", buildJsonArray { cards.forEach { add(cardJson(it)) } })
+        },
+    )
+
+    /** The cards in [bytes]; null when it is not a file this version wrote, or is damaged, or empty. */
+    internal fun decodeTop(bytes: ByteArray): List<LibrarySuggestion>? {
+        val root = parse(bytes, "top") ?: return null
+        return root["cards"]!!.jsonArray.map { cardFrom(it.jsonObject) }.takeUnless { it.isEmpty() }
+    }
+
+    internal fun encodeSpotify(playlists: List<SpotifyPlaylist>): ByteArray = gzip(
+        buildJsonObject {
+            put("v", VERSION)
+            put("kind", "spotify")
+            put(
+                "playlists",
+                buildJsonArray {
+                    playlists.forEach { playlist ->
+                        add(
+                            buildJsonObject {
+                                put("id", playlist.id)
+                                put("n", playlist.name)
+                                playlist.owner?.let { put("o", it) }
+                                playlist.imageUrl?.let { put("i", it) }
+                            },
+                        )
+                    }
+                },
+            )
+        },
+    )
+
+    /** The playlists in [bytes]; null when it is not a file this version wrote, or is damaged, or empty. */
+    internal fun decodeSpotify(bytes: ByteArray): List<SpotifyPlaylist>? {
+        val root = parse(bytes, "spotify") ?: return null
+        return root["playlists"]!!.jsonArray.map {
+            val o = it.jsonObject
+            SpotifyPlaylist(
+                id = o.str("id")?.takeIf { id -> id.isNotEmpty() } ?: error("playlist without id"),
+                name = o.str("n").orEmpty(),
+                owner = o.str("o"),
+                imageUrl = o.str("i"),
+            )
+        }.takeUnless { it.isEmpty() }
+    }
+
+    private fun cardJson(card: LibrarySuggestion): JsonObject = buildJsonObject {
+        put("item", itemJson(card.item))
+        if (card.round) put("r", true)
+        if (card.radio) put("ra", true)
+        card.seed?.let { put("seed", songJson(it)) }
+        card.songs?.let { put("songs", songsJson(it)) }
+        card.groupType?.let { put("g", it.name) }
+    }
+
+    private fun cardFrom(o: JsonObject): LibrarySuggestion = LibrarySuggestion(
+        item = itemFrom(o["item"]!!.jsonObject),
+        round = o.bool("r") ?: false,
+        radio = o.bool("ra") ?: false,
+        seed = o["seed"]?.let { songFrom(it.jsonObject) },
+        songs = o["songs"]?.let { songsFrom(it) },
+        groupType = o.str("g")?.let { name -> BrowseType.entries.firstOrNull { it.name == name } },
+    )
+
     private fun gzip(root: JsonObject): ByteArray {
         val out = ByteArrayOutputStream()
         GZIPOutputStream(out).use { it.write(root.toString().toByteArray(Charsets.UTF_8)) }
@@ -193,7 +393,7 @@ object LibraryDiskCache {
     private fun songsFrom(element: JsonElement?): List<Song> =
         element?.jsonArray.orEmpty().map { songFrom(it.jsonObject) }
 
-    private fun songJson(song: Song): JsonObject = buildJsonObject {
+    internal fun songJson(song: Song): JsonObject = buildJsonObject {
         put("v", song.videoId)
         put("t", song.title)
         put("a", song.artist)
@@ -221,9 +421,17 @@ object LibraryDiskCache {
         if (song.isVideoOrigin != song.isVideo) put("vo", song.isVideoOrigin)
         song.isExplicit?.let { put("x", it) }
         song.trackNumber?.let { put("tn", it) }
+        // The song's place in a playlist, which taking it out is asked by.
+        song.setVideoId?.let { put("sv", it) }
+        // A file on this device: only the top cards hold such songs.
+        song.localUri?.let { put("lu", it) }
+        song.localPath?.let { put("lp", it) }
+        song.downloadFormat?.let { put("df", it) }
+        song.localDateAddedSeconds?.let { put("la", it) }
+        song.localDateModifiedSeconds?.let { put("lm", it) }
     }
 
-    private fun songFrom(o: JsonObject): Song {
+    internal fun songFrom(o: JsonObject): Song {
         val isVideo = o.bool("vi") ?: false
         return Song(
             videoId = o.str("v") ?: error("song without id"),
@@ -242,6 +450,12 @@ object LibraryDiskCache {
             isVideoOrigin = o.bool("vo") ?: isVideo,
             isExplicit = o.bool("x"),
             trackNumber = o["tn"]?.jsonPrimitive?.intOrNull,
+            setVideoId = o.str("sv"),
+            localUri = o.str("lu"),
+            localPath = o.str("lp"),
+            downloadFormat = o.str("df"),
+            localDateAddedSeconds = o["la"]?.jsonPrimitive?.longOrNull,
+            localDateModifiedSeconds = o["lm"]?.jsonPrimitive?.longOrNull,
         )
     }
 

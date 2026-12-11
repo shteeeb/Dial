@@ -18,10 +18,11 @@ object LaunchGate {
     var createdAt: Long = 0L
 
     /**
-     * The least the splash is shown: the logo building itself (1040ms, see
+     * The least the splash is shown: the logo building itself (510ms, see
      * `drawable/splash_logo`) and a beat with it fully lit before it leaves.
+     * Home is ready well before this on a fast phone, so it is kept short.
      */
-    const val ANIMATION_MS = 1_250L
+    const val ANIMATION_MS = 600L
 
     /** The longest the first frame is held back, whatever happens. */
     const val MAX_HOLD_MS = 6_000L
@@ -30,5 +31,5 @@ object LaunchGate {
     const val EXIT_FADE_MS = 160L
 
     /** How long the splash takes to sweep off the app, corner to corner; see [LaunchWipeView]. */
-    const val EXIT_WIPE_MS = 1100L
+    const val EXIT_WIPE_MS = 550L
 }

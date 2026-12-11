@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">Cadangkan Sekarang</string>
     <string name="cloud_sync_back_up_now_subtitle">Menulis cadangan ke %1$s sekarang</string>
     <string name="cloud_sync_backed_up">Dicadangkan ke %1$s</string>
-    <string name="cloud_sync_backup_failed">Cadangan gagal: %1$s</string>
+    <string name="cloud_sync_backup_failed">Cadangan gagal</string>
     <string name="cloud_sync_restore">Pulihkan dari Cadangan</string>
     <string name="cloud_sync_restore_subtitle">Menampilkan daftar cadangan di %1$s, terbaru dulu</string>
     <string name="cloud_sync_restore_title">Cadangan di %1$s</string>
     <string name="cloud_sync_restore_none">Belum ada cadangan di sini.</string>
     <string name="cloud_sync_restore_loading">Mencari cadangan…</string>
     <string name="cloud_sync_restore_older">Cadangan lebih lama</string>
-    <string name="cloud_sync_restored">Cadangan dari %1$s dipulihkan</string>
-    <string name="cloud_sync_restore_failed">Pemulihan gagal: %1$s</string>
+    <string name="cloud_sync_restored">Cadangan dipulihkan</string>
+    <string name="cloud_sync_restore_failed">Pemulihan gagal</string>
     <string name="cloud_sync_data_header">Statistik dan File</string>
     <string name="cloud_sync_import_warning">Ini akan mengganti setelan, playlist, dan pin Speed Dial di perangkat ini dengan file cadangan. Riwayat dengar dari perangkat lain tetap milik perangkat tersebut dan tidak pernah dihitung ganda. Ekspor data saat ini dulu untuk menyimpan salinan.</string>
     <string name="cloud_sync_window_title">Penyedia Sinkronisasi</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">Gagal masuk dengan Google (kode %1$d): %2$s</string>
     <string name="cloud_sync_drive_delete">Hapus Data Dial dari Google Drive</string>
     <string name="cloud_sync_drive_delete_confirm">Hapus semua file yang disimpan Dial di Google Drive Anda, termasuk cadangan? Yang ada di perangkat Anda tetap aman.</string>
-    <string name="cloud_sync_drive_deleted">Data Dial telah dihapus dari Google Drive</string>
+    <string name="cloud_sync_drive_deleted">Data Google Drive dihapus</string>
     <string name="cloud_sync_delete">Hapus</string>
     <string name="cloud_sync_webdav_address">Alamat server</string>
     <string name="cloud_sync_webdav_user">Nama pengguna</string>

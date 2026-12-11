@@ -85,6 +85,7 @@
     <string name="recent_search_remove">“%1$s” öğesini son aramalardan kaldır</string>
     <string name="storage_required_save">Şarkıları kaydetmek için depolama erişimi gerekiyor</string>
     <string name="storage_required_read">Yerel ses dosyalarını okumak için depolama izni gerekiyor</string>
+    <string name="storage_permission_toast">Depolama izni gerekli</string>
     <string name="sharing_coming_soon">Paylaşım yakında geliyor</string>
     <string name="already_downloaded">Zaten indirildi</string>
     <plurals name="downloading_song_count">
@@ -115,7 +116,7 @@
     <string name="login_failed">Giriş başarısız oldu</string>
     <string name="song_cache_cleared">Şarkı önbelleği temizlendi</string>
     <string name="image_cache_cleared">Resim önbelleği temizlendi</string>
-    <string name="no_equalizer">Bu cihazda sistem ekolayzırı yok</string>
+    <string name="no_equalizer">Sistem ekolayzeri yok</string>
     <string name="no_dolby_atmos">Bu cihazda Dolby Atmos paneli yok</string>
     <string name="dolby_atmos_open_failed">Dolby Atmos ayarları açılamadı</string>
     <string name="update_available">Güncelleme mevcut: v%1$s</string>
@@ -375,7 +376,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="mobile_data">Mobil veri</string>
     <string name="couldnt_load_tracks">Bu parçalar yüklenemedi</string>
-    <string name="wifi_only_download_refusal">İndirmeler yalnızca Wi-Fi ile sınırlıdır. Mobil veri kullanmak için Ayarlar\'dan bunu kapatın.</string>
+    <string name="wifi_only_download_refusal">İndirmek için Wi-Fi gerekli</string>
     <string name="pinned_playlist_limit">Yalnızca %1$d çalma listesi sabitlenebilir</string>
     <string name="downloaded_playlist">İndirilen çalma listesi</string>
     <string name="library_sign_in_description">Beğendiğin şarkıları, çalma listelerini ve YouTube Music geçmişini görmek için Google hesabınla giriş yap.</string>
@@ -801,7 +802,7 @@
     <string name="listen_together_invite">Davet et</string>
     <string name="listen_together_host_only">Müziği yalnızca ben kontrol ederim</string>
     <string name="listen_together_host_only_subtitle">Diğerleri birlikte dinler ve kendi cihazlarında duraklatabilir</string>
-    <string name="listen_together_host_only_notice">Müziği yalnızca kurucu kontrol edebilir</string>
+    <string name="listen_together_host_only_notice">Müziği yalnızca sahibi yönetir</string>
     <string name="listen_together_leave">Partiden ayrıl</string>
     <string name="listen_together_leave_subtitle">Diğerleri dinlemeye devam eder</string>
     <string name="listen_together_reconnecting">Yeniden bağlanılıyor…</string>
@@ -824,10 +825,11 @@
     <string name="listen_together_err_no_fragment">Sunucu URL\'si parça (fragment) içermemeli</string>
     <string name="listen_together_err_invalid_port">Sunucu portu 1 ile 65535 arasında olmalı</string>
     <string name="listen_together_custom_server_connected">Özel sunucuya bağlanıldı</string>
-    <string name="listen_together_custom_server_unreachable_fallback">Özel sunucuya ulaşılamıyor. Varsayılan yedek sunucu kullanılıyor.</string>
+    <string name="listen_together_custom_server_unreachable_fallback">Varsayılan sunucu kullanılıyor</string>
     <string name="listen_together_status_custom_online">Özel sunucuya bağlı · %1$d ms</string>
     <string name="listen_together_status_custom_fallback">Özel sunucuya ulaşılamıyor · Varsayılan yedek kullanılıyor (%1$d ms)</string>
     <string name="listen_together_status_all_offline">Hem özel sunucu hem varsayılan sunucu çevrimdışı</string>
+    <string name="listen_together_toast_all_offline">İki sunucu da çevrimdışı</string>
     <string name="listen_together_top_bar_fallback">Yedek · %1$s</string>
 
     <string name="vietnamese">Vietnamca</string>
@@ -879,8 +881,6 @@
     <string name="match_files_failed">Tarama durdu. Bağlantıyı denetleyin.</string>
     <string name="match_files_access">Dial uygulamasının müzik dosyalarınızı okuması için dokunun</string>
     <string name="match_files_none">Eşleştirilecek dosya yok. Her dosya eşleşti.</string>
-    <string name="lyric_word_pop">Söylenen kelimeyi vurgula</string>
-    <string name="lyric_word_pop_subtitle">Kelime yavaş yavaş dolmak yerine bir anda parlar ve biraz büyür. Kelime kelime eşitlenmiş şarkı sözleri için.</string>
     <string name="song_fix_compare_link">Bu YT Music şarkısı olarak kullan</string>
     <string name="song_fix_compare_link_about">Beğenilerini ve yorumlarını gösterir, albüm ve sanatçı sayfalarını açar. Dosya çalmaya devam eder.</string>
     <string name="match_review">Denetlenecek eşleşmeler</string>
@@ -1265,7 +1265,7 @@
         <item quantity="one">%1$d çalma listesine eklendi</item>
         <item quantity="other">%1$d çalma listesine eklendi</item>
     </plurals>
-    <string name="party_queue_full">Sıra dolu (partide en fazla %d şarkı)</string>
+    <string name="party_queue_full">Sıra dolu (en çok %d şarkı)</string>
 
 
 
@@ -1323,7 +1323,7 @@
     <string name="spotify_import_fetching">Spotify çalma listesi okunuyor…</string>
     <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
     <string name="spotify_import_invalid">Bu bir Spotify çalma listesi bağlantısı değil.</string>
-    <string name="spotify_import_local_fallback">YouTube Music’de oluşturulamadı, bu yüzden ‘%1$s’ bu cihaza kaydedildi.</string>
+    <string name="spotify_import_local_fallback">Yalnızca bu cihaza kaydedildi</string>
     <string name="spotify_import_matching">Şarkılar eşleştiriliyor %1$d / %2$d</string>
     <string name="spotify_import_none">Bu şarkılardan hiçbiri YouTube Music’de bulunamadı.</string>
     <string name="spotify_import_title">Spotify çalma listesini içe aktar</string>
@@ -1331,7 +1331,7 @@
     <string name="spotify_library_subtitle">Spotify çalma listeleriniz</string>
     <string name="spotify_sign_in">Spotify ile oturum aç</string>
     <string name="spotify_use_spdc_token">sp_dc token\'ı kullan</string>
-    <string name="spotify_track_unavailable">O şarkı YouTube Music’de bulunamadı</string>
+    <string name="spotify_track_unavailable">Şarkı YouTube Music’te yok</string>
     <string name="chinese_simplified">中文（简体）</string>
     <string name="chinese_traditional">中文（繁體）</string>
     <string name="local_only">Yerel</string>
@@ -1376,9 +1376,9 @@
     <string name="playlist_sync_ask_text">İndirmek için dokunun</string>
     <string name="playlist_sync_done_title">%1$s listesine eklendi: %2$d</string>
     <string name="playlist_updates_channel">Çalma listesi güncellemeleri</string>
-    <string name="no_audio_version">Bu video için ses sürümü bulunamadı</string>
-    <string name="no_video_version">Bu şarkı için video sürümü bulunamadı</string>
-    <string name="version_switch_in_party">Birlikte Dinle oturumundaki herkes aynı sürümü duyar</string>
+    <string name="no_audio_version">Ses sürümü yok</string>
+    <string name="no_video_version">Video sürümü yok</string>
+    <string name="version_switch_in_party">Herkes için aynı sürüm</string>
     <string name="bit_perfect_output">Bit-perfect çıkış</string>
     <string name="bit_perfect_bypassed_footer">Bit-perfect çıkış hazır, bu nedenle soluk ayarlar atlanır ve Dolby Atmos sürümleri istenmez. DAC çıkarıldığında veya mod kapatıldığında yeniden çalışırlar.</string>
     <string name="bit_perfect_sheet_warning">Parçayı DAC\'a değiştirmeden gönderir. Ekolayzır, ses yüksekliği normalleştirme, çapraz geçiş, Automix, çalma hızı ve Dial\'ın ses düzeyi atlanır.</string>
@@ -1415,7 +1415,7 @@
     <string name="saved_on_this_device">Bu cihaza kaydedildi</string>
     <string name="search_spotify_hint">Spotify\'da ara</string>
     <string name="search_spotify_signed_out">Burada aramak için Kitaplık\'taki Spotify sayfasından Spotify\'a giriş yap.</string>
-    <string name="ai_mix_started">AI Mix: DJ seti gibi karıştırılmış 50 saniyelik örnekler</string>
+    <string name="ai_mix_started">AI Mix açık</string>
     <string name="ai_mix_enabled">(etkin)</string>
     <string name="ai_mix_stopped">AI Mix kapalı</string>
     <string name="fix_canvas_audio_mismatch">Şarkı düzeltmeleri</string>
@@ -1435,9 +1435,9 @@
     <string name="canvas_fix_resync_detail">Şarkıyla yeniden hizala</string>
     <string name="canvas_fix_reset">Bu şarkının düzeltmelerini geri al</string>
     <string name="canvas_fix_saved">Bu şarkı için kaydedildi</string>
-    <string name="canvas_fix_resyncing">Canvas şarkıyla hizalanıyor…</string>
-    <string name="canvas_fix_resynced">Canvas şarkıyla hizalandı</string>
-    <string name="canvas_fix_resync_failed">Canvas bu şarkıyla hizalanamadı</string>
+    <string name="canvas_fix_resyncing">Canvas hizalanıyor…</string>
+    <string name="canvas_fix_resynced">Canvas hizalandı</string>
+    <string name="canvas_fix_resync_failed">Canvas hizalanamadı</string>
     <string name="canvas_fix_reset_done">Bu şarkının düzeltmeleri geri alındı</string>
     <string name="speed_dials_setting">Hızlı arama</string>
     <string name="glass_style">Stil</string>
@@ -1446,11 +1446,11 @@
     <string name="song_fix_find_video">Müzik videosunu bul</string>
     <string name="song_fix_find_video_detail">Canvas olarak kullanılacak bir video ara</string>
     <string name="song_fix_find_video_about">Bu şarkının Canvas\'ı olarak gösterilecek müzik videosunu seç. Bu şarkı için saklanır.</string>
-    <string name="song_fix_video_paired">Müzik videosu bu şarkının Canvas\'ı yapıldı</string>
+    <string name="song_fix_video_paired">Video, Canvas olarak ayarlandı</string>
     <string name="song_fix_find_song">Doğru şarkıyı bul</string>
     <string name="song_fix_find_song_detail">Ses başka bir şarkı</string>
     <string name="song_fix_find_song_about">Burada çalması gereken şarkıyı seç. Bundan sonra onun yerine çalar.</string>
-    <string name="song_fix_song_picked">Seçtiğin şarkı çalıyor</string>
+    <string name="song_fix_song_picked">Şarkınız çalıyor</string>
     <string name="song_fix_pick_source">Başka bir eklentiden çal</string>
     <string name="song_fix_pick_source_detail">Bu eklentinin sesi yanlış</string>
     <string name="song_fix_pick_source_about">Bu şarkının nereden çalacağını seç. Bundan sonra öyle kalır.</string>
@@ -1460,7 +1460,7 @@
     <string name="song_fix_source_none">Eşleşme yok</string>
     <string name="song_fix_source_youtube">YouTube</string>
     <string name="song_fix_source_youtube_detail">Orijinal yükleme</string>
-    <string name="song_fix_source_picked">Seçtiğin kaynağa geçiliyor</string>
+    <string name="song_fix_source_picked">Kaynak değiştiriliyor</string>
     <string name="song_fix_album_art">Hareketli albüm kapağını kullan</string>
     <string name="song_fix_album_art_detail">Albümün hareketli kapağını Canvas olarak göster</string>
     <string name="song_fix_search_hint">Ara</string>
@@ -1498,7 +1498,7 @@
     <string name="home_section_top_picks">Sana özel en iyiler</string>
     <string name="home_section_moods">Ruh halini bul</string>
     <string name="home_section_feed">YouTube Music önerileri</string>
-    <string name="no_file_manager">Bu telefonda klasörü açabilecek bir uygulama yok</string>
+    <string name="no_file_manager">Klasörü açacak uygulama yok</string>
     <string name="delete_download_question">İndirilen dosyayı silmek istediğinizden emin misiniz?</string>
     <string name="yes">Evet</string>
     <string name="no">Hayır</string>
@@ -1509,7 +1509,7 @@
     <string name="top_bar_blur">Üst çubuğun altında bulanıklık</string>
     <string name="canvas_cover_thumbnail">Canvas üzerinde başlığın yanında kapak</string>
     <string name="canvas_cover_thumbnail_subtitle">Bir Canvas oynatılırken albüm kapağı şarkı adının yanında küçük olarak gösterilir.</string>
-    <string name="downloads_kept_private">İndirmeler Dial içinde tutulur ve dosya yöneticileri bunları göremez. Music/Dial içine kaydetmek için Ayarlar &gt; İndirmeler bölümünde Uyumlu indirmeleri dışa aktar seçeneğini açın.</string>
+    <string name="downloads_kept_private">İndirilenler Dial içinde kalır</string>
     <string name="addon_disclaimer">Dial üçüncü taraf eklentileri sağlamaz, önermez ve desteklemez.</string>
     <string name="ui_flip">Arayüz çevirme</string>
     <string name="ui_flip_subtitle">Açık renkli bir kapağın üzerinde metin ve düğmeler koyulaşır</string>
@@ -1558,7 +1558,7 @@
     <string name="playlist_belongs_to_you">Bu çalma listesi senin!</string>
     <string name="block_artist">Sanatçıyı engelle</string>
     <string name="unblock_artist">Sanatçının engelini kaldır</string>
-    <string name="artist_blocked">%1$s engellendi: önerilerde ve otomatik oynatmada artık yok</string>
+    <string name="artist_blocked">%1$s engellendi</string>
     <string name="artist_unblocked">%1$s engeli kaldırıldı</string>
     <string name="download_canvases_subtitle">Videoları Müzik klasörüne koymak için Dial\'a tam dosya erişimi vermek gerekir.</string>
     <string name="app_icon_color_glass">Cam</string>
@@ -1706,7 +1706,7 @@
     <string name="add_likes_to_library_subtitle">Bir şarkıyı beğendiğinizde Dial onu YouTube Music kitaplığınıza da ekler. Beğeniyi kaldırdığınızda Dial onu kaldırır.</string>
     <string name="song_added_to_library">Kitaplığa eklendi</string>
     <string name="song_removed_from_library">Kitaplıktan kaldırıldı</string>
-    <string name="song_library_change_failed">Kitaplığınız değiştirilemedi. Tekrar deneyin.</string>
+    <string name="song_library_change_failed">Kitaplık değiştirilemedi</string>
     <string name="sync_likes_to_library">Beğenileri kitaplıkla eşitle</string>
     <string name="sync_likes_to_library_subtitle">YouTube Music, Spotify, Plex ve Jellyfin’de beğendiğiniz şarkıları YouTube Music kitaplığınıza ekleyin.</string>
     <string name="sync_likes_confirm">Dial, YouTube Music, Spotify, Plex ve Jellyfin’de beğendiğiniz şarkıları bulur. Sonra Dial bunları YouTube Music kitaplığınıza ekler. Dial şarkı veya beğeni kaldırmaz. Plex ve Jellyfin için Dial yalnızca eşleştirme taramasının bulduğu şarkıları kullanır. Uzun bir liste birçok dakika sürebilir. Eşitleme sırasında bu ekranı kapatabilirsiniz.</string>
@@ -1721,19 +1721,22 @@
     <string name="sync_likes_done">Eşitleme tamamlandı.</string>
     <string name="sync_likes_cancelled">Eşitlemeyi durdurdunuz. Dial’ın eklediği şarkılar kitaplıkta kalır.</string>
     <string name="sync_likes_too_many_errors">Çok fazla hata olduğu için eşitleme durdu. Daha sonra tekrar deneyin.</string>
+    <string name="sync_likes_toast_errors">Eşitleme durdu: çok fazla hata</string>
     <string name="sync_likes_sign_in">Önce YouTube Music’te oturum açın.</string>
-    <string name="sync_likes_toast_done">Beğeni eşitlemesi tamamlandı. Eklenen: %1$d.</string>
+    <string name="sync_likes_toast_done">Beğeniler eşitlendi, %1$d eklendi</string>
     <string name="sync_likes_results_title">Eşitleme sonuçları</string>
     <string name="sync_likes_results_about">Dial bu şarkıları ekleyemedi. YouTube Music’te aramak ve eşini seçmek için bir şarkıya dokunun. Yeniden tara yalnızca bu şarkıları tekrar dener.</string>
     <string name="sync_likes_results_empty">Gösterilecek şarkı yok. Dial bulduğu tüm şarkıları ekledi.</string>
     <string name="sync_likes_sync_again">Tüm beğenileri yeniden eşitle</string>
     <string name="sync_likes_missed_no_match">Eşleşme yok</string>
     <string name="sync_likes_missed_failed">Başarısız</string>
-    <string name="sync_likes_rescan_done">Yeniden tarama tamamlandı. Eklenen: %1$d.</string>
-    <string name="sync_likes_pick_added">Şarkı bağlandı ve kitaplığınıza eklendi.</string>
-    <string name="sync_likes_pick_already">Şarkı bağlandı. Zaten kitaplığınızda.</string>
-    <string name="sync_likes_pick_cannot_add">Şarkı bağlandı. YouTube Music bu öğeyi kitaplığa ekleyemiyor.</string>
-    <string name="sync_likes_pick_failed">Şarkı bağlandı. Dial onu kitaplığınıza ekleyemedi. Tekrar denemek için Yeniden tara’yı kullanın.</string>
+    <string name="sync_likes_rescan_done">Tarama bitti, %1$d eklendi</string>
+    <string name="sync_likes_pick_added">Şarkı bağlandı ve eklendi</string>
+    <string name="sync_likes_pick_already">Bağlandı, zaten kitaplıkta</string>
+    <string name="sync_likes_pick_cannot_add">Bağlandı ama eklenemiyor</string>
+    <string name="sync_likes_pick_failed">Bağlandı ama eklenemedi</string>
     <string name="hide_liked_icon">Beğeni simgesini gizle</string>
     <string name="hide_liked_icon_subtitle">Listelerde beğenilen şarkılardaki başparmak işaretini gizler</string>
+    <string name="playlists_filter_spotify_subtitle">Spotify çalma listelerin</string>
+    <string name="playlists_filter_all_subtitle">Tüm hizmetlerinizdeki listeler</string>
 </resources>

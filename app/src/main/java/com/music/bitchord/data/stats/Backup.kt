@@ -167,6 +167,7 @@ object Backup {
         "bitchord_original_versions",
         "bitchord_local_playlists",
         "bitchord_offline_playlists",
+        "dial_playlist_links",
         "song_audio_fx",
         "bitchord_device_plays",
         "bitchord_played_collections",

@@ -42,15 +42,15 @@
     <string name="cloud_sync_back_up_now">Sao lưu ngay</string>
     <string name="cloud_sync_back_up_now_subtitle">Tạo bản sao lưu vào %1$s ngay bây giờ</string>
     <string name="cloud_sync_backed_up">Đã sao lưu vào %1$s</string>
-    <string name="cloud_sync_backup_failed">Sao lưu thất bại: %1$s</string>
+    <string name="cloud_sync_backup_failed">Sao lưu thất bại</string>
     <string name="cloud_sync_restore">Khôi phục từ bản sao lưu</string>
     <string name="cloud_sync_restore_subtitle">Liệt kê các bản sao lưu trong %1$s, mới nhất trước</string>
     <string name="cloud_sync_restore_title">Bản sao lưu trong %1$s</string>
     <string name="cloud_sync_restore_none">Chưa có bản sao lưu nào ở đây.</string>
     <string name="cloud_sync_restore_loading">Đang tìm bản sao lưu…</string>
     <string name="cloud_sync_restore_older">Bản sao lưu cũ hơn</string>
-    <string name="cloud_sync_restored">Đã khôi phục bản sao lưu từ %1$s</string>
-    <string name="cloud_sync_restore_failed">Khôi phục thất bại: %1$s</string>
+    <string name="cloud_sync_restored">Đã khôi phục bản sao lưu</string>
+    <string name="cloud_sync_restore_failed">Khôi phục thất bại</string>
     <string name="cloud_sync_data_header">Thống kê và Tệp</string>
     <string name="cloud_sync_import_warning">Thao tác này sẽ thay thế cài đặt, danh sách phát và mục ghim Quay số nhanh trên thiết bị này bằng tệp sao lưu. Dữ liệu nghe từ thiết bị khác vẫn giữ nguyên cho thiết bị đó và không bao giờ bị tính trùng. Hãy xuất dữ liệu hiện tại trước để giữ bản dự phòng.</string>
     <string name="cloud_sync_window_title">Dịch vụ đồng bộ</string>
@@ -80,7 +80,7 @@
     <string name="cloud_sync_drive_failed">Đăng nhập Google thất bại (mã %1$d): %2$s</string>
     <string name="cloud_sync_drive_delete">Xóa dữ liệu của Dial khỏi Google Drive</string>
     <string name="cloud_sync_drive_delete_confirm">Xóa mọi tệp Dial lưu trong Google Drive của bạn, bao gồm cả bản sao lưu? Dữ liệu trên thiết bị của bạn vẫn được giữ nguyên.</string>
-    <string name="cloud_sync_drive_deleted">Đã xóa dữ liệu của Dial khỏi Google Drive</string>
+    <string name="cloud_sync_drive_deleted">Đã xóa dữ liệu Google Drive</string>
     <string name="cloud_sync_delete">Xóa</string>
     <string name="cloud_sync_webdav_address">Địa chỉ máy chủ</string>
     <string name="cloud_sync_webdav_user">Tên người dùng</string>

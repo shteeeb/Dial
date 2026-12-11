@@ -2,6 +2,12 @@ package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.components.cardPress
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import com.music.bitchord.ui.components.pageAccent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -55,8 +61,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +73,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -73,7 +83,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
 import com.music.bitchord.R
 import com.music.bitchord.data.AlbumArtChoices
 import com.music.bitchord.data.LibraryArtists
@@ -91,8 +103,6 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.LibrarySource
 import com.music.bitchord.data.stats.ListeningStats
 import com.music.bitchord.data.stats.ReplayPeriod
-import com.music.bitchord.sharedui.resources.Res
-import com.music.bitchord.sharedui.resources.spotify_logo
 import com.music.bitchord.ui.components.LIBRARY_GRID_SPACING
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.PAGE_GUTTER
@@ -112,6 +122,9 @@ import com.music.bitchord.ui.components.thumbnailBorder
 import com.music.bitchord.ui.icons.BitChordIcons
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.random.Random
@@ -121,7 +134,7 @@ import com.music.bitchord.ui.components.menuSegmentBreak
 /**
  * The Library tab, laid out after Apple Music's: "Library" with the picked
  * library's mark beside it, a 3×2 grid of things to go back to, the menu —
- * Playlists, Artists, Albums, Songs, Spotify, and whichever extra folders
+ * Playlists, Artists, Albums, Songs, and whichever extra folders
  * ([extraLinks]) are set up — then rows of songs and cards ([feed]'s rows).
  *
  * Which library everything here reads from is [source]: YouTube Music, the
@@ -146,7 +159,6 @@ fun LibraryHomeScreen(
     onOpenArtists: () -> Unit,
     onOpenAlbums: () -> Unit,
     onOpenSongs: () -> Unit,
-    onOpenSpotify: () -> Unit,
     extraLinks: List<LibraryLink>,
     onLinkClick: (ShelfItem) -> Unit,
     onSignIn: () -> Unit,
@@ -189,7 +201,6 @@ fun LibraryHomeScreen(
                     add(MenuRow(stringResource(R.string.artists), Icons.Rounded.Mic, onClick = onOpenArtists))
                     add(MenuRow(stringResource(R.string.albums), Icons.Rounded.Album, onClick = onOpenAlbums))
                     add(MenuRow(stringResource(R.string.songs), Icons.Rounded.MusicNote, onClick = onOpenSongs))
-                    add(MenuRow(stringResource(R.string.spotify), icon = null, spotify = true, onClick = onOpenSpotify))
                     extraLinks.forEach { link ->
                         add(MenuRow(link.item.title, link.icon, onClick = { onLinkClick(link.item) }))
                     }
@@ -321,9 +332,11 @@ private fun SuggestionGrid(
     onClick: (LibrarySuggestion) -> Unit,
     onLongPress: (LibrarySuggestion) -> Unit,
 ) {
+    val cards = rememberCardsWithPictures(suggestions)
     // Nothing played yet and nothing saved: no grid at all, rather than six
     // grey squares that never fill in.
-    if (suggestions != null && suggestions.isEmpty()) return
+    if (cards != null && cards.isEmpty()) return
+    val still by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
@@ -336,19 +349,104 @@ private fun SuggestionGrid(
                 Row(horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING)) {
                     for (column in 0 until GRID_COLUMNS) {
                         val index = row * GRID_COLUMNS + column
-                        if (suggestions == null) {
-                            CardPlaceholder(cell)
-                        } else {
-                            val suggestion = suggestions.getOrNull(index)
-                            if (suggestion != null) {
-                                SuggestionCard(suggestion, cell, centered = true, onClick, onLongPress)
-                            } else {
-                                Spacer(Modifier.width(cell))
-                            }
+                        SwappingSlot(
+                            slot = GridSlot(loading = cards == null, card = cards?.getOrNull(index)),
+                            index = index,
+                            width = cell,
+                            still = still,
+                            onClick = onClick,
+                            onLongPress = onLongPress,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * [cards], held back a moment when they replace cards already up, until the
+ * new ones' pictures are read: the swap then brings in pictures, not grey
+ * squares.
+ */
+@Composable
+private fun rememberCardsWithPictures(cards: List<LibrarySuggestion>?): List<LibrarySuggestion>? {
+    var shown by remember { mutableStateOf(cards) }
+    val context = LocalContext.current
+    LaunchedEffect(cards) {
+        val old = shown
+        if (!old.isNullOrEmpty() && !cards.isNullOrEmpty()) {
+            val held = old.mapTo(HashSet()) { it.item.thumbnailUrl }
+            withTimeoutOrNull(PICTURE_WAIT_MS) {
+                coroutineScope {
+                    cards.filter { it.item.thumbnailUrl !in held }.forEach { card ->
+                        launch {
+                            SingletonImageLoader.get(context).execute(
+                                ImageRequest.Builder(context)
+                                    .data(card.item.thumbnailUrl.artworkAt(CARD_ART_PX))
+                                    .build(),
+                            )
                         }
                     }
                 }
             }
+        }
+        shown = cards
+    }
+    return shown
+}
+
+private const val PICTURE_WAIT_MS = 1_200L
+
+/** What one of the grid's six places holds: a card, a grey square while the cards are dealt, or nothing. */
+private data class GridSlot(val loading: Boolean, val card: LibrarySuggestion?)
+
+private const val SWAP_OUT_MS = 180
+private const val SWAP_IN_MS = 360
+
+/** How long after the one before it each place starts its swap. */
+private const val SWAP_STAGGER_MS = 60
+
+/**
+ * One place in the grid. A new card there fades and grows in as the old one
+ * shrinks away, each place a moment after the one before it. The same card
+ * dealt again stays as it is.
+ */
+@Composable
+private fun SwappingSlot(
+    slot: GridSlot,
+    index: Int,
+    width: Dp,
+    still: Boolean,
+    onClick: (LibrarySuggestion) -> Unit,
+    onLongPress: (LibrarySuggestion) -> Unit,
+) {
+    AnimatedContent(
+        targetState = slot,
+        contentKey = { it.card?.key ?: it.loading },
+        transitionSpec = {
+            if (still) {
+                EnterTransition.None togetherWith ExitTransition.None
+            } else {
+                val wait = index * SWAP_STAGGER_MS
+                val arrive = wait + SWAP_OUT_MS / 2
+                (
+                    fadeIn(tween(SWAP_IN_MS, delayMillis = arrive)) +
+                        scaleIn(tween(SWAP_IN_MS, delayMillis = arrive, easing = FastOutSlowInEasing), initialScale = .8f)
+                    ).togetherWith(
+                    fadeOut(tween(SWAP_OUT_MS, delayMillis = wait)) +
+                        scaleOut(tween(SWAP_OUT_MS, delayMillis = wait), targetScale = .88f),
+                ).using(SizeTransform(clip = false))
+            }
+        },
+        modifier = Modifier.width(width),
+        label = "librarySlot",
+    ) { shown ->
+        val card = shown.card
+        when {
+            card != null -> SuggestionCard(card, width, centered = true, onClick, onLongPress)
+            shown.loading -> CardPlaceholder(width)
+            else -> Spacer(Modifier.width(width))
         }
     }
 }
@@ -481,8 +579,7 @@ private fun CardPlaceholder(width: Dp) {
 
 private class MenuRow(
     val title: String,
-    val icon: ImageVector?,
-    val spotify: Boolean = false,
+    val icon: ImageVector,
     val onClick: () -> Unit,
 )
 
@@ -506,21 +603,12 @@ private fun LibraryMenuRows(rows: List<MenuRow>, accent: Color) {
                     }
                     .padding(horizontal = PAGE_GUTTER),
             ) {
-                if (row.spotify) {
-                    Icon(
-                        painter = org.jetbrains.compose.resources.painterResource(Res.drawable.spotify_logo),
-                        contentDescription = null,
-                        tint = accent,
-                        modifier = Modifier.size(MENU_ICON_SIZE),
-                    )
-                } else if (row.icon != null) {
-                    Icon(
-                        imageVector = row.icon,
-                        contentDescription = null,
-                        tint = accent,
-                        modifier = Modifier.size(MENU_ICON_SIZE),
-                    )
-                }
+                Icon(
+                    imageVector = row.icon,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(MENU_ICON_SIZE),
+                )
                 Spacer(Modifier.width(MENU_ICON_GAP))
                 Text(
                     text = row.title,
@@ -694,52 +782,36 @@ fun LibraryMenu(
                     else -> true
                 }
         }.forEach { source ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .groupedRow()
-                    .heightIn(min = 52.dp)
-                    .clickable(role = Role.Button) { onSelect(source) }
-                    .padding(start = 18.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
-            ) {
-                LibrarySourceIcon(
-                    source = source,
-                    tint = if (source == selected) accent else LocalContentColor.current,
-                    modifier = Modifier.size(26.dp),
-                )
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f, fill = false).padding(end = 16.dp)) {
-                    Text(source.label(), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        text = if (source == LibrarySource.PLEX) {
-                            plex?.serverName ?: stringResource(R.string.plex_library_subtitle)
-                        } else if (source == LibrarySource.JELLYFIN) {
-                            jellyfin?.serverName ?: stringResource(R.string.jellyfin_library_subtitle)
-                        } else {
-                            stringResource(
-                                when (source) {
-                                    LibrarySource.YOUTUBE_MUSIC -> if (signedIn) {
-                                        R.string.library_source_youtube_music_subtitle
-                                    } else {
-                                        R.string.library_source_youtube_music_signed_out
-                                    }
-                                    LibrarySource.LOCAL -> R.string.library_source_local_subtitle
-                                    LibrarySource.ALL, LibrarySource.PLEX, LibrarySource.JELLYFIN -> R.string.library_source_all_subtitle
-                                },
-                            )
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = LocalContentColor.current.copy(alpha = .7f),
+            SourceMenuRow(
+                icon = {
+                    LibrarySourceIcon(
+                        source = source,
+                        tint = if (source == selected) accent else LocalContentColor.current,
+                        modifier = Modifier.size(26.dp),
                     )
-                }
-                Spacer(Modifier.weight(1f))
-                Box(Modifier.size(22.dp)) {
-                    if (source == selected) {
-                        Icon(Icons.Rounded.Check, contentDescription = null, tint = accent)
-                    }
-                }
-            }
+                },
+                label = source.label(),
+                subtitle = if (source == LibrarySource.PLEX) {
+                    plex?.serverName ?: stringResource(R.string.plex_library_subtitle)
+                } else if (source == LibrarySource.JELLYFIN) {
+                    jellyfin?.serverName ?: stringResource(R.string.jellyfin_library_subtitle)
+                } else {
+                    stringResource(
+                        when (source) {
+                            LibrarySource.YOUTUBE_MUSIC -> if (signedIn) {
+                                R.string.library_source_youtube_music_subtitle
+                            } else {
+                                R.string.library_source_youtube_music_signed_out
+                            }
+                            LibrarySource.LOCAL -> R.string.library_source_local_subtitle
+                            LibrarySource.ALL, LibrarySource.PLEX, LibrarySource.JELLYFIN -> R.string.library_source_all_subtitle
+                        },
+                    )
+                },
+                selected = source == selected,
+                accent = accent,
+                onClick = { onSelect(source) },
+            )
         }
         // Grouped (the Google theme), the gap between groups is the break.
         if (com.music.bitchord.ui.components.LocalSegmentGroups.current != null) {
@@ -763,6 +835,44 @@ fun LibraryMenu(
             Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(26.dp))
             Spacer(Modifier.width(14.dp))
             Text(stringResource(R.string.view_song_history), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+/** A library to pick in a filter menu: its mark, name and a line about it, with a check on the one picked. */
+@Composable
+internal fun SourceMenuRow(
+    icon: @Composable () -> Unit,
+    label: String,
+    subtitle: String,
+    selected: Boolean,
+    accent: Color,
+    onClick: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .groupedRow()
+            .heightIn(min = 52.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 18.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
+    ) {
+        icon()
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f, fill = false).padding(end = 16.dp)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalContentColor.current.copy(alpha = .7f),
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        Box(Modifier.size(22.dp)) {
+            if (selected) {
+                Icon(Icons.Rounded.Check, contentDescription = null, tint = accent)
+            }
         }
     }
 }

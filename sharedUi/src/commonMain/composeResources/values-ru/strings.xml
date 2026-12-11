@@ -58,8 +58,8 @@
     <string name="listen_together_you">Вы</string>
     <string name="mixing">Сведение</string>
     <string name="lossless">Без потерь</string>
-    <string name="lyrics_already_in_language">Текст уже на языке %1$s</string>
-    <string name="lyrics_already_romanized">Этот текст уже написан латиницей</string>
+    <string name="lyrics_already_in_language">Текст уже на языке: %1$s</string>
+    <string name="lyrics_already_romanized">Текст уже латиницей</string>
     <string name="lyrics_by">Текст песни: %1$s</string>
     <string-array name="lyrics_loading_lines">
         <item>Загружаем текст</item>
@@ -84,12 +84,12 @@
     <string name="lyrics_provider_found">Текст найден · Нажмите, чтобы использовать</string>
     <string name="lyrics_provider_not_fetched">Нажмите, чтобы загрузить</string>
     <string name="lyrics_provider_not_found">Текст не найден</string>
-    <string name="lyrics_romanization_unavailable">Транслитерация недоступна для этого текста</string>
+    <string name="lyrics_romanization_unavailable">Романизация недоступна</string>
     <string name="lyrics_romanized">Произношение латиницей</string>
     <string name="lyrics_saved_with_download">Текст сохранён вместе с этой загрузкой</string>
     <string name="lyrics_share_pick_limit">Карточка заполнена</string>
     <string name="lyrics_translated_to">Переведено на %1$s</string>
-    <string name="lyrics_translation_unavailable">Перевод сейчас недоступен</string>
+    <string name="lyrics_translation_unavailable">Перевод недоступен</string>
     <string name="medium_quality">Среднее качество</string>
     <string name="mono">Моно</string>
     <string name="more">Ещё</string>

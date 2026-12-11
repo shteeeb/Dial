@@ -107,6 +107,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         com.music.bitchord.data.ContentCountry.chosen = { AppSettings.contentCountry.value }
         migrateScriptOnlyAppLocale()
         LyricsTranslation.cacheDir = cacheDir
+        com.music.bitchord.data.lyrics.LyricsDiskCache.dir = java.io.File(cacheDir, "lyrics")
         // The Spotify web player's query hashes are kept here until the web player changes.
         com.music.bitchord.data.spotify.SpotifyQueryHashes.cacheDir = cacheDir
         // PlaybackService shares this process, so seeding the cookie here means
@@ -131,6 +132,10 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             // The canvases saved with downloaded songs, read ahead of that cache.
             com.music.bitchord.data.canvas.CanvasDownloads.init(this)
         }
+        // The clip each song was found to have, read on its own thread: nothing waits for it.
+        com.music.bitchord.data.canvas.CanvasRepository.restore(this)
+        // And the music video found to stand in for a song with no clip.
+        com.music.bitchord.data.canvas.VideoLookupStore.start(this)
         // Migration-safe: an old single cookie becomes the first encrypted
         // session, while newer installs restore the profile the listener chose.
         val restoredSession = authStore.activeSession
@@ -159,6 +164,8 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             CoroutineScope(Dispatchers.IO).launch { Innertube.ensureSessionScope() }
         }
         AppSettings.init(this, authStore)
+        // The Spotify playlists kept from last time, for the Playlists page's Spotify view.
+        com.music.bitchord.data.spotify.SpotifyPlaylistsStore.init(this)
         // A folder-art rename cut short last time goes on (see FolderArt); nothing when none is due.
         com.music.bitchord.data.canvas.FolderArt.reconcile(this)
         // A hold on the player's Play button opens Audio Effects.
@@ -248,6 +255,8 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // Spotify's own lyrics, asked with the same sign-in; see SpotifyLyrics.
         com.music.bitchord.data.spotify.SpotifyAccountLyrics.install()
         com.music.bitchord.data.spotify.SpotifyPlayedSync.init(this)
+        // After the Spotify, Plex and Jellyfin sign-ins: changes still waiting are sent now.
+        com.music.bitchord.data.playlistsync.PlaylistSync.init(this) { authStore.isSignedIn }
         // After AppSettings: it follows the Spotify sign-in, and the plans it keeps show at once.
         com.music.bitchord.data.AccountPlanState.init(this)
         // A sideloaded update is just a new APK over the old one, so app data —

@@ -35,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -61,6 +62,7 @@ import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.ui.components.floatingtabbar.FloatingTabBar
 import com.music.bitchord.ui.components.floatingtabbar.FloatingTabBarDefaults
 import com.music.bitchord.ui.components.floatingtabbar.FloatingTabBarScrollConnection
+import com.music.bitchord.ui.components.floatingtabbar.LocalStandaloneTabModifier
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import com.music.bitchord.ui.player.PlayerDock
@@ -156,7 +158,13 @@ fun GlassNavBar(
     // them a bright grey beside the top bar's buttons.
     val glassSurface: @Composable () -> Modifier = { Modifier.liquidGlass(shape = pillShape) }
     val accessoryGlass: @Composable () -> Modifier = { Modifier.liquidGlass(shape = accessoryShape) }
+    // The Search circle is a third layer beside those two: plain with Extra
+    // glass layers off. Held, for the reason [pillShape] is.
+    val searchGlass: @Composable () -> Modifier = remember(pillShape) {
+        @Composable { Modifier.liquidGlass(shape = pillShape, extra = true) }
+    }
 
+    CompositionLocalProvider(LocalStandaloneTabModifier provides searchGlass) {
     FloatingTabBar(
         selectedTabKey = selectedIndex,
         scrollConnection = scrollConnection,
@@ -314,6 +322,7 @@ fun GlassNavBar(
                 )
             }
         }
+    }
     }
 }
 }

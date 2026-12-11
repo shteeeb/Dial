@@ -56,6 +56,7 @@ import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.AutoAwesome
+import com.music.bitchord.ui.components.ToastGlyph
 import com.music.bitchord.data.settings.AppStyle
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Brightness4
@@ -1363,19 +1364,21 @@ fun SettingsScreen(
                     onClick = { AppSettings.setLyricsBlur(!lyricsBlur) },
                 )
             }
-            val lyricWordPopTitle = stringResource(R.string.lyric_word_pop)
-            row(lyricWordPopTitle, "lyrics", "word", "pop", "karaoke", "highlight", "style") {
+            val lyricsStyleTitle = stringResource(R.string.lyrics_style)
+            row(lyricsStyleTitle, "lyrics", "word", "pop", "gradient", "karaoke", "highlight", "style") {
                 SettingsRow(
                     icon = Icons.Rounded.AutoAwesome,
-                    title = lyricWordPopTitle,
-                    subtitle = stringResource(R.string.lyric_word_pop_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = lyricWordPop,
-                            onCheckedChange = AppSettings::setLyricWordPop,
-                        )
-                    },
-                    onClick = { AppSettings.setLyricWordPop(!lyricWordPop) },
+                    title = lyricsStyleTitle,
+                    subtitle = stringResource(R.string.lyrics_style_subtitle),
+                )
+                SegmentedControl(
+                    options = listOf(
+                        stringResource(R.string.lyrics_style_word_pop),
+                        stringResource(R.string.lyrics_style_gradient),
+                    ),
+                    selectedIndex = if (lyricWordPop) 0 else 1,
+                    onSelect = { AppSettings.setLyricWordPop(it == 0) },
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 )
             }
             val lyricsSourcesTitle = stringResource(R.string.lyrics_sources)
@@ -2051,6 +2054,14 @@ fun SettingsScreen(
             row(topBarBlurTitle, "blur", "progressive", "header", "top bar", "scroll", "stutter", "smooth") {
                 TopBarBlurRow(topBarBlurTitle)
             }
+            val glassQualityTitle = stringResource(R.string.glass_quality)
+            row(glassQualityTitle, "glass", "resolution", "quality", "blur", "stutter", "smooth") {
+                GlassQualityRow(glassQualityTitle)
+            }
+            val glassLayersTitle = stringResource(R.string.glass_extra_layers)
+            row(glassLayersTitle, "glass", "layers", "buttons", "blur", "stutter", "smooth") {
+                GlassExtraLayersRow(glassLayersTitle)
+            }
             val highPerformanceModeTitle = stringResource(R.string.high_performance_mode)
             row(highPerformanceModeTitle, "frame rate", "refresh rate", "hz", "battery", "smooth") {
                 HighPerformanceRow(highPerformanceModeTitle, selectedPerformanceRefreshRate)
@@ -2330,7 +2341,7 @@ fun SettingsScreen(
                         val loader = SingletonImageLoader.get(context)
                         loader.memoryCache?.clear()
                         loader.diskCache?.clear()
-                        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.image_cache_cleared), Toast.LENGTH_SHORT).show()
+                        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.image_cache_cleared), Toast.LENGTH_SHORT, ToastGlyph.REMOVED).show()
                     },
                 )
             }
@@ -2888,7 +2899,7 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     confirmClearSongCache = false
                     AudioCache.clear {
-                        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.song_cache_cleared), Toast.LENGTH_SHORT).show()
+                        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.song_cache_cleared), Toast.LENGTH_SHORT, ToastGlyph.REMOVED).show()
                     }
                 }) {
                     Text(stringResource(R.string.clear))
@@ -3099,7 +3110,7 @@ private fun AutoBackupRows(title: String) {
             subtitle = stringResource(R.string.auto_backup_now_subtitle, com.music.bitchord.data.stats.AutoBackup.KEEP),
             onClick = {
                 com.music.bitchord.data.stats.AutoBackup.backUpNow(context)
-                com.music.bitchord.ui.components.DialToast.makeText(context, R.string.auto_backup_started, android.widget.Toast.LENGTH_SHORT).show()
+                com.music.bitchord.ui.components.DialToast.makeText(context, R.string.auto_backup_started, android.widget.Toast.LENGTH_SHORT, ToastGlyph.SYNC).show()
             },
         )
     }
@@ -3180,7 +3191,7 @@ internal fun openEqualizer(context: Context, sessionId: Int) {
         putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC)
     }
     runCatching { context.startActivity(intent) }.onFailure {
-        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.no_equalizer), Toast.LENGTH_SHORT).show()
+        com.music.bitchord.ui.components.DialToast.makeText(context, context.getString(R.string.no_equalizer), Toast.LENGTH_SHORT, ToastGlyph.ERROR).show()
     }
 }
 
@@ -4847,6 +4858,7 @@ private fun SettingsColophon(version: String, onShowUpdate: () -> Unit) {
                     if (already) R.string.developer_options_already else R.string.developer_options_enabled,
                 ),
                 Toast.LENGTH_LONG,
+                if (already) ToastGlyph.INFO else ToastGlyph.DONE,
             ).show()
         }
     }

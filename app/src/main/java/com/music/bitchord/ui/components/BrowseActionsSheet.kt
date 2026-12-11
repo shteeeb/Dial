@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -146,8 +147,9 @@ data class BrowseTarget(
 @Composable
 fun BrowseActionsSheet(
     target: BrowseTarget,
-    onPlayNext: () -> Unit,
-    onAddToQueue: () -> Unit,
+    /** Null, with [onAddToQueue], where there are no tracks to queue: a Spotify playlist's card. */
+    onPlayNext: (() -> Unit)?,
+    onAddToQueue: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onPlay: (() -> Unit)? = null,
     onShuffle: (() -> Unit)? = null,
@@ -169,6 +171,8 @@ fun BrowseActionsSheet(
      */
     isPinned: Boolean = false,
     onTogglePin: (() -> Unit)? = null,
+    /** What the pin row says, where it is not just "Pin" or "Unpin". */
+    pinLabel: String? = null,
     /** Adds the release to the Home speed dial, or takes it off. Null hides the row. */
     onToggleSpeedDial: (() -> Unit)? = null,
     inSpeedDial: Boolean = false,
@@ -193,6 +197,8 @@ fun BrowseActionsSheet(
      */
     onChooseAlbumArt: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
+    /** [onDelete] opens a window that asks, so the row does not ask for itself. */
+    deleteAsks: Boolean = false,
     /**
      * Removes the files this release was downloaded as, when it was downloaded
      * whole — see [BrowseTarget.downloadId]. Independent of [onDelete]: that one
@@ -203,6 +209,10 @@ fun BrowseActionsSheet(
     onDeleteDownload: (() -> Unit)? = null,
     /** Starts picking several of the page's songs at once; the menu's last row. Null hides it. */
     onMultiSelect: (() -> Unit)? = null,
+    /** Edit Playlist, on a playlist the user can change: it stands where Multi-select does, and picks songs too. */
+    onEditPlaylist: (() -> Unit)? = null,
+    /** Sync with other services, or stop; null hides it. */
+    sync: SyncMenuRow? = null,
     /**
      * [SongActionsPresentation.Menu] draws only the rows, compact, for the
      * popup a held card lifts into — [HeldContextMenu] shows the card itself,
@@ -321,16 +331,12 @@ fun BrowseActionsSheet(
                     onClick = it,
                 )
             }
-            ActionRow(
-                Icons.AutoMirrored.Rounded.PlaylistPlay,
-                stringResource(R.string.play_next),
-                onClick = onPlayNext,
-            )
-            ActionRow(
-                Icons.AutoMirrored.Rounded.QueueMusic,
-                stringResource(R.string.add_to_queue),
-                onClick = onAddToQueue,
-            )
+            onPlayNext?.let {
+                ActionRow(Icons.AutoMirrored.Rounded.PlaylistPlay, stringResource(R.string.play_next), onClick = it)
+            }
+            onAddToQueue?.let {
+                ActionRow(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(R.string.add_to_queue), onClick = it)
+            }
             onToggleDialLabel?.let {
                 ActionRow(
                     if (dialLabelHidden) Icons.Rounded.Title else Icons.Rounded.FormatClear,
@@ -395,10 +401,11 @@ fun BrowseActionsSheet(
             onTogglePin?.let {
                 ActionRow(
                     BitChordIcons.Pin,
-                    stringResource(if (isPinned) R.string.unpin else R.string.pin),
+                    pinLabel ?: stringResource(if (isPinned) R.string.unpin else R.string.pin),
                     onClick = it,
                 )
             }
+            sync?.let { ActionRow(Icons.Rounded.Sync, it.label, onClick = it.onClick) }
             onToggleSpeedDial?.let {
                 ActionRow(
                     BitChordIcons.Pin,
@@ -450,7 +457,9 @@ fun BrowseActionsSheet(
                         onClick = onDelete,
                     )
                 } else {
-                    ActionRow(Icons.Rounded.Delete, stringResource(R.string.delete_playlist)) { confirmingDelete = true }
+                    ActionRow(Icons.Rounded.Delete, stringResource(R.string.delete_playlist)) {
+                        if (deleteAsks) onDelete() else confirmingDelete = true
+                    }
                 }
             }
             if (onDeleteDownload != null) {
@@ -467,8 +476,10 @@ fun BrowseActionsSheet(
                     }
                 }
             }
-            onMultiSelect?.let {
-                ActionRow(Icons.Rounded.CheckCircle, stringResource(R.string.multi_select), onClick = it)
+            if (onEditPlaylist != null) {
+                ActionRow(Icons.Rounded.Edit, stringResource(R.string.edit_playlist), onClick = onEditPlaylist)
+            } else if (onMultiSelect != null) {
+                ActionRow(Icons.Rounded.CheckCircle, stringResource(R.string.multi_select), onClick = onMultiSelect)
             }
             if (!menu) Spacer(Modifier.height(24.dp))
         }

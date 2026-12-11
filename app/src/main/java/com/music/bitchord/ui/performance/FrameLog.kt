@@ -419,6 +419,7 @@ object FrameLog {
         return "performance mode=${AppSettings.performanceMode.value}, " +
             "keep Home loaded=${AppSettings.keepHome.value}, " +
             "app style=$style, reduce animations=${AppSettings.reduceAnimation.value}, " +
+            "glass quality=${AppSettings.glassQuality.value}, extra glass layers=${AppSettings.glassExtraLayers.value}, " +
             "high refresh rate=${AppSettings.highPerformanceMode.value}, " +
             "ambient background=${CustomizationSettings.ambientBackground.value}, " +
             "dial tile style=${CustomizationSettings.dialTileStyle.value}, " +
