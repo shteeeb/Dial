@@ -259,6 +259,7 @@ object DialConnect {
                         )
                     },
                     busy = { controlling },
+                    log = ConnectLog::add,
                     onControllers = { n -> main.post { wifiLock(n > 0) } },
                 )
                 host = h
@@ -368,6 +369,7 @@ object DialConnect {
                 myKey = myKey,
                 keyOf = { id -> book.keyOf(id) },
                 now = SystemClock::elapsedRealtime,
+                log = ConnectLog::add,
             )
             c.listeners.add { main.post { onClientChanged(device.id, c) } }
             clients[device.id] = c
@@ -385,6 +387,7 @@ object DialConnect {
             if (address != null) book.rememberAddress(id, address.host, address.port)
         }
         if (status is ClientStatus.Closed) {
+            ConnectLog.add("client closed ${id.take(8)}: ${status.reason}")
             clients.remove(id)
             if (_attachedId.value == id) {
                 val name = book.entry(id)?.name.orEmpty()
@@ -536,6 +539,7 @@ object DialConnect {
     fun onCustomCommand(command: SessionCommand, args: Bundle): ListenableFuture<SessionResult>? {
         val ok = Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         val name = book.entry(_attachedId.value ?: "")?.name.orEmpty()
+        ConnectLog.add("custom ${command.customAction.substringAfterLast('.')}")
         return when (command.customAction) {
             ACTION_TOGGLE_FAVORITE -> null
             ACTION_TOGGLE_SHUFFLE -> {

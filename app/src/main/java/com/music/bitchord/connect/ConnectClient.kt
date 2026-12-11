@@ -90,10 +90,13 @@ class ConnectClient(
                 }
             }
         } catch (e: ConnectRefused) {
+            log("connect refused: ${e.message?.take(60)}")
             finish("refused")
         } catch (e: IOException) {
+            log("connect io: ${e.javaClass.simpleName} ${e.message?.take(60)}")
             finish(if (closing.get()) "closed" else "lost")
         } catch (e: Exception) {
+            log("connect error: ${e.javaClass.simpleName} ${e.message?.take(60)}")
             finish("lost")
         } finally {
             finish(byeReason ?: if (closing.get()) "closed" else "lost")

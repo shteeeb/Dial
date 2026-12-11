@@ -152,6 +152,8 @@ class HostPlayerAdapter(
         val p = player ?: return WireResult(c.id, false, "unavailable")
         val ok = WireResult(c.id, true)
         if (bridge()?.controlsLocked() == true) return WireResult(c.id, false, "locked")
+        // A queue restored at start is not prepared; a local tap on Play prepares it first.
+        if (p.playbackState == Player.STATE_IDLE && p.mediaItemCount > 0 && c.name in NEEDS_PREPARE) p.prepare()
         when (c.name) {
             ConnectCommands.PLAY -> p.play()
             ConnectCommands.PAUSE -> p.pause()
@@ -224,6 +226,10 @@ class HostPlayerAdapter(
     }
 
     private companion object {
+        val NEEDS_PREPARE = setOf(
+            ConnectCommands.PLAY, ConnectCommands.SEEK, ConnectCommands.NEXT, ConnectCommands.PREVIOUS,
+            ConnectCommands.PREVIOUS_ITEM, ConnectCommands.JUMP,
+        )
         const val WINDOW_BEFORE = 100
         const val WINDOW_AFTER = 400
         const val EDGE = 30

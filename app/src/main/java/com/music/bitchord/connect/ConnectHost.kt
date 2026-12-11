@@ -175,9 +175,15 @@ class ConnectHost(
             }
             val address = socket.inetAddress
             val key = address.hostAddress.orEmpty()
-            if (!addressOk(address) || isBanned(key) || sessions.size >= maxControllers ||
-                handshakes.get() >= maxHandshakes
-            ) {
+            val why = when {
+                !addressOk(address) -> "address"
+                isBanned(key) -> "banned"
+                sessions.size >= maxControllers -> "full"
+                handshakes.get() >= maxHandshakes -> "busy"
+                else -> null
+            }
+            if (why != null) {
+                log("accept refused: $why")
                 runCatching { socket.close() }
                 continue
             }
@@ -197,7 +203,7 @@ class ConnectHost(
                 ConnectLink.open(socket, initiator = false, myId = myId, myKey = myKey, keyOf = keyOf, timeoutMs = handshakeMs)
             } catch (e: IOException) {
                 noteFailure(address)
-                log("handshake refused")
+                log("handshake refused: ${e.javaClass.simpleName} ${e.message?.take(60)}")
                 return
             } finally {
                 handshakes.decrementAndGet()
@@ -234,6 +240,7 @@ class ConnectHost(
                 ConnectMessages.CMD -> {
                     val command = runCatching { ConnectMessages.command(body) }.getOrNull() ?: continue
                     player.execute(command) { result ->
+                        log("cmd ${command.name} ${if (result.ok) "ok" else result.reason}")
                         enqueue(s, ConnectMessages.RESULT, ConnectMessages.encode(result))
                         if (!result.ok && result.reason == "stale") {
                             enqueue(s, ConnectMessages.QUEUE, ConnectMessages.encode(player.currentQueue()))

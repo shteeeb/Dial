@@ -130,6 +130,7 @@ internal fun runDebugCommand(cmd: String, key: String?, value: String?, table: M
         // Logging as Settings turns it on, and off as the notification's Stop does: the
         // same broadcast to LoggingStopReceiver, sent from inside the app.
         // Dial Connect: "connect" shows both roles; "connect --es key attach|detach|tap [--es value <device name>]" drives the link.
+        "connect_log" -> com.music.bitchord.connect.ConnectLog.dump()
         "connect" -> {
             val dc = com.music.bitchord.connect.DialConnect
             when (key?.lowercase(Locale.ROOT)) {
