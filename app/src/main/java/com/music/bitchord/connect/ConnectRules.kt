@@ -1,0 +1,136 @@
+package com.music.bitchord.connect
+
+import java.net.Inet4Address
+import java.net.Inet6Address
+import java.net.InetAddress
+
+/** How the speaker icon looks (plan 6.1). */
+enum class ConnectLook {
+    /** No icon: the switch is off or no device is trusted. */
+    HIDDEN,
+
+    /** Grey and weak: no trusted device was found on this network. */
+    WEAK,
+
+    /** Grey: a trusted device was found. */
+    IDLE,
+
+    /** Grey with a small spinner. */
+    CONNECTING,
+
+    /** Accent colour: this device controls another one. */
+    ATTACHED,
+}
+
+/** What a tap on the icon does (plan 6.1). */
+enum class ConnectTap {
+    NOTHING,
+
+    /** One device, not found: a toast says so. */
+    TOAST_NOT_FOUND,
+
+    /** One device, found: attach to it. */
+    ATTACH,
+
+    /** One device, attached: detach. */
+    DETACH,
+
+    /** Two or more devices: the chooser. */
+    OPEN_CHOOSER,
+}
+
+/** The pure rules of Dial Connect. They have tests; keep Android out of this file. */
+object ConnectRules {
+
+    fun look(enabled: Boolean, trustedCount: Int, found: Boolean, connecting: Boolean, attached: Boolean): ConnectLook = when {
+        !enabled || trustedCount == 0 -> ConnectLook.HIDDEN
+        attached -> ConnectLook.ATTACHED
+        connecting -> ConnectLook.CONNECTING
+        found -> ConnectLook.IDLE
+        else -> ConnectLook.WEAK
+    }
+
+    fun tap(trustedCount: Int, found: Boolean, connecting: Boolean, attached: Boolean): ConnectTap = when {
+        trustedCount <= 0 -> ConnectTap.NOTHING
+        trustedCount >= 2 -> ConnectTap.OPEN_CHOOSER
+        attached -> ConnectTap.DETACH
+        connecting -> ConnectTap.NOTHING
+        found -> ConnectTap.ATTACH
+        else -> ConnectTap.TOAST_NOT_FOUND
+    }
+
+    /** What a device shows in the chooser, or what rule 6.2 needs of each host. */
+    data class HostView(val id: String, val found: Boolean, val playing: Boolean)
+
+    /**
+     * The device to attach to by itself, or null (plan 6.2). All must hold: the
+     * setting is on, the app is on screen, this device is not playing, not
+     * casting and not in a party, exactly one found device plays, and the user
+     * did not detach from it a short time ago.
+     */
+    fun autoAttach(
+        showOthers: Boolean,
+        onScreen: Boolean,
+        localPlayWhenReady: Boolean,
+        casting: Boolean,
+        inParty: Boolean,
+        hosts: List<HostView>,
+        recentlyDetached: (String) -> Boolean,
+    ): String? {
+        if (!showOthers || !onScreen || localPlayWhenReady || casting || inParty) return null
+        val playing = hosts.filter { it.found && it.playing }
+        if (playing.size != 1) return null
+        val only = playing.single()
+        return only.id.takeUnless(recentlyDetached)
+    }
+
+    /**
+     * Where the host's playhead is now. While paused it stands still; while
+     * playing it moves with the local clock at [speed]. A clock that went
+     * backwards (now before [receivedAt]) does not move the playhead back.
+     */
+    fun positionAt(
+        positionMs: Long,
+        receivedAt: Long,
+        now: Long,
+        speed: Float,
+        playing: Boolean,
+        durationMs: Long,
+    ): Long {
+        if (!playing) return positionMs.coerceAtLeast(0L)
+        val elapsed = (now - receivedAt).coerceAtLeast(0L)
+        val moved = positionMs + (elapsed * speed.coerceIn(0.1f, 4f)).toLong()
+        return if (durationMs > 0) moved.coerceIn(0L, durationMs) else moved.coerceAtLeast(0L)
+    }
+
+    /**
+     * Whether the host may accept a socket from [address]. Local networks only:
+     * IPv4 private ranges and link-local, IPv6 link-local and unique-local.
+     * Loopback and public addresses are refused, so the port stays closed to the internet.
+     */
+    fun isLocalAddress(address: InetAddress): Boolean = when (address) {
+        is Inet4Address -> {
+            val b = address.address
+            val a0 = b[0].toInt() and 0xff
+            val a1 = b[1].toInt() and 0xff
+            a0 == 10 || (a0 == 172 && a1 in 16..31) || (a0 == 192 && a1 == 168) || (a0 == 169 && a1 == 254)
+        }
+        is Inet6Address -> {
+            val b = address.address
+            val first = b[0].toInt() and 0xff
+            val second = b[1].toInt() and 0xff
+            (first == 0xfe && (second and 0xc0) == 0x80) || (first and 0xfe) == 0xfc
+        }
+        else -> false
+    }
+
+    /** What the second line of a device row says. */
+    enum class DeviceStatus { PLAYING, PAUSED, CONNECTING, NOT_FOUND }
+
+    fun deviceStatus(found: Boolean, connected: Boolean, playing: Boolean): DeviceStatus = when {
+        !found -> DeviceStatus.NOT_FOUND
+        !connected -> DeviceStatus.CONNECTING
+        playing -> DeviceStatus.PLAYING
+        else -> DeviceStatus.PAUSED
+    }
+}

@@ -1,0 +1,87 @@
+package com.music.bitchord.connect
+
+import java.net.InetAddress
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ConnectRulesTest {
+
+    // Table 6.1: the look.
+    @Test fun lookIsHiddenWhenOffOrWithoutDevices() {
+        assertEquals(ConnectLook.HIDDEN, ConnectRules.look(false, 2, true, false, false))
+        assertEquals(ConnectLook.HIDDEN, ConnectRules.look(true, 0, true, false, false))
+    }
+    @Test fun lookIsWeakWhenNothingIsFound() = assertEquals(ConnectLook.WEAK, ConnectRules.look(true, 1, false, false, false))
+    @Test fun lookIsIdleWhenADeviceIsFound() = assertEquals(ConnectLook.IDLE, ConnectRules.look(true, 1, true, false, false))
+    @Test fun lookIsConnectingWithASpinner() = assertEquals(ConnectLook.CONNECTING, ConnectRules.look(true, 1, true, true, false))
+    @Test fun lookIsAttached() = assertEquals(ConnectLook.ATTACHED, ConnectRules.look(true, 1, true, false, true))
+
+    // Table 6.1: the tap.
+    @Test fun oneDeviceNotFoundGivesAToast() = assertEquals(ConnectTap.TOAST_NOT_FOUND, ConnectRules.tap(1, false, false, false))
+    @Test fun oneDeviceFoundAttaches() = assertEquals(ConnectTap.ATTACH, ConnectRules.tap(1, true, false, false))
+    @Test fun oneDeviceAttachedDetaches() = assertEquals(ConnectTap.DETACH, ConnectRules.tap(1, true, false, true))
+    @Test fun twoOrMoreOpenTheChooser() {
+        assertEquals(ConnectTap.OPEN_CHOOSER, ConnectRules.tap(2, false, false, false))
+        assertEquals(ConnectTap.OPEN_CHOOSER, ConnectRules.tap(3, true, false, true))
+    }
+    @Test fun connectingTapDoesNothingWithOneDevice() = assertEquals(ConnectTap.NOTHING, ConnectRules.tap(1, true, true, false))
+
+    // Table 6.2: auto-attach.
+    private fun auto(
+        show: Boolean = true, screen: Boolean = true, ready: Boolean = false, cast: Boolean = false, party: Boolean = false,
+        hosts: List<ConnectRules.HostView> = listOf(ConnectRules.HostView("a", true, true)),
+        recent: Boolean = false,
+    ) = ConnectRules.autoAttach(show, screen, ready, cast, party, hosts) { recent }
+
+    @Test fun autoAttachesToTheOnePlayingHost() = assertEquals("a", auto())
+    @Test fun noAutoAttachWhenSettingIsOff() = assertNull(auto(show = false))
+    @Test fun noAutoAttachOffScreen() = assertNull(auto(screen = false))
+    @Test fun noAutoAttachWhileThisDevicePlays() = assertNull(auto(ready = true))
+    @Test fun noAutoAttachWhileCasting() = assertNull(auto(cast = true))
+    @Test fun noAutoAttachInAParty() = assertNull(auto(party = true))
+    @Test fun noAutoAttachToAPausedHost() = assertNull(auto(hosts = listOf(ConnectRules.HostView("a", true, false))))
+    @Test fun noAutoAttachWhenTwoHostsPlay() =
+        assertNull(auto(hosts = listOf(ConnectRules.HostView("a", true, true), ConnectRules.HostView("b", true, true))))
+    @Test fun anAbsentHostDoesNotCount() = assertNull(auto(hosts = listOf(ConnectRules.HostView("a", false, true))))
+    @Test fun noAutoAttachAfterTheUserSaidNo() = assertNull(auto(recent = true))
+
+    @Test fun localAddressCheck() {
+        fun ok(text: String) = ConnectRules.isLocalAddress(InetAddress.getByName(text))
+        assertTrue(ok("10.1.2.3"))
+        assertTrue(ok("172.16.0.1"))
+        assertTrue(ok("172.31.255.1"))
+        assertFalse(ok("172.32.0.1"))
+        assertFalse(ok("172.15.0.1"))
+        assertTrue(ok("192.168.50.222"))
+        assertFalse(ok("192.169.0.1"))
+        assertTrue(ok("169.254.3.4"))
+        assertFalse(ok("8.8.8.8"))
+        assertFalse(ok("127.0.0.1"))
+        assertTrue(ok("fe80::1"))
+        assertTrue(ok("fd12:3456::1"))
+        assertTrue(ok("fc00::1"))
+        assertFalse(ok("2001:db8::1"))
+        assertFalse(ok("::1"))
+    }
+
+    @Test fun positionStandsStillWhilePaused() =
+        assertEquals(5_000L, ConnectRules.positionAt(5_000, 1_000, 9_000, 1f, false, 200_000))
+    @Test fun positionMovesWhilePlaying() =
+        assertEquals(7_000L, ConnectRules.positionAt(5_000, 1_000, 3_000, 1f, true, 200_000))
+    @Test fun positionFollowsSpeed() =
+        assertEquals(7_500L, ConnectRules.positionAt(5_000, 1_000, 3_000, 1.25f, true, 200_000))
+    @Test fun positionDoesNotGoBackWhenTheClockJumps() =
+        assertEquals(5_000L, ConnectRules.positionAt(5_000, 10_000, 3_000, 1f, true, 200_000))
+    @Test fun positionStopsAtTheEnd() =
+        assertEquals(200_000L, ConnectRules.positionAt(199_000, 0, 60_000, 1f, true, 200_000))
+
+    @Test fun deviceStatus() {
+        assertEquals(ConnectRules.DeviceStatus.NOT_FOUND, ConnectRules.deviceStatus(false, false, false))
+        assertEquals(ConnectRules.DeviceStatus.CONNECTING, ConnectRules.deviceStatus(true, false, false))
+        assertEquals(ConnectRules.DeviceStatus.PLAYING, ConnectRules.deviceStatus(true, true, true))
+        assertEquals(ConnectRules.DeviceStatus.PAUSED, ConnectRules.deviceStatus(true, true, false))
+    }
+}
