@@ -1457,7 +1457,7 @@ class PlaybackService : MediaLibraryService() {
                 }
         }
         scope.launch {
-            LikeState.overrides
+            LikeState.statuses
                 .map { it[player?.currentMediaItem?.mediaId] }
                 .distinctUntilChanged()
                 .collectLatest {
@@ -2128,7 +2128,7 @@ class PlaybackService : MediaLibraryService() {
         return if (song.localUri != null) {
             OfflinePlaylists.isLiked(song)
         } else {
-            LikeState.overrides.value[song.videoId] == LikeStatus.LIKE
+            LikeState.statuses.value[song.videoId] == LikeStatus.LIKE
         }
     }
 
@@ -3746,7 +3746,7 @@ class PlaybackService : MediaLibraryService() {
 
     private fun toggleFavoriteFromNotification(videoId: String) {
         favoriteActionJob?.cancel()
-        val previous = LikeState.overrides.value[videoId] ?: LikeStatus.INDIFFERENT
+        val previous = LikeState.statuses.value[videoId] ?: LikeStatus.INDIFFERENT
         val target = if (previous == LikeStatus.LIKE) {
             LikeStatus.INDIFFERENT
         } else {
@@ -7426,7 +7426,7 @@ class PlaybackService : MediaLibraryService() {
         // it. Unknown is not "not liked", so keep what was last published for
         // this same track rather than emptying a heart that was right.
         val liked = (if (song.localUri != null) OfflinePlaylists.isLiked(song) else null)
-            ?: LikeState.overrides.value[song.videoId]?.let { it == LikeStatus.LIKE }
+            ?: LikeState.statuses.value[song.videoId]?.let { it == LikeStatus.LIKE }
             ?: MediaWidgetSnapshot.load(this).takeIf { it.mediaId == song.videoId }?.isLiked
             ?: false
         MediaWidgetSnapshot.save(

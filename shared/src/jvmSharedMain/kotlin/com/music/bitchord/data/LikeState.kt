@@ -26,6 +26,14 @@ object LikeState {
      * session's ratings over them. For the mark on a liked song's row.
      */
     val liked: StateFlow<Set<String>> = _liked.asStateFlow()
+    private val _statuses = MutableStateFlow<Map<String, LikeStatus>>(emptyMap())
+
+    /**
+     * How each song is rated, as far as this is known: [liked]'s songs, with
+     * this session's ratings over them. Ask this for one song's thumb or heart.
+     * [overrides] alone does not have the likes that came from the disk copy.
+     */
+    val statuses: StateFlow<Map<String, LikeStatus>> = _statuses.asStateFlow()
 
     fun set(videoId: String, status: LikeStatus) {
         _overrides.value += (videoId to status)
@@ -74,9 +82,18 @@ object LikeState {
     }
 
     private fun relist() {
+        _statuses.value = ratingsOf(known.value.values, _overrides.value)
         val next = likedSet(known.value.values, _overrides.value)
         if (next != _liked.value) _liked.value = next
     }
+}
+
+/** LIKE for every song that [known] lists, with [overrides] over them. */
+fun ratingsOf(known: Collection<Set<String>>, overrides: Map<String, LikeStatus>): Map<String, LikeStatus> {
+    val out = HashMap<String, LikeStatus>()
+    known.forEach { ids -> ids.forEach { out[it] = LikeStatus.LIKE } }
+    out.putAll(overrides)
+    return out
 }
 
 /**
