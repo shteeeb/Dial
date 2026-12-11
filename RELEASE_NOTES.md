@@ -1,24 +1,36 @@
-# Dial 2.0.3
+# Dial 2.0.4
 
 ![Dial 2.0](https://raw.githubusercontent.com/shteeeb/Dial/main/docs/release-banners/dial-2.0.0.webp)
 
-This update makes the Library faster. It adds new tools for your YouTube Music library. It also improves the tablet player and fixes some small problems.
+This update makes Dial start faster. It adds playlist sync between music services. It also improves the Playlists page and the lyrics.
 
 ## New
-- **Faster Library:** Dial now saves a copy of your Library on the device. The Library opens at once from this copy. New songs and changes then slide in when Dial has read your account.
-- **Add Likes to Library:** A new setting in Account > YouTube Music. When it is on, a song that you like also goes into your library. When you remove a like, the song leaves your library.
-- **Add to library and Remove from library:** The song menus now have these two items for YouTube Music songs.
-- **Sync likes to library:** A new row in Settings > Miscellaneous. One tap adds all your liked songs to your YouTube Music library. It works with YouTube Music, Spotify, Plex, and Jellyfin. When the sync ends, a results page shows the songs that Dial could not add. You can pick the right match by hand and scan the list again.
-- **Hide like icon:** A new switch in the layout settings. It hides the thumbs-up mark on song rows.
-- **Thumbnail size:** Choose Small or Large thumbnails for the Library grids. Each Library page keeps its own size.
-- **Selection circles:** In a grid, each thumbnail now shows a circle while you select songs or albums. The circle shows a check mark when you pick the item.
-- **Song Fixes:** The search finds more releases of a song. A new Albums tab lets you open an album and pick a song from it.
-- **Tablet full screen player:** The player has a new design for tablets. It slides in from the side. The queue and the lyrics show in a pane on the right. When a video plays, the controls move to the corner.
-- **Music notes in lyrics:** Instrumental parts of a song now show three music notes. The notes light up while the part plays. The lines around them stay in place.
-- **Media notification:** When you tap the media notification, Dial now opens the player.
-- **Ukrainian:** Dial now has a Ukrainian translation. Thank you, wulflviv2009-droid, for the translation.
+- **Faster start:** The start animation now takes about half the time. Dial also keeps more data on the device and asks your accounts for less.
+- **Saved on your device:** Dial keeps your lyrics and the songs of your pinned playlists. They show at once, also with no network.
+- **Playlist sync:** Copy a playlist to a different service and keep the two playlists the same.
+  - In the menu of a Spotify playlist, tap "Sync playlist to YouTube".
+  - In the menu of a YouTube Music playlist, tap "Sync playlist". Then select Spotify, Plex, or Jellyfin.
+  - When you change the YouTube Music playlist in Dial, Dial changes the copies too. Dial does not copy changes that you make in other apps.
+  - A sync page shows the songs that Dial did not find. You can pick a song or a video for each one.
+  - Playlist sync for Spotify uses an unofficial web method. Spotify can change it at any time, and then the sync can stop.
+- **All your playlists in one page:** The Playlists page now shows playlists from YouTube Music, your device, Spotify, Plex, and Jellyfin. Use the new filter to see one service.
+- **Pin Spotify playlists:** Hold a Spotify playlist and tap "Pin to playlists page". You can pin five Spotify playlists and five other playlists.
+- **Shuffle:** The Shuffle button on the Playlists page now picks a random playlist and plays it.
+- **Edit Playlist:** Change the order of the songs or remove songs, then tap Save. This works with your YouTube Music playlists and the playlists on your device.
+- **Delete playlists:** You can now delete your Spotify playlists in Dial. When you delete a synced YouTube Music playlist, you can also delete its copies.
+- **Timed lyrics from YouTube Music:** These lyrics now move line by line with the song. Some songs have no times and show as plain text.
+- **Lyrics Style:** Choose Word Pop or Gradient. Word Pop is now the default. This setting replaces "Pop Active Word".
+- **Quick settings tile:** Add the Dial tile to your quick settings panel. Tap it to open the player.
+- **Glass settings:** Settings > Performance now has "Glass quality" and "Extra glass layers". Lower settings can make Dial run more smoothly. The default quality is now Medium.
+- **Short messages:** The pop-up messages are now shorter. Each one has an icon.
 
 ## Fixes
-- When you swipe up to go to recent apps, Dial no longer opens the queue.
-- In a selector, the labels no longer disappear under the thumb while you move it.
-- In Video Quality, the top choice now has the short label "Max". The label fits in its space. All selector labels now show in the center.
+- When Dial starts, the top cards of the Library now show at once.
+- The Playlists page no longer shows podcast playlists.
+- The Spotify "DJ" playlist no longer shows, because it did not open.
+- The Library page no longer has a Spotify row. To see your Spotify playlists, use the filter on the Playlists page.
+- Each playlist page now shows the source of the playlist, for example "Spotify Playlist".
+- When you sign out, Dial now deletes the saved data of that account.
+
+## Good to know
+- If you remove a like on a different device, Dial can take one day to show it. Pull down to refresh at once.
