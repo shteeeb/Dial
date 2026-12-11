@@ -162,6 +162,25 @@ class HostPlayerAdapter(
         }
     }
 
+    private var playToken = 0
+
+    /**
+     * Android can refuse the audio focus of a service that is not in the foreground yet (a host with
+     * the screen off). The media service moves to the foreground a moment after the first play, so
+     * the request is made again twice, unless a pause came in between.
+     */
+    private fun ensurePlaying(p: Player) {
+        val token = ++playToken
+        for (delay in RETRY_PLAY_MS) {
+            main.postDelayed({
+                if (token == playToken && !p.playWhenReady && p.mediaItemCount > 0) {
+                    ConnectLog.add("play again after ${delay}ms")
+                    p.play()
+                }
+            }, delay)
+        }
+    }
+
     private fun run(c: WireCommand): WireResult {
         val p = player ?: return WireResult(c.id, false, "unavailable")
         val ok = WireResult(c.id, true)
@@ -169,8 +188,12 @@ class HostPlayerAdapter(
         // A queue restored at start is not prepared; a local tap on Play prepares it first.
         if (p.playbackState == Player.STATE_IDLE && p.mediaItemCount > 0 && c.name in NEEDS_PREPARE) p.prepare()
         when (c.name) {
-            ConnectCommands.PLAY -> p.play()
+            ConnectCommands.PLAY -> {
+                p.play()
+                ensurePlaying(p)
+            }
             ConnectCommands.PAUSE -> {
+                playToken++
                 p.pause()
                 return WireResult(c.id, true, positionMs = p.currentPosition.coerceAtLeast(0L))
             }
@@ -201,6 +224,7 @@ class HostPlayerAdapter(
                 if (songs.isEmpty()) return WireResult(c.id, false, "bad")
                 bridge()?.playSongs(songs, (c.startIndex ?: 0).coerceIn(0, songs.lastIndex), c.positionMs ?: 0L)
                     ?: return WireResult(c.id, false, "unavailable")
+                ensurePlaying(p)
             }
             ConnectCommands.INSERT -> {
                 val songs = c.songs.map { it.toSong() }
@@ -247,6 +271,7 @@ class HostPlayerAdapter(
             ConnectCommands.PLAY, ConnectCommands.SEEK, ConnectCommands.NEXT, ConnectCommands.PREVIOUS,
             ConnectCommands.PREVIOUS_ITEM, ConnectCommands.JUMP,
         )
+        val RETRY_PLAY_MS = longArrayOf(700L, 2_000L)
         const val WINDOW_BEFORE = 100
         const val WINDOW_AFTER = 400
         const val EDGE = 30
