@@ -281,6 +281,9 @@ internal fun CloudSyncGroups(search: SettingsSearch) {
         }
     }
 
+    // 4b. Control playback on another synced device.
+    ConnectSettingsGroups(search)
+
     // 5. Moving the whole setup to a device on the same Wi-Fi.
     SearchableSettingsGroup(search, header = null, topSpacing = 26.dp) {
         val transferTitle = stringResource(R.string.cloud_sync_transfer)

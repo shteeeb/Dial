@@ -528,6 +528,8 @@ private fun GlassNowPlaying(
                 }
             }
           }
+            // Dial Connect: not drawn while the bar is folded (the title needs the width) or the feature is off.
+            if (!isInline) ConnectButton(accent = progressColor)
             if (isLoading) {
                 Box(Modifier.size(glyphSlot), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(

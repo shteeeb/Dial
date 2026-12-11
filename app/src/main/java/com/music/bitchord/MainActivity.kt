@@ -10048,6 +10048,7 @@ private fun BitChordApp(
         com.music.bitchord.ui.components.GlassAlertHost(hazeState)
         com.music.bitchord.ui.components.DownloadSourceHost(hazeState)
         com.music.bitchord.ui.components.PlaylistSyncHost(hazeState)
+        com.music.bitchord.ui.components.ConnectDialogHost()
 
         if (showAppLanguage) {
             BackHandler { showAppLanguage = false }

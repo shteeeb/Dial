@@ -664,6 +664,8 @@ fun MiniPlayer(
                 }
             }
           }
+            // Dial Connect: nothing drawn unless the feature is on and a device is trusted.
+            ConnectButton(accent = progressColor)
             if (isLoading) {
                 Box(Modifier.size(GLYPH_SLOT), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(

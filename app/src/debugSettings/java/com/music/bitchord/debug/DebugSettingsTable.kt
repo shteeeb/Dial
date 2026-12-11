@@ -244,6 +244,8 @@ internal object DebugSettingsTable {
         enumKey("d.spotify_dial_seeds", com.music.bitchord.data.settings.SpotifyDialSeeds.entries, { com.music.bitchord.data.settings.DialSettings.spotifyDialSeeds.value }, com.music.bitchord.data.settings.DialSettings::setSpotifyDialSeeds),
         enumKey("play_count_source", com.music.bitchord.data.playcount.PlayCountSource.entries, { com.music.bitchord.data.settings.DialSettings.playCountSource.value }, com.music.bitchord.data.settings.DialSettings::setPlayCountSource),
         int("d.speed_dial_rows", { com.music.bitchord.data.settings.DialSettings.speedDialRows.value }, com.music.bitchord.data.settings.DialSettings::setSpeedDialRows),
+        bool("connect_enabled", { com.music.bitchord.connect.ConnectSettings.enabled.value }, com.music.bitchord.connect.ConnectSettings::setEnabled),
+        bool("connect_show_others", { com.music.bitchord.connect.ConnectSettings.showOthers.value }, com.music.bitchord.connect.ConnectSettings::setShowOthers),
     )
 
     val byKey: Map<String, DebugSetting> = entries.associateBy { it.key }
