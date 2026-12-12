@@ -53,6 +53,9 @@ class RemoteMirrorPlayer(
     private var cachedQueue: WireQueue? = null
     private var cachedSongs: List<Pair<WireSong, MediaItem>> = emptyList()
 
+    // The playlist made from them, made again only when what it shows changes; see [playlist].
+    private val playlistCache = MirrorPlaylistCache<MediaItemData>()
+
     init {
         client.listeners.add(onChange)
     }
@@ -90,15 +93,7 @@ class RemoteMirrorPlayer(
             val byEntry = st.entryId?.let { id -> songs.indexOfFirst { it.first.queueEntryId == id } } ?: -1
             current = if (byEntry >= 0) byEntry else current.coerceIn(0, songs.lastIndex)
         }
-        val playlist = songs.mapIndexed { i, (wire, item) ->
-            val durationMs = if (i == current) st.durationMs else (TrackMatcher.secondsOf(wire.durationText)?.let { it * 1000L } ?: 0L)
-            MediaItemData.Builder(wire.queueEntryId ?: "$i:${wire.videoId}")
-                .setMediaItem(item)
-                .setMediaMetadata(item.mediaMetadata)
-                .setIsSeekable(true)
-                .setDurationUs(if (durationMs > 0) durationMs * 1000L else C.TIME_UNSET)
-                .build()
-        }
+        val playlist = playlist(songs, current, st.durationMs)
         val playWhenReady = if (held) holdPlay ?: st.playWhenReady else st.playWhenReady
         val playbackState = when {
             st.ended -> Player.STATE_ENDED
@@ -154,6 +149,26 @@ class RemoteMirrorPlayer(
             .setDeviceVolume(if (st.volume >= 0) st.volume else 50)
             .build()
     }
+
+    /**
+     * The playlist media3 shows. Every state frame (a heartbeat each 5 s while
+     * playing, and each player event) asks for it, but it only changes with the
+     * queue message (its songs, their metadata and the window's offset), with the
+     * item that is current and with that item's duration. Position, play state and
+     * commands are set apart from it in [getState], so they stay current.
+     */
+    private fun playlist(songs: List<Pair<WireSong, MediaItem>>, current: Int, currentDurationMs: Long): List<MediaItemData> =
+        playlistCache.get(songs, current, currentDurationMs) {
+            songs.mapIndexed { i, (wire, item) ->
+                val durationMs = if (i == current) currentDurationMs else (TrackMatcher.secondsOf(wire.durationText)?.let { it * 1000L } ?: 0L)
+                MediaItemData.Builder(wire.queueEntryId ?: "$i:${wire.videoId}")
+                    .setMediaItem(item)
+                    .setMediaMetadata(item.mediaMetadata)
+                    .setIsSeekable(true)
+                    .setDurationUs(if (durationMs > 0) durationMs * 1000L else C.TIME_UNSET)
+                    .build()
+            }
+        }
 
     // ── Commands ────────────────────────────────────────────────────────────
 
