@@ -2375,7 +2375,8 @@ private fun ShimmerText(
  * figure Tidal, Qobuz and Apple Music print next to a lossless track, and the
  * one a listener can carry from track to track; a FLAC's compressed rate
  * cannot, because it says more about how compressible that recording was than
- * about the copy being played.
+ * about the copy being played. The exceptions are a file on this device and a
+ * container that states its own rate; see [NerdStats.shownBitrate].
  */
 @Composable
 private fun NerdStats.Snapshot.describe(): String? {

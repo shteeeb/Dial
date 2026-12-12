@@ -15,7 +15,6 @@ import android.os.Bundle
 import android.os.Looper
 import android.os.Handler
 import android.os.SystemClock
-import com.music.bitchord.data.TelemetryProvenance
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import android.util.Log
@@ -7015,28 +7014,6 @@ class PlaybackService : MediaLibraryService() {
         return FlacStreamInfo(sampleRate, channels, bitDepth).takeIf { sampleRate > 0 }
     }
 
-    /**
-     * Publishes what the decoder is really being fed, for "stats for nerds"
-     * and for the quality badge above it.
-     *
-     * Everything the badge is decided on is measured off the stream in hand —
-     * see [Measured] and [NerdStats.Snapshot.isLossless]. What a source said
-     * it was about to send is carried alongside as [NerdStats.Snapshot.claimed]
-     * and used for nothing but the mismatch note, because a claim is the one
-     * thing that stays true after the stream it described has stopped playing.
-     *
-     * Bitrate is the awkward one. A lossless stream gets the rate its samples
-     * decode to, which is a product of three figures already measured and is
-     * the number a listener can compare between tracks. A lossy one gets the
-     * container's, when the container states it — YouTube's WebM and MP4 do
-     * not, so [Format.bitrate] arrives as `NO_VALUE` and the honest figure is
-     * whatever named this stream instead. The source's own figure comes ahead
-     * of YouTube's because a track can have both: one resolved through YouTube
-     * and then upgraded to a module stream mid-song has a stale 160 sitting in
-     * [NerdStats.pickedBitrateKbps] describing audio that stopped playing
-     * several seconds ago. Anything still unknown is left null for the UI to
-     * omit — better a shorter line than a made-up number.
-     */
     private fun isLocalPlayback(mediaId: String, mediaItem: MediaItem?): Boolean {
         if (mediaId.startsWith("content://") || mediaId.startsWith("file://") || mediaId.startsWith("/")) {
             return true
@@ -7216,6 +7193,21 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    /**
+     * Publishes what the decoder is really being fed, for "stats for nerds"
+     * and for the quality badge above it.
+     *
+     * Everything the badge is decided on is measured off the stream in hand —
+     * see [Measured] and [NerdStats.Snapshot.isLossless]. What a source said
+     * it was about to send is carried alongside as [NerdStats.Snapshot.claimed]
+     * and used for the mismatch note, because a claim is the one thing that
+     * stays true after the stream it described has stopped playing.
+     *
+     * Bitrate is the awkward one, because a container usually withholds it;
+     * [NerdStats.shownBitrate] says which figure stands in. Anything still
+     * unknown is left null for the UI to omit — better a shorter line than a
+     * made-up number.
+     */
     private fun publishNerdStats() {
         val player = player ?: return
         val mediaId = player.currentMediaItem?.mediaId
@@ -7229,27 +7221,19 @@ class PlaybackService : MediaLibraryService() {
         val dsd = format?.codecs?.takeIf { it.startsWith("dsd") }
         val dsdRateHz = dsd?.removePrefix("dsd")?.toIntOrNull()?.times(44_100)
         val isLossless = dsd != null || NerdStats.isLosslessMime(format?.sampleMimeType)
-        val isRawPcm = NerdStats.isRawPcm(format?.sampleMimeType)
         val pcmDataRate = measured?.pcmBitrateKbps
 
-        val (bitrate, provenance) = when {
-            format?.averageBitrate != null && format.averageBitrate > 0 ->
-                Pair((format.averageBitrate + 500) / 1000, TelemetryProvenance.AUTHORITATIVE)
-            format?.bitrate != null && format.bitrate > 0 ->
-                Pair((format.bitrate + 500) / 1000, TelemetryProvenance.AUTHORITATIVE)
-            mediaId != null && localBitrateCache.containsKey(mediaId) ->
-                Pair(localBitrateCache[mediaId], TelemetryProvenance.AUTHORITATIVE)
-            NerdStats.declaredFormat(mediaId)?.kbps != null ->
-                Pair(NerdStats.declaredFormat(mediaId)?.kbps, TelemetryProvenance.AUTHORITATIVE)
-            NerdStats.pickedBitrateKbps(mediaId) != null ->
-                Pair(NerdStats.pickedBitrateKbps(mediaId), TelemetryProvenance.AUTHORITATIVE)
-            mediaId != null && cachedStreamBitrate.containsKey(mediaId) ->
-                Pair(cachedStreamBitrate[mediaId], TelemetryProvenance.AUTHORITATIVE)
-            dsd == null && isRawPcm && pcmDataRate != null ->
-                Pair(pcmDataRate, TelemetryProvenance.DERIVED)
-            else ->
-                Pair(null, TelemetryProvenance.UNKNOWN)
-        }
+        val (bitrate, provenance) = NerdStats.shownBitrate(
+            mimeType = format?.sampleMimeType,
+            isDsd = dsd != null,
+            averageBps = format?.averageBitrate ?: 0,
+            peakBps = format?.bitrate ?: 0,
+            localKbps = mediaId?.let { localBitrateCache[it] },
+            declaredKbps = NerdStats.declaredFormat(mediaId)?.kbps,
+            pickedKbps = NerdStats.pickedBitrateKbps(mediaId),
+            cachedKbps = mediaId?.let { cachedStreamBitrate[it] },
+            pcmKbps = pcmDataRate,
+        )
 
         NerdStats.current.value = NerdStats.Snapshot(
             mimeType = dsd?.let { "audio/$it" } ?: format?.sampleMimeType,
