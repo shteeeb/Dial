@@ -15,6 +15,9 @@
     <string name="connect_awake_title">Auch bei ausgeschaltetem Bildschirm auffindbar</string>
     <string name="connect_awake_on">Andere Geräte können dieses Gerät auch bei ausgeschaltetem Bildschirm finden.</string>
     <string name="connect_awake_off">Android trennt das Netzwerk von Dial, wenn der Bildschirm aus ist. Stelle den Akkuverbrauch von Dial auf „Uneingeschränkt“, damit dieses Gerät auffindbar bleibt.</string>
+    <string name="connect_toast_stays_here">Dieser Song ist nur auf diesem Gerät</string>
+    <string name="connect_toast_unreachable">%1$s ist im Netzwerk, antwortet aber nicht</string>
+    <string name="connect_unreachable">Nicht erreichbar</string>
     <string name="connect_toast_not_found">%1$s wurde in diesem Netzwerk nicht gefunden</string>
     <string name="connect_toast_lost">Verbindung zu %1$s getrennt</string>
     <string name="connect_toast_unavailable">Nicht verfügbar, während du %1$s steuerst</string>

@@ -23,6 +23,7 @@ import com.music.bitchord.data.sync.CloudSync
 import com.music.bitchord.data.sync.DeviceIdentity
 import com.music.bitchord.data.sync.SyncProvider
 import com.music.bitchord.playback.ACTION_BEGIN_RADIO_QUEUE
+import com.music.bitchord.playback.toSong
 import com.music.bitchord.playback.ACTION_CLEAR_BOUNDED_CONTEXT
 import com.music.bitchord.playback.ACTION_COMMIT_RADIO_QUEUE
 import com.music.bitchord.playback.ACTION_QUEUE_DRAG
@@ -57,6 +58,8 @@ data class ConnectDevice(
     val attached: Boolean,
     /** The other device speaks a newer protocol than this one. */
     val outdated: Boolean,
+    /** Found on the network, but its link did not open (it does not answer). */
+    val unreachable: Boolean = false,
 )
 
 /** What the speaker button needs, in one value. */
@@ -340,6 +343,7 @@ object DialConnect {
         discovery?.stop()
         clients.values.forEach { it.close() }
         clients.clear()
+        linkFailures.clear()
         publish()
     }
 
@@ -382,6 +386,7 @@ object DialConnect {
     private fun onClientChanged(id: String, c: ConnectClient) {
         if (clients[id] !== c) return
         val status = c.status.value
+        if (status == ClientStatus.Ready) linkFailures.remove(id)
         if (status == ClientStatus.Ready && c.snapshot.value.welcome != null) {
             // Remember where it answered, to try first next time.
             val address = discovery?.found?.value?.get(DeviceIdentity.shortId(id))
@@ -389,6 +394,7 @@ object DialConnect {
         }
         if (status is ClientStatus.Closed) {
             ConnectLog.add("client closed ${id.take(8)}: ${status.reason}")
+            if (c.snapshot.value.welcome == null) linkFailures[id] = (linkFailures[id] ?: 0) + 1
             clients.remove(id)
             if (_attachedId.value == id) {
                 val name = book.entry(id)?.name.orEmpty()
@@ -401,13 +407,18 @@ object DialConnect {
 
     // ── Attach and detach ───────────────────────────────────────────────────
 
-    /** Controls the device [id] (it must have a ready link). Returns false with a toast when it cannot. */
-    fun attach(id: String): Boolean {
+    /**
+     * Controls the device [id] (it must have a ready link). Returns false with a toast when it cannot.
+     * When the user chose the device ([manual]) and this device is playing, its queue moves to the
+     * device first and keeps playing there ([ConnectRules.attachPlan]); otherwise the device's own queue shows.
+     */
+    fun attach(id: String, manual: Boolean = true): Boolean {
         val b = bridge ?: return false
         val c = clients[id]
         val name = book.entry(id)?.name.orEmpty()
         if (c == null || c.status.value != ClientStatus.Ready) {
-            toast(app.getString(R.string.connect_toast_not_found, name), ToastGlyph.WIFI_OFF)
+            val unreachable = _devices.value.firstOrNull { it.id == id }?.let { it.found && it.unreachable } == true
+            toast(app.getString(if (unreachable) R.string.connect_toast_unreachable else R.string.connect_toast_not_found, name), ToastGlyph.WIFI_OFF)
             return false
         }
         if (b.inParty()) {
@@ -419,7 +430,69 @@ object DialConnect {
             return false
         }
         if (_attachedId.value == id) return true
+        if (movingTo != null) return true
         if (controlling) detach(byUser = false)
+        val local = b.localPlayer()
+        if (manual && local != null) {
+            val songs = (0 until local.mediaItemCount).map { local.getMediaItemAt(it).toSong() }
+            val plan = ConnectRules.attachPlan(
+                manual = true,
+                localPlaying = local.playWhenReady && songs.isNotEmpty(),
+                casting = false,
+                inParty = false,
+                playable = songs.map { WireSong.from(it) != null },
+                current = local.currentMediaItemIndex,
+            )
+            when (plan.kind) {
+                ConnectRules.AttachKind.MOVE -> {
+                    moveAndAttach(id, c, b, local, songs, plan, name)
+                    return true
+                }
+                ConnectRules.AttachKind.DEVICE_ONLY -> toast(app.getString(R.string.connect_toast_stays_here), ToastGlyph.INFO)
+                ConnectRules.AttachKind.MIRROR -> Unit
+            }
+        }
+        attachMirror(id, c, b, name)
+        return true
+    }
+
+    /** Sends this device's queue to the host, waits for its answer, then controls it; this device keeps playing until then. */
+    private fun moveAndAttach(
+        id: String,
+        c: ConnectClient,
+        b: ConnectServiceBridge,
+        local: Player,
+        songs: List<com.music.bitchord.data.model.Song>,
+        plan: ConnectRules.AttachPlan,
+        name: String,
+    ) {
+        val wire = plan.keep.mapNotNull { WireSong.from(songs[it]) }
+        val command = WireCommand(
+            name = ConnectCommands.PLAY_SONGS,
+            songs = wire,
+            startIndex = plan.startIndex,
+            positionMs = (local.currentPosition + ConnectRules.LINK_DELAY_MS).coerceAtLeast(0L),
+            mode = local.repeatMode,
+        )
+        movingTo = id
+        ConnectLog.add("move queue: ${wire.size} of ${songs.size} songs")
+        c.send(command, 3_000).whenComplete { result, _ ->
+            main.post {
+                movingTo = null
+                val live = clients[id] === c && c.status.value == ClientStatus.Ready && !controlling && bridge === b
+                if (result?.ok == true && live) {
+                    attachMirror(id, c, b, name)
+                } else if (!live || result?.reason == "closed" || result?.reason == "timeout") {
+                    // The host did not take it: this device plays on.
+                    toast(app.getString(R.string.connect_toast_lost, name), ToastGlyph.WIFI_OFF)
+                } else {
+                    onRefused(result?.reason, name)
+                }
+            }
+        }
+    }
+
+    private fun attachMirror(id: String, c: ConnectClient, b: ConnectServiceBridge, name: String) {
         // This device plays nothing while it controls another.
         b.pauseLocal()
         val m = RemoteMirrorPlayer(
@@ -434,7 +507,6 @@ object DialConnect {
         _attachedId.value = id
         b.setSessionPlayer(m)
         publish()
-        return true
     }
 
     /** Back to this device's own playback. [byUser] remembers that the user chose it, so auto-attach leaves it for a while. */
@@ -539,6 +611,10 @@ object DialConnect {
     // ── What the UI reads ───────────────────────────────────────────────────
 
     private val lastSeen = HashMap<String, Long>()
+
+    /** Links that failed to open since the last good one, by device id. */
+    private val linkFailures = HashMap<String, Int>()
+    private var movingTo: String? = null
     private val republish = Runnable { publish() }
 
     /** [raw] found now, held for a few seconds after the last sighting so the icon does not flicker. */
@@ -580,6 +656,7 @@ object DialConnect {
                 artist = song?.artist,
                 attached = _attachedId.value == t.id,
                 outdated = (snap?.welcome?.proto ?: 0) > ConnectMessages.PROTO,
+                unreachable = !ready && (linkFailures[t.id] ?: 0) > 0 && c?.status?.value !is ClientStatus.Ready,
             )
         }
         _devices.value = list
@@ -589,7 +666,7 @@ object DialConnect {
             enabled = ConnectSettings.enabled.value,
             trusted = active.size,
             found = active.any { it.found },
-            connecting = active.any { it.found && !it.connected } && attached == null,
+            connecting = active.any { it.found && !it.connected && !it.unreachable } && attached == null,
             attachedId = attached,
             attachedName = attached?.let { id -> list.firstOrNull { it.id == id }?.name },
         )
@@ -609,7 +686,7 @@ object DialConnect {
             hosts = active.map { ConnectRules.HostView(it.id, it.connected, it.playing) },
             recentlyDetached = { id -> detachedAt[id]?.let { now - it < NO_AUTO_MS } == true },
         ) ?: return
-        attach(id)
+        attach(id, manual = false)
     }
 
     // ── Service hooks ───────────────────────────────────────────────────────

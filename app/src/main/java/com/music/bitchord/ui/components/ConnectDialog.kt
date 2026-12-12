@@ -73,13 +73,14 @@ fun ColumnScope.ConnectChooserRows(onChosen: () -> Unit) {
         },
     )
     shown.forEach { device ->
-        val status = ConnectRules.deviceStatus(device.found, device.connected, device.playing)
+        val status = ConnectRules.deviceStatus(device.found, device.connected, device.playing, device.unreachable)
         val line = when {
             device.outdated -> stringResource(R.string.connect_update_peer, device.name)
             status == ConnectRules.DeviceStatus.PLAYING ->
                 stringResource(R.string.connect_playing_line, device.title.orEmpty(), device.artist.orEmpty())
             status == ConnectRules.DeviceStatus.PAUSED -> stringResource(R.string.connect_paused)
             status == ConnectRules.DeviceStatus.CONNECTING -> stringResource(R.string.connect_connecting)
+            status == ConnectRules.DeviceStatus.UNREACHABLE -> stringResource(R.string.connect_unreachable)
             else -> stringResource(R.string.connect_not_found)
         }
         ChooserRow(

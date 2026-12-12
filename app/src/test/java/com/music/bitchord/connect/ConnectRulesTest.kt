@@ -109,4 +109,52 @@ class ConnectRulesTest {
         assertEquals(ConnectRules.DeviceStatus.PLAYING, ConnectRules.deviceStatus(true, true, true))
         assertEquals(ConnectRules.DeviceStatus.PAUSED, ConnectRules.deviceStatus(true, true, false))
     }
+
+    @Test fun unreachableDeviceSaysSo() {
+        assertEquals(ConnectRules.DeviceStatus.UNREACHABLE, ConnectRules.deviceStatus(true, false, false, unreachable = true))
+        assertEquals(ConnectRules.DeviceStatus.NOT_FOUND, ConnectRules.deviceStatus(false, false, false, unreachable = true))
+        assertEquals(ConnectRules.DeviceStatus.PAUSED, ConnectRules.deviceStatus(true, true, false, unreachable = true))
+    }
+
+    private val all = List(6) { true }
+
+    @Test fun aPlayingDeviceMovesItsQueueOnAManualAttach() {
+        val plan = ConnectRules.attachPlan(true, true, false, false, all, current = 2)
+        assertEquals(ConnectRules.AttachKind.MOVE, plan.kind)
+        assertEquals(listOf(0, 1, 2, 3, 4, 5), plan.keep)
+        assertEquals(2, plan.startIndex)
+    }
+
+    @Test fun aPausedDeviceShowsTheHostQueue() =
+        assertEquals(ConnectRules.AttachKind.MIRROR, ConnectRules.attachPlan(true, false, false, false, all, 2).kind)
+
+    @Test fun autoAttachNeverMovesTheQueue() =
+        assertEquals(ConnectRules.AttachKind.MIRROR, ConnectRules.attachPlan(false, true, false, false, all, 2).kind)
+
+    @Test fun castingOrAPartyKeepsTheQueue() {
+        assertEquals(ConnectRules.AttachKind.MIRROR, ConnectRules.attachPlan(true, true, true, false, all, 2).kind)
+        assertEquals(ConnectRules.AttachKind.MIRROR, ConnectRules.attachPlan(true, true, false, true, all, 2).kind)
+    }
+
+    @Test fun anEmptyQueueOrABadIndexMovesNothing() {
+        assertEquals(ConnectRules.AttachKind.MIRROR, ConnectRules.attachPlan(true, true, false, false, emptyList(), 0).kind)
+        assertEquals(ConnectRules.AttachKind.MIRROR, ConnectRules.attachPlan(true, true, false, false, all, 9).kind)
+    }
+
+    @Test fun aCurrentSongOnlyOnThisDeviceDoesNotMove() =
+        assertEquals(ConnectRules.AttachKind.DEVICE_ONLY, ConnectRules.attachPlan(true, true, false, false, listOf(true, false, true), 1).kind)
+
+    @Test fun deviceOnlySongsAreLeftOutAndTheStartIndexFollows() {
+        val plan = ConnectRules.attachPlan(true, true, false, false, listOf(false, true, false, true, true), current = 3)
+        assertEquals(listOf(1, 3, 4), plan.keep)
+        assertEquals(1, plan.startIndex)
+    }
+
+    @Test fun onlyAWindowAroundTheCurrentSongIsSent() {
+        val plan = ConnectRules.attachPlan(true, true, false, false, List(1000) { true }, current = 500, before = 10, after = 20)
+        assertEquals(31, plan.keep.size)
+        assertEquals(490, plan.keep.first())
+        assertEquals(520, plan.keep.last())
+        assertEquals(10, plan.startIndex)
+    }
 }

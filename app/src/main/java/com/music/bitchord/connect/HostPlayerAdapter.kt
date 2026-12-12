@@ -224,6 +224,7 @@ class HostPlayerAdapter(
                 if (songs.isEmpty()) return WireResult(c.id, false, "bad")
                 bridge()?.playSongs(songs, (c.startIndex ?: 0).coerceIn(0, songs.lastIndex), c.positionMs ?: 0L)
                     ?: return WireResult(c.id, false, "unavailable")
+                c.mode?.let { p.repeatMode = it.coerceIn(0, 2) }
                 ensurePlaying(p)
             }
             ConnectCommands.INSERT -> {

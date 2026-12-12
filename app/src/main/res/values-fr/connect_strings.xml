@@ -15,6 +15,9 @@
     <string name="connect_awake_title">Visible écran éteint</string>
     <string name="connect_awake_on">Les autres appareils peuvent trouver cet appareil quand son écran est éteint.</string>
     <string name="connect_awake_off">Android coupe le réseau de Dial quand l\'écran est éteint. Réglez l\'utilisation de la batterie de Dial sur « Sans restriction » pour que cet appareil reste visible.</string>
+    <string name="connect_toast_stays_here">Ce titre est uniquement sur cet appareil</string>
+    <string name="connect_toast_unreachable">%1$s est sur le réseau mais ne répond pas</string>
+    <string name="connect_unreachable">Injoignable</string>
     <string name="connect_toast_not_found">%1$s est introuvable sur ce réseau</string>
     <string name="connect_toast_lost">%1$s n\'est plus connecté</string>
     <string name="connect_toast_unavailable">Indisponible pendant que vous contrôlez %1$s</string>

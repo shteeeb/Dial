@@ -15,6 +15,9 @@
     <string name="connect_awake_title">Видно при вимкненому екрані</string>
     <string name="connect_awake_on">Інші пристрої можуть знайти цей пристрій, коли його екран вимкнено.</string>
     <string name="connect_awake_off">Коли екран вимкнено, Android відключає мережу Dial. Встановіть для Dial використання батареї «Без обмежень», щоб цей пристрій залишався видимим.</string>
+    <string name="connect_toast_stays_here">Цей трек є лише на цьому пристрої</string>
+    <string name="connect_toast_unreachable">%1$s є в мережі, але не відповідає</string>
+    <string name="connect_unreachable">Недоступно</string>
     <string name="connect_toast_not_found">Пристрій %1$s не знайдено в цій мережі</string>
     <string name="connect_toast_lost">Пристрій %1$s більше не підключено</string>
     <string name="connect_toast_unavailable">Недоступно, поки ви керуєте пристроєм %1$s</string>

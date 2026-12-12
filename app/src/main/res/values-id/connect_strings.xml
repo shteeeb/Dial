@@ -15,6 +15,9 @@
     <string name="connect_awake_title">Terdeteksi saat layar mati</string>
     <string name="connect_awake_on">Perangkat lain dapat menemukan perangkat ini saat layarnya mati.</string>
     <string name="connect_awake_off">Android memutus jaringan Dial saat layar mati. Setel penggunaan baterai Dial ke \"Tanpa batasan\" agar perangkat ini tetap dapat ditemukan.</string>
+    <string name="connect_toast_stays_here">Lagu ini hanya ada di perangkat ini</string>
+    <string name="connect_toast_unreachable">%1$s ada di jaringan tetapi tidak menjawab</string>
+    <string name="connect_unreachable">Tidak dapat dijangkau</string>
     <string name="connect_toast_not_found">%1$s tidak ditemukan di jaringan ini</string>
     <string name="connect_toast_lost">%1$s tidak terhubung lagi</string>
     <string name="connect_toast_unavailable">Tidak tersedia saat mengontrol %1$s</string>

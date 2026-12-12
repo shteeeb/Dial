@@ -94,6 +94,7 @@ internal fun ConnectSettingsGroups(search: SettingsSearch) {
                     title = entry.name,
                     subtitle = when {
                         entry.keyChanged -> stringResource(R.string.connect_key_changed)
+                        view?.found == true && view.unreachable -> stringResource(R.string.connect_unreachable)
                         view?.found == true -> stringResource(R.string.connect_found)
                         else -> stringResource(R.string.connect_not_found)
                     },

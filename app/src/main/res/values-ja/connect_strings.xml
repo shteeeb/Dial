@@ -15,6 +15,9 @@
     <string name="connect_awake_title">画面オフでも検出される</string>
     <string name="connect_awake_on">画面がオフでも、他のデバイスがこのデバイスを見つけられます。</string>
     <string name="connect_awake_off">画面がオフのとき、Android は Dial のネットワークを切断します。このデバイスを検出可能にするには、Dial のバッテリー使用量を「制限なし」に設定してください。</string>
+    <string name="connect_toast_stays_here">この曲はこのデバイスにしかありません</string>
+    <string name="connect_toast_unreachable">%1$s はネットワーク上にありますが応答しません</string>
+    <string name="connect_unreachable">接続できません</string>
     <string name="connect_toast_not_found">このネットワークで %1$s が見つかりませんでした</string>
     <string name="connect_toast_lost">%1$s との接続が切れました</string>
     <string name="connect_toast_unavailable">%1$s を操作中は利用できません</string>

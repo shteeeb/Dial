@@ -15,6 +15,9 @@
     <string name="connect_awake_title">Found when the screen is off</string>
     <string name="connect_awake_on">Other devices can find this device when its screen is off.</string>
     <string name="connect_awake_off">Android cuts the network of Dial when the screen is off. Set the battery use of Dial to Unrestricted (on OnePlus: Allow background activity) to keep this device findable.</string>
+    <string name="connect_toast_stays_here">This song is only on this device</string>
+    <string name="connect_toast_unreachable">%1$s is on the network but does not answer</string>
+    <string name="connect_unreachable">Not reachable</string>
     <string name="connect_toast_not_found">%1$s was not found on this network</string>
     <string name="connect_toast_lost">%1$s is not connected any more</string>
     <string name="connect_toast_unavailable">Not available while you control %1$s</string>

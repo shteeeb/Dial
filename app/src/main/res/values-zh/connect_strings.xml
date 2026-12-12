@@ -15,6 +15,9 @@
     <string name="connect_awake_title">关闭屏幕时仍可被发现</string>
     <string name="connect_awake_on">即使屏幕关闭，其他设备也能发现此设备。</string>
     <string name="connect_awake_off">屏幕关闭时，Android 会切断 Dial 的网络。请将 Dial 的电池使用设为“无限制”，以便此设备保持可被发现。</string>
+    <string name="connect_toast_stays_here">这首歌只在此设备上</string>
+    <string name="connect_toast_unreachable">%1$s 在网络上，但没有响应</string>
+    <string name="connect_unreachable">无法连接</string>
     <string name="connect_toast_not_found">在此网络中未找到 %1$s</string>
     <string name="connect_toast_lost">%1$s 已断开连接</string>
     <string name="connect_toast_unavailable">控制 %1$s 时不可用</string>

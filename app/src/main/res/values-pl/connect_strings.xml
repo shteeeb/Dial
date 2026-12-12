@@ -15,6 +15,9 @@
     <string name="connect_awake_title">Widoczne przy wyłączonym ekranie</string>
     <string name="connect_awake_on">Inne urządzenia mogą znaleźć to urządzenie, gdy jego ekran jest wyłączony.</string>
     <string name="connect_awake_off">Android odcina sieć aplikacji Dial, gdy ekran jest wyłączony. Ustaw zużycie baterii przez Dial na „Bez ograniczeń”, aby to urządzenie było widoczne.</string>
+    <string name="connect_toast_stays_here">Ten utwór jest tylko na tym urządzeniu</string>
+    <string name="connect_toast_unreachable">%1$s jest w sieci, ale nie odpowiada</string>
+    <string name="connect_unreachable">Niedostępne</string>
     <string name="connect_toast_not_found">Nie znaleziono %1$s w tej sieci</string>
     <string name="connect_toast_lost">Utracono połączenie z %1$s</string>
     <string name="connect_toast_unavailable">Niedostępne podczas sterowania %1$s</string>

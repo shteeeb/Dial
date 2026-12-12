@@ -150,12 +150,56 @@ object ConnectRules {
     }
 
     /** What the second line of a device row says. */
-    enum class DeviceStatus { PLAYING, PAUSED, CONNECTING, NOT_FOUND }
+    enum class DeviceStatus { PLAYING, PAUSED, CONNECTING, UNREACHABLE, NOT_FOUND }
 
-    fun deviceStatus(found: Boolean, connected: Boolean, playing: Boolean): DeviceStatus = when {
+    /** [unreachable]: found on the network, but a link failed to open (the device does not answer). */
+    fun deviceStatus(found: Boolean, connected: Boolean, playing: Boolean, unreachable: Boolean = false): DeviceStatus = when {
         !found -> DeviceStatus.NOT_FOUND
+        !connected && unreachable -> DeviceStatus.UNREACHABLE
         !connected -> DeviceStatus.CONNECTING
         playing -> DeviceStatus.PLAYING
         else -> DeviceStatus.PAUSED
     }
+
+    enum class AttachKind {
+        /** Show the host's own queue (nothing moves). */
+        MIRROR,
+
+        /** Send this device's queue to the host, then control it. */
+        MOVE,
+
+        /** The current song is only on this device: do not move; attach as before. */
+        DEVICE_ONLY,
+    }
+
+    /** [keep]: indexes of this device's queue to send, in order; [startIndex]: the current song inside [keep]. */
+    data class AttachPlan(val kind: AttachKind, val keep: List<Int> = emptyList(), val startIndex: Int = 0)
+
+    /**
+     * What a tap on a device does with this device's music. The queue moves to the host only when
+     * the user chose the device ([manual]; auto-attach never moves it), this device plays now, and
+     * it neither casts nor sits in a party. Songs that only exist on this device ([playable] false)
+     * are left out; when the current one is such a song nothing moves. Only a window around the
+     * current song is sent.
+     */
+    fun attachPlan(
+        manual: Boolean,
+        localPlaying: Boolean,
+        casting: Boolean,
+        inParty: Boolean,
+        playable: List<Boolean>,
+        current: Int,
+        before: Int = 100,
+        after: Int = 300,
+    ): AttachPlan {
+        if (!manual || !localPlaying || casting || inParty || current !in playable.indices) return AttachPlan(AttachKind.MIRROR)
+        if (!playable[current]) return AttachPlan(AttachKind.DEVICE_ONLY)
+        val from = (current - before).coerceAtLeast(0)
+        val to = (current + after + 1).coerceAtMost(playable.size)
+        val keep = (from until to).filter { playable[it] }
+        return AttachPlan(AttachKind.MOVE, keep, keep.indexOf(current))
+    }
+
+    /** The host starts this much later than the position read here: the time a command needs on the network. */
+    const val LINK_DELAY_MS = 120L
 }

@@ -15,6 +15,9 @@
     <string name="connect_awake_title">स्क्रीन बंद होने पर भी दिखे</string>
     <string name="connect_awake_on">स्क्रीन बंद होने पर भी दूसरे डिवाइस इस डिवाइस को ढूंढ सकते हैं।</string>
     <string name="connect_awake_off">स्क्रीन बंद होने पर Android, Dial का नेटवर्क काट देता है। इस डिवाइस को खोजने योग्य रखने के लिए Dial का बैटरी उपयोग \"बिना प्रतिबंध\" पर सेट करें।</string>
+    <string name="connect_toast_stays_here">यह गाना सिर्फ़ इसी डिवाइस पर है</string>
+    <string name="connect_toast_unreachable">%1$s नेटवर्क पर है, पर जवाब नहीं दे रहा</string>
+    <string name="connect_unreachable">पहुँच से बाहर</string>
     <string name="connect_toast_not_found">इस नेटवर्क पर %1$s नहीं मिला</string>
     <string name="connect_toast_lost">%1$s अब कनेक्ट नहीं है</string>
     <string name="connect_toast_unavailable">%1$s को कंट्रोल करते समय उपलब्ध नहीं</string>

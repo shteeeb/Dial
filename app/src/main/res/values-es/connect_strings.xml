@@ -15,6 +15,9 @@
     <string name="connect_awake_title">Visible con la pantalla apagada</string>
     <string name="connect_awake_on">Otros dispositivos pueden encontrar este dispositivo con la pantalla apagada.</string>
     <string name="connect_awake_off">Android corta la red de Dial cuando la pantalla está apagada. Pon el uso de batería de Dial en «Sin restricciones» para que este dispositivo siga visible.</string>
+    <string name="connect_toast_stays_here">Esta canción solo está en este dispositivo</string>
+    <string name="connect_toast_unreachable">%1$s está en la red pero no responde</string>
+    <string name="connect_unreachable">No accesible</string>
     <string name="connect_toast_not_found">No se encontró %1$s en esta red</string>
     <string name="connect_toast_lost">%1$s ya no está conectado</string>
     <string name="connect_toast_unavailable">No disponible mientras controlas %1$s</string>

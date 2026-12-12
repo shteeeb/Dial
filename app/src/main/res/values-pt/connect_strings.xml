@@ -15,6 +15,9 @@
     <string name="connect_awake_title">Visível com a tela desligada</string>
     <string name="connect_awake_on">Outros dispositivos podem encontrar este dispositivo com a tela desligada.</string>
     <string name="connect_awake_off">O Android corta a rede do Dial quando a tela está desligada. Defina o uso de bateria do Dial como \"Sem restrições\" para manter este dispositivo visível.</string>
+    <string name="connect_toast_stays_here">Esta música está apenas neste dispositivo</string>
+    <string name="connect_toast_unreachable">%1$s está na rede, mas não responde</string>
+    <string name="connect_unreachable">Inacessível</string>
     <string name="connect_toast_not_found">%1$s não foi encontrado nesta rede</string>
     <string name="connect_toast_lost">%1$s não está mais conectado</string>
     <string name="connect_toast_unavailable">Indisponível enquanto você controla %1$s</string>
