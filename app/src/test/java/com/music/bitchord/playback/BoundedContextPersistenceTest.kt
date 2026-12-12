@@ -364,6 +364,139 @@ class BoundedContextPersistenceTest {
         }
     }
 
+    // ── Progress order (DIAL-001 second review, finding 1) ──────────────────
+
+    /** Supplied by Codex: a sample between two saves that share one write. */
+    @Test
+    fun reviewCoalescedPosition() {
+        val stepped = SteppedExecutor()
+        RestartSnapshotWriter.useExecutorForTesting(stepped)
+        try {
+            BoundedContextPersistence.save(simpleState(1000L))
+            BoundedContextPersistence.savePlaybackState("current", 2000L)
+            BoundedContextPersistence.save(simpleState(9000L))
+            stepped.runAll()
+            assertEquals(9000L, requireNotNull(BoundedContextPersistence.load()).positionMs)
+            assertEquals(9000L, requireNotNull(loadAfterRestart()).positionMs)
+        } finally {
+            RestartSnapshotWriter.runDirectlyForTesting()
+        }
+    }
+
+    @Test
+    fun `a sample asked for after the coalesced save still wins`() {
+        val stepped = SteppedExecutor()
+        RestartSnapshotWriter.useExecutorForTesting(stepped)
+        try {
+            BoundedContextPersistence.save(simpleState(1_000L))
+            BoundedContextPersistence.savePlaybackState("current", 2_000L)
+            BoundedContextPersistence.save(simpleState(9_000L))
+            BoundedContextPersistence.savePlaybackState("current", 9_500L)
+            stepped.runAll()
+            assertEquals(9_500L, requireNotNull(BoundedContextPersistence.load()).positionMs)
+            assertEquals(9_500L, requireNotNull(loadAfterRestart()).positionMs)
+        } finally {
+            RestartSnapshotWriter.runDirectlyForTesting()
+        }
+    }
+
+    @Test
+    fun `a seek back is newer than the larger position before it`() {
+        val stepped = SteppedExecutor()
+        RestartSnapshotWriter.useExecutorForTesting(stepped)
+        try {
+            BoundedContextPersistence.save(simpleState(1_000L))
+            BoundedContextPersistence.savePlaybackState("current", 60_000L)
+            BoundedContextPersistence.savePlaybackState("current", 4_000L) // seek back
+            stepped.runAll()
+            assertEquals(4_000L, requireNotNull(BoundedContextPersistence.load()).positionMs)
+            assertEquals(4_000L, requireNotNull(loadAfterRestart()).positionMs)
+        } finally {
+            RestartSnapshotWriter.runDirectlyForTesting()
+        }
+    }
+
+    @Test
+    fun `a seek back after the coalesced save wins over the snapshot position`() {
+        val stepped = SteppedExecutor()
+        RestartSnapshotWriter.useExecutorForTesting(stepped)
+        try {
+            BoundedContextPersistence.save(simpleState(1_000L))
+            BoundedContextPersistence.savePlaybackState("current", 70_000L)
+            BoundedContextPersistence.save(simpleState(80_000L))
+            BoundedContextPersistence.savePlaybackState("current", 3_000L) // seek back
+            stepped.runAll()
+            assertEquals(3_000L, requireNotNull(loadAfterRestart()).positionMs)
+        } finally {
+            RestartSnapshotWriter.runDirectlyForTesting()
+        }
+    }
+
+    @Test
+    fun `samples in a new process are written against the snapshot in the files`() {
+        // Written by an earlier process; this process has nothing in memory.
+        BoundedContextPersistence.saveImmediately(simpleState(1_000L)).get()
+        BoundedContextPersistence.initForTesting(prefs)
+        assertEquals(1_000L, requireNotNull(BoundedContextPersistence.load()).positionMs)
+        val stepped = SteppedExecutor()
+        RestartSnapshotWriter.useExecutorForTesting(stepped)
+        try {
+            BoundedContextPersistence.savePlaybackState("current", 6_000L)
+            BoundedContextPersistence.savePlaybackState("current", 5_000L)
+            stepped.runAll()
+            assertEquals(5_000L, requireNotNull(loadAfterRestart()).positionMs)
+        } finally {
+            RestartSnapshotWriter.runDirectlyForTesting()
+        }
+    }
+
+    // ── Radio commit (DIAL-001 second review, finding 2) ────────────────────
+
+    @Test
+    fun `a failed bounded clear before a radio commit cannot bring the older queue back`() {
+        // The queue before the radio: a bounded context on disk.
+        val bounded = RestartSnapshotTest.FakePrefs()
+        BoundedContextPersistence.initForTesting(bounded)
+        LastPlayed.initForTesting(RestartSnapshotTest.FakePrefs(), RestartSnapshotTest.FakePrefs())
+        assertTrue(BoundedContextPersistence.saveImmediately(simpleState(1_000L)).get())
+        // beginRadioQueue: the bounded clear fails and the file keeps the old
+        // queue; the LastPlayed clear works.
+        bounded.failCommits = true
+        assertFalse(
+            RestartSnapshotWriter.allWritten(
+                BoundedContextPersistence.clearImmediately(),
+                LastPlayed.clearImmediately(),
+            ).get(),
+        )
+        // The station's commit has no bounded snapshot of its own. A LastPlayed
+        // write that works is not enough: the old bounded queue is still there.
+        val station = List(3) { Song("radio$it", "Radio $it", "Artist", null) }
+        assertFalse(RestartSnapshotWriter.queueWritten(LastPlayed.saveQueueImmediately(station, 0, 0L), null).get())
+        // A restart now would still find the old queue first, so the failure is reported.
+        BoundedContextPersistence.forgetMemoryForTesting()
+        assertNotNull(BoundedContextPersistence.load())
+        // The commit's second try, with the disk working again.
+        bounded.failCommits = false
+        assertTrue(RestartSnapshotWriter.queueWritten(LastPlayed.saveQueueImmediately(station, 0, 0L), null).get())
+        // A fresh process: the bounded store is empty, so LastPlayed's station is restored.
+        BoundedContextPersistence.forgetMemoryForTesting()
+        LastPlayed.forgetMemoryForTesting()
+        assertNull(BoundedContextPersistence.load())
+        assertEquals("radio0", requireNotNull(LastPlayed.load()).songs.first().videoId)
+    }
+
+    @Test
+    fun `a queue with its own bounded snapshot is written with it`() {
+        LastPlayed.initForTesting(RestartSnapshotTest.FakePrefs(), RestartSnapshotTest.FakePrefs())
+        val station = List(2) { Song("q$it", "Q $it", "Artist", null) }
+        val written = RestartSnapshotWriter.queueWritten(
+            LastPlayed.saveQueueImmediately(station, 0, 0L),
+            BoundedContextPersistence.saveImmediately(simpleState(2_000L)),
+        )
+        assertTrue(written.get())
+        assertEquals(2_000L, requireNotNull(loadAfterRestart()).positionMs)
+    }
+
     @Test
     fun `load answers from memory while the writer is behind, with the newest sample`() {
         val stepped = SteppedExecutor()

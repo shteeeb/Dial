@@ -2661,8 +2661,11 @@ private fun BitChordApp(
                 }
                 // Cancel any armed crossfade/AutoPlay work and erase the old
                 // cold-start snapshot before the visible queue is replaced.
-                // Its result is not needed here: the commit below writes over it.
-                activeController.beginRadioQueue()
+                // When that fails the radio still plays: the commit below
+                // clears the old snapshot again and only then reports success.
+                if (!activeController.beginRadioQueue()) {
+                    TrackLog.w("BitChord", "radio: old restart snapshot not cleared; the commit clears it again")
+                }
                 // A newer play request came while the old snapshot was cleared:
                 // that one owns the queue now.
                 if (request != playRequestGeneration) return@launch
@@ -2694,7 +2697,7 @@ private fun BitChordApp(
                 }
                 // Make this station — never the queue from before it — what a
                 // fresh process restores, even if it is killed immediately.
-                activeController.commitRadioQueue()
+                activeController.commitRadioQueue { request == playRequestGeneration }
                 } finally {
                     // However it ended. A second call does nothing: the die
                     // only waits for the first.
@@ -3087,10 +3090,12 @@ private fun BitChordApp(
                     )
                 }
                 activeRadioSeed = null
-                activeController.beginRadioQueue()
+                if (!activeController.beginRadioQueue()) {
+                    TrackLog.w("BitChord", "radio: old restart snapshot not cleared; the commit clears it again")
+                }
                 if (request != playRequestGeneration) return@launch
                 activeController.playSongs(station, 0)
-                activeController.commitRadioQueue()
+                activeController.commitRadioQueue { request == playRequestGeneration }
             }
         }
     }

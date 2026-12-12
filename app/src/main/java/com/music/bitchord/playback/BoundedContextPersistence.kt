@@ -67,6 +67,7 @@ object BoundedContextPersistence {
         progress = progressPrefs
         pending = null
         latest = null
+        writtenSeq = 0L
         RestartSnapshotWriter.runDirectlyForTesting()
     }
 
@@ -90,6 +91,17 @@ object BoundedContextPersistence {
      * cannot wait for the disk through it.
      */
     private var pending: State? = null
+
+    /** The request number ([seq]) of [pending]. */
+    private var pendingSeq = 0L
+
+    /**
+     * The request number of the newest snapshot or clear the writer has put
+     * in the files in this process. A progress sample asked for before it is
+     * older than the position that snapshot carries, so the writer drops it.
+     * Kept by request order, not by the larger position: a seek back is newer.
+     */
+    private var writtenSeq = 0L
 
     /** Bumped by every clear and immediate save, so an older queued write is dropped. */
     private var generation = 0L
@@ -117,9 +129,10 @@ object BoundedContextPersistence {
 
     fun save(state: State) {
         val scheduledAt = synchronized(this) {
-            remember(state)
+            val mark = remember(state)
             val queued = pending != null
             pending = state
+            pendingSeq = mark
             if (queued) return
             generation
         }
@@ -137,14 +150,17 @@ object BoundedContextPersistence {
             if (scheduledAt != generation) return
             val next = pending ?: return
             pending = null
-            next to seq
+            next to pendingSeq
         }
         val encoded = encode(state)
         if (encoded == null) {
             forgetIfStill(mark)
             return
         }
-        synchronized(this) { if (scheduledAt != generation) return }
+        synchronized(this) {
+            if (scheduledAt != generation) return
+            writtenSeq = mark
+        }
         write(state, encoded).apply()
         forgetProgress().apply()
     }
@@ -162,6 +178,7 @@ object BoundedContextPersistence {
                 forgetIfStill(mark)
                 return@submit false
             }
+            synchronized(this) { writtenSeq = mark }
             val stateOk = write(state, encoded).commit()
             val progressOk = forgetProgress().commit()
             stateOk && progressOk
@@ -189,17 +206,23 @@ object BoundedContextPersistence {
      * from moving the new queue's position.  Deliberately no state decoding or JSON
      * encoding happens here. The compare and the write are on the writer, after
      * every snapshot asked for before this sample.
+     *
+     * A busy writer can take a snapshot asked for after this sample (saves
+     * that come together share one write, of the newest). That snapshot's own
+     * position is newer, so the sample is dropped: see [writtenSeq].
      */
     fun savePlaybackState(currentEntryId: String?, positionMs: Long) {
         if (currentEntryId.isNullOrBlank()) return
         val position = positionMs.coerceAtLeast(0L)
-        synchronized(this) {
+        val askedAt = synchronized(this) {
             val now = latest
             if (now?.state != null && currentEntryIdOf(now.state) == currentEntryId) {
                 latest = Latest(now.seq, now.state, currentEntryId, position)
             }
+            seq
         }
         RestartSnapshotWriter.execute {
+            if (synchronized(this) { writtenSeq > askedAt }) return@execute
             if (!prefs.contains(KEY_STATE)) return@execute
             if (runCatching { prefs.getString(KEY_CURRENT_ENTRY_ID, null) }.getOrNull() != currentEntryId) return@execute
             progress.edit()
@@ -245,12 +268,13 @@ object BoundedContextPersistence {
     }
 
     fun clear() {
-        synchronized(this) {
+        val mark = synchronized(this) {
             generation += 1
             pending = null
             remember(null)
         }
         RestartSnapshotWriter.execute {
+            synchronized(this) { writtenSeq = mark }
             prefs.edit().clear().apply()
             forgetProgress().apply()
         }
@@ -258,12 +282,13 @@ object BoundedContextPersistence {
 
     /** The future ends when the clear is on disk: true, or false when a write failed. */
     fun clearImmediately(): ListenableFuture<Boolean> {
-        synchronized(this) {
+        val mark = synchronized(this) {
             generation += 1
             pending = null
             remember(null)
         }
         return RestartSnapshotWriter.submit {
+            synchronized(this) { writtenSeq = mark }
             val stateOk = prefs.edit().clear().commit()
             val progressOk = forgetProgress().commit()
             stateOk && progressOk

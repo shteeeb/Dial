@@ -76,6 +76,16 @@ object RestartSnapshotWriter {
         return done
     }
 
+    /**
+     * A queue's restart snapshot: [lastPlayed] with the bounded store in step.
+     * That is the queue's own [bounded] snapshot or, when the queue has none,
+     * the bounded store emptied. A restart reads the bounded store first, so
+     * an older queue that a failed clear left there would come back over a
+     * LastPlayed write that worked. True only when both are on disk.
+     */
+    fun queueWritten(lastPlayed: ListenableFuture<Boolean>, bounded: ListenableFuture<Boolean>?): ListenableFuture<Boolean> =
+        allWritten(lastPlayed, bounded ?: BoundedContextPersistence.clearImmediately())
+
     /** Calls [onFailed] (on the writer or the caller's thread) when [write] did not reach the disk. */
     fun onFailure(write: ListenableFuture<Boolean>, onFailed: () -> Unit) {
         Futures.addCallback(write, object : FutureCallback<Boolean> {

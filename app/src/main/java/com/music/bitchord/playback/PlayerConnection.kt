@@ -173,7 +173,8 @@ suspend fun MediaController.playBoundedContext(
 /**
  * Clears the previous queue's service and restart state before starting radio.
  * True when the old restart snapshot is off the disk. False (an I/O error) does
- * not stop the radio: the commit after the new queue writes over it.
+ * not stop the radio: the commit after the new queue clears the bounded store
+ * again, and reports a failure if that fails too.
  */
 suspend fun MediaController.beginRadioQueue(): Boolean {
     AiMix.onNewQueue()
@@ -354,18 +355,35 @@ private const val SOUNDING_POLL_MS = 25L
 
 /**
  * Flushes the current radio queue to disk before reporting that it started.
- * True when both stores have it. One more try after an I/O error; the radio
- * plays on either way, as a failed write only means a restart may not find it.
+ * True when both stores have it. See [commitWithRetry] for when it tries
+ * again; the radio plays on either way, as a failed write only means a
+ * restart may not find it. [stillCurrent] is false once a newer play request
+ * owns the queue.
  */
-suspend fun MediaController.commitRadioQueue(): Boolean {
-    repeat(RADIO_COMMIT_TRIES) {
-        val result = sendCustomCommand(
+suspend fun MediaController.commitRadioQueue(stillCurrent: () -> Boolean = { true }): Boolean {
+    val written = commitWithRetry(RADIO_COMMIT_TRIES, stillCurrent) {
+        sendCustomCommand(
             SessionCommand(ACTION_COMMIT_RADIO_QUEUE, Bundle.EMPTY),
             Bundle.EMPTY,
-        ).await()
-        if (result.resultCode == SessionResult.RESULT_SUCCESS) return true
+        ).await().resultCode
     }
-    TrackLog.w("BitChord", "radio restart snapshot not written after $RADIO_COMMIT_TRIES tries")
+    if (!written) TrackLog.w("BitChord", "radio restart snapshot not written")
+    return written
+}
+
+/**
+ * Sends [send] until it succeeds, at most [tries] times. It tries again only
+ * after an I/O error (the one failure a second write can mend) and only while
+ * [stillCurrent]: a newer request writes its own queue, and this one must not
+ * write the older one over it.
+ */
+internal suspend fun commitWithRetry(tries: Int, stillCurrent: () -> Boolean, send: suspend () -> Int): Boolean {
+    repeat(tries) { attempt ->
+        if (attempt > 0 && !stillCurrent()) return false
+        val code = send()
+        if (code == SessionResult.RESULT_SUCCESS) return true
+        if (code != androidx.media3.session.SessionError.ERROR_IO) return false
+    }
     return false
 }
 

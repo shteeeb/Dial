@@ -7314,8 +7314,9 @@ class PlaybackService : MediaLibraryService() {
             index = player.currentMediaItemIndex - range.first,
             positionMs = player.currentPosition,
         )
-        val bounded = saveBoundedContextSnapshot(player, immediately = true) ?: return saved
-        return RestartSnapshotWriter.allWritten(saved, bounded)
+        // With no bounded snapshot of its own, the bounded store is emptied: an
+        // older queue that a failed clear left there must not come back.
+        return RestartSnapshotWriter.queueWritten(saved, saveBoundedContextSnapshot(player, immediately = true))
     }
 
     /**
