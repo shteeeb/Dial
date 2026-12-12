@@ -38,7 +38,8 @@ object QueueBuilder {
      * already queued, nothing repeated, at most [limit] tracks.
      */
     fun extend(existing: List<Song>, candidates: List<Song>, limit: Int, preferVideos: Boolean = false): List<Song> {
-        val taken = existing.toMutableList()
+        // Each song is read once, not once for each candidate: see [RecordingIndex].
+        val taken = RecordingIndex(existing)
         val perArtist = mutableMapOf<String, Int>()
         val seedArtists = existing.lastOrNull()?.artist?.let(::artistSet).orEmpty()
         val out = mutableListOf<Song>()
@@ -60,7 +61,7 @@ object QueueBuilder {
 
         for (candidate in ordered) {
             if (out.size >= limit) break
-            if (taken.any { isSameRecording(it, candidate) }) continue
+            if (candidate in taken) continue
 
             val artists = artistSet(candidate.artist)
             val key = artists.minOrNull()
@@ -79,6 +80,45 @@ object QueueBuilder {
             out += candidate
         }
         return out
+    }
+
+    /**
+     * A set of songs that answers "is this the same recording as one of them?"
+     * as [isSameRecording] does against each of them, with each song's title
+     * and artists made ready once, when it is added.
+     *
+     * A queue of 1,000 songs and a batch of 50 asked [isSameRecording] 50,000
+     * times, and each time normalised both titles again with four regular
+     * expressions: on the main thread, as AutoPlay's songs came in.
+     */
+    class RecordingIndex(songs: Iterable<Song> = emptyList()) {
+        private val ids = HashSet<String>()
+
+        /** Normalised title to the artist sets of the songs with that title. Songs whose title normalises to nothing match by id only. */
+        private val byTitle = HashMap<String, MutableList<Set<String>>>()
+
+        init {
+            songs.forEach(::add)
+        }
+
+        fun add(song: Song) {
+            ids += song.videoId
+            val title = normalisedTitle(song.title)
+            if (title.isEmpty()) return
+            byTitle.getOrPut(title) { ArrayList(1) } += artistSet(song.artist)
+        }
+
+        operator fun plusAssign(song: Song) = add(song)
+
+        /** True when [isSameRecording] is true for [song] and at least one song in the index. */
+        operator fun contains(song: Song): Boolean {
+            if (song.videoId in ids) return true
+            val title = normalisedTitle(song.title)
+            if (title.isEmpty()) return false
+            val candidates = byTitle[title] ?: return false
+            val right = artistSet(song.artist)
+            return candidates.any { left -> left.isEmpty() || right.isEmpty() || left.any { it in right } }
+        }
     }
 
     /**

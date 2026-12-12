@@ -409,6 +409,11 @@ fun rememberPlayerState(controller: MediaController?): PlayerState {
         // main thread, for as long as the queue kept playing.
         var queueChanged = false
 
+        // The MediaItem objects that [queueSnapshot] was made from or last checked
+        // against, by index. A MediaItem cannot change, so an entry that is still
+        // the same object needs no compare on the next source update.
+        var checkedItems: Array<MediaItem?> = emptyArray()
+
         fun sync(
             error: String? = null,
             rebuildQueue: Boolean = false,
@@ -416,8 +421,9 @@ fun rememberPlayerState(controller: MediaController?): PlayerState {
         ) {
             val item = player.currentMediaItem
             if (rebuildQueue) {
-                queueSnapshot = (0 until player.mediaItemCount)
-                    .map { player.getMediaItemAt(it).toSong() }
+                val items = Array<MediaItem?>(player.mediaItemCount) { player.getMediaItemAt(it) }
+                queueSnapshot = items.map { it!!.toSong() }
+                checkedItems = items
             } else if (refreshCurrentQueueItem && item != null) {
                 val index = player.currentMediaItemIndex
                 if (index in queueSnapshot.indices) {
@@ -454,9 +460,15 @@ fun rememberPlayerState(controller: MediaController?): PlayerState {
                     queueChanged = true
                 } else if (timeline.windowCount > 0 && queueSnapshot.isNotEmpty()) {
                     val window = Timeline.Window()
-                    for (i in 0 until timeline.windowCount) {
+                    val count = timeline.windowCount
+                    val checked = checkedItems.takeIf { it.size == count }
+                    val now = arrayOfNulls<MediaItem>(count)
+                    for (i in 0 until count) {
                         timeline.getWindow(i, window)
                         val item = window.mediaItem
+                        now[i] = item
+                        // The same object as at the last check: the same song and entry.
+                        if (checked != null && checked[i] === item) continue
                         val entryId = item.mediaMetadata.extras?.getString(EXTRA_QUEUE_ENTRY_ID)
                             ?: mediaItemEntryIds[item]
                         if (item.mediaId != queueSnapshot[i].videoId ||
@@ -466,6 +478,7 @@ fun rememberPlayerState(controller: MediaController?): PlayerState {
                             break
                         }
                     }
+                    if (!queueChanged) checkedItems = now
                 }
             }
             // Every jump the player makes — a seek, a skip, a repeat starting

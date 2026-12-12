@@ -3426,7 +3426,8 @@ class PlaybackService : MediaLibraryService() {
             val latest = player ?: return@launch
             if (!autoplayEnabled(ListenTogether.state.value) || ListenTogether.state.value.inParty) return@launch
             val queuedNow = (0 until latest.mediaItemCount).map { latest.getMediaItemAt(it).toSong() }
-            val fresh = resolved.filterNot { song -> queuedNow.any { QueueBuilder.isSameRecording(it, song) } }
+            val queuedIndex = QueueBuilder.RecordingIndex(queuedNow)
+            val fresh = resolved.filterNot { song -> song in queuedIndex }
             if (fresh.isEmpty()) return@launch
             latest.addMediaItems(fresh.map { it.toMediaItem() })
             if (AppSettings.dontRepeatSuggestions.value) sessionSongHistory += fresh
@@ -3586,8 +3587,9 @@ class PlaybackService : MediaLibraryService() {
                         val room = MAX_QUEUED_AUTOPLAY -
                             (latestPlayer.currentMediaItemIndex + 1 until latestPlayer.mediaItemCount)
                                 .count { latestPlayer.getMediaItemAt(it).fromAutoplay }
+                        val queuedIndex = QueueBuilder.RecordingIndex(queuedNow)
                         val fresh = resolved
-                            .filterNot { song -> queuedNow.any { QueueBuilder.isSameRecording(it, song) } }
+                            .filterNot { song -> song in queuedIndex }
                             .take(room.coerceAtLeast(0))
                         if (fresh.isNotEmpty()) latestPlayer.addMediaItems(fresh.map { it.toMediaItem() })
                     }
