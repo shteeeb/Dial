@@ -504,7 +504,9 @@ fun HomeScreen(
                         mixesDial = mixesDial,
                         mixesDialEmptyLabel = mixesDialEmptyLabel,
                         mixesDialNamed = mixesDialNamed,
-                        artistDialShown = { listState.layoutInfo.showsRow(ARTIST_DIAL_PAGE_KEY) },
+                        artistDialShown = {
+                            listState.layoutInfo.let { it.showsRow(ARTIST_DIAL_PAGE_KEY) || it.pastTheDials() }
+                        },
                         afterLead = {
                             if (dialLeads && !holdSpeedDial) bannerItem()
                             topPicksItem()
@@ -622,7 +624,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
     mixesDial: List<ShelfItem>? = null,
     mixesDialEmptyLabel: String = "",
     mixesDialNamed: Set<String> = emptySet(),
-    /** Whether the artists' dial has been on screen: until then it is kept made (see [HoldMadeUntilShown]). */
+    /** Whether the artists' dial has been on screen, or passed: until then it is kept made (see [HoldMadeUntilShown]). */
     artistDialShown: () -> Boolean = { true },
     /** Items to put straight after the lead page (or pages: the dials). */
     afterLead: (androidx.compose.foundation.lazy.LazyListScope.() -> Unit)? = null,

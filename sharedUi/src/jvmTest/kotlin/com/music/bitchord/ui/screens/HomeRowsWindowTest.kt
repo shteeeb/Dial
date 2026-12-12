@@ -210,6 +210,44 @@ class HomeRowsWindowTest {
         assertEquals(false, layout.showsRow(artists))
     }
 
+    /** Layouts of a list like Home's at its top, on the artists' dial, and in the feed. */
+    private fun layoutsAt(vararg firstItems: Int): List<androidx.compose.foundation.lazy.LazyListLayoutInfo> {
+        val infos = mutableListOf<androidx.compose.foundation.lazy.LazyListLayoutInfo>()
+        runComposeUiTest {
+            lateinit var state: LazyListState
+            lateinit var scope: CoroutineScope
+            setContent {
+                state = rememberLazyListState()
+                scope = rememberCoroutineScope()
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    LazyColumn(state = state, modifier = Modifier.size(400.dp, SCREEN.dp)) {
+                        item(key = "home-logo-space") { Spacer(Modifier.height(100.dp)) }
+                        item(key = dial) { Spacer(Modifier.height(SCREEN.dp)) }
+                        item(key = artists) { Spacer(Modifier.height(SCREEN.dp)) }
+                        items(12, key = { "feed:$it" }) { Spacer(Modifier.height(300.dp)) }
+                    }
+                }
+            }
+            for (first in firstItems) {
+                runOnIdle { scope.launch { state.scrollToItem(first) } }
+                waitForIdle()
+                runOnIdle { infos += state.layoutInfo }
+            }
+        }
+        return infos
+    }
+
+    @Test
+    fun aJumpToTheFeedCountsAsPastTheDials() {
+        // At the top, on the artists' dial, and jumped straight into the feed.
+        val (top, onArtists, feed) = layoutsAt(0, 2, 5)
+        assertEquals(false, top.pastTheDials())
+        assertEquals(false, onArtists.pastTheDials())
+        assertTrue(onArtists.showsRow(artists))
+        assertTrue("a hold is let go here, though the dial was never shown", feed.pastTheDials())
+        assertEquals(false, feed.showsRow(artists))
+    }
+
     @Test
     fun theWindowBehindGoesByWhatIsOnScreen() {
         assertEquals(400, homeRowsBehind(800, keep = false, dialsInView = true))

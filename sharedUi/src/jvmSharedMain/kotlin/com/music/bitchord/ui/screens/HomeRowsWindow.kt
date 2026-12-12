@@ -102,6 +102,15 @@ fun HoldMadeUntilShown(shown: () -> Boolean) {
     }
 }
 
+/**
+ * Whether the list has gone past both dials: rows on screen, none of them a
+ * dial, and the list not at its top. A jump to the feed (see HomeJump) can
+ * pass the artists' dial without a frame that shows it, and a hold waiting to
+ * see it would then keep it made for as long as Home is kept.
+ */
+fun LazyListLayoutInfo.pastTheDials(): Boolean =
+    visibleItemsInfo.isNotEmpty() && visibleItemsInfo.first().index > 0 && visibleItemsInfo.none { isDialRow(it.key) }
+
 /** Whether the row with [key] is on screen: in view, not only made beyond its edges. */
 fun LazyListLayoutInfo.showsRow(key: Any): Boolean = visibleItemsInfo.any {
     it.key == key && it.offset < viewportEndOffset && it.offset + it.size > viewportStartOffset
