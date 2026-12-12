@@ -9,6 +9,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.music.bitchord.data.canvas.CanvasArtwork
 import com.music.bitchord.data.settings.LibrarySort
 import com.music.bitchord.data.settings.LibraryViewType
+import com.music.bitchord.ui.theme.WithTextScale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -74,7 +75,7 @@ fun PlainMenuSheet(onDismissRequest: () -> Unit, content: @Composable ColumnScop
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        content = content,
+        content = { WithTextScale { content() } },
     )
 }
 

@@ -1,0 +1,224 @@
+package com.music.bitchord
+
+import com.music.bitchord.data.settings.AlloFontSettings
+import com.music.bitchord.data.settings.AppFont
+import com.music.bitchord.data.settings.CustomizationSettings
+import com.music.bitchord.data.settings.PixelBodyFont
+import com.music.bitchord.ui.theme.PixelFace
+import com.music.bitchord.ui.theme.appTypography
+import com.music.bitchord.ui.theme.baseFontResource
+import com.music.bitchord.ui.theme.face
+import com.music.bitchord.ui.theme.fontChain
+import com.music.bitchord.ui.theme.pixelTextScale
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.nio.ByteBuffer
+
+class PixelFontTest {
+    private val allo = AlloFontSettings.DEFAULT
+    private val bases = listOf(AppFont.ALLO, AppFont.CLASSIC)
+
+    @Test
+    fun pixelWithNoBodyFontChangesOnlyTheHeaders() {
+        bases.forEach { base ->
+            val normal = appTypography(base, allo)
+            val pixel = appTypography(AppFont.PIXEL, allo, pixelBase = base)
+
+            assertNotEquals(normal.headlineMedium.fontFamily, pixel.headlineMedium.fontFamily)
+            assertEquals(pixel.displayLarge.fontFamily, pixel.titleLarge.fontFamily)
+            assertEquals(normal.titleMedium, pixel.titleMedium)
+            assertEquals(normal.bodyLarge, pixel.bodyLarge)
+            assertEquals(normal.labelSmall, pixel.labelSmall)
+            assertEquals(normal.displayLarge.fontSize, pixel.displayLarge.fontSize)
+        }
+    }
+
+    @Test
+    fun eachBodyFontChangesTheRestAndLeavesTheHeaders() {
+        val off = appTypography(AppFont.PIXEL, allo)
+        PixelBodyFont.entries.filter { it != PixelBodyFont.OFF }.forEach { body ->
+            val pixel = appTypography(AppFont.PIXEL, allo, pixelBody = body)
+            val scale = body.face!!.textScale
+
+            assertEquals(off.headlineLarge.fontFamily, pixel.headlineLarge.fontFamily)
+            assertNotEquals(off.bodyLarge.fontFamily, pixel.bodyLarge.fontFamily)
+            assertEquals(pixel.bodyLarge.fontFamily, pixel.titleMedium.fontFamily)
+            assertEquals(pixel.bodyLarge.fontFamily, pixel.labelSmall.fontFamily)
+            // Sized up by what the scale takes off, so a header stays its size.
+            assertEquals(off.headlineLarge.fontSize.value / scale, pixel.headlineLarge.fontSize.value, 0.01f)
+        }
+        assertNull(PixelBodyFont.OFF.face)
+    }
+
+    @Test
+    fun theBodyFontDoesNothingWithoutPixel() {
+        bases.forEach {
+            assertEquals(appTypography(it, allo), appTypography(it, allo, pixelBody = PixelBodyFont.SILKSCREEN))
+        }
+    }
+
+    @Test
+    fun wordsInLettersNoPixelFaceHasAreNotShrunk() {
+        listOf("en", "de", "pl", "tr", "vi").forEach {
+            assertEquals(PixelFace.PIXEL_ARIAL.textScale, pixelTextScale(PixelFace.PIXEL_ARIAL, it), 0f)
+        }
+        listOf("ru", "uk", "ja", "ko", "zh", "hi", "he", "iw", "th").forEach {
+            assertEquals(1f, pixelTextScale(PixelFace.PIXEL_ARIAL, it), 0f)
+        }
+        assertEquals(1f, pixelTextScale(null, "en"), 0f)
+    }
+
+    @Test
+    fun thePixelFileComesFirstAndTheNormalFontNext() {
+        PixelFace.entries.forEach { face ->
+            bases.forEach { base ->
+                assertEquals(listOf(face.resource(400), baseFontResource(base, 400)), fontChain(face, base, 400))
+            }
+        }
+        assertEquals(R.font.allo_variable, baseFontResource(AppFont.ALLO, 800))
+        assertEquals(R.font.sf_pro_display_bold, baseFontResource(AppFont.CLASSIC, 700))
+    }
+
+    @Test
+    fun boldTextTakesTheRealBoldFile() {
+        assertEquals(R.font.silkscreen_regular, PixelFace.SILKSCREEN.resource(400))
+        assertEquals(R.font.silkscreen_bold, PixelFace.SILKSCREEN.resource(700))
+        assertEquals(R.font.pixel_arial_regular, PixelFace.PIXEL_ARIAL.resource(500))
+        assertEquals(R.font.pixel_arial_bold, PixelFace.PIXEL_ARIAL.resource(600))
+    }
+
+    @Test
+    fun theHeaderFontLacksPunctuationThatTheNormalFontsHave() {
+        val header = characters("pixel_header.ttf")
+        "\"#&'*,.=@\\`{|}~".forEach { assertTrue("header has '$it'", it.code !in header) }
+        NORMAL_FILES.forEach { file ->
+            val normal = characters(file)
+            (32..126).forEach { assertTrue("$file lacks ${it.toChar()}", it in normal) }
+        }
+    }
+
+    @Test
+    fun noPixelFontClaimsCyrillicOrCjk() {
+        PIXEL_FILES.forEach { file ->
+            val covered = characters(file)
+            "Яж中あ한".forEach { assertTrue("$file claims $it", it.code !in covered) }
+        }
+        assertTrue('ß'.code !in characters("pixel_header.ttf"))
+        assertTrue('é'.code !in characters("silkscreen_regular.ttf"))
+    }
+
+    @Test
+    fun pixelArialOffersAsciiOnly() {
+        // Above ASCII the original file's map points at the wrong shapes (é and … among them).
+        listOf("pixel_arial_regular.ttf", "pixel_arial_bold.ttf").forEach { file ->
+            assertEquals((0x20..0x7E).toSet(), characters(file))
+        }
+    }
+
+    @Test
+    fun noPixelFontDrawsAVisibleCharacterAsNothing() {
+        // A character a font lists with no outline is never looked for further on.
+        PIXEL_FILES.forEach { file ->
+            val font = Sfnt(file)
+            val blank = font.cmap().filter { (code, glyph) ->
+                !Character.isSpaceChar(code) && code > 0x20 && code != 0x7F && code != 0xAD && font.isEmpty(glyph)
+            }.keys
+            assertTrue("$file draws nothing for $blank", blank.isEmpty())
+        }
+    }
+
+    @Test
+    fun pickingPixelRemembersTheFontUnderIt() {
+        val before = CustomizationSettings.appFont.value
+        try {
+            CustomizationSettings.setAppFont(AppFont.CLASSIC)
+            CustomizationSettings.setAppFont(AppFont.PIXEL)
+            CustomizationSettings.setAppFont(AppFont.PIXEL)
+            assertEquals(AppFont.CLASSIC, CustomizationSettings.pixelBaseFont.value)
+
+            CustomizationSettings.setAppFont(AppFont.ALLO)
+            CustomizationSettings.setAppFont(AppFont.PIXEL)
+            assertEquals(AppFont.ALLO, CustomizationSettings.pixelBaseFont.value)
+        } finally {
+            CustomizationSettings.setAppFont(before)
+        }
+    }
+
+    private fun characters(file: String): Set<Int> = Sfnt(file).cmap().keys
+
+    /** Just enough of a font file: which characters it lists, and which of them have an outline. */
+    private class Sfnt(name: String) {
+        private val data = ByteBuffer.wrap(fontFile(name).readBytes())
+        private val tables = (0 until u16(4)).associate { i ->
+            val at = 12 + 16 * i
+            String(ByteArray(4) { data.get(at + it) }) to data.getInt(at + 8)
+        }
+
+        private fun u16(at: Int) = data.getShort(at).toInt() and 0xFFFF
+
+        fun cmap(): Map<Int, Int> {
+            val start = tables.getValue("cmap")
+            val out = HashMap<Int, Int>()
+            (0 until u16(start + 2)).forEach { i ->
+                val record = start + 4 + 8 * i
+                if (u16(record) != 3) return@forEach
+                val table = start + data.getInt(record + 4)
+                when (u16(table)) {
+                    4 -> {
+                        val segments = u16(table + 6) / 2
+                        val ends = table + 14
+                        val starts = ends + 2 * segments + 2
+                        val deltas = starts + 2 * segments
+                        val offsets = deltas + 2 * segments
+                        (0 until segments).forEach { k ->
+                            val offset = u16(offsets + 2 * k)
+                            (u16(starts + 2 * k)..u16(ends + 2 * k)).filter { it != 0xFFFF }.forEach { code ->
+                                var glyph = if (offset == 0) {
+                                    code
+                                } else {
+                                    u16(offsets + 2 * k + offset + 2 * (code - u16(starts + 2 * k)))
+                                }
+                                if (offset == 0 || glyph != 0) glyph = (glyph + u16(deltas + 2 * k)) and 0xFFFF
+                                if (glyph != 0) out[code] = glyph
+                            }
+                        }
+                    }
+                    12 -> (0 until data.getInt(table + 12)).forEach { k ->
+                        val group = table + 16 + 12 * k
+                        val first = data.getInt(group)
+                        (first..data.getInt(group + 4)).forEach { out[it] = data.getInt(group + 8) + it - first }
+                    }
+                }
+            }
+            return out
+        }
+
+        fun isEmpty(glyph: Int): Boolean {
+            val long = u16(tables.getValue("head") + 50) == 1
+            val loca = tables.getValue("loca")
+            return if (long) {
+                data.getInt(loca + 4 * glyph) == data.getInt(loca + 4 * glyph + 4)
+            } else {
+                u16(loca + 2 * glyph) == u16(loca + 2 * glyph + 2)
+            }
+        }
+    }
+
+    private companion object {
+        val PIXEL_FILES = listOf(
+            "pixel_header.ttf", "pixel_body.ttf", "silkscreen_regular.ttf", "silkscreen_bold.ttf",
+            "pixel_arial_regular.ttf", "pixel_arial_bold.ttf",
+        )
+        val NORMAL_FILES = listOf("allo_variable.ttf", "sf_pro_display_regular.otf", "sf_pro_display_bold.otf")
+
+        fun fontFile(name: String): File {
+            val root = File(".").canonicalFile
+            return File(root, "src/main/res/font/$name").takeIf { it.exists() }
+                ?: File(root, "app/src/main/res/font/$name")
+        }
+    }
+}

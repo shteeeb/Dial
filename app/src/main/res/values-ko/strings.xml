@@ -1347,6 +1347,9 @@
     <string name="app_font">글꼴</string>
     <string name="app_font_classic">클래식</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">픽셀</string>
+    <string name="pixel_body_font">본문 픽셀 글꼴</string>
+    <string name="pixel_body_font_off">끔</string>
     <string name="customize_font">글꼴 맞춤 설정</string>
     <string name="font_weight">굵기</string>
     <string name="font_roundness">둥글기</string>

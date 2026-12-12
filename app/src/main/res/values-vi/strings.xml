@@ -1499,6 +1499,9 @@
     <string name="app_font">Phông chữ</string>
     <string name="app_font_classic">Cổ điển</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">Pixel</string>
+    <string name="pixel_body_font">Phông pixel cho nội dung</string>
+    <string name="pixel_body_font_off">Tắt</string>
     <string name="customize_font">Tùy chỉnh phông chữ</string>
     <string name="font_weight">Độ đậm</string>
     <string name="font_roundness">Độ bo tròn</string>

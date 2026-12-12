@@ -1521,6 +1521,9 @@
     <string name="app_font">Carattere</string>
     <string name="app_font_classic">Classico</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">Pixel</string>
+    <string name="pixel_body_font">Carattere pixel del testo</string>
+    <string name="pixel_body_font_off">No</string>
     <string name="customize_font">Personalizza carattere</string>
     <string name="font_weight">Spessore</string>
     <string name="font_roundness">Arrotondamento</string>

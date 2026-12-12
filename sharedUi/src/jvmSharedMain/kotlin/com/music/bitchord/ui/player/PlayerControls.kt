@@ -135,6 +135,7 @@ import com.music.bitchord.data.listentogether.PartyMember
 import com.music.bitchord.data.settings.TrackAnalysisState
 import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.ui.theme.WithTextScale
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
@@ -1184,21 +1185,23 @@ private fun OutputIconMenu(expanded: Boolean, onDismiss: () -> Unit) {
         containerColor = Color(0xFF2A2A2C),
         modifier = Modifier.heightIn(max = 420.dp),
     ) {
-        val automatic = stringResource(Res.string.output_icon_automatic)
-        OutputIconRow(
-            name = automatic,
-            icon = if (active != null) outputIcon(active) else AudioOutputIcon.PHONE.vector,
-            checked = current == null,
-            onClick = { choose(null) },
-        )
-        HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-        AudioOutputIcon.entries.forEach { option ->
+        WithTextScale {
+            val automatic = stringResource(Res.string.output_icon_automatic)
             OutputIconRow(
-                name = stringResource(option.label),
-                icon = option.vector,
-                checked = current == option.name,
-                onClick = { choose(option) },
+                name = automatic,
+                icon = if (active != null) outputIcon(active) else AudioOutputIcon.PHONE.vector,
+                checked = current == null,
+                onClick = { choose(null) },
             )
+            HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+            AudioOutputIcon.entries.forEach { option ->
+                OutputIconRow(
+                    name = stringResource(option.label),
+                    icon = option.vector,
+                    checked = current == option.name,
+                    onClick = { choose(option) },
+                )
+            }
         }
     }
 }

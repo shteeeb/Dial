@@ -1,0 +1,138 @@
+package com.music.bitchord.ui.theme
+
+import android.content.Context
+import android.graphics.Typeface
+import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.AndroidFont
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontLoadingStrategy
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import androidx.core.content.res.ResourcesCompat
+import com.music.bitchord.R
+import com.music.bitchord.data.settings.AlloFontSettings
+import com.music.bitchord.data.settings.AppFont
+import com.music.bitchord.data.settings.PixelBodyFont
+
+/**
+ * The pixel faces of [AppFont.PIXEL]. None of them holds every character: the
+ * header face has no comma, full stop or apostrophe, and none has Cyrillic or
+ * CJK. So each one is chained in front of the face the listener had before
+ * ([fontChain]), which draws whatever the pixel face lacks, one character at a
+ * time.
+ */
+enum class PixelFace(
+    private val regular: Int,
+    private val bold: Int = regular,
+    /** How much smaller than its sp size the face is drawn (see [LocalTextScale]). */
+    val textScale: Float = 1f,
+) {
+    /** Square Dot-Matrix, for headers. */
+    HEADER(R.font.pixel_header),
+
+    /**
+     * Dial Dot 8x8: Dogica Pixel redrawn at 3/4 size with taller lines, under a
+     * name of its own as its license asks (see NOTICE.md).
+     */
+    DOGICA(R.font.pixel_body),
+    SILKSCREEN(R.font.silkscreen_regular, R.font.silkscreen_bold, textScale = 0.85f),
+    PIXEL_ARIAL(R.font.pixel_arial_regular, R.font.pixel_arial_bold, textScale = 0.72f),
+    ;
+
+    fun resource(weight: Int): Int = if (weight >= 600) bold else regular
+}
+
+/** The face [PixelBodyFont] asks for, or null where the rest of the text is not pixel type. */
+val PixelBodyFont.face: PixelFace?
+    get() = when (this) {
+        PixelBodyFont.OFF -> null
+        PixelBodyFont.DOGICA -> PixelFace.DOGICA
+        PixelBodyFont.SILKSCREEN -> PixelFace.SILKSCREEN
+        PixelBodyFont.PIXEL_ARIAL -> PixelFace.PIXEL_ARIAL
+    }
+
+/** App languages written in letters no pixel face has, so the normal font draws them. */
+private val NON_LATIN_LANGUAGES = setOf("he", "iw", "hi", "ja", "ko", "ru", "th", "uk", "zh")
+
+/**
+ * How much smaller than its sp size the text is drawn for [face], in an app set
+ * to [language]. The scale is one number for the whole screen, so where the
+ * words are ones the normal font draws, it would only shrink them.
+ */
+fun pixelTextScale(face: PixelFace?, language: String): Float =
+    if (face == null || language in NON_LATIN_LANGUAGES) 1f else face.textScale
+
+/** The file of the normal face [base] at [weight]: the one variable file of Allo, or SF Pro's for the weight. */
+fun baseFontResource(base: AppFont, weight: Int): Int = when {
+    base != AppFont.CLASSIC -> R.font.allo_variable
+    weight >= 800 -> R.font.sf_pro_display_heavy
+    weight >= 700 -> R.font.sf_pro_display_bold
+    weight >= 600 -> R.font.sf_pro_display_semibold
+    weight >= 500 -> R.font.sf_pro_display_medium
+    else -> R.font.sf_pro_display_regular
+}
+
+/** The files a character is looked for in, first to last. Android's own fonts come after these. */
+fun fontChain(face: PixelFace, base: AppFont, weight: Int): List<Int> =
+    listOf(face.resource(weight), baseFontResource(base, weight))
+
+/**
+ * [face] with [base] behind it, one entry for each weight the type scale can ask
+ * for. Each says it has that weight, so Android never smears pixel type into a
+ * fake bold.
+ */
+fun pixelFamily(face: PixelFace, base: AppFont, allo: AlloFontSettings): FontFamily =
+    FontFamily((1..9).map { ChainedFont(face, base, allo, FontWeight(it * 100)) })
+
+@OptIn(ExperimentalTextApi::class)
+private data class ChainedFont(
+    val face: PixelFace,
+    val base: AppFont,
+    val allo: AlloFontSettings,
+    override val weight: FontWeight,
+) : AndroidFont(FontLoadingStrategy.Blocking, ChainedFontLoader, FontVariation.Settings()) {
+    override val style: FontStyle = FontStyle.Normal
+}
+
+@OptIn(ExperimentalTextApi::class)
+private object ChainedFontLoader : AndroidFont.TypefaceLoader {
+    override fun loadBlocking(context: Context, font: AndroidFont): Typeface? {
+        val chained = font as ChainedFont
+        // Before Android 10 there is no way to say what comes next, so the
+        // missing characters are drawn by Android's own font.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return ResourcesCompat.getFont(context, chained.face.resource(chained.weight.weight))
+        }
+        return chainedTypeface(context, chained)
+    }
+
+    override suspend fun awaitLoad(context: Context, font: AndroidFont): Typeface? = loadBlocking(context, font)
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun chainedTypeface(context: Context, font: ChainedFont): Typeface {
+        val weight = font.weight.weight
+        val (pixel, normal) = fontChain(font.face, font.base, weight)
+        val pixelFont = android.graphics.fonts.Font.Builder(context.resources, pixel)
+            .setWeight(weight)
+            .build()
+        val normalFont = android.graphics.fonts.Font.Builder(context.resources, normal)
+            .setWeight(weight)
+            .apply {
+                if (font.base != AppFont.CLASSIC) {
+                    // The same axes the app's own text asks for (see alloFamily).
+                    val wght = (weight + font.allo.weight).coerceIn(100, 900)
+                    setFontVariationSettings(
+                        "'wght' $wght, 'ROND' ${font.allo.roundness}, 'opsz' ${font.allo.opticalSize}",
+                    )
+                }
+            }
+            .build()
+        return Typeface.CustomFallbackBuilder(android.graphics.fonts.FontFamily.Builder(pixelFont).build())
+            .addCustomFallback(android.graphics.fonts.FontFamily.Builder(normalFont).build())
+            .setStyle(android.graphics.fonts.FontStyle(weight, android.graphics.fonts.FontStyle.FONT_SLANT_UPRIGHT))
+            .build()
+    }
+}

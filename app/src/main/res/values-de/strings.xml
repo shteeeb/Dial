@@ -1582,6 +1582,9 @@
     <string name="app_font">Schrift</string>
     <string name="app_font_classic">Klassisch</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">Pixel</string>
+    <string name="pixel_body_font">Pixelschrift für Text</string>
+    <string name="pixel_body_font_off">Aus</string>
     <string name="customize_font">Schrift anpassen</string>
     <string name="font_weight">Stärke</string>
     <string name="font_roundness">Rundung</string>

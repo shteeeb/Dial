@@ -31,7 +31,9 @@ internal object MediaWidgetText {
     private fun face(context: Context): Face {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         // Allo unless the listener chose Classic: the default of the app's setting.
-        val allo = p.getString("custom_app_font", null) != "CLASSIC"
+        // Pixel changes only the app's headers, so a widget stays in the face under it.
+        val chosen = p.getString("custom_app_font", null)
+        val allo = (if (chosen == "PIXEL") p.getString("custom_pixel_base_font", null) else chosen) != "CLASSIC"
         return Face(
             allo = allo,
             weight = p.getInt("custom_allo_weight", 0).coerceIn(-300, 300),

@@ -42,6 +42,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
 import com.music.bitchord.data.settings.QuickThemes
+import com.music.bitchord.ui.theme.WithTextScale
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -98,94 +99,96 @@ fun QuickThemeLockDialog(onDismiss: () -> Unit, onSwap: () -> Unit) {
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        // The dim is this dialog's own, so it can fade with the card.
-        (LocalView.current.parent as? DialogWindowProvider)?.window?.setDimAmount(0f)
-        val reduceMotion by com.music.bitchord.data.settings.AppSettings.reduceAnimation
-            .collectAsStateWithLifecycle()
-        val shown = remember { Animatable(0f) }
-        var closing by remember { mutableStateOf(false) }
-        val scope = rememberCoroutineScope()
-        LaunchedEffect(Unit) {
-            if (reduceMotion) shown.snapTo(1f) else shown.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 420f))
-        }
-        val close: (() -> Unit) -> Unit = { then ->
-            if (!closing) {
-                closing = true
-                if (reduceMotion) {
-                    then()
-                } else {
-                    scope.launch {
-                        shown.animateTo(0f, tween(LOCK_DIALOG_EXIT_MS, easing = FastOutLinearInEasing))
+        WithTextScale {
+            // The dim is this dialog's own, so it can fade with the card.
+            (LocalView.current.parent as? DialogWindowProvider)?.window?.setDimAmount(0f)
+            val reduceMotion by com.music.bitchord.data.settings.AppSettings.reduceAnimation
+                .collectAsStateWithLifecycle()
+            val shown = remember { Animatable(0f) }
+            var closing by remember { mutableStateOf(false) }
+            val scope = rememberCoroutineScope()
+            LaunchedEffect(Unit) {
+                if (reduceMotion) shown.snapTo(1f) else shown.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 420f))
+            }
+            val close: (() -> Unit) -> Unit = { then ->
+                if (!closing) {
+                    closing = true
+                    if (reduceMotion) {
                         then()
+                    } else {
+                        scope.launch {
+                            shown.animateTo(0f, tween(LOCK_DIALOG_EXIT_MS, easing = FastOutLinearInEasing))
+                            then()
+                        }
                     }
                 }
             }
-        }
-        PredictiveBackHandler(enabled = !closing) { events ->
-            try {
-                events.collect { event -> shown.snapTo(1f - 0.2f * event.progress.coerceIn(0f, 1f)) }
-                close(onDismiss)
-            } catch (cancelled: kotlin.coroutines.cancellation.CancellationException) {
-                if (!closing) withContext(NonCancellable) { shown.animateTo(1f, spring(stiffness = 420f)) }
-                throw cancelled
+            PredictiveBackHandler(enabled = !closing) { events ->
+                try {
+                    events.collect { event -> shown.snapTo(1f - 0.2f * event.progress.coerceIn(0f, 1f)) }
+                    close(onDismiss)
+                } catch (cancelled: kotlin.coroutines.cancellation.CancellationException) {
+                    if (!closing) withContext(NonCancellable) { shown.animateTo(1f, spring(stiffness = 420f)) }
+                    throw cancelled
+                }
             }
-        }
-        Box(
-            Modifier
-                .fillMaxSize()
-                .graphicsLayer { alpha = shown.value.coerceIn(0f, 1f) }
-                .background(Color.Black.copy(alpha = 0.45f))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                ) { close(onDismiss) },
-            contentAlignment = Alignment.Center,
-        ) {
-            val google = com.music.bitchord.ui.components.googleTheme()
-            val accent = if (google) {
-                com.music.bitchord.ui.player.rememberSecondaryAccentTone()
-            } else {
-                com.music.bitchord.ui.theme.LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary
-            }.copy(alpha = 1f)
-            val onAccent = remember(accent) { com.music.bitchord.ui.player.tonalInk(accent) }
-            Column(
+            Box(
                 Modifier
-                    .widthIn(max = 360.dp)
-                    .fillMaxWidth(0.86f)
-                    .graphicsLayer {
-                        val p = shown.value
-                        val s = LOCK_DIALOG_FROM + (1f - LOCK_DIALOG_FROM) * p
-                        scaleX = s
-                        scaleY = s
-                        alpha = p.coerceIn(0f, 1f)
-                    }
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(28.dp))
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = shown.value.coerceIn(0f, 1f) }
+                    .background(Color.Black.copy(alpha = 0.45f))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                    ) {}
-                    .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp),
+                    ) { close(onDismiss) },
+                contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = stringResource(R.string.quick_theme_locked_ask),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Row(
+                val google = com.music.bitchord.ui.components.googleTheme()
+                val accent = if (google) {
+                    com.music.bitchord.ui.player.rememberSecondaryAccentTone()
+                } else {
+                    com.music.bitchord.ui.theme.LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary
+                }.copy(alpha = 1f)
+                val onAccent = remember(accent) { com.music.bitchord.ui.player.tonalInk(accent) }
+                Column(
                     Modifier
-                        .fillMaxWidth()
-                        .padding(top = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .widthIn(max = 360.dp)
+                        .fillMaxWidth(0.86f)
+                        .graphicsLayer {
+                            val p = shown.value
+                            val s = LOCK_DIALOG_FROM + (1f - LOCK_DIALOG_FROM) * p
+                            scaleX = s
+                            scaleY = s
+                            alpha = p.coerceIn(0f, 1f)
+                        }
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(28.dp))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) {}
+                        .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp),
                 ) {
-                    TextButton(onClick = { close(onDismiss) }) {
-                        Text(stringResource(R.string.no), color = MaterialTheme.colorScheme.onSurface)
-                    }
-                    Button(
-                        onClick = { close(onSwap) },
-                        colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = onAccent),
+                    Text(
+                        text = stringResource(R.string.quick_theme_locked_ask),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(stringResource(R.string.yes))
+                        TextButton(onClick = { close(onDismiss) }) {
+                            Text(stringResource(R.string.no), color = MaterialTheme.colorScheme.onSurface)
+                        }
+                        Button(
+                            onClick = { close(onSwap) },
+                            colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = onAccent),
+                        ) {
+                            Text(stringResource(R.string.yes))
+                        }
                     }
                 }
             }

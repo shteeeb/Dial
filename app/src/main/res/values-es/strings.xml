@@ -1554,6 +1554,9 @@
     <string name="app_font">Fuente</string>
     <string name="app_font_classic">Clásica</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">Píxel</string>
+    <string name="pixel_body_font">Fuente de píxeles para el texto</string>
+    <string name="pixel_body_font_off">No</string>
     <string name="customize_font">Personalizar fuente</string>
     <string name="font_weight">Grosor</string>
     <string name="font_roundness">Redondez</string>

@@ -1582,6 +1582,9 @@
     <string name="app_font">फ़ॉन्ट</string>
     <string name="app_font_classic">क्लासिक</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">पिक्सेल</string>
+    <string name="pixel_body_font">टेक्स्ट का पिक्सेल फ़ॉन्ट</string>
+    <string name="pixel_body_font_off">बंद</string>
     <string name="customize_font">फ़ॉन्ट कस्टमाइज़ करें</string>
     <string name="font_weight">वज़न</string>
     <string name="font_roundness">गोलाई</string>

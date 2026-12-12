@@ -1562,6 +1562,9 @@
     <string name="app_font">Font</string>
     <string name="app_font_classic">Klasik</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">Piksel</string>
+    <string name="pixel_body_font">Font piksel teks isi</string>
+    <string name="pixel_body_font_off">Nonaktif</string>
     <string name="customize_font">Sesuaikan font</string>
     <string name="font_weight">Ketebalan</string>
     <string name="font_roundness">Kebulatan</string>

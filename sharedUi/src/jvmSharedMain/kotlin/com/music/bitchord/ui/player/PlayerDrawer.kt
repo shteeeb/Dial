@@ -71,6 +71,7 @@ import com.music.bitchord.ui.components.optimizedHazeEffect
 import com.music.bitchord.ui.components.BACK_SLIDE
 import com.music.bitchord.ui.components.backShrinkFigures
 import com.music.bitchord.ui.components.backShrinkInsets
+import com.music.bitchord.ui.theme.headerSp
 import com.music.bitchord.ui.utils.containSheetGestures
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
@@ -516,7 +517,7 @@ fun PlayerDrawer(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge.copy(
-                        fontSize = 19.sp,
+                        fontSize = headerSp(19),
                         fontWeight = FontWeight.Bold,
                     ),
                     color = contentColor,

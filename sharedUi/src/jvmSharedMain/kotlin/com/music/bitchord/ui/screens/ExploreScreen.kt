@@ -97,6 +97,7 @@ import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import com.music.bitchord.ui.icons.BitChordIcons
 import com.music.bitchord.ui.player.PlayerSettings
+import com.music.bitchord.ui.theme.WithTextScale
 import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -510,41 +511,43 @@ private fun PinnedMoodGrid(
                             onDismissRequest = { menuKey = null },
                             shape = RoundedCornerShape(16.dp),
                         ) {
-                            if (onUnpin != null) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(Res.string.unpin_from_top)) },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = BitChordIcons.Pin,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp),
-                                        )
-                                    },
-                                    onClick = {
-                                        menuKey = null
-                                        haptics.play(Haptic.ToggleOff)
-                                        onUnpin(item)
-                                    },
-                                )
-                            }
-                            if (onReorder != null && index > 0) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(Res.string.move_to_front)) },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Rounded.KeyboardArrowUp,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(20.dp),
-                                        )
-                                    },
-                                    onClick = {
-                                        menuKey = null
-                                        haptics.play(Haptic.Select)
-                                        val next = order.toMutableList().apply { add(0, removeAt(index)) }
-                                        order = next
-                                        onReorder(next.map { it.exploreCategoryKey() })
-                                    },
-                                )
+                            WithTextScale {
+                                if (onUnpin != null) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(Res.string.unpin_from_top)) },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = BitChordIcons.Pin,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp),
+                                            )
+                                        },
+                                        onClick = {
+                                            menuKey = null
+                                            haptics.play(Haptic.ToggleOff)
+                                            onUnpin(item)
+                                        },
+                                    )
+                                }
+                                if (onReorder != null && index > 0) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(Res.string.move_to_front)) },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Rounded.KeyboardArrowUp,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                        },
+                                        onClick = {
+                                            menuKey = null
+                                            haptics.play(Haptic.Select)
+                                            val next = order.toMutableList().apply { add(0, removeAt(index)) }
+                                            order = next
+                                            onReorder(next.map { it.exploreCategoryKey() })
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
@@ -591,21 +594,23 @@ private fun MoodGenreRow(
                         onDismissRequest = { menuExpanded = false },
                         shape = RoundedCornerShape(16.dp),
                     ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.pin_to_top)) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = BitChordIcons.Pin,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            },
-                            onClick = {
-                                menuExpanded = false
-                                haptics.play(Haptic.ToggleOn)
-                                onTogglePin(item)
-                            },
-                        )
+                        WithTextScale {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(Res.string.pin_to_top)) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = BitChordIcons.Pin,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    haptics.play(Haptic.ToggleOn)
+                                    onTogglePin(item)
+                                },
+                            )
+                        }
                     }
                 }
             }

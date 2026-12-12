@@ -1583,6 +1583,9 @@
     <string name="app_font">Police</string>
     <string name="app_font_classic">Classique</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">Pixel</string>
+    <string name="pixel_body_font">Police pixel du texte</string>
+    <string name="pixel_body_font_off">Non</string>
     <string name="customize_font">Personnaliser la police</string>
     <string name="font_weight">Graisse</string>
     <string name="font_roundness">Arrondi</string>

@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.LibraryAdd
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +39,7 @@ import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.SlideDownBottomSheet
 import com.music.bitchord.ui.components.SongRow
 import com.music.bitchord.ui.theme.LocalNowPlayingTint
+import com.music.bitchord.ui.theme.ScaledAlertDialog
 
 /**
  * Miscellaneous's "Sync likes to library". Before the first sync a tap asks
@@ -81,7 +81,7 @@ internal fun SyncLikesToLibraryRow(title: String) {
         onClick = { if (state.running || kept != null) showResults = true else confirming = true },
     )
     if (confirming) {
-        AlertDialog(
+        ScaledAlertDialog(
             onDismissRequest = { confirming = false },
             title = { Text(title) },
             text = { Text(stringResource(R.string.sync_likes_confirm)) },

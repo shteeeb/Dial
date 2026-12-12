@@ -1562,6 +1562,9 @@
     <string name="app_font">字型</string>
     <string name="app_font_classic">經典</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">像素</string>
+    <string name="pixel_body_font">內文像素字型</string>
+    <string name="pixel_body_font_off">關閉</string>
     <string name="customize_font">自訂字型</string>
     <string name="font_weight">字重</string>
     <string name="font_roundness">圓潤度</string>

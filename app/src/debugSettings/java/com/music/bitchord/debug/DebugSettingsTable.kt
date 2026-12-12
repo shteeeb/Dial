@@ -224,6 +224,7 @@ internal object DebugSettingsTable {
         enumKey("progress_bar_style", com.music.bitchord.data.settings.ProgressBarStyle.entries, { com.music.bitchord.data.settings.CustomizationSettings.progressBarStyle.value }, com.music.bitchord.data.settings.CustomizationSettings::setProgressBarStyle),
         bool("compact_canvas_controls", { com.music.bitchord.data.settings.CustomizationSettings.compactCanvasControls.value }, com.music.bitchord.data.settings.CustomizationSettings::setCompactCanvasControls),
         enumKey("app_font", com.music.bitchord.data.settings.AppFont.entries, { com.music.bitchord.data.settings.CustomizationSettings.appFont.value }, com.music.bitchord.data.settings.CustomizationSettings::setAppFont),
+        enumKey("pixel_body_font", com.music.bitchord.data.settings.PixelBodyFont.entries, { com.music.bitchord.data.settings.CustomizationSettings.pixelBodyFont.value }, com.music.bitchord.data.settings.CustomizationSettings::setPixelBodyFont),
         stringOrNull("quick_theme_selected", { com.music.bitchord.data.settings.CustomizationSettings.quickThemeSelected.value }, com.music.bitchord.data.settings.CustomizationSettings::setQuickThemeSelected),
         string("skipped_update", { com.music.bitchord.data.settings.CustomizationSettings.skippedUpdate.value }, com.music.bitchord.data.settings.CustomizationSettings::setSkippedUpdate),
         string("custom_theme", { com.music.bitchord.data.settings.CustomizationSettings.customTheme.value }, com.music.bitchord.data.settings.CustomizationSettings::setCustomTheme),

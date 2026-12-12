@@ -7256,7 +7256,7 @@ private fun BitChordApp(
                                     color = MaterialTheme.colorScheme.onBackground,
                                     fontFamily = com.music.bitchord.ui.theme.titleFontFamily(),
                                     fontWeight = FontWeight.W800,
-                                    fontSize = 30.sp,
+                                    fontSize = com.music.bitchord.ui.theme.headerSp(30),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -8681,7 +8681,7 @@ private fun BitChordApp(
                                 playerSheetMotion.laidOut = true
                             },
                     ) {
-                        playerBody()
+                        com.music.bitchord.ui.theme.WithTextScale(playerBody)
                     }
                 }
             }

@@ -1427,6 +1427,12 @@
     <string name="app_font">Font</string>
     <string name="app_font_classic">Classic</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">Pixel</string>
+    <string name="pixel_body_font">Pixel body font</string>
+    <string name="pixel_body_font_off">Off</string>
+    <string name="pixel_font_dogica" translatable="false">Dogica Pixel</string>
+    <string name="pixel_font_silkscreen" translatable="false">Silkscreen</string>
+    <string name="pixel_font_arial" translatable="false">Pixel Arial</string>
     <string name="customize_font">Customize font</string>
     <string name="font_weight">Weight</string>
     <string name="font_roundness">Roundness</string>

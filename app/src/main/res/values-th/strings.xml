@@ -1568,6 +1568,9 @@
     <string name="app_font">แบบอักษร</string>
     <string name="app_font_classic">คลาสสิก</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">พิกเซล</string>
+    <string name="pixel_body_font">ฟอนต์พิกเซลของเนื้อความ</string>
+    <string name="pixel_body_font_off">ปิด</string>
     <string name="customize_font">ปรับแต่งแบบอักษร</string>
     <string name="font_weight">ความหนา</string>
     <string name="font_roundness">ความมน</string>
