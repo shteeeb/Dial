@@ -367,6 +367,16 @@ object ListeningStats {
         // writer, so this is a sum over devices and never a double count.
         val merged = MergedBucket()
         val devices = device?.let { listOf(it) } ?: slices.devices()
+        // The week's months (one or two) are read for the merge and again for
+        // the 7-day bars below: read each of those files once. Other months are
+        // not kept, as before.
+        val weekKeys = WeeklyStatsStore.coveredMonths(today).mapTo(HashSet()) { it.toString() }
+        val kept = HashMap<String, StoredBucket?>()
+        fun readMonth(id: String, month: String): StoredBucket? {
+            if (month !in weekKeys) return slices.read(id, month)
+            val key = "$id/$month"
+            return if (kept.containsKey(key)) kept[key] else slices.read(id, month).also { kept[key] = it }
+        }
         // The months the past 7 days touch: one, or two across a month's end.
         val weekMonths = WeeklyStatsStore.coveredMonths(today)
         // This device's own days, exact; other devices' only as their months.
@@ -375,7 +385,7 @@ object ListeningStats {
             if (period == ReplayPeriod.THIS_WEEK) {
                 // Each device on its own and then added, as the months are:
                 // this device's exact days, another's months cut to the week.
-                val months = weekMonths.mapNotNull { slices.read(id, it.toString()) }
+                val months = weekMonths.mapNotNull { readMonth(id, it.toString()) }
                 WeeklyStatsStore.weeklyBucketsForMerge(
                     today = today,
                     exactBuckets = if (id == ownId) ownDays else emptyList(),
@@ -383,7 +393,7 @@ object ListeningStats {
                 ).forEach(merged::add)
             } else {
                 slices.months(id).filter { period.covers(it, today) }
-                    .forEach { month -> slices.read(id, month.toString())?.let(merged::add) }
+                    .forEach { ym -> readMonth(id, ym.toString())?.let(merged::add) }
             }
         }
         // The Stats page's 7-day bars, whatever the period: every device's
@@ -391,7 +401,7 @@ object ListeningStats {
         val weekDays = HashMap<String, Long>()
         devices.forEach { id ->
             weekMonths.forEach { month ->
-                slices.read(id, month.toString())?.days?.forEach { (day, ms) ->
+                readMonth(id, month.toString())?.days?.forEach { (day, ms) ->
                     val date = "$month-%02d".format(Locale.ROOT, day)
                     weekDays[date] = (weekDays[date] ?: 0L) + ms
                 }
@@ -459,7 +469,7 @@ object ListeningStats {
     private fun read(key: String): StoredBucket? {
         val file = File(directory, "$key.json")
         if (!file.exists()) return null
-        return runCatching { json.decodeFromString(StoredBucket.serializer(), file.readText()) }
+        return runCatching { decodeBucket(json, file) }
             .onFailure { Log.w(TAG, "Discarding unreadable listening bucket $key", it) }
             .getOrNull()
     }

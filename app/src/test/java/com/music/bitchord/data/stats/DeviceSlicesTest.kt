@@ -182,4 +182,32 @@ class DeviceSlicesTest {
     }
 
     private fun song(id: String) = Song(videoId = id, title = "Title $id", artist = "Artist", thumbnailUrl = null)
+    @Test
+    fun aMonthReadAsAStreamIsTheSameAsReadAsText() {
+        // DIAL-003: months are decoded from the file as it is read, not from a string of it.
+        val root = temp.newFolder("listening")
+        val slices = DeviceSlices(root)
+        val big = StoredBucket(
+            month = "2026-12",
+            device = phone,
+            updatedAt = 42L,
+            tracks = List(500) { TrackEntry(id = "v$it", title = "Title $it \u00e9\u266b", artist = "Artist ${it % 7}", ms = it * 1000L, plays = it % 5 + 1) },
+            totalMs = 123_456L,
+            totalPlays = 999,
+        )
+        slices.write(phone, big)
+        val file = File(File(root, phone), "2026-12.json")
+        val asText = json.decodeFromString(StoredBucket.serializer(), file.readText())
+        assertEquals(asText, decodeBucket(json, file))
+        assertEquals(asText, slices.read(phone, "2026-12"))
+        assertEquals(42L, slices.stampOf(phone, "2026-12"))
+    }
+
+    @Test
+    fun aBrokenMonthFileReadsAsNothing() {
+        val root = temp.newFolder("listening")
+        File(root, phone).mkdirs()
+        File(File(root, phone), "2026-12.json").writeText("{\"month\":\"2026-12\",\"tracks\":[{\"id\":")
+        assertNull(DeviceSlices(root).read(phone, "2026-12"))
+    }
 }
