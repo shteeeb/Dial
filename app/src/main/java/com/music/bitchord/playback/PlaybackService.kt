@@ -8963,6 +8963,11 @@ class PlaybackService : MediaLibraryService() {
             saveQueueSnapshot(it)
             savePlaybackState(it)
         }
+        // The writer runs these saves on its own thread. Wait for it here (it
+        // only has to hand them to SharedPreferences), so that Android's own
+        // wait for pending preference writes after onDestroy includes them, as
+        // it did when they were made on this thread.
+        RestartSnapshotWriter.awaitIdle(timeoutMs = 500L)
         // And to leave the widgets showing a play button. Nothing else reports a
         // swipe-away, so a widget left on the home screen would sit there with a
         // pause glyph on a service that no longer exists.
