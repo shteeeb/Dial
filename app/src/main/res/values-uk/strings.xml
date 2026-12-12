@@ -831,7 +831,6 @@
     <string name="sources_order_header">Джерела, що перебираються в цьому порядку</string>
     <string name="sources_quality_capped">Це з\'єднання встановлено нижче високої якості, тому потоки перекодовуються під це обмеження. Завантаження це не стосується.</string>
     <string name="jiosaavn_mismatch_warning">Може збігатися з неправильною версією пісні. Увімкніть на власний ризик.</string>
-    <string name="monochrome_source_detail">Lossless FLAC.</string>
     <string name="enable_jiosaavn">Увімкнути JioSaavn?</string>
     <string name="enable_anyway">Увімкнути все одно</string>
     <string name="sources_subtitle">Звідки надходить аудіо та порядок використання</string>

@@ -67,7 +67,6 @@ import com.music.bitchord.data.sources.SourceResolver
 import com.music.bitchord.data.sources.SourceStream
 import com.music.bitchord.download.DownloadStore
 import com.music.bitchord.download.Downloads
-import com.music.bitchord.ui.icons.BitChordIcons
 import dev.chrisbanes.haze.HazeState
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -360,7 +359,6 @@ private fun DetailLine(text: String, strong: Boolean = false) {
 }
 
 private fun sourceIcon(kind: SourceKind): ImageVector = when (kind) {
-    SourceKind.MONOCHROME -> BitChordIcons.Monochrome
     SourceKind.JIOSAAVN -> Icons.Rounded.GraphicEq
     SourceKind.YOUTUBE -> Icons.Rounded.PlayCircle
     else -> Icons.Rounded.Extension
