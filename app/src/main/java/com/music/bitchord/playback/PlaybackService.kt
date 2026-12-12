@@ -77,6 +77,7 @@ import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.guava.future
 import com.music.bitchord.playback.audio.DspChain
 import com.music.bitchord.playback.cast.CastController
@@ -7276,35 +7277,51 @@ class PlaybackService : MediaLibraryService() {
         savePlaybackState(player)
     }
 
-    /** Make the newly installed radio queue the durable cold-start boundary. */
-    private fun saveQueueSnapshotImmediately(player: ExoPlayer) {
-        if (ListenTogether.state.value.inParty) return
+    /**
+     * Make the newly installed radio queue the durable cold-start boundary.
+     *
+     * The player is read here, on its own thread, and only the window that
+     * is kept (at most 76 songs) is converted; [RestartSnapshotWriter] encodes
+     * and writes it. The future ends when all of it is on disk (false when a
+     * write failed), so the caller can report the station only then without
+     * the main thread waiting for the disk.
+     */
+    private fun saveQueueSnapshotImmediately(player: ExoPlayer): ListenableFuture<Boolean> {
+        if (ListenTogether.state.value.inParty) return Futures.immediateFuture(true)
         if (player.mediaItemCount == 0) {
             persistedQueueStart = 0
-            LastPlayed.clearImmediately()
             BoundedContextPersistence.clearImmediately()
-            return
+            // Queued after the clear above, so its end means both are done.
+            return LastPlayed.clearImmediately()
         }
         val range = LastPlayed.window(player.mediaItemCount, player.currentMediaItemIndex)
         persistedQueueStart = range.first
-        LastPlayed.saveQueueImmediately(
-            songs = (0 until player.mediaItemCount).map { player.getMediaItemAt(it).toSong() },
-            index = player.currentMediaItemIndex,
+        val saved = LastPlayed.saveQueueImmediately(
+            songs = range.map { player.getMediaItemAt(it).toSong() },
+            index = player.currentMediaItemIndex - range.first,
             positionMs = player.currentPosition,
         )
-        saveBoundedContextSnapshot(player, immediately = true)
+        val bounded = saveBoundedContextSnapshot(player, immediately = true) ?: return saved
+        return Futures.whenAllSucceed(saved, bounded).call(
+            { Futures.getDone(saved) && Futures.getDone(bounded) },
+            MoreExecutors.directExecutor(),
+        )
     }
 
-    /** Capture logical state and only the materialized bounded projection. */
-    private fun saveBoundedContextSnapshot(player: ExoPlayer, immediately: Boolean = false) {
-        if (ListenTogether.state.value.inParty) return
-        val window = boundedContextWindow ?: return
-        val context = boundedContextRegistry.snapshot() ?: return
-        val source = boundedContextSource ?: return
-        if (context.contextToken != boundedContextToken || context.songs.isEmpty()) return
+    /**
+     * Capture logical state and only the materialized bounded projection.
+     * With [immediately], the future of the write ([BoundedContextPersistence.saveImmediately]);
+     * null when nothing was written.
+     */
+    private fun saveBoundedContextSnapshot(player: ExoPlayer, immediately: Boolean = false): ListenableFuture<Boolean>? {
+        if (ListenTogether.state.value.inParty) return null
+        val window = boundedContextWindow ?: return null
+        val context = boundedContextRegistry.snapshot() ?: return null
+        val source = boundedContextSource ?: return null
+        if (context.contextToken != boundedContextToken || context.songs.isEmpty()) return null
         val currentIndex = player.currentMediaItemIndex.coerceIn(0, player.mediaItemCount - 1)
         val range = LastPlayed.window(player.mediaItemCount, currentIndex)
-        if (range.isEmpty()) return
+        if (range.isEmpty()) return null
         val entries = range.map { index ->
             val item = player.getMediaItemAt(index)
             BoundedContextPersistence.Entry(
@@ -7321,11 +7338,31 @@ class PlaybackService : MediaLibraryService() {
             currentIndex = currentIndex - range.first,
             positionMs = player.currentPosition,
         )
-        if (immediately) BoundedContextPersistence.saveImmediately(state) else BoundedContextPersistence.save(state)
+        if (immediately) return BoundedContextPersistence.saveImmediately(state)
+        BoundedContextPersistence.save(state)
+        return null
     }
 
-    /** Drop every service-side reference that could resurrect the former queue. */
-    private fun beginRadioQueue() {
+    /** A session command's answer for a restart-snapshot write: success once it is on disk, an I/O error if it failed. */
+    private fun snapshotWriteResult(write: ListenableFuture<Boolean>): ListenableFuture<SessionResult> {
+        val answer = Futures.transform(
+            write,
+            { ok -> SessionResult(if (ok == true) SessionResult.RESULT_SUCCESS else SessionError.ERROR_IO) },
+            MoreExecutors.directExecutor(),
+        )
+        return Futures.catching(
+            answer,
+            Throwable::class.java,
+            { SessionResult(SessionError.ERROR_IO) },
+            MoreExecutors.directExecutor(),
+        )
+    }
+
+    /**
+     * Drop every service-side reference that could resurrect the former queue.
+     * The future ends when the old snapshot is off the disk.
+     */
+    private fun beginRadioQueue(): ListenableFuture<Boolean> {
         crossfade?.onSkipRequested()
         clearBoundedContext()
         autoplayLoadJob?.cancel()
@@ -7335,7 +7372,8 @@ class PlaybackService : MediaLibraryService() {
         repeatAllStashSeed = null
         sessionSongHistory.clear()
         persistedQueueStart = 0
-        LastPlayed.clearImmediately()
+        // Queued after the bounded clear in clearBoundedContext, so this end is both.
+        return LastPlayed.clearImmediately()
     }
 
     /** Persist index and position without touching or serializing queue contents. */
@@ -9723,8 +9761,10 @@ class PlaybackService : MediaLibraryService() {
                 ACTION_START_STATION -> startStationFromSession()
                 ACTION_REVERT_TO_ORIGINAL -> revertCurrentToOriginal()
                 ACTION_SWAP_TO_VERSION -> swapCurrentToVersion(args)
-                ACTION_BEGIN_RADIO_QUEUE -> beginRadioQueue()
-                ACTION_COMMIT_RADIO_QUEUE -> player?.let(::saveQueueSnapshotImmediately)
+                // Answered when the write is on disk, as before, but without
+                // the main thread waiting for it.
+                ACTION_BEGIN_RADIO_QUEUE -> return snapshotWriteResult(beginRadioQueue())
+                ACTION_COMMIT_RADIO_QUEUE -> player?.let { return snapshotWriteResult(saveQueueSnapshotImmediately(it)) }
                 ACTION_UPGRADE_QUALITY -> upgradeQualityNow()
                 ACTION_USE_SOURCE -> useSourceForCurrent(args.getString(EXTRA_SOURCE_CONFIG_ID))
                 ACTION_RETAG_CURRENT -> args.getBundle(EXTRA_RETAG_SONG)?.let { retagCurrent(songFromBundle(it)) }

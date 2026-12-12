@@ -9,9 +9,8 @@ import com.music.bitchord.data.model.Song
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import com.google.common.util.concurrent.ListenableFuture
 import java.nio.charset.StandardCharsets
-import java.util.concurrent.Executor
-import java.util.concurrent.Executors
 
 /**
  * Durable state for the logical bounded CONTEXT queue.
@@ -66,19 +65,18 @@ object BoundedContextPersistence {
         prefs = testPrefs
         // One file is enough for a test: the progress keys have their own names.
         progress = testPrefs
-        writer = Executor { it.run() }
+        RestartSnapshotWriter.runDirectlyForTesting()
     }
 
     /**
      * Encoding the canonical list is O(collection) and the service saves on
      * every track change and queue edit, so [save] only records the newest
-     * state on the caller's (main) thread. One background writer encodes and
-     * stores whatever is newest when it gets there; a burst of saves costs one
-     * encode.
+     * state on the caller's (main) thread. The background writer
+     * ([RestartSnapshotWriter], shared with [LastPlayed] so the two stores keep
+     * their order) encodes and stores whatever is newest when it gets there; a
+     * burst of saves costs one encode. Clears and immediate saves go to the same
+     * writer, in order, so none of them waits for the disk on the main thread.
      */
-    private var writer: Executor = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, "bounded-context-save").apply { isDaemon = true }
-    }
     private var pending: State? = null
 
     /** Bumped by every clear and synchronous write, so an older queued write is dropped. */
@@ -90,7 +88,7 @@ object BoundedContextPersistence {
             pending = state
             if (queued) return
         }
-        writer.execute(::flushPending)
+        RestartSnapshotWriter.execute(::flushPending)
     }
 
     private fun flushPending() {
@@ -107,15 +105,19 @@ object BoundedContextPersistence {
         }
     }
 
-    fun saveImmediately(state: State) {
+    /** The future ends when the state is on disk: true, or false when it could not be encoded or written. */
+    fun saveImmediately(state: State): ListenableFuture<Boolean> {
         synchronized(this) {
             generation += 1
             pending = null
         }
-        val encoded = encode(state) ?: return
-        synchronized(this) {
-            write(state, encoded).commit()
-            forgetProgress().commit()
+        return RestartSnapshotWriter.submit {
+            val encoded = encode(state) ?: return@submit false
+            synchronized(this) {
+                val stateOk = write(state, encoded).commit()
+                val progressOk = forgetProgress().commit()
+                stateOk && progressOk
+            }
         }
     }
 
@@ -151,8 +153,13 @@ object BoundedContextPersistence {
     }
 
     /** A malformed snapshot is treated as absent by design. */
-    @Synchronized
     fun load(): State? {
+        // Outside the lock: the writer takes it to finish what is queued.
+        RestartSnapshotWriter.awaitIdle()
+        return synchronized(this) { loadLocked() }
+    }
+
+    private fun loadLocked(): State? {
         val raw = runCatching { prefs.getString(KEY_STATE, null) }.getOrNull() ?: return null
         val state = decode(raw) ?: return null
         val currentEntryId = state.entries[state.currentIndex].song.queueEntryId
@@ -171,20 +178,32 @@ object BoundedContextPersistence {
         return state.copy(positionMs = positionMs.coerceAtLeast(0L))
     }
 
-    @Synchronized
     fun clear() {
-        generation += 1
-        pending = null
-        prefs.edit().clear().apply()
-        forgetProgress().apply()
+        synchronized(this) {
+            generation += 1
+            pending = null
+        }
+        RestartSnapshotWriter.execute {
+            synchronized(this) {
+                prefs.edit().clear().apply()
+                forgetProgress().apply()
+            }
+        }
     }
 
-    @Synchronized
-    fun clearImmediately() {
-        generation += 1
-        pending = null
-        prefs.edit().clear().commit()
-        forgetProgress().commit()
+    /** The future ends when the clear is on disk. */
+    fun clearImmediately(): ListenableFuture<Boolean> {
+        synchronized(this) {
+            generation += 1
+            pending = null
+        }
+        return RestartSnapshotWriter.submit {
+            synchronized(this) {
+                val stateOk = prefs.edit().clear().commit()
+                val progressOk = forgetProgress().commit()
+                stateOk && progressOk
+            }
+        }
     }
 
     /** Visible to JVM tests; the Android wrapper above remains the only writer. */
