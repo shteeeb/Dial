@@ -22,6 +22,8 @@ jobs:
   release:
     name: Build and publish APK
     runs-on: ubuntu-latest
+    outputs:
+      site_tag: ${{ steps.publish.outputs.site_tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,6 +92,7 @@ jobs:
             -Pandroid.injected.signing.key.password=android
 
       - name: Publish release
+        id: publish
         if: env.SKIP != '1'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -121,3 +124,51 @@ jobs:
           for ASSET in "${ASSETS[@]}"; do
             gh release upload "$TAG" "$ASSET" --clobber
           done
+
+          # Only the 2.0.5 launch publishes this redesign. Skip previews and later rebuilds.
+          if [[ "$TAG" == v2.0.5 || "$TAG" == 2.0.5 ]]; then
+            echo "site_tag=$TAG" >> "$GITHUB_OUTPUT"
+          fi
+
+  website:
+    name: Publish the Dial 2.0.5 website
+    needs: release
+    if: needs.release.outputs.site_tag != '' && github.repository == 'shteeeb/Dial'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ needs.release.outputs.site_tag }}
+          sparse-checkout: website
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: public
+      - name: Update the Pages branch and request a build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.site_tag }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [[ "$latest" != "$TAG" ]]; then
+            echo "Skipping website because $TAG is not the latest stable release."
+            exit 0
+          fi
+          cp -R website/. public/
+          cd public
+          # The updater accepts release tags with or without the v prefix.
+          sed -i "s/v2\.0\.5/$TAG/g" index.html dial.js
+          git add .nojekyll index.html style.css dial.js landing
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' \
+                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit -m "Publish Dial $TAG launch page"
+            git push origin HEAD:gh-pages
+          fi
+          # A push with GITHUB_TOKEN does not start a branch-based Pages build.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
