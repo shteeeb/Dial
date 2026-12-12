@@ -304,6 +304,141 @@ class BoundedContextPersistenceTest {
         assertNull(BoundedContextPersistence.load())
     }
 
+    // ── Writer order (DIAL-001 review, finding 1 and 3) ─────────────────────
+
+    /** Runs the queued writes only when the test says so, as a busy writer thread would. */
+    private class SteppedExecutor : java.util.concurrent.Executor {
+        val queue = java.util.ArrayDeque<Runnable>()
+        override fun execute(command: Runnable) { queue.add(command) }
+        fun runAll() { while (queue.isNotEmpty()) queue.poll()!!.run() }
+    }
+
+    private fun simpleState(positionMs: Long): BoundedContextPersistence.State {
+        val source = QueueSource("Release", PlaybackSourceType.BROWSE, "release-1")
+        val canonical = List(2) { song("track-$it") }
+        return state(
+            canonical,
+            source,
+            QueueWindow(2).startAt(0).snapshot(),
+            entries = listOf(entry("current", QueueTier.CONTEXT, 0, 0L)),
+            currentIndex = 0,
+            positionMs = positionMs,
+            sourceSnapshot = context(canonical, source),
+        )
+    }
+
+    /** What a new process reads: the files only. */
+    private fun loadAfterRestart(): BoundedContextPersistence.State? {
+        BoundedContextPersistence.forgetMemoryForTesting()
+        return BoundedContextPersistence.load()
+    }
+
+    @Test
+    fun `save, clear, save - the newest save is on disk after the writer runs`() {
+        val stepped = SteppedExecutor()
+        RestartSnapshotWriter.useExecutorForTesting(stepped)
+        try {
+            BoundedContextPersistence.save(simpleState(1_000L)) // A
+            BoundedContextPersistence.clear()
+            BoundedContextPersistence.save(simpleState(2_000L)) // B
+            stepped.runAll()
+            assertEquals(2_000L, requireNotNull(loadAfterRestart()).positionMs)
+        } finally {
+            RestartSnapshotWriter.runDirectlyForTesting()
+        }
+    }
+
+    @Test
+    fun `save, immediate save, save - the newest save is on disk after the writer runs`() {
+        val stepped = SteppedExecutor()
+        RestartSnapshotWriter.useExecutorForTesting(stepped)
+        try {
+            BoundedContextPersistence.save(simpleState(1_000L)) // A
+            val immediate = BoundedContextPersistence.saveImmediately(simpleState(3_000L)) // C
+            BoundedContextPersistence.save(simpleState(2_000L)) // B
+            stepped.runAll()
+            assertTrue(immediate.get())
+            assertEquals(2_000L, requireNotNull(loadAfterRestart()).positionMs)
+        } finally {
+            RestartSnapshotWriter.runDirectlyForTesting()
+        }
+    }
+
+    @Test
+    fun `load answers from memory while the writer is behind, with the newest sample`() {
+        val stepped = SteppedExecutor()
+        RestartSnapshotWriter.useExecutorForTesting(stepped)
+        try {
+            BoundedContextPersistence.saveImmediately(simpleState(1_000L))
+            BoundedContextPersistence.savePlaybackState("current", 5_000L)
+            // Nothing is on disk yet, and load does not wait for it.
+            assertNull(prefs.getString("state", null))
+            assertEquals(5_000L, requireNotNull(BoundedContextPersistence.load()).positionMs)
+            BoundedContextPersistence.clearImmediately()
+            assertNull(BoundedContextPersistence.load())
+            stepped.runAll()
+            assertNull(loadAfterRestart())
+        } finally {
+            RestartSnapshotWriter.runDirectlyForTesting()
+        }
+    }
+
+    @Test
+    fun `a slow commit on the writer does not hold the caller of save or a progress sample`() {
+        val release = java.util.concurrent.CountDownLatch(1)
+        val blocking = BlockingPrefs(release)
+        BoundedContextPersistence.initForTesting(blocking)
+        val writer = java.util.concurrent.Executors.newSingleThreadExecutor()
+        RestartSnapshotWriter.useExecutorForTesting(writer)
+        try {
+            val first = BoundedContextPersistence.saveImmediately(simpleState(1_000L)) // blocks in commit
+            Thread.sleep(50)
+            val caller = java.util.concurrent.Executors.newSingleThreadExecutor()
+            val calls = caller.submit {
+                BoundedContextPersistence.save(simpleState(2_000L))
+                BoundedContextPersistence.savePlaybackState("current", 3_000L)
+                BoundedContextPersistence.load()
+            }
+            // Before, savePlaybackState waited on the lock that the commit held.
+            calls.get(1, java.util.concurrent.TimeUnit.SECONDS)
+            release.countDown()
+            assertTrue(first.get(1, java.util.concurrent.TimeUnit.SECONDS))
+            caller.shutdown()
+        } finally {
+            release.countDown()
+            writer.shutdown()
+            RestartSnapshotWriter.runDirectlyForTesting()
+        }
+    }
+
+    /** Files whose commit waits until [release]; reads and apply do not. */
+    private class BlockingPrefs(private val release: java.util.concurrent.CountDownLatch) : SharedPreferences {
+        private val inner = FakeSharedPreferences()
+        override fun getAll(): Map<String, *> = inner.all
+        override fun getString(key: String?, defValue: String?) = inner.getString(key, defValue)
+        override fun getStringSet(key: String?, defValues: Set<String>?) = inner.getStringSet(key, defValues)
+        override fun getInt(key: String?, defValue: Int) = inner.getInt(key, defValue)
+        override fun getLong(key: String?, defValue: Long) = inner.getLong(key, defValue)
+        override fun getFloat(key: String?, defValue: Float) = inner.getFloat(key, defValue)
+        override fun getBoolean(key: String?, defValue: Boolean) = inner.getBoolean(key, defValue)
+        override fun contains(key: String?) = inner.contains(key)
+        override fun registerOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener?) {}
+        override fun unregisterOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener?) {}
+        override fun edit(): SharedPreferences.Editor {
+            val e = inner.edit()
+            return object : SharedPreferences.Editor by e {
+                override fun putString(key: String?, value: String?) = also { e.putString(key, value) }
+                override fun putLong(key: String?, value: Long) = also { e.putLong(key, value) }
+                override fun remove(key: String?) = also { e.remove(key) }
+                override fun clear() = also { e.clear() }
+                override fun commit(): Boolean {
+                    release.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                    return e.commit()
+                }
+            }
+        }
+    }
+
     @Test
     fun `projection remains bounded for large canonical contexts`() {
         listOf(100, 1_000, 10_000).forEach { size ->

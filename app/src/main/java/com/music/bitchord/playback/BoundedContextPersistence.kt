@@ -61,11 +61,19 @@ object BoundedContextPersistence {
 
     /** Test-only dependency injection; production uses [init]. */
     @Synchronized
-    internal fun initForTesting(testPrefs: SharedPreferences) {
+    internal fun initForTesting(testPrefs: SharedPreferences, progressPrefs: SharedPreferences = testPrefs) {
         prefs = testPrefs
         // One file is enough for a test: the progress keys have their own names.
-        progress = testPrefs
+        progress = progressPrefs
+        pending = null
+        latest = null
         RestartSnapshotWriter.runDirectlyForTesting()
+    }
+
+    /** Test-only: forget what this process asked for, as a new process would. */
+    @Synchronized
+    internal fun forgetMemoryForTesting() {
+        latest = null
     }
 
     /**
@@ -74,50 +82,89 @@ object BoundedContextPersistence {
      * state on the caller's (main) thread. The background writer
      * ([RestartSnapshotWriter], shared with [LastPlayed] so the two stores keep
      * their order) encodes and stores whatever is newest when it gets there; a
-     * burst of saves costs one encode. Clears and immediate saves go to the same
-     * writer, in order, so none of them waits for the disk on the main thread.
+     * burst of saves costs one encode. Clears, immediate saves and progress
+     * samples go to the same writer, in order.
+     *
+     * Every read and write of the files is on that writer thread, so the lock
+     * below only guards these fields, never a disk write: the main thread
+     * cannot wait for the disk through it.
      */
     private var pending: State? = null
 
-    /** Bumped by every clear and synchronous write, so an older queued write is dropped. */
+    /** Bumped by every clear and immediate save, so an older queued write is dropped. */
     private var generation = 0L
 
+    /**
+     * The newest state this process asked for, so [load] can answer without
+     * waiting for the writer. Null until this process saves or clears: then
+     * the files are the newest there is.
+     */
+    private class Latest(val seq: Long, val state: State?, val progressEntryId: String?, val progressMs: Long?)
+
+    private var latest: Latest? = null
+    private var seq = 0L
+
+    private fun remember(state: State?): Long {
+        seq += 1
+        latest = Latest(seq, state, null, null)
+        return seq
+    }
+
+    /** The writer could not encode the state of [mark]: unless something newer came, [load] reads the files. */
+    private fun forgetIfStill(mark: Long) {
+        synchronized(this) { if (latest?.seq == mark) latest = null }
+    }
+
     fun save(state: State) {
-        synchronized(this) {
+        val scheduledAt = synchronized(this) {
+            remember(state)
             val queued = pending != null
             pending = state
             if (queued) return
+            generation
         }
-        RestartSnapshotWriter.execute(::flushPending)
+        RestartSnapshotWriter.execute { flushPending(scheduledAt) }
     }
 
-    private fun flushPending() {
-        val (state, startedAt) = synchronized(this) {
+    /**
+     * Writes the newest [save]. [scheduledAt] is the generation when this flush
+     * was queued: when a clear or an immediate save came after it, a newer
+     * flush is queued behind that write, and this one must not take its state
+     * (it would be written before the clear and then cleared).
+     */
+    private fun flushPending(scheduledAt: Long) {
+        val (state, mark) = synchronized(this) {
+            if (scheduledAt != generation) return
             val next = pending ?: return
             pending = null
-            next to generation
+            next to seq
         }
-        val encoded = encode(state) ?: return
-        synchronized(this) {
-            if (startedAt != generation) return
-            write(state, encoded).apply()
-            forgetProgress().apply()
+        val encoded = encode(state)
+        if (encoded == null) {
+            forgetIfStill(mark)
+            return
         }
+        synchronized(this) { if (scheduledAt != generation) return }
+        write(state, encoded).apply()
+        forgetProgress().apply()
     }
 
     /** The future ends when the state is on disk: true, or false when it could not be encoded or written. */
     fun saveImmediately(state: State): ListenableFuture<Boolean> {
-        synchronized(this) {
+        val mark = synchronized(this) {
             generation += 1
             pending = null
+            remember(state)
         }
         return RestartSnapshotWriter.submit {
-            val encoded = encode(state) ?: return@submit false
-            synchronized(this) {
-                val stateOk = write(state, encoded).commit()
-                val progressOk = forgetProgress().commit()
-                stateOk && progressOk
+            val encoded = encode(state)
+            if (encoded == null) {
+                forgetIfStill(mark)
+                return@submit false
             }
+            val stateOk = write(state, encoded).commit()
+            val progressOk = forgetProgress().commit()
+            stateOk && progressOk
         }
     }
 
@@ -140,26 +187,45 @@ object BoundedContextPersistence {
      * A progress callback can race a queue replacement.  Comparing the callback's
      * entry id with the id written beside the last snapshot prevents an old player
      * from moving the new queue's position.  Deliberately no state decoding or JSON
-     * encoding happens here.
+     * encoding happens here. The compare and the write are on the writer, after
+     * every snapshot asked for before this sample.
      */
-    @Synchronized
     fun savePlaybackState(currentEntryId: String?, positionMs: Long) {
-        if (currentEntryId.isNullOrBlank() || !prefs.contains(KEY_STATE)) return
-        if (runCatching { prefs.getString(KEY_CURRENT_ENTRY_ID, null) }.getOrNull() != currentEntryId) return
-        progress.edit()
-            .putString(KEY_PROGRESS_ENTRY_ID, currentEntryId)
-            .putLong(KEY_PROGRESS_POSITION, positionMs.coerceAtLeast(0L))
-            .apply()
+        if (currentEntryId.isNullOrBlank()) return
+        val position = positionMs.coerceAtLeast(0L)
+        synchronized(this) {
+            val now = latest
+            if (now?.state != null && currentEntryIdOf(now.state) == currentEntryId) {
+                latest = Latest(now.seq, now.state, currentEntryId, position)
+            }
+        }
+        RestartSnapshotWriter.execute {
+            if (!prefs.contains(KEY_STATE)) return@execute
+            if (runCatching { prefs.getString(KEY_CURRENT_ENTRY_ID, null) }.getOrNull() != currentEntryId) return@execute
+            progress.edit()
+                .putString(KEY_PROGRESS_ENTRY_ID, currentEntryId)
+                .putLong(KEY_PROGRESS_POSITION, position)
+                .apply()
+        }
     }
 
-    /** A malformed snapshot is treated as absent by design. */
+    private fun currentEntryIdOf(state: State): String? = state.entries.getOrNull(state.currentIndex)?.song?.queueEntryId
+
+    /**
+     * A malformed snapshot is treated as absent by design. Never waits for the
+     * writer: what this process asked for last is answered from memory.
+     */
     fun load(): State? {
-        // Outside the lock: the writer takes it to finish what is queued.
-        RestartSnapshotWriter.awaitIdle()
-        return synchronized(this) { loadLocked() }
+        val now = synchronized(this) { latest }
+        if (now != null) {
+            val state = now.state ?: return null
+            val sampled = now.progressMs?.takeIf { now.progressEntryId == currentEntryIdOf(state) }
+            return if (sampled != null) state.copy(positionMs = sampled) else state
+        }
+        return loadFromFiles()
     }
 
-    private fun loadLocked(): State? {
+    private fun loadFromFiles(): State? {
         val raw = runCatching { prefs.getString(KEY_STATE, null) }.getOrNull() ?: return null
         val state = decode(raw) ?: return null
         val currentEntryId = state.entries[state.currentIndex].song.queueEntryId
@@ -182,27 +248,25 @@ object BoundedContextPersistence {
         synchronized(this) {
             generation += 1
             pending = null
+            remember(null)
         }
         RestartSnapshotWriter.execute {
-            synchronized(this) {
-                prefs.edit().clear().apply()
-                forgetProgress().apply()
-            }
+            prefs.edit().clear().apply()
+            forgetProgress().apply()
         }
     }
 
-    /** The future ends when the clear is on disk. */
+    /** The future ends when the clear is on disk: true, or false when a write failed. */
     fun clearImmediately(): ListenableFuture<Boolean> {
         synchronized(this) {
             generation += 1
             pending = null
+            remember(null)
         }
         return RestartSnapshotWriter.submit {
-            synchronized(this) {
-                val stateOk = prefs.edit().clear().commit()
-                val progressOk = forgetProgress().commit()
-                stateOk && progressOk
-            }
+            val stateOk = prefs.edit().clear().commit()
+            val progressOk = forgetProgress().commit()
+            stateOk && progressOk
         }
     }
 
