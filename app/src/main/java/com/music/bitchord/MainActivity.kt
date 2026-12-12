@@ -1465,12 +1465,22 @@ private fun BitChordApp(
     // and the search field is drawn in the top bar, not on the page.
     val folderTabs = remember { mutableStateMapOf<String, Int>() }
     val folderQueries = remember { mutableStateMapOf<String, String>() }
-    // The feed as Home draws it — see [rememberHomeFeed].
-    val homeFeed = rememberHomeFeed(viewModel, speedDialPins, hiddenFromDial)
-    val holdSavedDial = homeFeed.holdSavedDial
-    val arrangedHomeState = homeFeed.state
-    val artistDialPinnedIds = homeFeed.artistDialPinnedIds
-    val speedDialsOn = homeFeed.speedDials
+    // The feed as Home draws it — see [rememberHomeFeed]. Built in a scope of
+    // its own ([HomeFeedBuilder]) and read where it is used: each feed answer
+    // (more shelves as Home is scrolled, the dial dealt) changes it, and read
+    // here it composed the whole app again, nav bar and player included, in
+    // the frame the answer landed. The app's own level reads only the parts
+    // below, which change far less often.
+    val homeFeedState = remember { mutableStateOf<HomeFeed?>(null) }
+    HomeFeedBuilder(viewModel, speedDialPins, hiddenFromDial, homeFeedState)
+    val homeFeed by remember { derivedStateOf { checkNotNull(homeFeedState.value) } }
+    val holdSavedDial by remember { derivedStateOf { homeFeed.holdSavedDial } }
+    val arrangedHomeState by remember { derivedStateOf { homeFeed.state } }
+    val artistDialPinnedIds by remember { derivedStateOf { homeFeed.artistDialPinnedIds } }
+    val speedDialsOn by remember { derivedStateOf { homeFeed.speedDials } }
+    val homeFiltered by remember { derivedStateOf { homeFeed.filtered } }
+    // Whether Home has something to show yet, for the splash: not the feed itself.
+    val homeLoaded by remember { derivedStateOf { homeFeed.state !is UiState.Loading } }
     val homeLoadingMore by viewModel.homeLoadingMore.collectAsStateWithLifecycle()
     val homeRecentlyPlayedLoading by viewModel.homeRecentlyPlayedLoading.collectAsStateWithLifecycle()
     val topPicks by viewModel.topPicks.collectAsStateWithLifecycle()
@@ -1478,8 +1488,8 @@ private fun BitChordApp(
     val hiddenHomeSections by CustomizationSettings.hiddenHomeSections.collectAsStateWithLifecycle()
     // The category chips hidden while one is picked: back to the whole of Home,
     // or there would be no way back to it.
-    LaunchedEffect(hiddenHomeSections, homeFeed.filtered) {
-        if (com.music.bitchord.data.settings.HomeSection.CATEGORIES in hiddenHomeSections && homeFeed.filtered) {
+    LaunchedEffect(hiddenHomeSections, homeFiltered) {
+        if (com.music.bitchord.data.settings.HomeSection.CATEGORIES in hiddenHomeSections && homeFiltered) {
             HomeCategory.clear()
         }
     }
@@ -4287,7 +4297,7 @@ private fun BitChordApp(
         dialArtReady = true
     }
     val splashReady = startTab != TAB_HOME || splashTimedOut ||
-        (arrangedHomeState !is UiState.Loading && dialArtReady)
+        (homeLoaded && dialArtReady)
     // Lets the system splash go once the app is ready, and not before its
     // animation has played through.
     LaunchedEffect(splashReady) {
@@ -10885,6 +10895,24 @@ private class HomeFeed(
      */
     val speedDialSpares: List<ShelfItem> = emptyList(),
 )
+
+/**
+ * [rememberHomeFeed] in a restartable scope of its own, its result put in
+ * [into]. A composable that returns a value cannot be restarted alone, so
+ * every state it read belonged to the app's whole composable; here a feed
+ * change composes only this and what reads [into].
+ */
+@Composable
+private fun HomeFeedBuilder(
+    viewModel: MainViewModel,
+    speedDialPins: List<ShelfItem>,
+    hiddenFromDial: Set<String>,
+    into: androidx.compose.runtime.MutableState<HomeFeed?>,
+) {
+    // Written before anything reads it: it is read only further down the
+    // app's composable, never above this call.
+    into.value = rememberHomeFeed(viewModel, speedDialPins, hiddenFromDial)
+}
 
 /**
  * Builds Home's feed: the speed dial built in, then the sections in the order
