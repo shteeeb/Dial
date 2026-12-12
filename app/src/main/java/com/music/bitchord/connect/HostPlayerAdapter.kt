@@ -22,11 +22,21 @@ import com.music.bitchord.data.sources.TrackMatcher
 class HostPlayerAdapter(
     private val bridge: () -> ConnectServiceBridge?,
     private val audio: AudioManager?,
+    /** Runs a task on the main thread, after the ones posted before it. Tests run it at once. */
+    postToMain: ((Runnable) -> Unit)? = null,
 ) : HostPlayer {
 
     private val main = Handler(Looper.getMainLooper())
+    private val post: (Runnable) -> Unit = postToMain ?: { main.post(it) }
     private var player: Player? = null
-    private var sink: HostSink? = null
+    @Volatile private var sink: HostSink? = null
+
+    /**
+     * Bumped by each attach and detach. A rebind posted by an attach runs only
+     * if no detach came after it, so a late callback cannot put the listener
+     * back on a player after the host stopped.
+     */
+    @Volatile private var attachment = 0
     private var rev = 0L
     private var queueRev = 0L
     private var queueDirty = true
@@ -46,13 +56,25 @@ class HostPlayerAdapter(
     }
 
     override fun attach(sink: HostSink) {
-        this.sink = sink
-        main.post { rebind() }
+        val token = synchronized(this) {
+            this.sink = sink
+            ++attachment
+        }
+        post { if (token == attachment) rebind() }
     }
 
     override fun detach() {
-        sink = null
-        main.post { player?.removeListener(listener); player = null }
+        synchronized(this) {
+            sink = null
+            attachment++
+        }
+        post { unbind() }
+    }
+
+    /** Main thread: stop listening. */
+    private fun unbind() {
+        player?.removeListener(listener)
+        player = null
     }
 
     /**
@@ -69,8 +91,16 @@ class HostPlayerAdapter(
 
     override fun currentQueue(): WireQueue = queue
 
-    /** The service replaced its session player (handoff or output rebuild): listen to the new one. */
+    /**
+     * The service replaced its session player (handoff or output rebuild): listen to the new one.
+     * Main thread. With no host attached (Dial Connect off, or no host running) it only lets go
+     * of the old player: nobody reads the state, so it is not kept up to date on each player event.
+     */
     fun rebind() {
+        if (sink == null) {
+            unbind()
+            return
+        }
         val next = bridge()?.localPlayer()
         if (next === player) return
         player?.removeListener(listener)

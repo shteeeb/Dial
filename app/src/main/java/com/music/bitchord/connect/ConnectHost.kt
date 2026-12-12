@@ -141,18 +141,23 @@ class ConnectHost(
         pendingQueue = runCatching { t.schedule({ broadcastQueue() }, QUEUE_COLLECT_MS, TimeUnit.MILLISECONDS) }.getOrNull()
     }
 
+    // With no controller connected nothing is encoded. A controller that connects later
+    // gets the state and the queue as they are then (see serve).
     private fun broadcastState() {
+        if (sessions.isEmpty()) return
         val body = ConnectMessages.encode(player.currentState())
         val at = now()
         sessions.forEach { it.lastState = at; enqueue(it, ConnectMessages.STATE, body) }
     }
 
     private fun broadcastQueue() {
+        if (sessions.isEmpty()) return
         val body = ConnectMessages.encode(player.currentQueue())
         sessions.forEach { enqueue(it, ConnectMessages.QUEUE, body) }
     }
 
     private fun heartbeat() {
+        if (sessions.isEmpty()) return
         val state = player.currentState()
         val every = if (state.playing) PLAYING_BEAT_MS else PAUSED_BEAT_MS
         val at = now()
