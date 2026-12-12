@@ -15,6 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -122,6 +125,89 @@ class HomeRowsWindowTest {
         val counts = swipe({ HomeRowsWindow(keep = true) }, listOf(DIAL_STEP, -DIAL_STEP, DIAL_STEP))
         assertEquals(0, counts.gone(artists))
         assertEquals(0, counts.gone(dial))
+    }
+
+    /**
+     * A held row ([HoldMadeUntilShown]) far behind the windows, then let go.
+     * [shown] stands in for "has been on screen". Gives the counts while held
+     * and after it is let go.
+     */
+    private fun holdThenLetGo(): Pair<Counts, Counts> {
+        val counts = Counts()
+        val held = Counts()
+        val letGo = Counts()
+        runComposeUiTest {
+            lateinit var state: LazyListState
+            lateinit var scope: CoroutineScope
+            var shown by mutableStateOf(false)
+            setContent {
+                val cache = remember { HomeRowsWindow(keep = false) }
+                state = rememberLazyListState(cacheWindow = cache)
+                SideEffect { cache.list = state }
+                scope = rememberCoroutineScope()
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    LazyColumn(state = state, modifier = Modifier.size(400.dp, SCREEN.dp)) {
+                        item(key = "home-logo-space") { Spacer(Modifier.height(100.dp)) }
+                        item(key = dial) { Row(dial, SCREEN.dp, counts) }
+                        item(key = artists) {
+                            HoldMadeUntilShown { shown }
+                            Row(artists, SCREEN.dp, counts)
+                        }
+                        items(12, key = { "feed:$it" }) { Row("feed:$it", 300.dp, counts) }
+                    }
+                }
+            }
+            waitForIdle()
+            fun scroll(px: Float) {
+                runOnIdle { scope.launch { repeat(PARTS) { state.scrollBy(px / PARTS) } } }
+                waitForIdle()
+            }
+            // To the artists' dial, then far down the feed.
+            listOf(DIAL_STEP, DIAL_STEP, 900f, 900f).forEach(::scroll)
+            runOnIdle {
+                held.made += counts.made
+                held.gone += counts.gone
+                assertEquals("held: not on screen", false, state.layoutInfo.showsRow(artists))
+            }
+            runOnIdle { shown = true }
+            waitForIdle()
+            scroll(10f)
+            letGo.made += counts.made
+            letGo.gone += counts.gone
+        }
+        return held to letGo
+    }
+
+    @Test
+    fun aHeldRowStaysMadeOffScreenUntilLetGo() {
+        val (held, letGo) = holdThenLetGo()
+        assertEquals("made once", 1, held.made(artists))
+        assertEquals("kept while held, far past the windows", 0, held.gone(artists))
+        // The speed dial, not held, is taken down as before.
+        assertEquals(1, held.gone(dial))
+        assertEquals("let go: it goes by the windows again", 1, letGo.gone(artists))
+    }
+
+    @Test
+    fun showsRowCountsOnlyRowsInView() {
+        var info: androidx.compose.foundation.lazy.LazyListLayoutInfo? = null
+        runComposeUiTest {
+            lateinit var state: LazyListState
+            setContent {
+                state = rememberLazyListState()
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    LazyColumn(state = state, modifier = Modifier.size(400.dp, SCREEN.dp)) {
+                        item(key = dial) { Spacer(Modifier.height(SCREEN.dp)) }
+                        item(key = artists) { Spacer(Modifier.height(SCREEN.dp)) }
+                    }
+                }
+            }
+            waitForIdle()
+            runOnIdle { info = state.layoutInfo }
+        }
+        val layout = requireNotNull(info)
+        assertTrue(layout.showsRow(dial))
+        assertEquals(false, layout.showsRow(artists))
     }
 
     @Test
