@@ -1595,31 +1595,6 @@
     <string name="vis_canvas_controls">Управление на Canvas</string>
 
     <!-- Monochrome sign-in and like sync -->
-    <string name="monochrome_signed_in">Вход выполнен</string>
-    <string name="monochrome_sign_in_title">Вход в Monochrome</string>
-    <string name="monochrome_sign_in_body">Используйте почту и пароль своего аккаунта Monochrome.</string>
-    <string name="monochrome_email">Почта</string>
-    <string name="monochrome_continue_with">Продолжить через %1$s</string>
-    <string name="monochrome_or">или</string>
-    <string name="monochrome_copy">Копировать мою медиатеку YouTube Music в Monochrome</string>
-    <string name="monochrome_copy_summary">Копирует понравившиеся треки и плейлисты. Повторная копия добавляет только недостающие треки.</string>
-    <string name="monochrome_copy_confirm_title">Копировать медиатеку?</string>
-    <string name="monochrome_copy_confirm_body">Dial находит в Monochrome каждый понравившийся трек и каждый трек из плейлистов и добавляет его в ваш аккаунт Monochrome. Dial ничего не удаляет. Это может занять несколько минут.</string>
-    <string name="monochrome_copy_start">Копировать</string>
-    <string name="monochrome_copy_loading">Чтение медиатеки YouTube Music…</string>
-    <string name="monochrome_copy_matching">Поиск треков: %1$d из %2$d</string>
-    <string name="monochrome_copy_saving">Сохранение в Monochrome…</string>
-    <string name="monochrome_copy_done">Добавлено треков: %1$d, плейлистов: %2$d.</string>
-    <string name="monochrome_copy_unmatched">В Monochrome нет совпадений для %1$d треков:</string>
-    <string name="monochrome_copy_failed">Копирование остановлено: %1$s</string>
-    <string name="monochrome_like_sync">Синхронизация лайков</string>
-    <string name="monochrome_like_sync_summary">Когда вы ставите лайк треку в Dial, Monochrome или Spotify, Dial ставит лайк везде.</string>
-    <string name="monochrome_sync_now">Синхронизировать</string>
-    <string name="monochrome_last_sync">Последняя синхронизация: %1$s</string>
-    <string name="monochrome_never_synced">Ещё не синхронизировано</string>
-    <string name="monochrome_last_error">Последняя ошибка: %1$s</string>
-    <string name="monochrome_syncing">Синхронизация…</string>
-    <string name="monochrome_social_failed">Не удалось войти: %1$s</string>
     <string name="spotify_likes_in">Переносить лайки из Spotify в Dial</string>
     <string name="spotify_likes_in_summary">Когда вы ставите лайк треку в Spotify, Dial ставит лайк и в YouTube Music.</string>
     <string name="bluetooth_delay">Задержка Bluetooth</string>

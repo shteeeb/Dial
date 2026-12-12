@@ -42,7 +42,7 @@ import com.music.bitchord.data.AccountPlan
 import com.music.bitchord.data.AccountPlanState
 import com.music.bitchord.ui.components.PlanBadge
 import com.music.bitchord.data.model.Account
-import com.music.bitchord.data.monochrome.MonochromeStore
+import com.music.bitchord.data.spotify.SpotifyLikesIn
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.components.maskedUsername
 import kotlin.math.roundToInt
@@ -81,7 +81,7 @@ fun AccountAndScrobblingScreen(
     val spotifyAlgorithm by AppSettings.spotifyAlgorithm.collectAsStateWithLifecycle()
     val spotifyLikeSync by AppSettings.spotifyLikeSync.collectAsStateWithLifecycle()
     val spotifyPlayedPlaylist by AppSettings.spotifyPlayedPlaylist.collectAsStateWithLifecycle()
-    val spotifyLikesIn by MonochromeStore.spotifyLikesIn.collectAsStateWithLifecycle()
+    val spotifyLikesIn by SpotifyLikesIn.enabled.collectAsStateWithLifecycle()
     val hideUserInfo by AppSettings.hideUserInfo.collectAsStateWithLifecycle()
     val youtubePremiumAudio by AppSettings.youtubePremiumAudio.collectAsStateWithLifecycle()
     val addLikesToLibrary by AppSettings.addLikesToLibrary.collectAsStateWithLifecycle()
@@ -203,9 +203,9 @@ fun AccountAndScrobblingScreen(
                     title = stringResource(R.string.spotify_likes_in),
                     subtitle = stringResource(R.string.spotify_likes_in_summary),
                     trailing = {
-                        IosSwitch(checked = spotifyLikesIn, onCheckedChange = MonochromeStore::setSpotifyLikesIn)
+                        IosSwitch(checked = spotifyLikesIn, onCheckedChange = SpotifyLikesIn::setEnabled)
                     },
-                    onClick = { MonochromeStore.setSpotifyLikesIn(!spotifyLikesIn) },
+                    onClick = { SpotifyLikesIn.setEnabled(!spotifyLikesIn) },
                 )
                 RowDivider()
                 SettingsRow(
@@ -229,8 +229,6 @@ fun AccountAndScrobblingScreen(
                 )
             }
         }
-
-        MonochromeSection(hideUserInfo = hideUserInfo)
 
         PlexSection()
 

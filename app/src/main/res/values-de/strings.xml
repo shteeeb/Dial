@@ -1567,31 +1567,6 @@
     <string name="vis_canvas_controls">Canvas-Steuerung</string>
 
     <!-- Monochrome sign-in and like sync -->
-    <string name="monochrome_signed_in">Angemeldet</string>
-    <string name="monochrome_sign_in_title">Bei Monochrome anmelden</string>
-    <string name="monochrome_sign_in_body">Verwende die E-Mail und das Passwort deines Monochrome-Kontos.</string>
-    <string name="monochrome_email">E-Mail</string>
-    <string name="monochrome_continue_with">Weiter mit %1$s</string>
-    <string name="monochrome_or">oder</string>
-    <string name="monochrome_copy">Meine YouTube-Music-Mediathek zu Monochrome kopieren</string>
-    <string name="monochrome_copy_summary">Kopiert deine Lieblingssongs und Playlists. Eine zweite Kopie fügt nur fehlende Songs hinzu.</string>
-    <string name="monochrome_copy_confirm_title">Mediathek kopieren?</string>
-    <string name="monochrome_copy_confirm_body">Dial sucht jeden Lieblingssong und jeden Playlist-Song auf Monochrome und fügt ihn deinem Monochrome-Konto hinzu. Dial entfernt nichts. Das kann einige Minuten dauern.</string>
-    <string name="monochrome_copy_start">Kopieren</string>
-    <string name="monochrome_copy_loading">YouTube-Music-Mediathek wird gelesen…</string>
-    <string name="monochrome_copy_matching">Songs werden gesucht: %1$d von %2$d</string>
-    <string name="monochrome_copy_saving">Wird in Monochrome gespeichert…</string>
-    <string name="monochrome_copy_done">%1$d Songs und %2$d Playlists hinzugefügt.</string>
-    <string name="monochrome_copy_unmatched">Monochrome hat keinen Treffer für %1$d Songs:</string>
-    <string name="monochrome_copy_failed">Das Kopieren wurde gestoppt: %1$s</string>
-    <string name="monochrome_like_sync">Likes synchronisieren</string>
-    <string name="monochrome_like_sync_summary">Wenn du einen Song in Dial, auf Monochrome oder auf Spotify likest, likt Dial ihn überall.</string>
-    <string name="monochrome_sync_now">Jetzt synchronisieren</string>
-    <string name="monochrome_last_sync">Letzte Synchronisierung: %1$s</string>
-    <string name="monochrome_never_synced">Noch nicht synchronisiert</string>
-    <string name="monochrome_last_error">Letzter Fehler: %1$s</string>
-    <string name="monochrome_syncing">Wird synchronisiert…</string>
-    <string name="monochrome_social_failed">Anmeldung fehlgeschlagen: %1$s</string>
     <string name="spotify_likes_in">Spotify-Likes zu Dial holen</string>
     <string name="spotify_likes_in_summary">Wenn du einen Song auf Spotify likest, likt Dial ihn auch auf YouTube Music.</string>
     <string name="bluetooth_delay">Bluetooth-Verzögerung</string>

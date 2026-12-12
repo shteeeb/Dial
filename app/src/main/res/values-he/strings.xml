@@ -1572,31 +1572,6 @@
     <string name="vis_canvas_controls">פקדי Canvas</string>
 
     <!-- Monochrome sign-in and like sync -->
-    <string name="monochrome_signed_in">מחובר</string>
-    <string name="monochrome_sign_in_title">התחברות ל-Monochrome</string>
-    <string name="monochrome_sign_in_body">השתמשו באימייל ובסיסמה של חשבון Monochrome שלכם.</string>
-    <string name="monochrome_email">אימייל</string>
-    <string name="monochrome_continue_with">המשך עם %1$s</string>
-    <string name="monochrome_or">או</string>
-    <string name="monochrome_copy">העתקת ספריית YouTube Music שלי ל-Monochrome</string>
-    <string name="monochrome_copy_summary">מעתיק את השירים שאהבתם ואת הפלייליסטים. העתקה שנייה מוסיפה רק שירים חסרים.</string>
-    <string name="monochrome_copy_confirm_title">להעתיק את הספרייה?</string>
-    <string name="monochrome_copy_confirm_body">Dial מחפש ב-Monochrome כל שיר שאהבתם וכל שיר מפלייליסט ומוסיף אותו לחשבון Monochrome שלכם. Dial לא מוחק דבר. זה עשוי לקחת כמה דקות.</string>
-    <string name="monochrome_copy_start">העתקה</string>
-    <string name="monochrome_copy_loading">קורא את ספריית YouTube Music…</string>
-    <string name="monochrome_copy_matching">מחפש שירים: %1$d מתוך %2$d</string>
-    <string name="monochrome_copy_saving">שומר ב-Monochrome…</string>
-    <string name="monochrome_copy_done">נוספו %1$d שירים ו-%2$d פלייליסטים.</string>
-    <string name="monochrome_copy_unmatched">ל-Monochrome אין התאמה ל-%1$d שירים:</string>
-    <string name="monochrome_copy_failed">ההעתקה נעצרה: %1$s</string>
-    <string name="monochrome_like_sync">סנכרון לייקים</string>
-    <string name="monochrome_like_sync_summary">כשאתם עושים לייק לשיר ב-Dial, ב-Monochrome או ב-Spotify, Dial עושה לו לייק בכולם.</string>
-    <string name="monochrome_sync_now">סנכרון עכשיו</string>
-    <string name="monochrome_last_sync">סנכרון אחרון: %1$s</string>
-    <string name="monochrome_never_synced">עדיין לא סונכרן</string>
-    <string name="monochrome_last_error">שגיאה אחרונה: %1$s</string>
-    <string name="monochrome_syncing">מסנכרן…</string>
-    <string name="monochrome_social_failed">ההתחברות נכשלה: %1$s</string>
     <string name="spotify_likes_in">הבאת לייקים מ-Spotify ל-Dial</string>
     <string name="spotify_likes_in_summary">כשאתם עושים לייק לשיר ב-Spotify, Dial עושה לו לייק גם ב-YouTube Music.</string>
     <string name="bluetooth_delay">השהיית Bluetooth</string>

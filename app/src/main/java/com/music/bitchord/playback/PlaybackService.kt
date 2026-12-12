@@ -3830,12 +3830,9 @@ class PlaybackService : MediaLibraryService() {
                         metadata?.artist?.toString(),
                         liked = target == LikeStatus.LIKE,
                     )
-                    com.music.bitchord.data.monochrome.MonochromeSync.onDialLike(
-                        videoId,
-                        song = null,
-                        title = metadata?.title?.toString(),
-                        artist = metadata?.artist?.toString(),
-                        liked = target == LikeStatus.LIKE,
+                    com.music.bitchord.data.spotify.SpotifyLikesIn.onDialLike(
+                        metadata?.title?.toString(),
+                        metadata?.artist?.toString(),
                     )
                     // "Add Likes to Library", as a like or unlike in the app does.
                     val libraryResult = com.music.bitchord.data.SongLibrary.afterRating(

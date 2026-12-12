@@ -1524,31 +1524,6 @@
     <string name="vis_canvas_controls">Canvas kontrolleri</string>
 
     <!-- Monochrome sign-in and like sync -->
-    <string name="monochrome_signed_in">Oturum açıldı</string>
-    <string name="monochrome_sign_in_title">Monochrome\'da oturum aç</string>
-    <string name="monochrome_sign_in_body">Monochrome hesabınızın e-postasını ve şifresini kullanın.</string>
-    <string name="monochrome_email">E-posta</string>
-    <string name="monochrome_continue_with">%1$s ile devam et</string>
-    <string name="monochrome_or">veya</string>
-    <string name="monochrome_copy">YouTube Music kitaplığımı Monochrome\'a kopyala</string>
-    <string name="monochrome_copy_summary">Beğendiğiniz şarkıları ve çalma listelerini kopyalar. İkinci kopya yalnızca eksik şarkıları ekler.</string>
-    <string name="monochrome_copy_confirm_title">Kitaplığınız kopyalansın mı?</string>
-    <string name="monochrome_copy_confirm_body">Dial, beğenilen her şarkıyı ve her çalma listesi şarkısını Monochrome\'da bulur ve Monochrome hesabınıza ekler. Dial hiçbir şeyi silmez. Bu birkaç dakika sürebilir.</string>
-    <string name="monochrome_copy_start">Kopyala</string>
-    <string name="monochrome_copy_loading">YouTube Music kitaplığınız okunuyor…</string>
-    <string name="monochrome_copy_matching">Şarkılar aranıyor: %1$d / %2$d</string>
-    <string name="monochrome_copy_saving">Monochrome\'a kaydediliyor…</string>
-    <string name="monochrome_copy_done">%1$d şarkı ve %2$d çalma listesi eklendi.</string>
-    <string name="monochrome_copy_unmatched">Monochrome\'da %1$d şarkı için eşleşme yok:</string>
-    <string name="monochrome_copy_failed">Kopyalama durdu: %1$s</string>
-    <string name="monochrome_like_sync">Beğeni eşitleme</string>
-    <string name="monochrome_like_sync_summary">Dial\'da, Monochrome\'da veya Spotify\'da bir şarkıyı beğendiğinizde Dial onu hepsinde beğenir.</string>
-    <string name="monochrome_sync_now">Şimdi eşitle</string>
-    <string name="monochrome_last_sync">Son eşitleme: %1$s</string>
-    <string name="monochrome_never_synced">Henüz eşitlenmedi</string>
-    <string name="monochrome_last_error">Son hata: %1$s</string>
-    <string name="monochrome_syncing">Eşitleniyor…</string>
-    <string name="monochrome_social_failed">Oturum açılamadı: %1$s</string>
     <string name="spotify_likes_in">Spotify beğenilerini Dial\'a getir</string>
     <string name="spotify_likes_in_summary">Spotify\'da bir şarkıyı beğendiğinizde Dial onu YouTube Music\'te de beğenir.</string>
     <string name="bluetooth_delay">Bluetooth gecikmesi</string>

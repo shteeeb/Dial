@@ -1567,31 +1567,6 @@
     <string name="vis_canvas_controls">Canvas नियंत्रण</string>
 
     <!-- Monochrome sign-in and like sync -->
-    <string name="monochrome_signed_in">साइन इन है</string>
-    <string name="monochrome_sign_in_title">Monochrome में साइन इन करें</string>
-    <string name="monochrome_sign_in_body">अपने Monochrome खाते का ईमेल और पासवर्ड इस्तेमाल करें।</string>
-    <string name="monochrome_email">ईमेल</string>
-    <string name="monochrome_continue_with">%1$s से जारी रखें</string>
-    <string name="monochrome_or">या</string>
-    <string name="monochrome_copy">मेरी YouTube Music लाइब्रेरी Monochrome में कॉपी करें</string>
-    <string name="monochrome_copy_summary">आपके पसंद किए गाने और प्लेलिस्ट कॉपी करता है। दूसरी कॉपी सिर्फ़ छूटे हुए गाने जोड़ती है।</string>
-    <string name="monochrome_copy_confirm_title">अपनी लाइब्रेरी कॉपी करें?</string>
-    <string name="monochrome_copy_confirm_body">Dial हर पसंद किया गाना और हर प्लेलिस्ट गाना Monochrome पर ढूंढता है और उसे आपके Monochrome खाते में जोड़ता है। Dial कुछ नहीं हटाता। इसमें कुछ मिनट लग सकते हैं।</string>
-    <string name="monochrome_copy_start">कॉपी करें</string>
-    <string name="monochrome_copy_loading">आपकी YouTube Music लाइब्रेरी पढ़ी जा रही है…</string>
-    <string name="monochrome_copy_matching">गाने ढूंढे जा रहे हैं: %2$d में से %1$d</string>
-    <string name="monochrome_copy_saving">Monochrome में सेव हो रहा है…</string>
-    <string name="monochrome_copy_done">%1$d गाने और %2$d प्लेलिस्ट जोड़ी गईं।</string>
-    <string name="monochrome_copy_unmatched">Monochrome पर %1$d गानों का मेल नहीं मिला:</string>
-    <string name="monochrome_copy_failed">कॉपी रुक गई: %1$s</string>
-    <string name="monochrome_like_sync">पसंद सिंक</string>
-    <string name="monochrome_like_sync_summary">जब आप Dial, Monochrome या Spotify पर कोई गाना पसंद करते हैं, तो Dial उसे सब पर पसंद करता है।</string>
-    <string name="monochrome_sync_now">अभी सिंक करें</string>
-    <string name="monochrome_last_sync">पिछला सिंक: %1$s</string>
-    <string name="monochrome_never_synced">अभी सिंक नहीं हुआ</string>
-    <string name="monochrome_last_error">पिछली त्रुटि: %1$s</string>
-    <string name="monochrome_syncing">सिंक हो रहा है…</string>
-    <string name="monochrome_social_failed">साइन इन नहीं हुआ: %1$s</string>
     <string name="spotify_likes_in">Spotify की पसंद Dial में लाएं</string>
     <string name="spotify_likes_in_summary">जब आप Spotify पर कोई गाना पसंद करते हैं, तो Dial उसे YouTube Music पर भी पसंद करता है।</string>
     <string name="bluetooth_delay">ब्लूटूथ देरी</string>

@@ -1547,31 +1547,6 @@
     <string name="vis_canvas_controls">Canvas 控件</string>
 
     <!-- Monochrome sign-in and like sync -->
-    <string name="monochrome_signed_in">已登录</string>
-    <string name="monochrome_sign_in_title">登录 Monochrome</string>
-    <string name="monochrome_sign_in_body">使用你的 Monochrome 账号邮箱和密码。</string>
-    <string name="monochrome_email">邮箱</string>
-    <string name="monochrome_continue_with">使用 %1$s 继续</string>
-    <string name="monochrome_or">或</string>
-    <string name="monochrome_copy">将我的 YouTube Music 资料库复制到 Monochrome</string>
-    <string name="monochrome_copy_summary">复制你喜欢的歌曲和播放列表。再次复制只添加缺少的歌曲。</string>
-    <string name="monochrome_copy_confirm_title">复制你的资料库？</string>
-    <string name="monochrome_copy_confirm_body">Dial 会在 Monochrome 上查找每首喜欢的歌曲和播放列表中的歌曲，并添加到你的 Monochrome 账号。Dial 不会删除任何内容。这可能需要几分钟。</string>
-    <string name="monochrome_copy_start">复制</string>
-    <string name="monochrome_copy_loading">正在读取 YouTube Music 资料库…</string>
-    <string name="monochrome_copy_matching">正在查找歌曲：%1$d / %2$d</string>
-    <string name="monochrome_copy_saving">正在保存到 Monochrome…</string>
-    <string name="monochrome_copy_done">已添加 %1$d 首歌曲和 %2$d 个播放列表。</string>
-    <string name="monochrome_copy_unmatched">Monochrome 上找不到 %1$d 首歌曲：</string>
-    <string name="monochrome_copy_failed">复制已停止：%1$s</string>
-    <string name="monochrome_like_sync">同步喜欢</string>
-    <string name="monochrome_like_sync_summary">在 Dial、Monochrome 或 Spotify 上喜欢一首歌时，Dial 会在所有平台上喜欢它。</string>
-    <string name="monochrome_sync_now">立即同步</string>
-    <string name="monochrome_last_sync">上次同步：%1$s</string>
-    <string name="monochrome_never_synced">尚未同步</string>
-    <string name="monochrome_last_error">上次错误：%1$s</string>
-    <string name="monochrome_syncing">正在同步…</string>
-    <string name="monochrome_social_failed">登录失败：%1$s</string>
     <string name="spotify_likes_in">将 Spotify 的喜欢带到 Dial</string>
     <string name="spotify_likes_in_summary">在 Spotify 上喜欢一首歌时，Dial 也会在 YouTube Music 上喜欢它。</string>
     <string name="bluetooth_delay">蓝牙延迟</string>

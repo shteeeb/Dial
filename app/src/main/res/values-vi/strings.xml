@@ -1484,31 +1484,6 @@
     <string name="vis_canvas_controls">Nút điều khiển Canvas</string>
 
     <!-- Monochrome sign-in and like sync -->
-    <string name="monochrome_signed_in">Đã đăng nhập</string>
-    <string name="monochrome_sign_in_title">Đăng nhập Monochrome</string>
-    <string name="monochrome_sign_in_body">Dùng email và mật khẩu của tài khoản Monochrome.</string>
-    <string name="monochrome_email">Email</string>
-    <string name="monochrome_continue_with">Tiếp tục với %1$s</string>
-    <string name="monochrome_or">hoặc</string>
-    <string name="monochrome_copy">Sao chép thư viện YouTube Music của tôi sang Monochrome</string>
-    <string name="monochrome_copy_summary">Sao chép bài hát đã thích và danh sách phát. Lần sao chép thứ hai chỉ thêm bài hát còn thiếu.</string>
-    <string name="monochrome_copy_confirm_title">Sao chép thư viện?</string>
-    <string name="monochrome_copy_confirm_body">Dial tìm từng bài đã thích và từng bài trong danh sách phát trên Monochrome rồi thêm vào tài khoản Monochrome của bạn. Dial không xóa gì. Việc này có thể mất vài phút.</string>
-    <string name="monochrome_copy_start">Sao chép</string>
-    <string name="monochrome_copy_loading">Đang đọc thư viện YouTube Music…</string>
-    <string name="monochrome_copy_matching">Đang tìm bài hát: %1$d / %2$d</string>
-    <string name="monochrome_copy_saving">Đang lưu vào Monochrome…</string>
-    <string name="monochrome_copy_done">Đã thêm %1$d bài hát và %2$d danh sách phát.</string>
-    <string name="monochrome_copy_unmatched">Monochrome không tìm thấy %1$d bài hát:</string>
-    <string name="monochrome_copy_failed">Đã dừng sao chép: %1$s</string>
-    <string name="monochrome_like_sync">Đồng bộ lượt thích</string>
-    <string name="monochrome_like_sync_summary">Khi bạn thích một bài trong Dial, trên Monochrome hoặc Spotify, Dial thích bài đó ở mọi nơi.</string>
-    <string name="monochrome_sync_now">Đồng bộ ngay</string>
-    <string name="monochrome_last_sync">Lần đồng bộ cuối: %1$s</string>
-    <string name="monochrome_never_synced">Chưa đồng bộ</string>
-    <string name="monochrome_last_error">Lỗi gần nhất: %1$s</string>
-    <string name="monochrome_syncing">Đang đồng bộ…</string>
-    <string name="monochrome_social_failed">Đăng nhập thất bại: %1$s</string>
     <string name="spotify_likes_in">Đưa lượt thích Spotify vào Dial</string>
     <string name="spotify_likes_in_summary">Khi bạn thích một bài trên Spotify, Dial cũng thích bài đó trên YouTube Music.</string>
     <string name="bluetooth_delay">Độ trễ Bluetooth</string>
