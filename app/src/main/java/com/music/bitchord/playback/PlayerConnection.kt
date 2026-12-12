@@ -22,6 +22,8 @@ import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionResult
+import com.music.bitchord.data.TrackLog
 import androidx.media3.session.SessionToken
 import com.music.bitchord.data.SongMetadataFixes
 import com.music.bitchord.data.model.ArtistRef
@@ -168,14 +170,18 @@ suspend fun MediaController.playBoundedContext(
     }
 }
 
-/** Clears the previous queue's service and restart state before starting radio. */
-suspend fun MediaController.beginRadioQueue() {
+/**
+ * Clears the previous queue's service and restart state before starting radio.
+ * True when the old restart snapshot is off the disk. False (an I/O error) does
+ * not stop the radio: the commit after the new queue writes over it.
+ */
+suspend fun MediaController.beginRadioQueue(): Boolean {
     AiMix.onNewQueue()
     AutoplayStyles.reset()
-    sendCustomCommand(
+    return sendCustomCommand(
         SessionCommand(ACTION_BEGIN_RADIO_QUEUE, Bundle.EMPTY),
         Bundle.EMPTY,
-    ).await()
+    ).await().resultCode == SessionResult.RESULT_SUCCESS
 }
 
 /**
@@ -346,13 +352,24 @@ suspend fun Player.awaitSounding(previousId: String?, timeoutMs: Long): Boolean 
 
 private const val SOUNDING_POLL_MS = 25L
 
-/** Flushes the current radio queue to disk before reporting that it started. */
-suspend fun MediaController.commitRadioQueue() {
-    sendCustomCommand(
-        SessionCommand(ACTION_COMMIT_RADIO_QUEUE, Bundle.EMPTY),
-        Bundle.EMPTY,
-    ).await()
+/**
+ * Flushes the current radio queue to disk before reporting that it started.
+ * True when both stores have it. One more try after an I/O error; the radio
+ * plays on either way, as a failed write only means a restart may not find it.
+ */
+suspend fun MediaController.commitRadioQueue(): Boolean {
+    repeat(RADIO_COMMIT_TRIES) {
+        val result = sendCustomCommand(
+            SessionCommand(ACTION_COMMIT_RADIO_QUEUE, Bundle.EMPTY),
+            Bundle.EMPTY,
+        ).await()
+        if (result.resultCode == SessionResult.RESULT_SUCCESS) return true
+    }
+    TrackLog.w("BitChord", "radio restart snapshot not written after $RADIO_COMMIT_TRIES tries")
+    return false
 }
+
+private const val RADIO_COMMIT_TRIES = 2
 
 
 /**

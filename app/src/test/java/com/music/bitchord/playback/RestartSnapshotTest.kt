@@ -121,17 +121,75 @@ class RestartSnapshotTest {
     }
 
     @Test
-    fun `a bounded save queued before a clear is dropped`() {
-        val bounded = FakePrefs()
+    fun `allWritten is false when either store fails, and true only when both are written`() {
+        fun done(v: Boolean) = com.google.common.util.concurrent.Futures.immediateFuture(v)
+        val failed = com.google.common.util.concurrent.Futures.immediateFailedFuture<Boolean>(java.io.IOException("disk"))
+        assertTrue(RestartSnapshotWriter.allWritten(done(true), done(true)).get())
+        assertFalse(RestartSnapshotWriter.allWritten(done(false), done(true)).get())
+        assertFalse(RestartSnapshotWriter.allWritten(done(true), done(false)).get())
+        assertFalse(RestartSnapshotWriter.allWritten(done(true), failed).get())
+    }
+
+    @Test
+    fun `a radio clear reports failure when only the bounded store fails`() {
+        // As beginRadioQueue does now: both clears, both results.
+        val bounded = FakePrefs().apply { failCommits = true }
         BoundedContextPersistence.initForTesting(bounded)
         RestartSnapshotWriter.useExecutorForTesting(stepped)
-        bounded.edit().putString("marker", "x").commit()
-        // A queued save, then a clear on the same writer: the clear is newer.
-        val cleared = BoundedContextPersistence.clearImmediately()
-        assertFalse(cleared.isDone)
+        val result = RestartSnapshotWriter.allWritten(
+            BoundedContextPersistence.clearImmediately(),
+            LastPlayed.clearImmediately(),
+        )
         stepped.runAll()
-        assertTrue(cleared.get())
-        assertFalse(bounded.contains("marker"))
+        assertFalse(result.get())
+        // And the other way round.
+        bounded.failCommits = false
+        queuePrefs.failCommits = true
+        val second = RestartSnapshotWriter.allWritten(
+            BoundedContextPersistence.clearImmediately(),
+            LastPlayed.clearImmediately(),
+        )
+        stepped.runAll()
+        assertFalse(second.get())
+    }
+
+    @Test
+    fun `load does not wait for a slow writer and gives the newest queue and progress`() {
+        LastPlayed.saveQueueImmediately(songs(5, "new"), index = 2, positionMs = 1_000L)
+        LastPlayed.savePlaybackState(index = 3, positionMs = 7_000L)
+        // The writer has not run: nothing on disk, and load answers at once.
+        assertFalse(queuePrefs.contains("queue"))
+        val loaded = LastPlayed.load()!!
+        assertEquals("new3", loaded.songs[loaded.index].videoId)
+        assertEquals(7_000L, loaded.positionMs)
+        LastPlayed.clearImmediately()
+        assertNull(LastPlayed.load())
+        // A queue after the clear has no position until one is sampled.
+        LastPlayed.saveQueue(songs(3, "after"), index = 1)
+        assertEquals(0L, LastPlayed.load()!!.positionMs)
+        stepped.runAll()
+        // A restart (a new process) reads the same from the files.
+        LastPlayed.forgetMemoryForTesting()
+        RestartSnapshotWriter.runDirectlyForTesting()
+        val restarted = LastPlayed.load()!!
+        assertEquals(listOf("after0", "after1", "after2"), restarted.songs.map { it.videoId })
+        assertEquals(1, restarted.index)
+        assertEquals(0L, restarted.positionMs)
+    }
+
+    @Test
+    fun `a newer station during a slow clear is what a restart finds`() {
+        // Request 1 clears (slow); request 2 clears and commits its station; request 1
+        // then stops (MainActivity checks the request number after the clear).
+        val clear1 = LastPlayed.clearImmediately()
+        val clear2 = LastPlayed.clearImmediately()
+        val commit2 = LastPlayed.saveQueueImmediately(songs(4, "two"), index = 0, positionMs = 0L)
+        assertFalse(clear1.isDone)
+        stepped.runAll()
+        assertTrue(clear1.get() && clear2.get() && commit2.get())
+        LastPlayed.forgetMemoryForTesting()
+        RestartSnapshotWriter.runDirectlyForTesting()
+        assertEquals("two0", LastPlayed.load()!!.songs.first().videoId)
     }
 
     internal class FakePrefs : SharedPreferences {

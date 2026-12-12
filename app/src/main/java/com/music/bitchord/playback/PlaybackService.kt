@@ -2303,7 +2303,7 @@ class PlaybackService : MediaLibraryService() {
                 return@launch
             }
 
-            beginRadioQueue()
+            val begun = beginRadioQueue()
             val currentIndex = activePlayer.currentMediaItemIndex
             // Station first, old tail after, so the current track is never
             // briefly last and AutoPlay does not append this radio again.
@@ -2313,7 +2313,13 @@ class PlaybackService : MediaLibraryService() {
                 activePlayer.removeMediaItems(oldTail, activePlayer.mediaItemCount)
             }
             if (currentIndex > 0) activePlayer.removeMediaItems(0, currentIndex)
-            saveQueueSnapshotImmediately(activePlayer)
+            // The station plays whatever the disk says; a failed write only means
+            // a restart may not find it, so that is logged, not shown.
+            RestartSnapshotWriter.onFailure(
+                RestartSnapshotWriter.allWritten(begun, saveQueueSnapshotImmediately(activePlayer)),
+            ) {
+                TrackLog.w("BitChord", "station restart snapshot was not written", about = seed.videoId)
+            }
         }
     }
 
@@ -3098,8 +3104,11 @@ class PlaybackService : MediaLibraryService() {
         startBoundedContinuationLoading(contextToken)
     }
 
-    /** Clears local bounded state before a non-context queue replaces the player. */
-    private fun clearBoundedContext() {
+    /**
+     * Clears local bounded state before a non-context queue replaces the player.
+     * The future ends when the bounded snapshot is off the disk (false when that failed).
+     */
+    private fun clearBoundedContext(): ListenableFuture<Boolean> {
         boundedEditState = BoundedQueueEdits.invalidateContext(boundedEditState)
         boundedContextRequest?.handoffToken?.let(BoundedContextRequests::discard)
         boundedContinuationJob?.cancel()
@@ -3113,12 +3122,13 @@ class PlaybackService : MediaLibraryService() {
             songs = emptyList(),
             continuationToken = null,
         )
-        BoundedContextPersistence.clearImmediately()
+        val cleared = BoundedContextPersistence.clearImmediately()
         boundedContextWindow = null
         boundedContextToken = null
         boundedContextSource = null
         boundedContextRequest = null
         QueueShuffle.clearCanonicalContext()
+        return cleared
     }
 
     /** Follows the continuation independently of the detail-page lifecycle. */
@@ -7292,9 +7302,10 @@ class PlaybackService : MediaLibraryService() {
         if (ListenTogether.state.value.inParty) return Futures.immediateFuture(true)
         if (player.mediaItemCount == 0) {
             persistedQueueStart = 0
-            BoundedContextPersistence.clearImmediately()
-            // Queued after the clear above, so its end means both are done.
-            return LastPlayed.clearImmediately()
+            return RestartSnapshotWriter.allWritten(
+                BoundedContextPersistence.clearImmediately(),
+                LastPlayed.clearImmediately(),
+            )
         }
         val range = LastPlayed.window(player.mediaItemCount, player.currentMediaItemIndex)
         persistedQueueStart = range.first
@@ -7304,10 +7315,7 @@ class PlaybackService : MediaLibraryService() {
             positionMs = player.currentPosition,
         )
         val bounded = saveBoundedContextSnapshot(player, immediately = true) ?: return saved
-        return Futures.whenAllSucceed(saved, bounded).call(
-            { Futures.getDone(saved) && Futures.getDone(bounded) },
-            MoreExecutors.directExecutor(),
-        )
+        return RestartSnapshotWriter.allWritten(saved, bounded)
     }
 
     /**
@@ -7366,7 +7374,7 @@ class PlaybackService : MediaLibraryService() {
      */
     private fun beginRadioQueue(): ListenableFuture<Boolean> {
         crossfade?.onSkipRequested()
-        clearBoundedContext()
+        val boundedCleared = clearBoundedContext()
         autoplayLoadJob?.cancel()
         autoplayLoadJob = null
         autoplaySeed = null
@@ -7374,8 +7382,8 @@ class PlaybackService : MediaLibraryService() {
         repeatAllStashSeed = null
         sessionSongHistory.clear()
         persistedQueueStart = 0
-        // Queued after the bounded clear in clearBoundedContext, so this end is both.
-        return LastPlayed.clearImmediately()
+        // Both results: one store can fail while the other is written.
+        return RestartSnapshotWriter.allWritten(boundedCleared, LastPlayed.clearImmediately())
     }
 
     /** Persist index and position without touching or serializing queue contents. */
@@ -8967,7 +8975,9 @@ class PlaybackService : MediaLibraryService() {
         // only has to hand them to SharedPreferences), so that Android's own
         // wait for pending preference writes after onDestroy includes them, as
         // it did when they were made on this thread.
-        RestartSnapshotWriter.awaitIdle(timeoutMs = 500L)
+        if (!RestartSnapshotWriter.awaitIdle(timeoutMs = 500L)) {
+            TrackLog.w("BitChord", "restart snapshot writer still busy at onDestroy")
+        }
         // And to leave the widgets showing a play button. Nothing else reports a
         // swipe-away, so a widget left on the home screen would sit there with a
         // pause glyph on a service that no longer exists.

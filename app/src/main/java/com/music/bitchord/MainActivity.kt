@@ -2661,7 +2661,11 @@ private fun BitChordApp(
                 }
                 // Cancel any armed crossfade/AutoPlay work and erase the old
                 // cold-start snapshot before the visible queue is replaced.
+                // Its result is not needed here: the commit below writes over it.
                 activeController.beginRadioQueue()
+                // A newer play request came while the old snapshot was cleared:
+                // that one owns the queue now.
+                if (request != playRequestGeneration) return@launch
                 val currentIndex = activeController.currentMediaItemIndex
                 val currentItem = activeController.currentMediaItem
                 if (currentIndex >= 0 && currentItem?.mediaId == song.videoId) {
@@ -3084,6 +3088,7 @@ private fun BitChordApp(
                 }
                 activeRadioSeed = null
                 activeController.beginRadioQueue()
+                if (request != playRequestGeneration) return@launch
                 activeController.playSongs(station, 0)
                 activeController.commitRadioQueue()
             }

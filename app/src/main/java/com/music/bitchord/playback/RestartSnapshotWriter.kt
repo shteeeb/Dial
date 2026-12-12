@@ -1,6 +1,9 @@
 package com.music.bitchord.playback
 
+import com.google.common.util.concurrent.FutureCallback
+import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.MoreExecutors
 import com.google.common.util.concurrent.SettableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executor
@@ -58,6 +61,27 @@ object RestartSnapshotWriter {
             done.setException(t)
         }
         return done
+    }
+
+    /**
+     * True when every one of [writes] reached the disk; false when one of them
+     * failed or threw. Each store is checked: that one write ends after another
+     * only says that it ran later, not that the other one worked.
+     */
+    fun allWritten(vararg writes: ListenableFuture<Boolean>): ListenableFuture<Boolean> {
+        val done = SettableFuture.create<Boolean>()
+        Futures.whenAllComplete(*writes).call({
+            done.set(writes.all { runCatching { Futures.getDone(it) }.getOrDefault(false) == true })
+        }, MoreExecutors.directExecutor())
+        return done
+    }
+
+    /** Calls [onFailed] (on the writer or the caller's thread) when [write] did not reach the disk. */
+    fun onFailure(write: ListenableFuture<Boolean>, onFailed: () -> Unit) {
+        Futures.addCallback(write, object : FutureCallback<Boolean> {
+            override fun onSuccess(result: Boolean?) { if (result != true) onFailed() }
+            override fun onFailure(t: Throwable) = onFailed()
+        }, MoreExecutors.directExecutor())
     }
 
     /** For writes nobody waits on. */
