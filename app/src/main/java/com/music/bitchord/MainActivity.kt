@@ -4233,9 +4233,14 @@ private fun BitChordApp(
             }
         }
     }
+    // On either dial: derived apart from [homePage], so the move from the
+    // speed dial to the Artists page changes nothing read here. Reading
+    // homePage itself here recomposed the whole app (player pane included)
+    // in the frame the page changed: 7–9 ms on the Pad, in a trace.
+    val onHomeDial by remember { derivedStateOf { homePage != HomePage.EXPLORE } }
     // The Podcasts page's dial holds the bar open the same way.
     val dialShowing = (
-        (homePage != HomePage.EXPLORE && selectedTab == TAB_HOME) ||
+        (onHomeDial && selectedTab == TAB_HOME) ||
             (selectedTab == TAB_PODCASTS && PodcastsTab.dialShowing)
         ) && detail == null && selectedMoodGenre == null && libraryShowAll == null && !showSettings
     LaunchedEffect(dialShowing, navBarScroll) { navBarScroll.holdExpanded = dialShowing }
@@ -7150,11 +7155,18 @@ private fun BitChordApp(
                 }
 
                 // Home's mark held up in the top bar while the Artists page is up.
-                val homeTitleLift = androidx.compose.animation.core.animateFloatAsState(
-                    targetValue = if (homePage == HomePage.ARTISTS) 1f else 0f,
-                    animationSpec = tween(320),
-                    label = "homeTitleLift",
-                )
+                // Driven from a flow, not read here: a read here put this
+                // whole scope into the frame the page changed.
+                val homeTitleLift = remember {
+                    // Where it is at the start, unanimated, as the state's first value was; not a read for this scope.
+                    val artists = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { homePage == HomePage.ARTISTS }
+                    Animatable(if (artists) 1f else 0f)
+                }
+                LaunchedEffect(Unit) {
+                    androidx.compose.runtime.snapshotFlow { homePage == HomePage.ARTISTS }.collectLatest { artists ->
+                        homeTitleLift.animateTo(if (artists) 1f else 0f, tween(320))
+                    }
+                }
                 // The mark, above the bar and its fade so neither washes it out.
                 // Between tabs it fades and settles in with Home's page, and
                 // fades out with it, as the Library's heading does with its
