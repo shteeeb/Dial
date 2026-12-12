@@ -4296,8 +4296,12 @@ private fun BitChordApp(
         }
         dialArtReady = true
     }
-    val splashReady = startTab != TAB_HOME || splashTimedOut ||
-        (homeLoaded && dialArtReady)
+    // Read through a derived value: the timer's write at five seconds came
+    // when Home had long been ready, and read here it composed the whole app
+    // again for nothing. Now only a change of the answer does.
+    val splashReady by remember(startTab) {
+        derivedStateOf { splashGateReady(startTab == TAB_HOME, splashTimedOut, homeLoaded, dialArtReady) }
+    }
     // Lets the system splash go once the app is ready, and not before its
     // animation has played through.
     LaunchedEffect(splashReady) {
@@ -10831,6 +10835,15 @@ private enum class HomePage { DIAL, ARTISTS, EXPLORE }
 
 /** The longest the launch screen waits for Home before giving way anyway. */
 private const val SPLASH_MAX_MS = 5_000L
+
+/**
+ * Whether the system splash may go: at once when the app starts on another
+ * page than Home; for Home, when its feed is no longer loading and the dial's
+ * first page of artwork is in, or when [SPLASH_MAX_MS] has passed without
+ * them (a feed that never answers must not keep the splash up).
+ */
+internal fun splashGateReady(homeStart: Boolean, timedOut: Boolean, homeLoaded: Boolean, dialArtReady: Boolean): Boolean =
+    !homeStart || timedOut || (homeLoaded && dialArtReady)
 
 /** How long the splash waits for the dial's artwork before lifting anyway. */
 private const val DIAL_ART_WAIT_MS = 800L
