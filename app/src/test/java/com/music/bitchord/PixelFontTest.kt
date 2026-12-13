@@ -9,6 +9,7 @@ import com.music.bitchord.ui.theme.appTypography
 import com.music.bitchord.ui.theme.baseFontResource
 import com.music.bitchord.ui.theme.face
 import com.music.bitchord.ui.theme.fontChain
+import com.music.bitchord.ui.theme.forLanguage
 import com.music.bitchord.ui.theme.headerFace
 import com.music.bitchord.ui.theme.pixelHeaderSize
 import com.music.bitchord.ui.theme.pixelTextScale
@@ -55,7 +56,7 @@ class PixelFontTest {
         }
         assertEquals(PixelFace.HEADER, AppFont.PIXEL.headerFace)
         assertEquals(PixelFace.DIAL, AppFont.DIAL.headerFace)
-        assertEquals(R.font.tiny5_lcd_regular, PixelFace.DIAL.resource(800))
+        assertEquals(R.font.tiny5_lcd_caps, PixelFace.DIAL.resource(800))
         assertNull(AppFont.ALLO.headerFace)
         assertNull(AppFont.CLASSIC.headerFace)
     }
@@ -88,7 +89,38 @@ class PixelFontTest {
         assertEquals(1f, pixelHeaderSize(PixelFace.HEADER, "en"), 0f)
         assertEquals(1f, pixelHeaderSize(null, "en"), 0f)
         // Russian and Ukrainian keep the size only because Tiny5 has their letters.
-        "Яжїє".forEach { assertTrue("Tiny5 lacks $it", it.code in characters("tiny5_lcd_regular.ttf")) }
+        "Яжїє".forEach { assertTrue("Tiny5 lacks $it", it.code in characters("tiny5_lcd_caps.ttf")) }
+    }
+
+    @Test
+    fun theDialHeadersShowEveryLetterAsItsCapital() {
+        val typed = Sfnt("tiny5_lcd_regular.ttf").cmap()
+        CAPS_FILES.forEach { file ->
+            val caps = Sfnt(file).cmap()
+            fun shows(small: Char, capital: Char) =
+                assertEquals("$file: $small should show $capital", typed.getValue(capital.code), caps[small.code])
+
+            assertEquals(typed.keys, caps.keys)
+            "abcdefghjklmnopqrstuvwxyzäéñöüçşğàđơưạặễệốờỳабвгдежзяєіїґёαβγδωά".forEach { shows(it, it.uppercaseChar()) }
+            shows('ß', 'ẞ')
+            shows('ς', 'Σ')
+            shows('ı', 'I')
+            // Anything that is not a small letter is drawn as before.
+            typed.keys.filter { !Character.isLowerCase(it) }.forEach { assertEquals(typed[it], caps[it]) }
+            // The micro sign is a unit, not a small letter of the alphabet.
+            assertEquals(typed['µ'.code], caps['µ'.code])
+        }
+    }
+
+    @Test
+    fun theTurkishDialHeadersKeepTheDotOnI() {
+        val typed = Sfnt("tiny5_lcd_regular.ttf").cmap()
+        assertEquals(typed['I'.code], Sfnt("tiny5_lcd_caps.ttf").cmap()['i'.code])
+        assertEquals(typed['İ'.code], Sfnt("tiny5_lcd_caps_tr.ttf").cmap()['i'.code])
+        assertEquals(PixelFace.DIAL_TURKISH, PixelFace.DIAL.forLanguage("tr"))
+        assertEquals(PixelFace.DIAL, PixelFace.DIAL.forLanguage("en"))
+        assertEquals(PixelFace.HEADER, PixelFace.HEADER.forLanguage("tr"))
+        assertEquals(PixelFace.DIAL.headerSize, PixelFace.DIAL_TURKISH.headerSize, 0f)
     }
 
     @Test
@@ -157,7 +189,7 @@ class PixelFontTest {
         assertTrue('ß'.code !in characters("pixel_header.ttf"))
         assertTrue('é'.code !in characters("silkscreen_regular.ttf"))
         // Tiny5 has Cyrillic of its own; the rest of these come from the normal font.
-        "中あ한א".forEach { assertTrue("Tiny5 claims $it", it.code !in characters("tiny5_lcd_regular.ttf")) }
+        "中あ한א".forEach { assertTrue("Tiny5 claims $it", it.code !in characters("tiny5_lcd_caps.ttf")) }
     }
 
     @Test
@@ -171,7 +203,7 @@ class PixelFontTest {
     @Test
     fun noPixelFontDrawsAVisibleCharacterAsNothing() {
         // A character a font lists with no outline is never looked for further on.
-        (PIXEL_FILES + "tiny5_lcd_regular.ttf").forEach { file ->
+        (PIXEL_FILES + CAPS_FILES).forEach { file ->
             val font = Sfnt(file)
             val blank = font.cmap().filter { (code, glyph) ->
                 !Character.isSpaceChar(code) && code > 0x20 && code != 0x7F && code != 0xAD && font.isEmpty(glyph)
@@ -269,6 +301,7 @@ class PixelFontTest {
             "pixel_header.ttf", "pixel_body.ttf", "silkscreen_regular.ttf", "silkscreen_bold.ttf",
             "pixel_arial_regular.ttf", "pixel_arial_bold.ttf", "pixelbasel.ttf",
         )
+        val CAPS_FILES = listOf("tiny5_lcd_caps.ttf", "tiny5_lcd_caps_tr.ttf")
         val NORMAL_FILES = listOf("allo_variable.ttf", "sf_pro_display_regular.otf", "sf_pro_display_bold.otf")
 
         fun fontFile(name: String): File {

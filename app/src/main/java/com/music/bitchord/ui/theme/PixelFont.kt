@@ -38,11 +38,16 @@ enum class PixelFace(
     HEADER(R.font.pixel_header),
 
     /**
-     * Tiny5 LCD, the face of "DIAL" in the logo, for the Dial font's headers.
-     * Its capitals are low in the em, so it is set as much larger as the Home
-     * title sets "DIAL" beside its own face.
+     * Tiny5 LCD, the face of "DIAL" in the logo, for the Dial font's headers,
+     * which are all capitals as the logo is. The file is a copy whose small
+     * letters show the capitals (see scripts/make-caps-font.py), so the text
+     * itself is not touched. Its capitals are low in the em, so it is set as
+     * much larger as the Home title sets "DIAL" beside its own face.
      */
-    DIAL(R.font.tiny5_lcd_regular, headerSize = 1.24f, headerMinSp = 13f),
+    DIAL(R.font.tiny5_lcd_caps, headerSize = 1.24f, headerMinSp = 13f),
+
+    /** [DIAL] for Turkish, where the capital of "i" keeps its dot. */
+    DIAL_TURKISH(R.font.tiny5_lcd_caps_tr, headerSize = 1.24f, headerMinSp = 13f),
 
     /**
      * Dial Dot 8x8: Dogica Pixel redrawn at 3/4 size with taller lines, under a
@@ -76,6 +81,10 @@ val AppFont.headerFace: PixelFace?
         AppFont.DIAL -> PixelFace.DIAL
         AppFont.CLASSIC, AppFont.ALLO -> null
     }
+
+/** This face as an app set to [language] wants it. */
+fun PixelFace.forLanguage(language: String): PixelFace =
+    if (this == PixelFace.DIAL && language == "tr") PixelFace.DIAL_TURKISH else this
 
 /** App languages written in letters no pixel face has, so the normal font draws them. */
 private val NON_LATIN_LANGUAGES = setOf("he", "iw", "hi", "ja", "ko", "ru", "th", "uk", "zh")

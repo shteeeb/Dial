@@ -33,7 +33,7 @@ Dial's SponsorBlock feature (Settings › SponsorBlock, off by default) uses Spo
 
 The "Pixel" font setting uses these fonts. Characters that a pixel font does not have come from the normal font.
 
-- **Tiny5 LCD**, Copyright 2022-2025 The Tiny5 Project Authors (<https://github.com/Gissio/font_Tiny5>), for the logo's "DIAL" and the Dial font's headers. Licensed under the [SIL Open Font License, Version 1.1](https://openfontlicense.org); the license text is also in the font file.
+- **Tiny5 LCD**, Copyright 2022-2025 The Tiny5 Project Authors (<https://github.com/Gissio/font_Tiny5>), for the logo's "DIAL" and the Dial font's headers. The headers use a modified copy whose small letters show the capitals (`scripts/make-caps-font.py`); the logo uses the unmodified file. Licensed under the [SIL Open Font License, Version 1.1](https://openfontlicense.org); the license text is also in the font file.
 - **Pixelbasel**, Copyright (c) 2025 GGBotNet (<https://ggbot.net>), with Reserved Font Name "Pixelbasel". Licensed under the [SIL Open Font License, Version 1.1](https://openfontlicense.org). Dial ships the file unmodified, with its license in `assets/licenses/Pixelbasel-OFL.txt`.
 - **Square Dot-Matrix** by Onur Cem TAN (Krafti Lab), for headers. The font file states no license.
   TODO: get the license terms from the maker before a release.

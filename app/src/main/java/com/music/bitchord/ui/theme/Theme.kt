@@ -240,11 +240,12 @@ fun appTypography(
     pixelBody: PixelBodyFont = PixelBodyFont.OFF,
     textScale: Float = pixelBody.face?.textScale ?: 1f,
     headerSize: Float = font.headerFace?.headerSize ?: 1f,
+    headerFace: PixelFace? = font.headerFace,
 ): Typography = when (font) {
     AppFont.CLASSIC -> BitChordTypography
     AppFont.ALLO -> BitChordTypography.withFamily(alloFamily(allo))
     AppFont.PIXEL, AppFont.DIAL -> {
-        val header = requireNotNull(font.headerFace)
+        val header = requireNotNull(headerFace)
         val base = if (pixelBase == AppFont.CLASSIC) AppFont.CLASSIC else AppFont.ALLO
         val face = pixelBody.face
         val body = if (face == null) {
@@ -366,7 +367,7 @@ fun BitChordTheme(
     val pixelBase by CustomizationSettings.pixelBaseFont.collectAsStateWithLifecycle()
     val pixelBody by CustomizationSettings.pixelBodyFont.collectAsStateWithLifecycle()
     val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
-    val header = font.headerFace
+    val header = font.headerFace?.forLanguage(language)
     val textScale = if (header != null) pixelTextScale(pixelBody.face, language) else 1f
     val headerSize = pixelHeaderSize(header, language)
     MaterialTheme(
@@ -375,8 +376,8 @@ fun BitChordTheme(
             darkTheme -> DarkColors
             else -> LightColors
         },
-        typography = androidx.compose.runtime.remember(font, allo, pixelBase, pixelBody, textScale, headerSize) {
-            appTypography(font, allo, pixelBase, pixelBody, textScale, headerSize)
+        typography = androidx.compose.runtime.remember(font, allo, pixelBase, pixelBody, textScale, headerSize, header) {
+            appTypography(font, allo, pixelBase, pixelBody, textScale, headerSize, header)
         },
     ) {
         // A plain wash under the finger in place of Android's ripple, which
