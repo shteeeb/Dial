@@ -1,12 +1,18 @@
 package com.music.bitchord.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -17,14 +23,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.music.bitchord.ui.components.BAR_GUTTER
+import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.ui.components.TopBarContentGap
 import com.music.bitchord.ui.components.TopBarContentHeight
 import com.music.bitchord.ui.components.topBarHeight
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
 
 /**
  * A Settings page's name as it scrolls up into the top bar: it leaves its
  * place at the head of the page, rises and shrinks into the bar beside the
  * back button, and holds there; scrolled back down, it goes back the same
- * way. One copy of the name throughout: the page's own stands still until it
+ * way. The scroll only starts the move, either way: see [followDock]. One copy of the name throughout: the page's own stands still until it
  * starts, and from then the app draws it ([Overlay]), over the bar's blur,
  * which would otherwise go over it with the rows.
  */
@@ -51,12 +61,16 @@ open class PageTitleDock(private val besideBack: Boolean) {
     /** How far the page is scrolled, px. Read when drawing. */
     var scroll: () -> Float = { 0f }
 
-    /** Where the docking starts and how far it runs, px; set by [Overlay] from the bar's size. */
+    /** How far the page scrolls before the name goes to the bar, px; set by [Overlay]. */
     var startScroll by mutableFloatStateOf(Float.MAX_VALUE)
-    var rangePx by mutableFloatStateOf(1f)
+
+    private val motion = Animatable(0f)
+
+    /** The page [motion] is for: the last page's place says nothing about the next one's. */
+    private var movedFor by mutableStateOf<String?>(null)
 
     /** 0 with the name in its place, 1 once it is in the bar. */
-    fun progress(): Float = dockProgress(scroll(), startScroll, rangePx)
+    fun progress(): Float = if (movedFor != null && movedFor == title) motion.value else 0f
 
     /**
      * The name in the bar, drawn by the app over the bar's blur: from its
@@ -68,21 +82,24 @@ open class PageTitleDock(private val besideBack: Boolean) {
         val shown = title ?: return
         val density = LocalDensity.current
         val style = MaterialTheme.typography.displayLarge
-        // The bar, found from where the page's name rests under it (the page starts
-        // TopBarContentGap below the bar, the name 8 dp into the page), so both are
-        // measured the same way, whatever insets this part of the window was given.
-        val barBottom = restTop - with(density) { (com.music.bitchord.ui.components.TopBarContentGap + TITLE_TOP_PADDING).toPx() }
-        val barTop = barBottom - with(density) { TopBarContentHeight.toPx() }
-        val barCentre = barBottom - with(density) { (TopBarContentHeight / 2).toPx() }
+        // The bar's own place, not one worked back from the page's name: the page
+        // bounces when it hits an end, and the docked name went up with it.
+        val barCentre = with(density) { (topBarHeight() - TopBarContentHeight / 2).toPx() }
         val dockLeft = with(density) {
             (if (besideBack) BAR_GUTTER + SETTINGS_DOCK_BACK_WIDTH + SETTINGS_DOCK_GAP else BAR_GUTTER + SETTINGS_DOCK_GAP).toPx()
         }
         val bigPx = with(density) { (if (style.fontSize.isSp) style.fontSize else 45.sp).toPx() }
         val smallPx = with(density) { SETTINGS_DOCKED_SIZE.toPx() }
         val endScale = (smallPx / bigPx).coerceIn(0.1f, 1f)
-        // Docks once the name's top reaches the bar's foot, over the next stretch of scroll.
-        startScroll = restTop - (barTop + with(density) { TopBarContentHeight.toPx() })
-        rangePx = with(density) { SETTINGS_DOCK_RANGE.toPx() }
+        // Goes once the name's top reaches the bar's foot: the page starts
+        // TopBarContentGap below the bar, and the name a little into the page.
+        startScroll = with(density) { (TopBarContentGap + TITLE_TOP_PADDING).toPx() }
+        LaunchedEffect(shown) {
+            val past = { pastDockStart(scroll(), startScroll) }
+            motion.snapTo(if (past()) 1f else 0f)
+            movedFor = shown
+            motion.followDock(past)
+        }
         Text(
             text = shown,
             style = style,
@@ -106,16 +123,48 @@ open class PageTitleDock(private val besideBack: Boolean) {
                 val naturalTop = restTop - scroll()
                 val dockTop = barCentre - size.height * endScale / 2f
                 translationX = restLeft + (dockLeft - restLeft) * p
-                // Docked, it sits in the bar: no sum through a far-off page position.
-                translationY = if (p >= 1f) dockTop else naturalTop + (dockTop - naturalTop) * p
+                translationY = dockedNameTop(naturalTop, dockTop, p)
             },
         )
     }
 }
 
-/** How far through the docking a page scrolled [scroll] px is. Pure, for the tests. */
-internal fun dockProgress(scroll: Float, startScroll: Float, rangePx: Float): Float =
-    if (startScroll == Float.MAX_VALUE) 0f else ((scroll - startScroll) / rangePx.coerceAtLeast(1f)).coerceIn(0f, 1f)
+/**
+ * A name's way into the bar, as one animation of its own. The page's scroll
+ * says only whether the name belongs there ([docked]; null while the page
+ * cannot say), and from there it goes the whole way, there or back, however
+ * little the page has left to scroll: a short page used to stop with the name
+ * half way. The first answer is taken as it stands, so a page come back to
+ * already scrolled is not seen docking again.
+ */
+internal suspend fun Animatable<Float, AnimationVector1D>.followDock(docked: () -> Boolean?) {
+    var first = true
+    snapshotFlow(docked).filterNotNull().collectLatest { up ->
+        val to = if (up) 1f else 0f
+        if (first || AppSettings.reduceAnimation.value) {
+            first = false
+            snapTo(to)
+        } else {
+            animateTo(to, tween(DOCK_MS, easing = FastOutSlowInEasing))
+        }
+    }
+}
+
+/** Whether a page scrolled [scroll] px has its name go to the bar. Pure, for the tests. */
+internal fun pastDockStart(scroll: Float, startScroll: Float): Boolean = scroll > startScroll
+
+/**
+ * Where a name's top is, [progress] of the way from [natural], where the page
+ * has it now, to [docked], its place in the bar. A page scrolled on while the
+ * name is on its way never carries it above the bar. Pure, for the tests.
+ */
+internal fun dockedNameTop(natural: Float, docked: Float, progress: Float): Float {
+    val from = natural.coerceAtLeast(docked)
+    return from + (docked - from) * progress
+}
+
+/** How long a name takes into the bar, or back. */
+private const val DOCK_MS = 260
 
 /** The air above a page's name inside the page. */
 private val TITLE_TOP_PADDING = 8.dp
@@ -124,9 +173,8 @@ private val TITLE_TOP_PADDING = 8.dp
 private val SETTINGS_DOCK_BACK_WIDTH = 44.dp
 private val SETTINGS_DOCK_GAP = 12.dp
 
-/** The name's size once docked, and how much scroll the docking takes. */
+/** The name's size once docked. */
 private val SETTINGS_DOCKED_SIZE = 22.sp
-private val SETTINGS_DOCK_RANGE = 72.dp
 
 /**
  * The Explore heading's side of [ExploreTitleDock]: where it rests, how far

@@ -1064,28 +1064,36 @@ fun DetailScreen(
     // The page's name docks in the top bar as the header comes up to its
     // stop: it leaves its place in the header and travels in beside the back
     // button, the details under it fading away, and holds there from then on.
+    // The scroll only says when; the move itself runs to its end (followDock).
     val titleDock = remember(page.browseId) { TitleDock() }
     val dockDensity = LocalDensity.current
-    val dockRangePx = with(dockDensity) { DOCK_RANGE.toPx() }
+    val dockStartPx = with(dockDensity) { DOCK_START.toPx() }
     val dockLeftPx = with(dockDensity) { (BAR_GUTTER + DOCK_BACK_WIDTH + DOCK_TITLE_GAP).toPx() }
     val barCentrePx = with(dockDensity) { (topBarHeight() - TopBarContentHeight / 2).toPx() }
-    titleDock.progress = {
-        val overshoot = controlsOvershoot()
-        if (overshoot == null || !titleDock.anchor.isSpecified) {
-            0f
-        } else {
-            ((overshoot + dockRangePx) / dockRangePx).coerceIn(0f, 1f)
-        }
+    // Where the page has the name's top now. Past the header's item the
+    // overshoot is MAX_VALUE, and the name is simply in the bar.
+    val naturalNameTop = { headerStopTop - (controlsOvershoot() ?: 0f) + titleDock.anchor.y }
+    titleDock.nameTop = {
+        dockedNameTop(naturalNameTop(), barCentrePx - titleDock.dockedHeight / 2f, titleDock.progress())
     }
     titleDock.shift = {
         val p = titleDock.progress()
         if (p <= 0f) {
             Offset.Zero
         } else {
-            Offset(
-                (dockLeftPx - titleDock.anchor.x) * p,
-                (barCentrePx - titleDock.dockedHeight / 2f - headerStopTop - titleDock.anchor.y) * p,
-            )
+            Offset((dockLeftPx - titleDock.anchor.x) * p, titleDock.nameTop() - naturalNameTop())
+        }
+    }
+    LaunchedEffect(titleDock, controlsOvershoot) {
+        titleDock.motion.followDock {
+            val overshoot = controlsOvershoot()
+            if (overshoot == null || !titleDock.anchor.isSpecified) {
+                null
+            } else {
+                // Never with the page at its top, however short its header is.
+                overshoot > -dockStartPx &&
+                    (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)
+            }
         }
     }
 
@@ -1967,7 +1975,6 @@ fun DetailScreen(
                             color = palette.onBackground,
                             dock = titleDock,
                             slotWidthPx = (rightPx - dockLeftPx).coerceAtLeast(0f),
-                            headerTop = { headerStopTop - (controlsOvershoot() ?: 0f).coerceAtMost(0f) },
                             shown = { (1f - searchOpen) * (1f - editOpen) },
                         )
                     }
@@ -2702,8 +2709,8 @@ private val TOP_RELEASE_MAX_WIDTH = 460.dp
 /** The gap between the top bar and the controls held under it. */
 private val CONTROLS_PIN_GAP = 6.dp
 
-/** How far the page scrolls while the name travels from the header into the bar. */
-private val DOCK_RANGE = 110.dp
+/** How far short of the controls' stop the page is when the name goes to the bar. */
+private val DOCK_START = 110.dp
 
 /** The back button the docked name sits beside, and the room either side of the name. */
 private val DOCK_BACK_WIDTH = 44.dp
@@ -4686,8 +4693,14 @@ private class TitleDock {
     /** How tall the name is in the bar, px. */
     var dockedHeight by mutableFloatStateOf(0f)
 
-    /** 0 with the header at rest, 1 once the name is in the bar. Set by the page. */
-    var progress: () -> Float = { 0f }
+    /** Run by the page with [followDock]. */
+    val motion = Animatable(0f)
+
+    /** 0 with the header at rest, 1 once the name is in the bar. */
+    fun progress(): Float = motion.value
+
+    /** Where the name's top is drawn, in the window, px. Set by the page. */
+    var nameTop: () -> Float = { 0f }
 
     /** How far the name has moved off its place in the header, px. Set by the page. */
     var shift: () -> Offset = { Offset.Zero }
@@ -4761,7 +4774,6 @@ private fun DockedTitle(
     color: Color,
     dock: TitleDock,
     slotWidthPx: Float,
-    headerTop: () -> Float,
     /** 0 to 1: faded out while the bar's pill is the search field. */
     shown: () -> Float = { 1f },
 ) {
@@ -4785,9 +4797,8 @@ private fun DockedTitle(
                         alpha = 0f
                         return@placeWithLayer
                     }
-                    val shift = dock.shift()
-                    translationX = dock.anchor.x + shift.x
-                    translationY = headerTop() + dock.anchor.y + shift.y
+                    translationX = dock.anchor.x + dock.shift().x
+                    translationY = dock.nameTop()
                     transformOrigin = TransformOrigin(0f, 0f)
                     val s = dock.scale(q)
                     scaleX = s
