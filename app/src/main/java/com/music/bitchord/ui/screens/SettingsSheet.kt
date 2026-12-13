@@ -238,6 +238,7 @@ import com.music.bitchord.data.settings.DownloadQuality
 import com.music.bitchord.data.settings.PixelBodyFont
 import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.data.settings.VideoQuality
+import com.music.bitchord.data.settings.hasHeaderFace
 import com.music.bitchord.ui.player.MusicVideoEngine
 import com.music.bitchord.data.stats.Backup
 import com.music.bitchord.playback.AudioCache
@@ -1558,7 +1559,7 @@ fun SettingsScreen(
             // Classic is SF Pro; Allo is a variable face, whose own page opens
             // from a row that slides out below the choice once it is picked.
             val fontTitle = stringResource(R.string.app_font)
-            row(fontTitle, "typeface", "allo", "classic", "pixel", "dot matrix", "weight", "roundness", "optical size", "text", locked = quickLocked) {
+            row(fontTitle, "typeface", "allo", "classic", "pixel", "dot matrix", "dial", "logo font", "weight", "roundness", "optical size", "text", locked = quickLocked) {
                 val appFont by CustomizationSettings.appFont.collectAsStateWithLifecycle()
                 SettingsRow(icon = Icons.Rounded.TextFields, title = fontTitle)
                 SegmentedControl(
@@ -1566,6 +1567,7 @@ fun SettingsScreen(
                         stringResource(R.string.app_font_classic),
                         stringResource(R.string.app_font_allo),
                         stringResource(R.string.app_font_pixel),
+                        stringResource(R.string.app_font_dial),
                     ),
                     selectedIndex = AppFont.entries.indexOf(appFont),
                     onSelect = { CustomizationSettings.setAppFont(AppFont.entries[it]) },
@@ -1584,7 +1586,7 @@ fun SettingsScreen(
                     )
                 }
                 androidx.compose.animation.AnimatedVisibility(
-                    visible = appFont == AppFont.PIXEL,
+                    visible = appFont.hasHeaderFace,
                     enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
                     exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut(),
                 ) {
@@ -1592,15 +1594,9 @@ fun SettingsScreen(
                     Column {
                         SettingsRow(icon = Icons.Rounded.TextFields, title = stringResource(R.string.pixel_body_font))
                         SegmentedControl(
+                            // Off, then the faces by number.
                             options = PixelBodyFont.entries.map {
-                                stringResource(
-                                    when (it) {
-                                        PixelBodyFont.OFF -> R.string.pixel_body_font_off
-                                        PixelBodyFont.DOGICA -> R.string.pixel_font_dogica
-                                        PixelBodyFont.SILKSCREEN -> R.string.pixel_font_silkscreen
-                                        PixelBodyFont.PIXEL_ARIAL -> R.string.pixel_font_arial
-                                    },
-                                )
+                                if (it == PixelBodyFont.OFF) stringResource(R.string.pixel_body_font_off) else it.ordinal.toString()
                             },
                             selectedIndex = PixelBodyFont.entries.indexOf(pixelBody),
                             onSelect = { CustomizationSettings.setPixelBodyFont(PixelBodyFont.entries[it]) },

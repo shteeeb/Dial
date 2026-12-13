@@ -18,20 +18,31 @@ import com.music.bitchord.data.settings.AppFont
 import com.music.bitchord.data.settings.PixelBodyFont
 
 /**
- * The pixel faces of [AppFont.PIXEL]. None of them holds every character: the
- * header face has no comma, full stop or apostrophe, and none has Cyrillic or
- * CJK. So each one is chained in front of the face the listener had before
- * ([fontChain]), which draws whatever the pixel face lacks, one character at a
- * time.
+ * The pixel faces of [AppFont.PIXEL] and [AppFont.DIAL]. None of them holds
+ * every character: the dot matrix has no comma, full stop or apostrophe, and
+ * none has Hebrew or CJK. So each one is chained in front of the face the
+ * listener had before ([fontChain]), which draws whatever the pixel face lacks,
+ * one character at a time.
  */
 enum class PixelFace(
     private val regular: Int,
     private val bold: Int = regular,
-    /** How much smaller than its sp size the face is drawn (see [LocalTextScale]). */
+    /** How much of its sp size the face is drawn at (see [LocalTextScale]). */
     val textScale: Float = 1f,
+    /** As a header face: how much larger than the header's own size it is set. */
+    val headerSize: Float = 1f,
+    /** As a header face: the size a smaller title is raised to before [headerSize]. */
+    val headerMinSp: Float = 16f,
 ) {
-    /** Square Dot-Matrix, for headers. */
+    /** Square Dot-Matrix, the Pixel font's headers: all capitals, and faint when small. */
     HEADER(R.font.pixel_header),
+
+    /**
+     * Tiny5 LCD, the face of "DIAL" in the logo, for the Dial font's headers.
+     * Its capitals are low in the em, so it is set as much larger as the Home
+     * title sets "DIAL" beside its own face.
+     */
+    DIAL(R.font.tiny5_lcd_regular, headerSize = 1.24f, headerMinSp = 13f),
 
     /**
      * Dial Dot 8x8: Dogica Pixel redrawn at 3/4 size with taller lines, under a
@@ -40,6 +51,9 @@ enum class PixelFace(
     DOGICA(R.font.pixel_body),
     SILKSCREEN(R.font.silkscreen_regular, R.font.silkscreen_bold, textScale = 0.85f),
     PIXEL_ARIAL(R.font.pixel_arial_regular, R.font.pixel_arial_bold, textScale = 0.72f),
+
+    /** Pixelbasel: narrow and low in the em, so it is drawn larger than its size. */
+    PIXELBASEL(R.font.pixelbasel, textScale = 1.2f),
     ;
 
     fun resource(weight: Int): Int = if (weight >= 600) bold else regular
@@ -52,13 +66,22 @@ val PixelBodyFont.face: PixelFace?
         PixelBodyFont.DOGICA -> PixelFace.DOGICA
         PixelBodyFont.SILKSCREEN -> PixelFace.SILKSCREEN
         PixelBodyFont.PIXEL_ARIAL -> PixelFace.PIXEL_ARIAL
+        PixelBodyFont.PIXELBASEL -> PixelFace.PIXELBASEL
+    }
+
+/** The face [AppFont] sets its headers in, or null where they are in the same font as the rest. */
+val AppFont.headerFace: PixelFace?
+    get() = when (this) {
+        AppFont.PIXEL -> PixelFace.HEADER
+        AppFont.DIAL -> PixelFace.DIAL
+        AppFont.CLASSIC, AppFont.ALLO -> null
     }
 
 /** App languages written in letters no pixel face has, so the normal font draws them. */
 private val NON_LATIN_LANGUAGES = setOf("he", "iw", "hi", "ja", "ko", "ru", "th", "uk", "zh")
 
 /**
- * How much smaller than its sp size the text is drawn for [face], in an app set
+ * How much of its sp size the text is drawn at for [face], in an app set
  * to [language]. The scale is one number for the whole screen, so where the
  * words are ones the normal font draws, it would only shrink them.
  */

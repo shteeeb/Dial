@@ -59,14 +59,21 @@ enum class MiniPlayerColor { DEFAULT, ACCENT }
  * with settings of its own. Allo is the app's own, at the optical size
  * [AlloFontSettings.DEFAULT_OPTICAL_SIZE].
  */
-enum class AppFont { CLASSIC, ALLO, PIXEL }
+enum class AppFont { CLASSIC, ALLO, PIXEL, DIAL }
 
 /**
- * With [AppFont.PIXEL], the pixel face for the text that is not a header.
- * [OFF] leaves that text in the face the listener had before. The names in
- * quotes on the picker are the fonts' own.
+ * Whether headers are in a face of their own ([AppFont.PIXEL]'s dot matrix,
+ * [AppFont.DIAL]'s logo face), with the rest left in the font under it or set
+ * in a [PixelBodyFont].
  */
-enum class PixelBodyFont { OFF, DOGICA, SILKSCREEN, PIXEL_ARIAL }
+val AppFont.hasHeaderFace: Boolean get() = this == AppFont.PIXEL || this == AppFont.DIAL
+
+/**
+ * With a font that [hasHeaderFace], the pixel face for the text that is not a
+ * header. [OFF] leaves that text in the face the listener had before. The
+ * picker numbers the others 1 to 4, in this order.
+ */
+enum class PixelBodyFont { OFF, DOGICA, SILKSCREEN, PIXEL_ARIAL, PIXELBASEL }
 
 /**
  * Allo's three axes, as the listener has set them.
@@ -189,9 +196,9 @@ object CustomizationSettings {
     /** Which typeface the app is set in; [alloFont] says how Allo is drawn. */
     val appFont = MutableStateFlow(AppFont.ALLO)
     val alloFont = MutableStateFlow(AlloFontSettings.DEFAULT)
-    /** With [AppFont.PIXEL]: the pixel face, if any, of the text that is not a header. */
+    /** With a font that [hasHeaderFace]: the pixel face, if any, of the text that is not a header. */
     val pixelBodyFont = MutableStateFlow(PixelBodyFont.OFF)
-    /** With [AppFont.PIXEL]: the typeface the rest of the text stays in, the one picked before it. */
+    /** With a font that [hasHeaderFace]: the typeface the rest of the text stays in, the one picked before it. */
     val pixelBaseFont = MutableStateFlow(AppFont.ALLO)
 
     /**
@@ -450,7 +457,7 @@ object CustomizationSettings {
         pixelBodyFont.value = PixelBodyFont.entries
             .firstOrNull { it.name == p.getString(KEY_PIXEL_BODY_FONT, null) } ?: PixelBodyFont.OFF
         pixelBaseFont.value = AppFont.entries.firstOrNull { it.name == p.getString(KEY_PIXEL_BASE_FONT, null) }
-            ?.takeIf { it != AppFont.PIXEL } ?: AppFont.ALLO
+            ?.takeIf { !it.hasHeaderFace } ?: AppFont.ALLO
         compactCanvasControls.value = p.getBoolean(KEY_COMPACT_CANVAS_CONTROLS, true)
         // Before the picker there were two switches. Only a deliberate "both off" carries over
         // (as Plain); everyone else moves to the new default, Glow.
@@ -998,9 +1005,9 @@ object CustomizationSettings {
     }
 
     fun setAppFont(value: AppFont) {
-        // Pixel only changes the headers, so remember what the rest was set in.
+        // Pixel and Dial only change the headers, so remember what the rest was set in.
         val before = appFont.value
-        if (value == AppFont.PIXEL && before != AppFont.PIXEL) {
+        if (value.hasHeaderFace && !before.hasHeaderFace) {
             pixelBaseFont.value = before
             prefs?.edit()?.putString(KEY_PIXEL_BASE_FONT, before.name)?.apply()
         }

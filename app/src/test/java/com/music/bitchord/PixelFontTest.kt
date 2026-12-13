@@ -9,6 +9,7 @@ import com.music.bitchord.ui.theme.appTypography
 import com.music.bitchord.ui.theme.baseFontResource
 import com.music.bitchord.ui.theme.face
 import com.music.bitchord.ui.theme.fontChain
+import com.music.bitchord.ui.theme.headerFace
 import com.music.bitchord.ui.theme.pixelTextScale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -38,20 +39,53 @@ class PixelFontTest {
     }
 
     @Test
-    fun eachBodyFontChangesTheRestAndLeavesTheHeaders() {
-        val off = appTypography(AppFont.PIXEL, allo)
-        PixelBodyFont.entries.filter { it != PixelBodyFont.OFF }.forEach { body ->
-            val pixel = appTypography(AppFont.PIXEL, allo, pixelBody = body)
-            val scale = body.face!!.textScale
+    fun dialSetsTheHeadersInTheLogosFaceAndLeavesTheRest() {
+        bases.forEach { base ->
+            val normal = appTypography(base, allo)
+            val pixel = appTypography(AppFont.PIXEL, allo, pixelBase = base)
+            val dial = appTypography(AppFont.DIAL, allo, pixelBase = base)
 
-            assertEquals(off.headlineLarge.fontFamily, pixel.headlineLarge.fontFamily)
-            assertNotEquals(off.bodyLarge.fontFamily, pixel.bodyLarge.fontFamily)
-            assertEquals(pixel.bodyLarge.fontFamily, pixel.titleMedium.fontFamily)
-            assertEquals(pixel.bodyLarge.fontFamily, pixel.labelSmall.fontFamily)
-            // Sized up by what the scale takes off, so a header stays its size.
-            assertEquals(off.headlineLarge.fontSize.value / scale, pixel.headlineLarge.fontSize.value, 0.01f)
+            assertNotEquals(pixel.headlineLarge.fontFamily, dial.headlineLarge.fontFamily)
+            assertNotEquals(normal.headlineLarge.fontFamily, dial.headlineLarge.fontFamily)
+            assertEquals(normal.titleMedium, dial.titleMedium)
+            assertEquals(normal.bodyLarge, dial.bodyLarge)
+            // Set larger, as the logo sets "DIAL": Tiny5's capitals are low in the em.
+            assertEquals(normal.headlineLarge.fontSize.value * 1.24f, dial.headlineLarge.fontSize.value, 0.01f)
+        }
+        assertEquals(PixelFace.HEADER, AppFont.PIXEL.headerFace)
+        assertEquals(PixelFace.DIAL, AppFont.DIAL.headerFace)
+        assertEquals(R.font.tiny5_lcd_regular, PixelFace.DIAL.resource(800))
+        assertNull(AppFont.ALLO.headerFace)
+        assertNull(AppFont.CLASSIC.headerFace)
+    }
+
+    @Test
+    fun eachBodyFontChangesTheRestAndLeavesTheHeaders() {
+        listOf(AppFont.PIXEL, AppFont.DIAL).forEach { font ->
+            val off = appTypography(font, allo)
+            PixelBodyFont.entries.filter { it != PixelBodyFont.OFF }.forEach { body ->
+                val pixel = appTypography(font, allo, pixelBody = body)
+                val scale = body.face!!.textScale
+
+                assertEquals(off.headlineLarge.fontFamily, pixel.headlineLarge.fontFamily)
+                assertNotEquals(off.bodyLarge.fontFamily, pixel.bodyLarge.fontFamily)
+                assertEquals(pixel.bodyLarge.fontFamily, pixel.titleMedium.fontFamily)
+                assertEquals(pixel.bodyLarge.fontFamily, pixel.labelSmall.fontFamily)
+                // The body's scale is taken back out, so a header stays its size.
+                assertEquals(off.headlineLarge.fontSize.value / scale, pixel.headlineLarge.fontSize.value, 0.01f)
+            }
         }
         assertNull(PixelBodyFont.OFF.face)
+    }
+
+    @Test
+    fun theBodyFontsAreNumberedInThisOrder() {
+        // The picker shows each one's place as its name, so a new face goes at the end.
+        assertEquals(
+            listOf("OFF", "DOGICA", "SILKSCREEN", "PIXEL_ARIAL", "PIXELBASEL"),
+            PixelBodyFont.entries.map { it.name },
+        )
+        assertEquals(R.font.pixelbasel, PixelBodyFont.PIXELBASEL.face!!.resource(700))
     }
 
     @Test
@@ -109,6 +143,8 @@ class PixelFontTest {
         }
         assertTrue('ß'.code !in characters("pixel_header.ttf"))
         assertTrue('é'.code !in characters("silkscreen_regular.ttf"))
+        // Tiny5 has Cyrillic of its own; the rest of these come from the normal font.
+        "中あ한א".forEach { assertTrue("Tiny5 claims $it", it.code !in characters("tiny5_lcd_regular.ttf")) }
     }
 
     @Test
@@ -122,7 +158,7 @@ class PixelFontTest {
     @Test
     fun noPixelFontDrawsAVisibleCharacterAsNothing() {
         // A character a font lists with no outline is never looked for further on.
-        PIXEL_FILES.forEach { file ->
+        (PIXEL_FILES + "tiny5_lcd_regular.ttf").forEach { file ->
             val font = Sfnt(file)
             val blank = font.cmap().filter { (code, glyph) ->
                 !Character.isSpaceChar(code) && code > 0x20 && code != 0x7F && code != 0xAD && font.isEmpty(glyph)
@@ -143,6 +179,13 @@ class PixelFontTest {
             CustomizationSettings.setAppFont(AppFont.ALLO)
             CustomizationSettings.setAppFont(AppFont.PIXEL)
             assertEquals(AppFont.ALLO, CustomizationSettings.pixelBaseFont.value)
+
+            // Dial is the same kind of choice: it keeps what is under it, from Pixel too.
+            CustomizationSettings.setAppFont(AppFont.CLASSIC)
+            CustomizationSettings.setAppFont(AppFont.DIAL)
+            CustomizationSettings.setAppFont(AppFont.PIXEL)
+            CustomizationSettings.setAppFont(AppFont.DIAL)
+            assertEquals(AppFont.CLASSIC, CustomizationSettings.pixelBaseFont.value)
         } finally {
             CustomizationSettings.setAppFont(before)
         }
@@ -211,7 +254,7 @@ class PixelFontTest {
     private companion object {
         val PIXEL_FILES = listOf(
             "pixel_header.ttf", "pixel_body.ttf", "silkscreen_regular.ttf", "silkscreen_bold.ttf",
-            "pixel_arial_regular.ttf", "pixel_arial_bold.ttf",
+            "pixel_arial_regular.ttf", "pixel_arial_bold.ttf", "pixelbasel.ttf",
         )
         val NORMAL_FILES = listOf("allo_variable.ttf", "sf_pro_display_regular.otf", "sf_pro_display_bold.otf")
 

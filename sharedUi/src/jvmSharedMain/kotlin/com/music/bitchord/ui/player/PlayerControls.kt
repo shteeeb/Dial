@@ -122,6 +122,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -1588,7 +1589,7 @@ internal fun Modifier.opensPage(browseId: String?, onOpen: (String) -> Unit): Mo
     } else {
         composed {
             val haptics = rememberHaptics()
-            clip(LinkPressShape).clickable {
+            linkPress {
                 haptics.play(Haptic.Tap)
                 onOpen(browseId)
             }
@@ -1602,7 +1603,26 @@ internal fun Modifier.opensPage(browseId: String?, onOpen: (String) -> Unit): Mo
  * title row above it answer a finger the same way, rather than one drawing a
  * rounded ripple and the other a square one.
  */
-private val LinkPressShape = RoundedCornerShape(6.dp)
+private val LinkPressCorner = 6.dp
+private val LinkPressShape = RoundedCornerShape(LinkPressCorner)
+
+/**
+ * [LinkPressShape] pressed around words without cutting any of them. A shape
+ * that clips the words' own box takes the corner off the first letter where it
+ * starts flush with that box, as a pixel face's letters do. So the shape stands
+ * out past the words by its corner on each side, and takes no room for it.
+ */
+internal fun Modifier.linkPress(onClick: () -> Unit): Modifier = this
+    .layout { measurable, constraints ->
+        val out = LinkPressCorner.roundToPx()
+        val placeable = measurable.measure(constraints.offset(horizontal = 2 * out))
+        layout((placeable.width - 2 * out).coerceAtLeast(0), placeable.height) {
+            placeable.place(-out, 0)
+        }
+    }
+    .clip(LinkPressShape)
+    .clickable(onClick = onClick)
+    .padding(horizontal = LinkPressCorner)
 
 /** How fast the title/artist marquee crawls — unhurried, not a ticker. */
 private const val MARQUEE_DP_PER_SEC = 26f
@@ -1952,9 +1972,9 @@ internal fun ArtistCreditsMarquee(
  * One copy of the credit line: its stretches laid end to end, each credited one
  * tappable.
  *
- * No padding and no gap around a name, because any air of the project's own
- * would be air the single-line version never had — a name's tap target is its
- * glyphs, which is what the title above it does too.
+ * No room taken around a name, because any air of the project's own would be
+ * air the single-line version never had — a name's press reaches only its
+ * [LinkPressCorner] past its glyphs, as the title's above it does.
  */
 @Composable
 private fun CreditLine(
@@ -1977,16 +1997,15 @@ private fun CreditLine(
                 Modifier
             } else {
                 Modifier
-                    // The same shape a whole linked row presses with, so a name
+                    // The same press a whole linked row answers with, so a name
                     // answers a finger the way the title above it does.
-                    .clip(LinkPressShape)
                     // Tappable even with no channel behind it. YouTube links the
                     // credited artists inconsistently — the same album leaves
                     // one name linked and another not — so a name without an id
                     // is a name the reader still expects to be able to open, and
                     // the host resolves it by asking for that exact name and
                     // opening only what answers to it exactly.
-                    .clickable {
+                    .linkPress {
                         haptics.play(Haptic.Tap)
                         onOpenArtist(credit.browseId, credit.name)
                     }

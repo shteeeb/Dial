@@ -10,10 +10,13 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 /**
- * How much smaller than its sp size the app's text is drawn, for a face that is
- * too big at its own size. 1 for every face but some of the pixel ones.
+ * How much of its sp size the app's text is drawn at, for a face that is too big
+ * or too small at its own size. 1 for every face but some of the pixel ones.
  */
 val LocalTextScale = staticCompositionLocalOf { 1f }
+
+/** How much larger than its own size a header is set, for the header face in use. */
+val LocalHeaderSize = staticCompositionLocalOf { 1f }
 
 /** The device's own font scale, noted before [LocalTextScale] was applied to it. */
 private val LocalDeviceFontScale = staticCompositionLocalOf<Float?> { null }
@@ -39,6 +42,6 @@ fun WithTextScale(content: @Composable () -> Unit) {
     )
 }
 
-/** A header's own size in sp, kept the same on screen whatever [LocalTextScale] is. */
+/** A header of [size] sp: at [LocalHeaderSize], and the same on screen whatever [LocalTextScale] is. */
 @Composable
-fun headerSp(size: Int): TextUnit = (size / LocalTextScale.current).sp
+fun headerSp(size: Int): TextUnit = (size * LocalHeaderSize.current / LocalTextScale.current).sp

@@ -221,6 +221,7 @@ fun titleFontFamily(): FontFamily {
         when (font) {
             AppFont.ALLO -> alloFamily(allo)
             AppFont.PIXEL -> pixelFamily(PixelFace.HEADER, pixelBase, allo)
+            AppFont.DIAL -> pixelFamily(PixelFace.DIAL, pixelBase, allo)
             AppFont.CLASSIC -> Metropolis
         }
     }
@@ -228,8 +229,9 @@ fun titleFontFamily(): FontFamily {
 
 /**
  * The app's type scale in [font]; [allo] says how Allo is drawn, where it is
- * the one. [AppFont.PIXEL] sets the headers in the dot-matrix face and leaves
- * the rest in [pixelBase], or sets that in [pixelBody]'s face.
+ * the one. [AppFont.PIXEL] and [AppFont.DIAL] set the headers in a face of their
+ * own ([headerFace]) and leave the rest in [pixelBase], or set that in
+ * [pixelBody]'s face.
  */
 fun appTypography(
     font: AppFont,
@@ -240,7 +242,8 @@ fun appTypography(
 ): Typography = when (font) {
     AppFont.CLASSIC -> BitChordTypography
     AppFont.ALLO -> BitChordTypography.withFamily(alloFamily(allo))
-    AppFont.PIXEL -> {
+    AppFont.PIXEL, AppFont.DIAL -> {
+        val header = requireNotNull(font.headerFace)
         val base = if (pixelBase == AppFont.CLASSIC) AppFont.CLASSIC else AppFont.ALLO
         val face = pixelBody.face
         val body = if (face == null) {
@@ -248,21 +251,22 @@ fun appTypography(
         } else {
             BitChordTypography.withFamily(pixelFamily(face, base, allo)).forPixelBody(textScale)
         }
-        body.withPixelHeaders(pixelFamily(PixelFace.HEADER, base, allo), if (face == null) 1f else textScale)
+        // Sized up by what the body face's scale takes off, and by what the header face needs.
+        val size = header.headerSize / (if (face == null) 1f else textScale)
+        body.withPixelHeaders(pixelFamily(header, base, allo), size)
     }
 }
 
 /**
- * The headers (page, shelf and sheet titles) in the dot-matrix face, its dots
- * not pulled together. Sized up by what [textScale] takes off the rest, so
- * they stay the size they were.
+ * The headers (page, shelf and sheet titles) in [family], a pixel face, its
+ * dots not pulled together, at [size] times their own size.
  */
-private fun Typography.withPixelHeaders(family: FontFamily, textScale: Float): Typography {
+private fun Typography.withPixelHeaders(family: FontFamily, size: Float): Typography {
     fun TextStyle.header() = copy(
         fontFamily = family,
         letterSpacing = 0.sp,
-        fontSize = if (fontSize.isSp) fontSize / textScale else fontSize,
-        lineHeight = if (lineHeight.isSp) lineHeight / textScale else lineHeight,
+        fontSize = if (fontSize.isSp) fontSize * size else fontSize,
+        lineHeight = if (lineHeight.isSp) lineHeight * size else lineHeight,
     )
     return copy(
         displayLarge = displayLarge.header(),
@@ -303,29 +307,31 @@ private fun Typography.forPixelBody(textScale: Float): Typography {
 
 private const val PIXEL_LINE_HEIGHT = 1.2f
 
-/** Whether headers are in the pixel face, for the few drawn in a style that is not a header's. */
-private val LocalPixelHeaders = staticCompositionLocalOf { false }
+/** The face headers are set in, if their own, for the few drawn in a style that is not a header's. */
+private val LocalHeaderFace = staticCompositionLocalOf<PixelFace?> { null }
 
 /**
  * This style as a header, for text that is one but takes a smaller style: a
  * settings group's name, a page's title in the top bar. Unchanged unless the
- * Pixel font is picked. The dot-matrix face is all capitals and faint when
- * small, so it is never drawn under [PIXEL_HEADER_MIN_SP].
+ * Pixel or Dial font is picked. A small title is raised to the header face's
+ * [PixelFace.headerMinSp] first.
  */
 @Composable
 fun TextStyle.asHeader(): TextStyle {
-    if (!LocalPixelHeaders.current) return this
+    val header = LocalHeaderFace.current ?: return this
     val scale = LocalTextScale.current
     // A header keeps its size on screen whatever the body face takes off.
-    val size = if (fontSize.isSp) (maxOf(fontSize.value, PIXEL_HEADER_MIN_SP) / scale).sp else fontSize
+    val size = if (fontSize.isSp) {
+        (maxOf(fontSize.value, header.headerMinSp) * header.headerSize / scale).sp
+    } else {
+        fontSize
+    }
     return copy(
         fontFamily = MaterialTheme.typography.titleLarge.fontFamily,
         fontSize = size,
         letterSpacing = 0.sp,
     )
 }
-
-private const val PIXEL_HEADER_MIN_SP = 16f
 
 /** Applies [family] to every style in the scale, so nothing is left on Roboto. */
 private fun Typography.withFamily(family: FontFamily) = Typography(
@@ -358,7 +364,8 @@ fun BitChordTheme(
     val pixelBase by CustomizationSettings.pixelBaseFont.collectAsStateWithLifecycle()
     val pixelBody by CustomizationSettings.pixelBodyFont.collectAsStateWithLifecycle()
     val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
-    val textScale = if (font == AppFont.PIXEL) pixelTextScale(pixelBody.face, language) else 1f
+    val header = font.headerFace
+    val textScale = if (header != null) pixelTextScale(pixelBody.face, language) else 1f
     MaterialTheme(
         colorScheme = when {
             vibrant != null -> vibrantColors(vibrant)
@@ -376,7 +383,8 @@ fun BitChordTheme(
                 if (darkTheme || vibrant != null) Color.White else Color.Black,
             ),
             LocalVibrantBackground provides vibrant,
-            LocalPixelHeaders provides (font == AppFont.PIXEL),
+            LocalHeaderFace provides header,
+            LocalHeaderSize provides (header?.headerSize ?: 1f),
             LocalTextScale provides textScale,
         ) {
             WithTextScale(content)
