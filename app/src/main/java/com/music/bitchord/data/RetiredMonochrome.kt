@@ -13,7 +13,9 @@ import com.music.bitchord.data.spotify.SpotifyLikesIn
  * state file, and after a social sign-in a session cookie in the WebView jar.
  * All of them are deleted here, so no token stays where nothing can reach it.
  * The state file also held the "Sync Likes from Spotify" switch and what it had
- * seen; those are moved to [SpotifyLikesIn] first.
+ * seen; those are moved to [SpotifyLikesIn] first. The state file goes only
+ * once they are on disk there; until then each launch tries the move again, and
+ * what was chosen since in the new place wins over the old.
  *
  * The account backups under files/monochrome_backups are the listener's own
  * data and are left as they are.
@@ -29,29 +31,56 @@ internal object RetiredMonochrome {
     fun cleanUp(context: Context) {
         TOKEN_FILES.forEach { context.deleteSharedPreferences(it) }
         val old = context.getSharedPreferences(STATE, Context.MODE_PRIVATE).all
-        if (old.isNotEmpty()) {
-            val moved = carriedOver(old)
-            if (moved.isNotEmpty()) {
-                context.getSharedPreferences(SpotifyLikesIn.PREFS, Context.MODE_PRIVATE).edit().apply {
-                    for ((key, value) in moved) {
-                        when (value) {
-                            is Boolean -> putBoolean(key, value)
-                            is Set<*> -> putStringSet(key, value.filterIsInstance<String>().toSet())
-                        }
-                    }
-                }.commit()
+        // Also removes the empty file that reading it above can leave.
+        if (saved(context, carriedOver(old))) context.deleteSharedPreferences(STATE)
+        if (old["signed_in"] == true) expireCookies()
+    }
+
+    /** Whether nothing of [carried] is still only in the old file. */
+    private fun saved(context: Context, carried: Map<String, Any>): Boolean {
+        if (carried.isEmpty()) return true
+        val destination = context.getSharedPreferences(SpotifyLikesIn.PREFS, Context.MODE_PRIVATE)
+        val edit = destination.edit()
+        for ((key, value) in merged(carried, destination.all)) {
+            when (value) {
+                is Boolean -> edit.putBoolean(key, value)
+                is Set<*> -> edit.putStringSet(key, value.filterIsInstance<String>().toSet())
             }
         }
-        // Also removes the empty file that reading it above can leave.
-        context.deleteSharedPreferences(STATE)
-        if (old["signed_in"] == true) expireCookies()
+        // A commit even where there is nothing new to put: its answer is for the
+        // file on disk. The values in memory show even after a failed write.
+        return edit.commit()
     }
 
     /** What of the old state file goes on, under the names [SpotifyLikesIn] reads. */
     internal fun carriedOver(old: Map<String, Any?>): Map<String, Any> = buildMap {
         (old["spotify_likes_in"] as? Boolean)?.let { put(SpotifyLikesIn.KEY_ENABLED, it) }
-        (old["spotify_seen_ids"] as? Set<*>)?.let { put(SpotifyLikesIn.KEY_SEEN, it) }
+        (old["spotify_seen_ids"] as? Set<*>)?.let { ids ->
+            put(SpotifyLikesIn.KEY_SEEN, ids.filterIsInstance<String>().filter { it.isNotBlank() }.toSet())
+        }
         (old["spotify_baseline_done"] as? Boolean)?.let { put(SpotifyLikesIn.KEY_BASELINE, it) }
+    }
+
+    /**
+     * What to write of [carried] where the new file holds [there]. Whatever is
+     * there already was set since, and stays, false included. The switch takes
+     * the baseline away when it is turned (see [SpotifyLikesIn.setEnabled]), so
+     * beside a switch already there no old baseline is put back. What was seen
+     * is kept from both, so nothing is copied twice.
+     */
+    private fun merged(carried: Map<String, Any>, there: Map<String, Any?>): Map<String, Any> = buildMap {
+        if (SpotifyLikesIn.KEY_ENABLED !in there) {
+            carried[SpotifyLikesIn.KEY_ENABLED]?.let { put(SpotifyLikesIn.KEY_ENABLED, it) }
+            if (SpotifyLikesIn.KEY_BASELINE !in there) {
+                carried[SpotifyLikesIn.KEY_BASELINE]?.let { put(SpotifyLikesIn.KEY_BASELINE, it) }
+            }
+        }
+        (carried[SpotifyLikesIn.KEY_SEEN] as? Set<*>)?.let { before ->
+            val since = (there[SpotifyLikesIn.KEY_SEEN] as? Set<*>).orEmpty()
+            // Those there first: where the list is full, the newer ones are kept.
+            val all = (since + before).filterIsInstance<String>().distinct()
+            put(SpotifyLikesIn.KEY_SEEN, all.take(SpotifyLikesIn.MAX_SEEN).toSet())
+        }
     }
 
     /** The cookie jar loads the WebView, so only for someone who had signed in, and not during launch. */

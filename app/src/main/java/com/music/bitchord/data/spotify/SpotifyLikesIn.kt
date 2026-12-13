@@ -48,7 +48,7 @@ internal object SpotifyLikesIn {
     private const val SEARCH_GAP_MS = 250L
     /** More new likes than this in one look is not taken as the listener's doing. */
     private const val MAX_NEW_PER_POLL = 25
-    private const val MAX_SEEN = 2_000
+    const val MAX_SEEN = 2_000
     private const val ECHO_MS = 6 * 60 * 60 * 1000L
 
     const val PREFS = "bitchord_spotify_likes_in"
