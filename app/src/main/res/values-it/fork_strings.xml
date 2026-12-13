@@ -366,8 +366,8 @@
     <string name="onboarding_beat_pin_reorder">Fissa e riordina</string>
     <string name="onboarding_mixes_swipe_hint">Scorri per andare al Dial mix</string>
     <string name="onboarding_pin_reorder_hint">Tieni premuto per fissare · Trascina per riordinare</string>
-    <string name="onboarding_dial_menu_title">Impostazioni pagina (⋯)</string>
-    <string name="onboarding_dial_menu_body">Tocca ⋯ per personalizzare griglia, fonti, etichette e altro del tuo Dial. Ogni pagina di Dial ha le proprie impostazioni proprio qui.</string>
+    <string name="onboarding_dial_menu_title">Impostazioni della pagina</string>
+    <string name="onboarding_dial_menu_body">Tocca la tua foto, poi Dial, per personalizzare griglia, fonti, etichette e altro del tuo Dial. Ogni pagina di Dial ha lì le proprie impostazioni.</string>
     <string name="onboarding_dial_menu_tap_hint">Apertura impostazioni pagina…</string>
     <string name="onboarding_foryou_title">Per te e badge umore</string>
     <string name="onboarding_foryou_body">Scorri sotto i tuoi Dial per esplorare il feed Per te e tocca qualsiasi badge umore in alto per filtrarlo all\'istante.</string>
@@ -504,4 +504,12 @@
     <string name="sync_read_failed">Dial non riesce a leggere la playlist.</string>
     <string name="sync_change_services">Cambia servizi</string>
     <string name="sync_videos">Video</string>
+
+    <string name="profile_menu_dials">Dial</string>
+    <string name="profile_menu_profile">Profilo</string>
+    <string name="profile_menu_open">Apri profilo e comandi della pagina</string>
+    <string name="profile_menu_close">Chiudi menu</string>
+    <string name="profile_menu_title">Profilo e comandi della pagina</string>
+    <string name="profile_menu_expanded">Espanso</string>
+    <string name="profile_menu_collapsed">Compresso</string>
 </resources>

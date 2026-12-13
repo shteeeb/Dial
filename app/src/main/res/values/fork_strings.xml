@@ -389,8 +389,8 @@
     <string name="onboarding_pin_reorder_hint">Hold to pin · Drag to reorder</string>
 
     <!-- Step 3: "..." Page Settings -->
-    <string name="onboarding_dial_menu_title">Page settings (⋯)</string>
-    <string name="onboarding_dial_menu_body">Tap ⋯ to customize your Dial’s grid, sources, labels, and more. Every page in Dial has its own settings right here.</string>
+    <string name="onboarding_dial_menu_title">Page settings</string>
+    <string name="onboarding_dial_menu_body">Tap your photo, then Dials, to customize your Dial’s grid, sources, labels, and more. Every page in Dial has its own settings right there.</string>
     <string name="onboarding_dial_menu_tap_hint">Opening page settings…</string>
 
     <!-- Step 4: For You & Mood Badges -->
@@ -533,4 +533,13 @@
     <string name="sync_read_failed">Dial cannot read the playlist.</string>
     <string name="sync_change_services">Change services</string>
     <string name="sync_videos">Videos</string>
+
+    <!-- The main pages' menu out of the account photo. -->
+    <string name="profile_menu_dials">Dials</string>
+    <string name="profile_menu_profile">Profile</string>
+    <string name="profile_menu_open">Open profile and page controls</string>
+    <string name="profile_menu_close">Close menu</string>
+    <string name="profile_menu_title">Profile and page controls</string>
+    <string name="profile_menu_expanded">Expanded</string>
+    <string name="profile_menu_collapsed">Collapsed</string>
 </resources>

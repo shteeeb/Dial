@@ -366,8 +366,8 @@
     <string name="onboarding_beat_pin_reorder">Ghim &amp; sắp xếp</string>
     <string name="onboarding_mixes_swipe_hint">Vuốt để chuyển sang Dial Bản phối</string>
     <string name="onboarding_pin_reorder_hint">Nhấn giữ để ghim · Kéo để sắp xếp</string>
-    <string name="onboarding_dial_menu_title">Cài đặt trang (⋯)</string>
-    <string name="onboarding_dial_menu_body">Chạm ⋯ để tùy chỉnh lưới Dial, nguồn nhạc, nhãn hiển thị và hơn thế nữa. Mọi trang trong Dial đều có cài đặt riêng ngay tại đây.</string>
+    <string name="onboarding_dial_menu_title">Cài đặt trang</string>
+    <string name="onboarding_dial_menu_body">Nhấn vào ảnh của bạn rồi chọn Dial để tuỳ chỉnh lưới, nguồn, nhãn và nhiều mục khác của Dial. Mỗi trang trong Dial đều có cài đặt riêng ở đó.</string>
     <string name="onboarding_dial_menu_tap_hint">Đang mở cài đặt trang…</string>
     <string name="onboarding_foryou_title">Dành cho bạn &amp; thẻ tâm trạng</string>
     <string name="onboarding_foryou_body">Cuộn xuống dưới các Dial để khám phá bảng tin Dành cho bạn, và chạm vào thẻ tâm trạng ở trên cùng để lọc ngay lập tức.</string>
@@ -504,4 +504,12 @@
     <string name="sync_read_failed">Dial không thể đọc danh sách phát.</string>
     <string name="sync_change_services">Đổi dịch vụ</string>
     <string name="sync_videos">Video</string>
+
+    <string name="profile_menu_dials">Dial</string>
+    <string name="profile_menu_profile">Hồ sơ</string>
+    <string name="profile_menu_open">Mở hồ sơ và tuỳ chọn trang</string>
+    <string name="profile_menu_close">Đóng trình đơn</string>
+    <string name="profile_menu_title">Hồ sơ và tuỳ chọn trang</string>
+    <string name="profile_menu_expanded">Đã mở rộng</string>
+    <string name="profile_menu_collapsed">Đã thu gọn</string>
 </resources>

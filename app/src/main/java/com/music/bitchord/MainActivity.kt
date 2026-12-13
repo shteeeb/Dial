@@ -250,6 +250,7 @@ import com.music.bitchord.data.settings.SpeedDialSource
 import com.music.bitchord.data.settings.LibrarySort
 import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.ui.components.AccountProfileSelector
+import com.music.bitchord.ui.components.profileMenuPane
 import com.music.bitchord.ui.components.DacVolumeHud
 import com.music.bitchord.ui.components.DacVolumeKeys
 import com.music.bitchord.ui.components.handleDacVolumeKey
@@ -6899,7 +6900,7 @@ private fun BitChordApp(
                             })
                         else -> null
                     },
-                    modifier = Modifier.align(Alignment.TopCenter),
+                    modifier = Modifier.align(Alignment.TopCenter).profileMenuPane(),
                     // Only on the Search tab itself, not on anything pushed over it.
                     accessory = if (
                         selectedTab == TAB_SEARCH && detail == null && selectedMoodGenre == null &&
@@ -7024,12 +7025,16 @@ private fun BitChordApp(
                         }
                         // No update icon on Home: the notice says it once, and Settings can check again.
                         if (!showSettings && !showAccountScrobbling) {
+                            // On a main page the photo alone: what these buttons
+                            // open is in its menu, [ProfileMenuHost]. They stay
+                            // while rows are ticked, the photo being the ⋯ then.
+                            val inMenu = rootTab >= 0 && !com.music.bitchord.ui.components.ListSelection.active
                             // Left of the account photo, and only on Library itself:
                             // which library the page reads, and the song history —
                             // a record of what was played, which reads as that
                             // tab's business rather than every tab's. The menu is
                             // [LibraryMenu], composed with the other overlays below.
-                            if (!showHistory && !showStats && !showDiscord && !showSpotify &&
+                            if (!inMenu && !showHistory && !showStats && !showDiscord && !showSpotify &&
                                 libraryShowAll == null && detail == null && selectedTab == TAB_LIBRARY
                             ) {
                                 IconButton(
@@ -7088,7 +7093,7 @@ private fun BitChordApp(
                             // Left of the account photo, on Home itself: the
                             // dial's settings. The menu is [HomeDialMenu],
                             // composed with the other frosted overlays below.
-                            if (rootTab == TAB_HOME) {
+                            if (!inMenu && rootTab == TAB_HOME) {
                                 IconButton(
                                     onClick = { dialMenuOpen = true },
                                     modifier = Modifier.tourAnchor(com.music.bitchord.data.TourTarget.DIAL_MENU),
@@ -7102,11 +7107,11 @@ private fun BitChordApp(
                             }
                             // The same place on the Playlists page: its filter and
                             // its grid's columns.
-                            if (rootTab == TAB_PLAYLISTS) {
+                            if (!inMenu && rootTab == TAB_PLAYLISTS) {
                                 com.music.bitchord.ui.components.PlaylistsTopActions()
                             }
                             // The Podcasts page's Subscriptions (its library), left of its ⋯.
-                            if (rootTab == TAB_PODCASTS && signedIn) {
+                            if (!inMenu && rootTab == TAB_PODCASTS && signedIn) {
                                 IconButton(onClick = {
                                     viewModel.openDetail(
                                         browseId = com.music.bitchord.ui.components.PODCAST_SUBSCRIPTIONS_ID,
@@ -7123,7 +7128,7 @@ private fun BitChordApp(
                                 }
                             }
                             // The same place on the Podcasts page: its dial's settings.
-                            if (rootTab == TAB_PODCASTS) {
+                            if (!inMenu && rootTab == TAB_PODCASTS) {
                                 IconButton(onClick = { PodcastsTab.menuOpen = true }) {
                                     Icon(
                                         Icons.Rounded.MoreHoriz,
@@ -7136,7 +7141,7 @@ private fun BitChordApp(
                             // there is a batch to report on — see
                             // [TopBarDownloadButton], which decides that for
                             // itself rather than being told.
-                            TopBarDownloadButton(onClick = { showDownloadManager = true })
+                            if (!inMenu) TopBarDownloadButton(onClick = { showDownloadManager = true })
                             // An album or playlist page puts its own ⋯ where
                             // the photo goes: see [ReleaseChrome].
                             if (detailActiveShelf == null && !showStats &&
@@ -7167,6 +7172,7 @@ private fun BitChordApp(
                                 onLongClick = { showSettings = true },
                                 onSwipeProfile = { forward -> viewModel.stepProfile(forward) },
                                 modifier = Modifier.tourAnchor(com.music.bitchord.data.TourTarget.ACCOUNT),
+                                menuPage = rootTab,
                             )
                         }
                     },
@@ -9846,6 +9852,34 @@ private fun BitChordApp(
             )
         }
 
+        // The main pages' menu out of the account photo: over the page and the
+        // player, and under the tour's card.
+        com.music.bitchord.ui.components.ProfileMenuHost(
+            viewModel = viewModel,
+            hazeState = hazeState,
+            account = account,
+            accounts = googleAccounts,
+            activeAccountId = activeAccountId,
+            activeProfileId = activeProfileId,
+            signedIn = signedIn,
+            onOpenSettings = { showSettings = true },
+            onAddAccount = { webSession = WebSessionMode.SIGN_IN },
+            onOpenStats = {
+                showSettings = false
+                settingsSubScreen = null
+                showAccountScrobbling = false
+                showSources = false
+                showListenTogether = false
+                showEqualizer = false
+                showStats = true
+            },
+            onOpenHistory = {
+                historyMode = HistoryMode.YOUTUBE
+                viewModel.loadHistory()
+                showHistory = true
+            },
+        )
+
         // ---- First launch: the onboarding tour ----
         // After the dial's and the Library's menus, the nav bar's More menu, the
         // player and Audio Effects, so its card is over all of them as it opens
@@ -9856,7 +9890,6 @@ private fun BitChordApp(
             signInOpen = webSession != null,
             onSignIn = { webSession = WebSessionMode.SIGN_IN },
             onSelectHome = { selectedTab = TAB_HOME },
-            onSetDialMenuOpen = { dialMenuOpen = it },
             onSetPlayerOpen = { open ->
                 val demo = com.music.bitchord.ui.components.OnboardingDemo
                 if (playerDocked) {

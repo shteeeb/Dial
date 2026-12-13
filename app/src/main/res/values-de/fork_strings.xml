@@ -366,8 +366,8 @@
     <string name="onboarding_beat_pin_reorder">Anpinnen &amp; sortieren</string>
     <string name="onboarding_mixes_swipe_hint">Wischen für die Mix-Schnellwahl</string>
     <string name="onboarding_pin_reorder_hint">Halten zum Anpinnen · Ziehen zum Sortieren</string>
-    <string name="onboarding_dial_menu_title">Seiteneinstellungen (⋯)</string>
-    <string name="onboarding_dial_menu_body">Tippe auf ⋯, um Raster, Quellen, Beschriftungen und mehr deiner Schnellwahl anzupassen. Jede Seite in Dial hat hier ihre eigenen Einstellungen.</string>
+    <string name="onboarding_dial_menu_title">Seiteneinstellungen</string>
+    <string name="onboarding_dial_menu_body">Tippe auf dein Foto und dann auf „Dials“, um Raster, Quellen, Beschriftungen und mehr deines Dials anzupassen. Jede Seite in Dial hat genau dort ihre eigenen Einstellungen.</string>
     <string name="onboarding_dial_menu_tap_hint">Seiteneinstellungen werden geöffnet…</string>
     <string name="onboarding_foryou_title">Für dich &amp; Stimmungs-Badges</string>
     <string name="onboarding_foryou_body">Scrolle unter deine Schnellwahl für deinen „Für dich“-Feed und tippe oben auf ein Stimmungs-Badge, um ihn sofort zu filtern.</string>
@@ -504,4 +504,12 @@
     <string name="sync_read_failed">Dial kann die Playlist nicht lesen.</string>
     <string name="sync_change_services">Dienste ändern</string>
     <string name="sync_videos">Videos</string>
+
+    <string name="profile_menu_dials">Dials</string>
+    <string name="profile_menu_profile">Profil</string>
+    <string name="profile_menu_open">Profil und Seitenoptionen öffnen</string>
+    <string name="profile_menu_close">Menü schließen</string>
+    <string name="profile_menu_title">Profil und Seitenoptionen</string>
+    <string name="profile_menu_expanded">Maximiert</string>
+    <string name="profile_menu_collapsed">Minimiert</string>
 </resources>

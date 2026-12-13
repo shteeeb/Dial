@@ -366,8 +366,8 @@
     <string name="onboarding_beat_pin_reorder">ピン留め＆並び替え</string>
     <string name="onboarding_mixes_swipe_hint">スワイプしてミックスダイヤルへ</string>
     <string name="onboarding_pin_reorder_hint">長押しでピン留め · ドラッグで並び替え</string>
-    <string name="onboarding_dial_menu_title">ページ設定（⋯）</string>
-    <string name="onboarding_dial_menu_body">⋯ をタップすると、Dial のグリッドやソース、ラベルなどをカスタマイズできます。Dial の各ページに固有の設定がここにあります。</string>
+    <string name="onboarding_dial_menu_title">ページの設定</string>
+    <string name="onboarding_dial_menu_body">写真をタップしてから「ダイヤル」をタップすると、ダイヤルのグリッド、ソース、ラベルなどを調整できます。Dial のどのページにも、そこに専用の設定があります。</string>
     <string name="onboarding_dial_menu_tap_hint">ページ設定を開いています…</string>
     <string name="onboarding_foryou_title">あなたへ ＆ ムードバッジ</string>
     <string name="onboarding_foryou_body">Dial の下にスクロールすると「あなたへ」フィードが表示されます。上部のムードバッジをタップすれば瞬時に絞り込めます。</string>
@@ -504,4 +504,12 @@
     <string name="sync_read_failed">プレイリストを読み込めません。</string>
     <string name="sync_change_services">サービスを変更</string>
     <string name="sync_videos">動画</string>
+
+    <string name="profile_menu_dials">ダイヤル</string>
+    <string name="profile_menu_profile">プロフィール</string>
+    <string name="profile_menu_open">プロフィールとページの操作を開く</string>
+    <string name="profile_menu_close">メニューを閉じる</string>
+    <string name="profile_menu_title">プロフィールとページの操作</string>
+    <string name="profile_menu_expanded">展開しています</string>
+    <string name="profile_menu_collapsed">折りたたんでいます</string>
 </resources>

@@ -366,8 +366,8 @@
     <string name="onboarding_beat_pin_reorder">נעיצה וסידור</string>
     <string name="onboarding_mixes_swipe_hint">החליקו כדי להגיע לחיוג המיקסים</string>
     <string name="onboarding_pin_reorder_hint">לחיצה ארוכה לנעיצה · גרירה לסידור</string>
-    <string name="onboarding_dial_menu_title">הגדרות עמוד (⋯)</string>
-    <string name="onboarding_dial_menu_body">הקישו על ⋯ כדי להתאים את רשת ה-Dial, המקורות, התוויות ועוד. לכל עמוד ב-Dial יש הגדרות משלו ממש כאן.</string>
+    <string name="onboarding_dial_menu_title">הגדרות הדף</string>
+    <string name="onboarding_dial_menu_body">אפשר להקיש על התמונה שלך ואז על „חיוגים” כדי להתאים אישית את הרשת, המקורות, התוויות ועוד של ה-Dial. לכל דף ב-Dial יש שם הגדרות משלו.</string>
     <string name="onboarding_dial_menu_tap_hint">פותח הגדרות עמוד…</string>
     <string name="onboarding_foryou_title">בשבילך ותגיות מצב רוח</string>
     <string name="onboarding_foryou_body">גללו מתחת ל-Dial כדי לגלות את הפיד ״בשבילך״, והקישו על כל תגית מצב רוח למעלה לסינון מיידי.</string>
@@ -504,4 +504,12 @@
     <string name="sync_read_failed">Dial לא יכול לקרוא את הפלייליסט.</string>
     <string name="sync_change_services">שינוי שירותים</string>
     <string name="sync_videos">סרטונים</string>
+
+    <string name="profile_menu_dials">חיוגים</string>
+    <string name="profile_menu_profile">פרופיל</string>
+    <string name="profile_menu_open">פתיחת הפרופיל ופקדי הדף</string>
+    <string name="profile_menu_close">סגירת התפריט</string>
+    <string name="profile_menu_title">פרופיל ופקדי הדף</string>
+    <string name="profile_menu_expanded">מורחב</string>
+    <string name="profile_menu_collapsed">מכווץ</string>
 </resources>

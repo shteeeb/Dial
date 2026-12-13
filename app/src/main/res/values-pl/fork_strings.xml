@@ -366,8 +366,8 @@
     <string name="onboarding_beat_pin_reorder">Przypinaj i układaj</string>
     <string name="onboarding_mixes_swipe_hint">Przesuń, aby przejść do Dial miksów</string>
     <string name="onboarding_pin_reorder_hint">Przytrzymaj, aby przypiąć · Przeciągnij, aby zmienić kolejność</string>
-    <string name="onboarding_dial_menu_title">Ustawienia strony (⋯)</string>
-    <string name="onboarding_dial_menu_body">Dotknij ⋯, aby dostosować siatkę Dial, źródła, etykiety i inne opcje. Każda strona w Dial ma tu własne ustawienia.</string>
+    <string name="onboarding_dial_menu_title">Ustawienia strony</string>
+    <string name="onboarding_dial_menu_body">Dotknij swojego zdjęcia, a potem „Dial”, aby dostosować siatkę, źródła, etykiety i inne elementy Dial. Każda strona w Dial ma tam własne ustawienia.</string>
     <string name="onboarding_dial_menu_tap_hint">Otwieranie ustawień strony…</string>
     <string name="onboarding_foryou_title">Dla Ciebie i etykiety nastrojów</string>
     <string name="onboarding_foryou_body">Przewiń poniżej Dial, aby przeglądać sekcję Dla Ciebie, i dotknij dowolnego nastroju u góry, aby błyskawicznie ją przefiltrować.</string>
@@ -504,4 +504,12 @@
     <string name="sync_read_failed">Dial nie może odczytać playlisty.</string>
     <string name="sync_change_services">Zmień usługi</string>
     <string name="sync_videos">Filmy</string>
+
+    <string name="profile_menu_dials">Dial</string>
+    <string name="profile_menu_profile">Profil</string>
+    <string name="profile_menu_open">Otwórz profil i opcje strony</string>
+    <string name="profile_menu_close">Zamknij menu</string>
+    <string name="profile_menu_title">Profil i opcje strony</string>
+    <string name="profile_menu_expanded">Rozwinięte</string>
+    <string name="profile_menu_collapsed">Zwinięte</string>
 </resources>
