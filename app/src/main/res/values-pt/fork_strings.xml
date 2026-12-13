@@ -367,7 +367,7 @@
     <string name="onboarding_mixes_swipe_hint">Deslize para ir ao Dial de mixes</string>
     <string name="onboarding_pin_reorder_hint">Segure para fixar · Arraste para reordenar</string>
     <string name="onboarding_dial_menu_title">Configurações da página</string>
-    <string name="onboarding_dial_menu_body">Toque na sua foto e depois em Dials para personalizar a grade, as fontes, os rótulos e muito mais do seu Dial. Cada página do Dial tem as próprias configurações ali.</string>
+    <string name="onboarding_dial_menu_body">Toque na sua foto para personalizar a grade, as fontes, os rótulos e muito mais do seu Dial. Cada página do Dial tem as próprias configurações ali.</string>
     <string name="onboarding_dial_menu_tap_hint">Abrindo configurações da página…</string>
     <string name="onboarding_foryou_title">Para você e etiquetas de humor</string>
     <string name="onboarding_foryou_body">Role abaixo dos seus Dials para explorar o feed Para você e toque em qualquer etiqueta de humor no topo para filtrar na hora.</string>

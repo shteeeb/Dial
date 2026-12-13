@@ -367,7 +367,7 @@
     <string name="onboarding_mixes_swipe_hint">Scorri per andare al Dial mix</string>
     <string name="onboarding_pin_reorder_hint">Tieni premuto per fissare · Trascina per riordinare</string>
     <string name="onboarding_dial_menu_title">Impostazioni della pagina</string>
-    <string name="onboarding_dial_menu_body">Tocca la tua foto, poi Dial, per personalizzare griglia, fonti, etichette e altro del tuo Dial. Ogni pagina di Dial ha lì le proprie impostazioni.</string>
+    <string name="onboarding_dial_menu_body">Tocca la tua foto per personalizzare griglia, fonti, etichette e altro del tuo Dial. Ogni pagina di Dial ha lì le proprie impostazioni.</string>
     <string name="onboarding_dial_menu_tap_hint">Apertura impostazioni pagina…</string>
     <string name="onboarding_foryou_title">Per te e badge umore</string>
     <string name="onboarding_foryou_body">Scorri sotto i tuoi Dial per esplorare il feed Per te e tocca qualsiasi badge umore in alto per filtrarlo all\'istante.</string>

@@ -367,7 +367,7 @@
     <string name="onboarding_mixes_swipe_hint">Desliza para ir al Dial de mezclas</string>
     <string name="onboarding_pin_reorder_hint">Mantén pulsado para fijar · Arrastra para reordenar</string>
     <string name="onboarding_dial_menu_title">Ajustes de la página</string>
-    <string name="onboarding_dial_menu_body">Toca tu foto y después Diales para personalizar la cuadrícula, las fuentes, las etiquetas y más de tu Dial. Cada página de Dial tiene ahí sus propios ajustes.</string>
+    <string name="onboarding_dial_menu_body">Toca tu foto para personalizar la cuadrícula, las fuentes, las etiquetas y más de tu Dial. Cada página de Dial tiene ahí sus propios ajustes.</string>
     <string name="onboarding_dial_menu_tap_hint">Abriendo ajustes de página…</string>
     <string name="onboarding_foryou_title">Para ti y etiquetas de ambiente</string>
     <string name="onboarding_foryou_body">Desplázate debajo de tus Dials para explorar tu feed Para ti y toca cualquier etiqueta de ambiente arriba para filtrarlo al instante.</string>

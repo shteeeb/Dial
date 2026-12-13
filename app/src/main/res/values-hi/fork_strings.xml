@@ -367,7 +367,7 @@
     <string name="onboarding_mixes_swipe_hint">मिक्सेस डायल पर जाने के लिए स्वाइप करें</string>
     <string name="onboarding_pin_reorder_hint">पिन करने के लिए दबाए रखें · क्रम बदलने के लिए खींचें</string>
     <string name="onboarding_dial_menu_title">पेज सेटिंग</string>
-    <string name="onboarding_dial_menu_body">अपने Dial का ग्रिड, स्रोत, लेबल वगैरह बदलने के लिए अपनी फ़ोटो पर, फिर “डायल” पर टैप करें। Dial के हर पेज की अपनी सेटिंग वहीं हैं।</string>
+    <string name="onboarding_dial_menu_body">अपने Dial का ग्रिड, स्रोत, लेबल वगैरह बदलने के लिए अपनी फ़ोटो पर टैप करें। Dial के हर पेज की अपनी सेटिंग वहीं हैं।</string>
     <string name="onboarding_dial_menu_tap_hint">पेज सेटिंग्स खुल रही हैं…</string>
     <string name="onboarding_foryou_title">आपके लिए और मूड बैज</string>
     <string name="onboarding_foryou_body">अपना \'आपके लिए\' फ़ीड देखने के लिए अपने Dial के नीचे स्क्रॉल करें, और इसे तुरंत फ़िल्टर करने के लिए ऊपर किसी भी मूड बैज पर टैप करें।</string>

@@ -367,7 +367,7 @@
     <string name="onboarding_mixes_swipe_hint">Wischen für die Mix-Schnellwahl</string>
     <string name="onboarding_pin_reorder_hint">Halten zum Anpinnen · Ziehen zum Sortieren</string>
     <string name="onboarding_dial_menu_title">Seiteneinstellungen</string>
-    <string name="onboarding_dial_menu_body">Tippe auf dein Foto und dann auf „Dials“, um Raster, Quellen, Beschriftungen und mehr deines Dials anzupassen. Jede Seite in Dial hat genau dort ihre eigenen Einstellungen.</string>
+    <string name="onboarding_dial_menu_body">Tippe auf dein Foto, um Raster, Quellen, Beschriftungen und mehr deines Dials anzupassen. Jede Seite in Dial hat genau dort ihre eigenen Einstellungen.</string>
     <string name="onboarding_dial_menu_tap_hint">Seiteneinstellungen werden geöffnet…</string>
     <string name="onboarding_foryou_title">Für dich &amp; Stimmungs-Badges</string>
     <string name="onboarding_foryou_body">Scrolle unter deine Schnellwahl für deinen „Für dich“-Feed und tippe oben auf ein Stimmungs-Badge, um ihn sofort zu filtern.</string>

@@ -51,7 +51,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.InputMode
@@ -85,7 +84,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import kotlin.math.roundToInt
 
 /** The menu's colours, as the app's theme has them. */
@@ -95,12 +93,8 @@ data class ProfileMenuLook(
     val ink: Color,
     /** The picked tab. */
     val accent: Color,
-    /** The line round the menu. */
-    val rim: Color,
     /** The disc behind the X. */
     val closeFill: Color,
-    /** The menu's corner with a panel up. */
-    val corner: Dp = 28.dp,
 )
 
 /** The menu's words. */
@@ -158,7 +152,7 @@ fun ProfileMenuLayer(
     look: ProfileMenuLook,
     labels: ProfileMenuLabels,
     reduceMotion: Boolean,
-    /** The surface's material, sized to the whole menu; the window it shows through is cut here. */
+    /** The surface's material, its own edge included, for a shape of the size the menu shows at. */
     surface: @Composable (CornerBasedShape) -> Modifier,
     /** The account photo as the closed button has it. */
     face: @Composable () -> Unit,
@@ -315,8 +309,10 @@ private fun Surface(
     closeFocus: FocusRequester,
     panel: @Composable (ProfileMenuPage) -> Unit,
 ) {
-    val density = LocalDensity.current
-    val corner = with(density) { look.corner.toPx() }
+    // The photo's own circle, from the first frame to the last: a disc, then a
+    // pill, then a panel with the same corners.
+    val radius = target / 2f
+    val material = remember(radius) { RoundedCornerShape(radius) }
 
     fun windowOf(size: Size): MenuWindow {
         val open = state.open.value.coerceIn(0f, 1f)
@@ -324,11 +320,11 @@ private fun Surface(
         val shares = state.shares()
         var content = 0f
         state.pages.forEachIndexed { index, page -> content += shares[index] * (heights[page] ?: 0) }
-        val width = profileMenuShownWidth(widths, anchorWidth, open, up).coerceAtMost(size.width)
-        val height = (target + content * up * open).coerceAtMost(size.height)
+        // Whole pixels: the material is measured to this, and its edge must not fall between two.
+        val width = profileMenuShownWidth(widths, anchorWidth, open, up).coerceAtMost(size.width).roundToInt().toFloat()
+        val height = (target + content * up * open).coerceAtMost(size.height).roundToInt().toFloat()
         val left = if (rtl) 0f else size.width - width
-        val radius = lerp(target / 2f, corner, up * open).coerceAtMost(minOf(width, height) / 2f)
-        return MenuWindow(Rect(left, 0f, left + width, height), radius)
+        return MenuWindow(Rect(left, 0f, left + width, height), radius.coerceAtMost(minOf(width, height) / 2f))
     }
 
     Layout(
@@ -344,19 +340,6 @@ private fun Surface(
                 ambientShadowColor = Color.Black.copy(alpha = 0.3f)
                 spotShadowColor = Color.Black.copy(alpha = 0.3f)
             }
-            .then(surface(RoundedCornerShape(look.corner)))
-            .drawWithContent {
-                drawContent()
-                val window = windowOf(size)
-                val stroke = RIM.toPx()
-                drawRoundRect(
-                    color = look.rim,
-                    topLeft = window.rect.topLeft + Offset(stroke / 2, stroke / 2),
-                    size = Size(window.rect.width - stroke, window.rect.height - stroke),
-                    cornerRadius = CornerRadius(window.radius),
-                    style = Stroke(stroke),
-                )
-            }
             // While it closes it still takes the touches, and does nothing with them.
             .pointerInput(state) {
                 awaitPointerEventScope {
@@ -371,17 +354,23 @@ private fun Surface(
                 isTraversalGroup = true
             },
         content = {
+            // Under everything, and only as big as what shows: its hairline or
+            // glass edge then goes all the way round.
+            Box(surface(material))
             Rail(state, widths, target, look, labels, face, tabIcon, tint, tabModifier, onTab, onSettings, closeFocus)
             Panels(state, widths, heights, rtl, look, panel)
         },
     ) { measurables, constraints ->
         val width = constraints.maxWidth
         val row = target.roundToInt()
-        val rail = measurables[0].measure(Constraints.fixed(width, row))
-        val panels = measurables[1].measure(
+        val rail = measurables[1].measure(Constraints.fixed(width, row))
+        val panels = measurables[2].measure(
             Constraints(minWidth = width, maxWidth = width, maxHeight = (constraints.maxHeight - row).coerceAtLeast(0)),
         )
+        val shown = windowOf(Size(width.toFloat(), (row + panels.height).toFloat())).rect
+        val back = measurables[0].measure(Constraints.fixed(shown.width.toInt(), shown.height.toInt()))
         layout(width, row + panels.height) {
+            back.place(shown.left.toInt(), 0)
             rail.place(0, 0)
             panels.place(0, row)
         }

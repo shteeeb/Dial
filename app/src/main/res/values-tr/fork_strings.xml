@@ -367,7 +367,7 @@
     <string name="onboarding_mixes_swipe_hint">Mix hızlı erişimine geçmek için kaydır</string>
     <string name="onboarding_pin_reorder_hint">Sabitlemek için basılı tut · Sıralamak için sürükle</string>
     <string name="onboarding_dial_menu_title">Sayfa ayarları</string>
-    <string name="onboarding_dial_menu_body">Dial’inin ızgarasını, kaynaklarını, etiketlerini ve daha fazlasını özelleştirmek için fotoğrafına, sonra Dials’a dokun. Dial’deki her sayfanın kendi ayarları orada.</string>
+    <string name="onboarding_dial_menu_body">Dial’inin ızgarasını, kaynaklarını, etiketlerini ve daha fazlasını özelleştirmek için fotoğrafına dokun. Dial’deki her sayfanın kendi ayarları orada.</string>
     <string name="onboarding_dial_menu_tap_hint">Sayfa ayarları açılıyor…</string>
     <string name="onboarding_foryou_title">Senin İçin ve ruh hali rozetleri</string>
     <string name="onboarding_foryou_body">Senin İçin akışını keşfetmek için Hızlı Erişim\'in altına kaydır ve anında filtrelemek için üstteki herhangi bir ruh hali rozetine dokun.</string>

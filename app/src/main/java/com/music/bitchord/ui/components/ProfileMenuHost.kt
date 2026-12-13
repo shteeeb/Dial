@@ -89,11 +89,12 @@ internal object ProfileMenu {
     /** The top bar's bounds: the pane the menu belongs to. */
     var pane by mutableStateOf<Rect?>(null)
 
-    /** The row of icons on main page [page] (a [NavPage] id), out of the photo. */
+    /** The menu on main page [page] (a [NavPage] id), out of the photo, on the page's own panel. */
     fun open(page: Int) {
         // The press on the photo was recorded for a popup to grow from; this is not one.
         MenuAnchor.consume()
-        state.openRow(page, profileMenuPages(page, downloads = DownloadSession.state.value.visible))
+        val pages = profileMenuPages(page, downloads = DownloadSession.state.value.visible)
+        state.openMenu(page, pages, picked = profileMenuFirstPanel(pages))
     }
 }
 
@@ -113,6 +114,13 @@ internal fun profileMenuPages(page: Int, downloads: Boolean): List<ProfileMenuPa
     },
     ProfileMenuPage.PROFILE,
 )
+
+/**
+ * The panel the menu opens on: the page's own, what its "…" button showed.
+ * None where the page had no such button; the row stands alone there. Pure.
+ */
+internal fun profileMenuFirstPanel(pages: List<ProfileMenuPage>): ProfileMenuPage? =
+    pages.firstOrNull { it != ProfileMenuPage.DOWNLOADS && it != ProfileMenuPage.PROFILE }
 
 /** Marks the top bar: the menu keeps inside its width. */
 internal fun Modifier.profileMenuPane(): Modifier = onGloballyPositioned { ProfileMenu.pane = it.boundsInWindow() }
@@ -273,7 +281,6 @@ internal fun ProfileMenuHost(
     val accent = if (accentFill != null) ink else pageAccent()
     val error = MaterialTheme.colorScheme.error
     val scrim = menuScrimColor()
-    val rim = if (googleTheme() || accentFill != null) Color.Transparent else surfaceEdgeColor()
     val downloads = DownloadSession.state.collectAsStateWithLifecycle()
     val filtered = rememberPlaylistsFilter() != PlaylistsFilter.ALL
     val pageTint = pageAccent()
@@ -304,7 +311,6 @@ internal fun ProfileMenuHost(
                 scrim = scrim,
                 ink = ink,
                 accent = accent,
-                rim = rim,
                 closeFill = ink.copy(alpha = 0.12f),
             ),
             labels = labels,

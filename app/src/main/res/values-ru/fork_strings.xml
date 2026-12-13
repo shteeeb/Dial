@@ -367,7 +367,7 @@
     <string name="onboarding_mixes_swipe_hint">Смахните, чтобы перейти к Dial миксов</string>
     <string name="onboarding_pin_reorder_hint">Удерживайте для закрепления · Перетащите для сортировки</string>
     <string name="onboarding_dial_menu_title">Настройки страницы</string>
-    <string name="onboarding_dial_menu_body">Нажмите на свое фото, затем на «Диски», чтобы настроить сетку, источники, подписи и многое другое. У каждой страницы в Dial там свои настройки.</string>
+    <string name="onboarding_dial_menu_body">Нажмите на свое фото, чтобы настроить сетку, источники, подписи и многое другое. У каждой страницы в Dial там свои настройки.</string>
     <string name="onboarding_dial_menu_tap_hint">Открываем настройки страницы…</string>
     <string name="onboarding_foryou_title">«Для вас» и теги настроения</string>
     <string name="onboarding_foryou_body">Прокрутите ниже Dial, чтобы открыть ленту «Для вас», и нажмите на любой тег настроения сверху для мгновенной фильтрации.</string>

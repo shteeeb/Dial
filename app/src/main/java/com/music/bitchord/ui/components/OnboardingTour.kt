@@ -92,7 +92,6 @@ import com.music.bitchord.ui.player.tonalInk
 import com.music.bitchord.ui.screens.HomeJump
 import com.music.bitchord.ui.screens.HomeJumpTarget
 import com.music.bitchord.ui.screens.HomeReset
-import com.music.bitchord.ui.profilemenu.ProfileMenuPage
 import com.music.bitchord.ui.screens.OnboardingCue
 import com.music.bitchord.ui.screens.SpeedDialIntro
 import com.music.bitchord.ui.theme.AccentRed
@@ -318,7 +317,7 @@ fun OnboardingHost(
                 latestSelectHome()
                 HomeReset.request()
                 ProfileMenu.state.close()
-                // A tap cue on the photo, then on the Dials tab of the REAL menu it opens.
+                // A tap cue on the photo; the REAL menu opens on its Dials panel.
                 suspend fun tapCue(target: TourTarget) {
                     val anchor = TourAnchors.bounds[target]
                     if (anchor != null) {
@@ -337,9 +336,6 @@ fun OnboardingHost(
                 delay(250L)
                 tapCue(TourTarget.ACCOUNT)
                 ProfileMenu.open(NavPage.HOME.id)
-                delay(if (reduceMotion) 200L else 450L)
-                tapCue(TourTarget.DIAL_MENU)
-                if (ProfileMenu.state.selected != ProfileMenuPage.DIALS) ProfileMenu.state.tap(ProfileMenuPage.DIALS)
             }
 
             OnboardingStep.FOR_YOU -> {

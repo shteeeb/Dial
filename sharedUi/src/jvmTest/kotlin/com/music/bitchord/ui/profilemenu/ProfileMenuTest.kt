@@ -1,6 +1,7 @@
 package com.music.bitchord.ui.profilemenu
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
@@ -72,6 +74,7 @@ class ProfileMenuTest {
         direction: LayoutDirection = LayoutDirection.Ltr,
         fontScale: Float = 1f,
         reduceMotion: Boolean = false,
+        material: (CornerBasedShape) -> Modifier = { Modifier.background(Color.Green) },
     ): Seen {
         mainClock.autoAdvance = false
         setContent {
@@ -91,7 +94,6 @@ class ProfileMenuTest {
                                 scrim = Color.Black.copy(alpha = 0.3f),
                                 ink = Color.White,
                                 accent = Color.Red,
-                                rim = Color.Gray,
                                 closeFill = Color.DarkGray,
                             ),
                             labels = ProfileMenuLabels(
@@ -102,7 +104,7 @@ class ProfileMenuTest {
                                 expanded = "Expanded",
                             ),
                             reduceMotion = reduceMotion,
-                            surface = { Modifier.background(Color.Green) },
+                            surface = { material(it) },
                             face = { Box(Modifier.size(28.dp)) },
                             tabIcon = { Box(Modifier.size(22.dp)) },
                             onTab = { state.tap(it) },
@@ -126,7 +128,7 @@ class ProfileMenuTest {
     }
 
     private fun ComposeUiTest.open(state: ProfileMenuState) {
-        runOnIdle { state.openRow("home", listOf(DIALS, PROFILE)) }
+        runOnIdle { state.openMenu("home", listOf(DIALS, PROFILE)) }
         settle()
     }
 
@@ -166,6 +168,142 @@ class ProfileMenuTest {
         onAllNodesWithTag(ProfileMenuTags.name(page), useUnmergedTree = true)
             .fetchSemanticsNodes()
             .any { it.layoutInfo.isPlaced }
+    }
+
+    /** A material with an edge of its own, as the app's glass and frost have. */
+    private val edged: (CornerBasedShape) -> Modifier = { shape ->
+        Modifier.background(Color.Green, shape).border(2.dp, Color.Blue, shape)
+    }
+
+    /** The edge is there on all four sides of what shows, the row's or the panel's. */
+    private fun ComposeUiTest.edgeAllRound(shown: Rect) {
+        val pixels = onRoot().captureToImage().toPixelMap()
+        val x = shown.center.x.toInt()
+        val y = shown.top.toInt() + 24
+        val sides = mapOf(
+            "left" to pixels[shown.left.toInt(), y],
+            "right" to pixels[shown.right.toInt() - 1, y],
+            "top" to pixels[x, shown.top.toInt()],
+            "bottom" to pixels[x, shown.bottom.toInt() - 1],
+        )
+        sides.forEach { (side, colour) -> assertTrue("$side is $colour", colour.blue > 0.6f && colour.green < 0.4f) }
+    }
+
+    /** The box round both the material and its edge. */
+    private fun ComposeUiTest.edgedWindow(): Rect {
+        val pixels = onRoot().captureToImage().toPixelMap()
+        var left = pixels.width
+        var top = pixels.height
+        var right = 0
+        var bottom = 0
+        for (y in 0 until pixels.height) {
+            for (x in 0 until minOf(pixels.width, 400)) {
+                val colour = pixels[x, y]
+                val edge = colour.blue > 0.6f && colour.red < 0.4f && colour.green < 0.4f
+                val fill = colour.green > 0.6f && colour.red < 0.4f && colour.blue < 0.4f
+                if (edge || fill) {
+                    left = minOf(left, x)
+                    top = minOf(top, y)
+                    right = maxOf(right, x + 1)
+                    bottom = maxOf(bottom, y + 1)
+                }
+            }
+        }
+        return Rect(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
+    }
+
+    @Test
+    fun theMaterialsEdgeGoesAllRoundWhatShows() = runComposeUiTest {
+        val state = ProfileMenuState()
+        show(state, material = edged)
+        open(state)
+        edgeAllRound(edgedWindow())
+        assertEquals(4 * 48f + 4f, edgedWindow().width, 1f)
+
+        tapTab(DIALS)
+        // On the way too, not only at rest.
+        mainClock.advanceTimeBy(64)
+        edgeAllRound(edgedWindow())
+        settle()
+        edgeAllRound(edgedWindow())
+        assertEquals(340f, edgedWindow().width, 1f)
+    }
+
+    @Test
+    fun thePanelKeepsThePhotosCorner() = runComposeUiTest {
+        val state = ProfileMenuState()
+        val corners = mutableSetOf<Float>()
+        show(
+            state,
+            material = { shape ->
+                corners += shape.topStart.toPx(androidx.compose.ui.geometry.Size(340f, 300f), Density(1f))
+                Modifier.background(Color.Green)
+            },
+        )
+        runOnIdle { state.openMenu("home", listOf(DIALS, PROFILE), picked = DIALS) }
+        settle()
+
+        // The photo's target is 48 across, so 24: the material's corner and the cut one.
+        assertEquals(setOf(24f), corners)
+        val shown = window()
+        val pixels = onRoot().captureToImage().toPixelMap()
+        val first = (0 until 400).first { x ->
+            val colour = pixels[x, shown.top.toInt()]
+            colour.green > 0.6f && colour.red < 0.4f && colour.blue < 0.4f
+        }
+        // Along the top row a 24 corner begins about 19 in; a 28 one would at 23.
+        assertEquals(19f, first - shown.left, 2f)
+    }
+
+    @Test
+    fun itOpensStraightOntoThePickedPanelOutOfTheCircle() = runComposeUiTest {
+        val state = ProfileMenuState()
+        show(state)
+        runOnIdle { state.openMenu("home", listOf(DIALS, PROFILE), picked = DIALS) }
+
+        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeByFrame()
+        assertTrue("starts small", window().width < 120f && window().height < 120f)
+        var last = window()
+        repeat(5) {
+            mainClock.advanceTimeBy(32)
+            val now = window()
+            assertTrue("only grows", now.width >= last.width && now.height >= last.height)
+            last = now
+        }
+        settle()
+
+        assertEquals(DIALS, state.selected)
+        assertEquals(listOf(DIALS), named())
+        assertTrue(there(ProfileMenuTags.panel(DIALS)))
+        assertEquals(340f, window().width, 2f)
+        assertEquals(48f + 240f + 12f, window().height, 2f)
+
+        // The row still works: the picked tab folds to it, another switches.
+        tapTab(PROFILE)
+        settle()
+        assertEquals(PROFILE, state.selected)
+        tapTab(PROFILE)
+        settle()
+        assertEquals(48f, window().height, 2f)
+
+        // And the next opening is on the panel again.
+        runOnIdle { state.close() }
+        settle()
+        assertFalse(state.present)
+        runOnIdle { state.openMenu("home", listOf(DIALS, PROFILE), picked = DIALS) }
+        settle()
+        assertEquals(listOf(DIALS), named())
+    }
+
+    @Test
+    fun aPickedPanelThePageDoesNotHaveLeavesTheRow() = runComposeUiTest {
+        val state = ProfileMenuState()
+        show(state)
+        runOnIdle { state.openMenu("home", listOf(PROFILE), picked = DIALS) }
+        settle()
+        assertEquals(null, state.selected)
+        assertEquals(48f, window().height, 2f)
     }
 
     @Test
@@ -479,7 +617,7 @@ class ProfileMenuTest {
     fun reducedMotionIsThereAtOnce() = runComposeUiTest {
         val state = ProfileMenuState()
         show(state, reduceMotion = true)
-        runOnIdle { state.openRow("home", listOf(DIALS, PROFILE)) }
+        runOnIdle { state.openMenu("home", listOf(DIALS, PROFILE)) }
         mainClock.advanceTimeByFrame()
         mainClock.advanceTimeByFrame()
         assertEquals(1f, state.open.value, 0f)

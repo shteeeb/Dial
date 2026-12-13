@@ -390,7 +390,7 @@
 
     <!-- Step 3: "..." Page Settings -->
     <string name="onboarding_dial_menu_title">Page settings</string>
-    <string name="onboarding_dial_menu_body">Tap your photo, then Dials, to customize your Dial’s grid, sources, labels, and more. Every page in Dial has its own settings right there.</string>
+    <string name="onboarding_dial_menu_body">Tap your photo to customize your Dial’s grid, sources, labels, and more. Every page in Dial has its own settings right there.</string>
     <string name="onboarding_dial_menu_tap_hint">Opening page settings…</string>
 
     <!-- Step 4: For You & Mood Badges -->

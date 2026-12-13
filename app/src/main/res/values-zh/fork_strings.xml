@@ -367,7 +367,7 @@
     <string name="onboarding_mixes_swipe_hint">滑动进入混音拨盘</string>
     <string name="onboarding_pin_reorder_hint">长按固定 · 拖动排序</string>
     <string name="onboarding_dial_menu_title">页面设置</string>
-    <string name="onboarding_dial_menu_body">点按你的头像，再点按“拨盘”，即可自定义拨盘的网格、来源、标签等。Dial 的每个页面都能在这里找到自己的设置。</string>
+    <string name="onboarding_dial_menu_body">点按你的头像，即可自定义拨盘的网格、来源、标签等。Dial 的每个页面都能在这里找到自己的设置。</string>
     <string name="onboarding_dial_menu_tap_hint">正在打开页面设置…</string>
     <string name="onboarding_foryou_title">为你推荐与心情标签</string>
     <string name="onboarding_foryou_body">在拨盘下方滚动浏览“为你推荐”，点击顶部任意心情标签即可即时筛选。</string>

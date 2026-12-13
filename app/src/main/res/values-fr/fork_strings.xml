@@ -367,7 +367,7 @@
     <string name="onboarding_mixes_swipe_hint">Balayez pour accéder aux mix</string>
     <string name="onboarding_pin_reorder_hint">Maintenir pour épingler · Glisser pour trier</string>
     <string name="onboarding_dial_menu_title">Réglages de la page</string>
-    <string name="onboarding_dial_menu_body">Touchez votre photo, puis Dials, pour personnaliser la grille, les sources, les libellés et plus encore de votre Dial. Chaque page de Dial y a ses propres réglages.</string>
+    <string name="onboarding_dial_menu_body">Touchez votre photo pour personnaliser la grille, les sources, les libellés et plus encore de votre Dial. Chaque page de Dial y a ses propres réglages.</string>
     <string name="onboarding_dial_menu_tap_hint">Ouverture des paramètres de page…</string>
     <string name="onboarding_foryou_title">Pour vous et badges d\'ambiance</string>
     <string name="onboarding_foryou_body">Faites défiler sous l\'accès rapide pour explorer votre flux Pour vous, et appuyez sur un badge d\'ambiance en haut pour le filtrer instantanément.</string>

@@ -19,7 +19,7 @@ enum class ProfileMenuPage { DOWNLOADS, DIALS, LIBRARY, VIEW, PODCASTS, PROFILE 
 
 /**
  * What the profile menu is doing: closed, a row of icons, or the row with one
- * tab's panel under it.
+ * tab's panel under it. It may open straight onto a panel.
  *
  * [isOpen] and [selected] are what has been decided. [open], [panel] and each
  * tab's [weight] are what is on screen on the way there: [runMotion] moves them
@@ -90,8 +90,11 @@ class ProfileMenuState {
         return raw
     }
 
-    /** The row, from [owner]'s page, with [pages] as its tabs. Nothing is picked. */
-    fun openRow(owner: Any?, pages: List<ProfileMenuPage>) {
+    /**
+     * The menu, from [owner]'s page, with [pages] as its tabs and [picked]'s
+     * panel up; null for the row of icons alone.
+     */
+    fun openMenu(owner: Any?, pages: List<ProfileMenuPage>, picked: ProfileMenuPage? = null) {
         if (!present) {
             open = Animatable(0f)
             panel = Animatable(0f)
@@ -101,7 +104,7 @@ class ProfileMenuState {
         this.owner = owner
         this.pages = pages
         pages.forEach { weight(it) }
-        selected = null
+        selected = picked?.takeIf { it in pages }
         backActive = false
         settling = false
         present = true
@@ -176,6 +179,8 @@ class ProfileMenuState {
             panel.snapTo(if (picked != null) 1f else 0f)
             pages.forEach { weight(it).snapTo(if (it == picked) 1f else 0f) }
         } else {
+            // Straight out of the photo, the row and its panel arrive together.
+            val fromPhoto = open.value <= 0.001f
             // Out of the compact row there is no name to hand over.
             if (picked != null && panel.value <= 0.001f) {
                 pages.forEach { weight(it).snapTo(if (it == picked) 1f else 0f) }
@@ -188,7 +193,7 @@ class ProfileMenuState {
                 launch {
                     val time = when {
                         settle -> SETTLE_MS
-                        picked != null -> PANEL_OPEN_MS
+                        picked != null -> if (fromPhoto) OPEN_MS else PANEL_OPEN_MS
                         opening -> PANEL_FOLD_MS
                         else -> CLOSE_MS
                     }

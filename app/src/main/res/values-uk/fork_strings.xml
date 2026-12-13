@@ -376,7 +376,7 @@
     <string name="onboarding_mixes_swipe_hint">Проведіть, щоб перейти до набору міксів</string>
     <string name="onboarding_pin_reorder_hint">Утримуйте, щоб закріпити · Перетягніть, щоб змінити порядок</string>
     <string name="onboarding_dial_menu_title">Налаштування сторінки</string>
-    <string name="onboarding_dial_menu_body">Торкніться свого фото, а потім «Диски», щоб налаштувати сітку, джерела, підписи та інше. Кожна сторінка Dial має там власні налаштування.</string>
+    <string name="onboarding_dial_menu_body">Торкніться свого фото, щоб налаштувати сітку, джерела, підписи та інше. Кожна сторінка Dial має там власні налаштування.</string>
     <string name="onboarding_dial_menu_tap_hint">Відкриваємо налаштування сторінки…</string>
     <string name="onboarding_foryou_title">«Для вас» і значки настрою</string>
     <string name="onboarding_foryou_body">Прокрутіть нижче наборів, щоб переглянути стрічку «Для вас», і торкніться будь-якого значка настрою вгорі, щоб миттєво відфільтрувати.</string>
