@@ -1,5 +1,7 @@
 package com.music.bitchord
 
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.music.bitchord.data.settings.AlloFontSettings
 import com.music.bitchord.data.settings.AppFont
 import com.music.bitchord.data.settings.CustomizationSettings
@@ -12,6 +14,7 @@ import com.music.bitchord.ui.theme.fontChain
 import com.music.bitchord.ui.theme.forLanguage
 import com.music.bitchord.ui.theme.headerFace
 import com.music.bitchord.ui.theme.pixelHeaderSize
+import com.music.bitchord.ui.theme.pixelHeaderTracking
 import com.music.bitchord.ui.theme.pixelTextScale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -53,6 +56,10 @@ class PixelFontTest {
             assertEquals(normal.bodyLarge, dial.bodyLarge)
             // Set larger, as the logo sets "DIAL": Tiny5's capitals are low in the em.
             assertEquals(normal.headlineLarge.fontSize.value * 1.24f, dial.headlineLarge.fontSize.value, 0.01f)
+            // A little closer than the face puts them; the dot matrix is left as it is.
+            assertEquals((-0.025f).em, dial.headlineLarge.letterSpacing)
+            assertEquals((-0.025f).em, dial.titleLarge.letterSpacing)
+            assertEquals(0.sp, pixel.headlineLarge.letterSpacing)
         }
         assertEquals(PixelFace.HEADER, AppFont.PIXEL.headerFace)
         assertEquals(PixelFace.DIAL, AppFont.DIAL.headerFace)
@@ -131,6 +138,25 @@ class PixelFontTest {
             PixelBodyFont.entries.map { it.name },
         )
         assertEquals(R.font.pixelbasel, PixelBodyFont.PIXELBASEL.face!!.resource(700))
+    }
+
+    @Test
+    fun theFourthBodyFontIsTwoSpLargerThanItWas() {
+        // 14 sp body text was drawn at 1.2 times its size.
+        assertEquals(14f * 1.2f + 2f, 14f * PixelFace.PIXELBASEL.textScale, 0.001f)
+    }
+
+    @Test
+    fun onlyLettersTheDialFontDrawsAreSetCloser() {
+        listOf("en", "de", "tr", "ru", "uk").forEach {
+            assertEquals(it, -0.025f, pixelHeaderTracking(PixelFace.DIAL, it), 0f)
+        }
+        listOf("ja", "ko", "zh", "hi", "he", "iw", "th").forEach {
+            assertEquals(it, 0f, pixelHeaderTracking(PixelFace.DIAL, it), 0f)
+        }
+        assertEquals(PixelFace.DIAL.headerTracking, PixelFace.DIAL_TURKISH.headerTracking, 0f)
+        assertEquals(0f, pixelHeaderTracking(PixelFace.HEADER, "en"), 0f)
+        assertEquals(0f, pixelHeaderTracking(null, "en"), 0f)
     }
 
     @Test

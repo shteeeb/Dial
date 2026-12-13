@@ -29,6 +29,8 @@ import com.music.bitchord.data.settings.PixelBodyFont
 import com.music.bitchord.data.settings.CustomizationSettings
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.music.bitchord.R
 
@@ -241,6 +243,7 @@ fun appTypography(
     textScale: Float = pixelBody.face?.textScale ?: 1f,
     headerSize: Float = font.headerFace?.headerSize ?: 1f,
     headerFace: PixelFace? = font.headerFace,
+    headerTracking: Float = headerFace?.headerTracking ?: 0f,
 ): Typography = when (font) {
     AppFont.CLASSIC -> BitChordTypography
     AppFont.ALLO -> BitChordTypography.withFamily(alloFamily(allo))
@@ -255,18 +258,19 @@ fun appTypography(
         }
         // Sized up by what the body face's scale takes off, and by what the header face needs.
         val size = headerSize / (if (face == null) 1f else textScale)
-        body.withPixelHeaders(pixelFamily(header, base, allo), size)
+        body.withPixelHeaders(pixelFamily(header, base, allo), size, headerTracking)
     }
 }
 
 /**
  * The headers (page, shelf and sheet titles) in [family], a pixel face, its
- * dots not pulled together, at [size] times their own size.
+ * the letters [tracking] em apart from where the face puts them, at [size] times
+ * their own size.
  */
-private fun Typography.withPixelHeaders(family: FontFamily, size: Float): Typography {
+private fun Typography.withPixelHeaders(family: FontFamily, size: Float, tracking: Float): Typography {
     fun TextStyle.header() = copy(
         fontFamily = family,
-        letterSpacing = 0.sp,
+        letterSpacing = headerSpacing(tracking),
         fontSize = if (fontSize.isSp) fontSize * size else fontSize,
         lineHeight = if (lineHeight.isSp) lineHeight * size else lineHeight,
     )
@@ -312,6 +316,8 @@ private const val PIXEL_LINE_HEIGHT = 1.2f
 /** The face headers are set in, if their own, for the few drawn in a style that is not a header's. */
 private val LocalHeaderFace = staticCompositionLocalOf<PixelFace?> { null }
 
+private val LocalHeaderTracking = staticCompositionLocalOf { 0f }
+
 /**
  * This style as a header, for text that is one but takes a smaller style: a
  * settings group's name, a page's title in the top bar. Unchanged unless the
@@ -332,9 +338,20 @@ fun TextStyle.asHeader(): TextStyle {
     return copy(
         fontFamily = MaterialTheme.typography.titleLarge.fontFamily,
         fontSize = size,
-        letterSpacing = 0.sp,
+        letterSpacing = headerSpacing(LocalHeaderTracking.current),
     )
 }
+
+/** A header face's letter spacing as a style takes it. */
+private fun headerSpacing(tracking: Float) = if (tracking == 0f) 0.sp else tracking.em
+
+/**
+ * For a page title drawn with [titleFontFamily] and not a style of the theme:
+ * the header face's letter spacing, or unspecified where the title has none.
+ */
+@Composable
+fun titleLetterSpacing(): TextUnit =
+    LocalHeaderTracking.current.let { if (it == 0f) TextUnit.Unspecified else it.em }
 
 /** Applies [family] to every style in the scale, so nothing is left on Roboto. */
 private fun Typography.withFamily(family: FontFamily) = Typography(
@@ -370,14 +387,17 @@ fun BitChordTheme(
     val header = font.headerFace?.forLanguage(language)
     val textScale = if (header != null) pixelTextScale(pixelBody.face, language) else 1f
     val headerSize = pixelHeaderSize(header, language)
+    val headerTracking = pixelHeaderTracking(header, language)
     MaterialTheme(
         colorScheme = when {
             vibrant != null -> vibrantColors(vibrant)
             darkTheme -> DarkColors
             else -> LightColors
         },
-        typography = androidx.compose.runtime.remember(font, allo, pixelBase, pixelBody, textScale, headerSize, header) {
-            appTypography(font, allo, pixelBase, pixelBody, textScale, headerSize, header)
+        typography = androidx.compose.runtime.remember(
+            font, allo, pixelBase, pixelBody, textScale, headerSize, header, headerTracking,
+        ) {
+            appTypography(font, allo, pixelBase, pixelBody, textScale, headerSize, header, headerTracking)
         },
     ) {
         // A plain wash under the finger in place of Android's ripple, which
@@ -389,6 +409,7 @@ fun BitChordTheme(
             LocalVibrantBackground provides vibrant,
             LocalHeaderFace provides header,
             LocalHeaderSize provides headerSize,
+            LocalHeaderTracking provides headerTracking,
             LocalTextScale provides textScale,
         ) {
             WithTextScale(content)

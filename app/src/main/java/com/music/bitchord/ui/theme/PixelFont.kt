@@ -33,6 +33,8 @@ enum class PixelFace(
     val headerSize: Float = 1f,
     /** As a header face: the size a smaller title is raised to before [headerSize]. */
     val headerMinSp: Float = 16f,
+    /** As a header face: the space added after each letter, in em; less than 0 sets them closer. */
+    val headerTracking: Float = 0f,
 ) {
     /** Square Dot-Matrix, the Pixel font's headers: all capitals, and faint when small. */
     HEADER(R.font.pixel_header),
@@ -44,10 +46,10 @@ enum class PixelFace(
      * itself is not touched. Its capitals are low in the em, so it is set as
      * much larger as the Home title sets "DIAL" beside its own face.
      */
-    DIAL(R.font.tiny5_lcd_caps, headerSize = 1.24f, headerMinSp = 13f),
+    DIAL(R.font.tiny5_lcd_caps, headerSize = 1.24f, headerMinSp = 13f, headerTracking = -0.025f),
 
     /** [DIAL] for Turkish, where the capital of "i" keeps its dot. */
-    DIAL_TURKISH(R.font.tiny5_lcd_caps_tr, headerSize = 1.24f, headerMinSp = 13f),
+    DIAL_TURKISH(R.font.tiny5_lcd_caps_tr, headerSize = 1.24f, headerMinSp = 13f, headerTracking = -0.025f),
 
     /**
      * Dial Dot 8x8: Dogica Pixel redrawn at 3/4 size with taller lines, under a
@@ -57,8 +59,11 @@ enum class PixelFace(
     SILKSCREEN(R.font.silkscreen_regular, R.font.silkscreen_bold, textScale = 0.85f),
     PIXEL_ARIAL(R.font.pixel_arial_regular, R.font.pixel_arial_bold, textScale = 0.72f),
 
-    /** Pixelbasel: narrow and low in the em, so it is drawn larger than its size. */
-    PIXELBASEL(R.font.pixelbasel, textScale = 1.2f),
+    /**
+     * Pixelbasel: narrow and low in the em, so it is drawn larger than its size.
+     * The second part is 2 sp more on a line of 14 sp body text.
+     */
+    PIXELBASEL(R.font.pixelbasel, textScale = 1.2f + 2f / 14f),
     ;
 
     fun resource(weight: Int): Int = if (weight >= 600) bold else regular
@@ -106,7 +111,17 @@ private val CYRILLIC_LANGUAGES = setOf("ru", "uk")
  * be enlarged.
  */
 fun pixelHeaderSize(face: PixelFace?, language: String): Float =
-    if (face == null || (language in NON_LATIN_LANGUAGES && language !in CYRILLIC_LANGUAGES)) 1f else face.headerSize
+    if (face == null || !headerFaceDraws(language)) 1f else face.headerSize
+
+/**
+ * [PixelFace.headerTracking] in an app set to [language]. Letters the normal
+ * font draws keep their own spacing, which in some scripts joins them.
+ */
+fun pixelHeaderTracking(face: PixelFace?, language: String): Float =
+    if (face == null || !headerFaceDraws(language)) 0f else face.headerTracking
+
+private fun headerFaceDraws(language: String): Boolean =
+    language !in NON_LATIN_LANGUAGES || language in CYRILLIC_LANGUAGES
 
 /** The file of the normal face [base] at [weight]: the one variable file of Allo, or SF Pro's for the weight. */
 fun baseFontResource(base: AppFont, weight: Int): Int = when {
