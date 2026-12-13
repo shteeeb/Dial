@@ -1559,18 +1559,27 @@ fun SettingsScreen(
             // Classic is SF Pro; Allo is a variable face, whose own page opens
             // from a row that slides out below the choice once it is picked.
             val fontTitle = stringResource(R.string.app_font)
-            row(fontTitle, "typeface", "allo", "classic", "pixel", "dot matrix", "dial", "logo font", "weight", "roundness", "optical size", "text", locked = quickLocked) {
-                val appFont by CustomizationSettings.appFont.collectAsStateWithLifecycle()
+            val pixelated by CustomizationSettings.pixelatedFonts.collectAsStateWithLifecycle()
+            // Searching for a pixel font finds this row only where it offers one.
+            val pixelWords = if (pixelated) arrayOf("pixel", "dot matrix", "dial", "logo font") else emptyArray()
+            row(fontTitle, "typeface", "allo", "classic", *pixelWords, "weight", "roundness", "optical size", "text", locked = quickLocked) {
+                val appFont = com.music.bitchord.ui.theme.shownAppFont()
+                // Pixel and Dial only with Pixelated Fonts on; they are the last two.
+                val fonts = if (pixelated) AppFont.entries else AppFont.entries.filterNot { it.hasHeaderFace }
                 SettingsRow(icon = Icons.Rounded.TextFields, title = fontTitle)
                 SegmentedControl(
-                    options = listOf(
-                        stringResource(R.string.app_font_classic),
-                        stringResource(R.string.app_font_allo),
-                        stringResource(R.string.app_font_pixel),
-                        stringResource(R.string.app_font_dial),
-                    ),
-                    selectedIndex = AppFont.entries.indexOf(appFont),
-                    onSelect = { CustomizationSettings.setAppFont(AppFont.entries[it]) },
+                    options = fonts.map {
+                        stringResource(
+                            when (it) {
+                                AppFont.CLASSIC -> R.string.app_font_classic
+                                AppFont.ALLO -> R.string.app_font_allo
+                                AppFont.PIXEL -> R.string.app_font_pixel
+                                AppFont.DIAL -> R.string.app_font_dial
+                            },
+                        )
+                    },
+                    selectedIndex = fonts.indexOf(appFont),
+                    onSelect = { CustomizationSettings.chooseFont(fonts[it]) },
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 )
                 androidx.compose.animation.AnimatedVisibility(
@@ -2704,6 +2713,22 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setSmartVersionAlignment(!smartVersionAlignment) },
+                )
+            }
+            val pixelatedTitle = stringResource(R.string.pixelated_fonts)
+            row(pixelatedTitle, "pixel", "pixelated", "dot matrix", "dial", "logo font", "font", "typeface") {
+                val pixelated by CustomizationSettings.pixelatedFonts.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = Icons.Rounded.TextFields,
+                    title = pixelatedTitle,
+                    subtitle = stringResource(R.string.pixelated_fonts_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = pixelated,
+                            onCheckedChange = CustomizationSettings::setPixelatedFonts,
+                        )
+                    },
+                    onClick = { CustomizationSettings.setPixelatedFonts(!pixelated) },
                 )
             }
             val enableLoggingTitle = stringResource(R.string.enable_logging)

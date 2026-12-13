@@ -15,7 +15,7 @@ import com.music.bitchord.data.settings.QuickThemes
 @Composable
 internal fun currentQuickThemeValues(): QuickThemeValues {
     val themeMode by AppSettings.themeMode.collectAsStateWithLifecycle()
-    val appFont by CustomizationSettings.appFont.collectAsStateWithLifecycle()
+    val appFont = com.music.bitchord.ui.theme.shownAppFont()
     val alloFont by CustomizationSettings.alloFont.collectAsStateWithLifecycle()
     val liquidGlass by AppSettings.liquidGlass.collectAsStateWithLifecycle()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()

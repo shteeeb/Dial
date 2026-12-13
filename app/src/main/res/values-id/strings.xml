@@ -1565,6 +1565,8 @@
     <string name="app_font_pixel">Piksel</string>
     <string name="pixel_body_font">Font piksel teks isi</string>
     <string name="pixel_body_font_off">Nonaktif</string>
+    <string name="pixelated_fonts">Font Berpiksel</string>
+    <string name="pixelated_fonts_subtitle">Menampilkan font Piksel dan Dial di Tampilan.</string>
     <string name="customize_font">Sesuaikan font</string>
     <string name="font_weight">Ketebalan</string>
     <string name="font_roundness">Kebulatan</string>

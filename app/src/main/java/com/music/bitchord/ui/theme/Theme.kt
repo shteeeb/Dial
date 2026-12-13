@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontVariation
 import com.music.bitchord.data.settings.AlloFontSettings
 import com.music.bitchord.data.settings.AppFont
 import com.music.bitchord.data.settings.PixelBodyFont
+import com.music.bitchord.data.settings.shown
 import com.music.bitchord.data.settings.CustomizationSettings
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.text.font.FontWeight
@@ -213,10 +214,19 @@ fun alloFamily(settings: AlloFontSettings): FontFamily = FontFamily(
     },
 )
 
+/** [CustomizationSettings.shownFont], recomposing as any of what it comes from changes. */
+@Composable
+fun shownAppFont(): AppFont {
+    val font by CustomizationSettings.appFont.collectAsStateWithLifecycle()
+    val base by CustomizationSettings.pixelBaseFont.collectAsStateWithLifecycle()
+    val pixelated by CustomizationSettings.pixelatedFonts.collectAsStateWithLifecycle()
+    return font.shown(base, pixelated)
+}
+
 /** The face of the large page titles ("For You", "Podcasts"): Metropolis, or Allo where that is chosen. */
 @Composable
 fun titleFontFamily(): FontFamily {
-    val font by CustomizationSettings.appFont.collectAsStateWithLifecycle()
+    val font = shownAppFont()
     val allo by CustomizationSettings.alloFont.collectAsStateWithLifecycle()
     val pixelBase by CustomizationSettings.pixelBaseFont.collectAsStateWithLifecycle()
     return androidx.compose.runtime.remember(font, allo, pixelBase) {
@@ -379,7 +389,7 @@ fun BitChordTheme(
     vibrant: Color? = null,
     content: @Composable () -> Unit,
 ) {
-    val font by CustomizationSettings.appFont.collectAsStateWithLifecycle()
+    val font = shownAppFont()
     val allo by CustomizationSettings.alloFont.collectAsStateWithLifecycle()
     val pixelBase by CustomizationSettings.pixelBaseFont.collectAsStateWithLifecycle()
     val pixelBody by CustomizationSettings.pixelBodyFont.collectAsStateWithLifecycle()

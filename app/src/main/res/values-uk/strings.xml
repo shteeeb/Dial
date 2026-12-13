@@ -1385,6 +1385,8 @@
     <string name="app_font_pixel">Піксель</string>
     <string name="pixel_body_font">Піксельний шрифт тексту</string>
     <string name="pixel_body_font_off">Вимк.</string>
+    <string name="pixelated_fonts">Піксельні шрифти</string>
+    <string name="pixelated_fonts_subtitle">Показує шрифти «Піксель» і Dial у розділі «Зовнішній вигляд».</string>
     <string name="customize_font">Налаштувати шрифт</string>
     <string name="font_weight">Товщина</string>
     <string name="font_roundness">Заокругленість</string>

@@ -1502,6 +1502,8 @@
     <string name="app_font_pixel">Pixel</string>
     <string name="pixel_body_font">Phông pixel cho nội dung</string>
     <string name="pixel_body_font_off">Tắt</string>
+    <string name="pixelated_fonts">Phông chữ pixel</string>
+    <string name="pixelated_fonts_subtitle">Hiện phông chữ Pixel và Dial trong mục Giao diện.</string>
     <string name="customize_font">Tùy chỉnh phông chữ</string>
     <string name="font_weight">Độ đậm</string>
     <string name="font_roundness">Độ bo tròn</string>

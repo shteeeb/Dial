@@ -1590,6 +1590,8 @@
     <string name="app_font_pixel">פיקסל</string>
     <string name="pixel_body_font">גופן פיקסלים לטקסט</string>
     <string name="pixel_body_font_off">כבוי</string>
+    <string name="pixelated_fonts">גופנים מפוקסלים</string>
+    <string name="pixelated_fonts_subtitle">הצגת הגופנים פיקסל ו-Dial בתוך ״מראה״.</string>
     <string name="customize_font">התאמת הגופן</string>
     <string name="font_weight">עובי</string>
     <string name="font_roundness">עיגול</string>

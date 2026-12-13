@@ -1431,6 +1431,8 @@
     <string name="app_font_dial" translatable="false">Dial</string>
     <string name="pixel_body_font">Pixel body font</string>
     <string name="pixel_body_font_off">Off</string>
+    <string name="pixelated_fonts">Pixelated Fonts</string>
+    <string name="pixelated_fonts_subtitle">Shows the Pixel and Dial fonts in Appearance.</string>
     <string name="customize_font">Customize font</string>
     <string name="font_weight">Weight</string>
     <string name="font_roundness">Roundness</string>

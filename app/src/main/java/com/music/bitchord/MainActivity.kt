@@ -621,7 +621,9 @@ class MainActivity : AppCompatActivity() {
                 CustomizationSettings.alloFont,
                 CustomizationSettings.appColorPrimary,
                 CustomizationSettings.ambientFollowsArtwork,
-            ) { font, allo, accent, follows -> listOf(font, allo, accent, follows) }
+                // Picked alone while Pixelated Fonts is off with Pixel or Dial stored.
+                CustomizationSettings.pixelBaseFont,
+            ) { font, allo, accent, follows, base -> listOf(font, allo, accent, follows, base) }
                 .collect {
                     if (first) first = false else com.music.bitchord.widget.MediaWidget.refresh(applicationContext)
                 }

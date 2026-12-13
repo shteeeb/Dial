@@ -83,7 +83,8 @@ object QuickThemes {
     /** The settings as they are now, in a preset's terms. */
     fun current(): QuickThemeValues = QuickThemeValues(
         themeMode = AppSettings.themeMode.value,
-        appFont = CustomizationSettings.appFont.value,
+        // As drawn: a preset is a look.
+        appFont = CustomizationSettings.shownFont(),
         alloFont = CustomizationSettings.alloFont.value,
         appStyle = AppStyle.of(AppSettings.liquidGlass.value, AppSettings.reduceDynamicBlur.value),
         ambientBackground = CustomizationSettings.ambientBackground.value,
@@ -271,7 +272,8 @@ object QuickThemes {
 
     /** The settings as they are now, everything a Custom theme keeps. */
     fun currentCustom(): CustomThemeValues = CustomThemeValues(
-        values = current(),
+        // The font as picked, not as drawn: a Pixel or Dial choice is kept.
+        values = current().copy(appFont = CustomizationSettings.appFont.value),
         materialYouScheme = AppSettings.materialYouScheme.value,
         miniPlayerColor = CustomizationSettings.miniPlayerColor.value,
         pixelBaseFont = CustomizationSettings.pixelBaseFont.value,

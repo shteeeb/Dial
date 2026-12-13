@@ -1566,6 +1566,8 @@
     <string name="app_font_pixel">ピクセル</string>
     <string name="pixel_body_font">本文のピクセルフォント</string>
     <string name="pixel_body_font_off">オフ</string>
+    <string name="pixelated_fonts">ドット風フォント</string>
+    <string name="pixelated_fonts_subtitle">「外観」にピクセルとDialのフォントを表示します。</string>
     <string name="customize_font">フォントをカスタマイズ</string>
     <string name="font_weight">太さ</string>
     <string name="font_roundness">丸み</string>

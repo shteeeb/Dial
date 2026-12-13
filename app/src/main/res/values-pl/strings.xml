@@ -1619,6 +1619,8 @@
     <string name="app_font_pixel">Piksele</string>
     <string name="pixel_body_font">Pikselowa czcionka tekstu</string>
     <string name="pixel_body_font_off">Wył.</string>
+    <string name="pixelated_fonts">Czcionki pikselowe</string>
+    <string name="pixelated_fonts_subtitle">Pokazuje czcionki Piksele i Dial w sekcji Wygląd.</string>
     <string name="customize_font">Dostosuj czcionkę</string>
     <string name="font_weight">Grubość</string>
     <string name="font_roundness">Zaokrąglenie</string>

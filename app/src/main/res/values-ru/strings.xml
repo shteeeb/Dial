@@ -1613,6 +1613,8 @@
     <string name="app_font_pixel">Пиксель</string>
     <string name="pixel_body_font">Пиксельный шрифт текста</string>
     <string name="pixel_body_font_off">Выкл.</string>
+    <string name="pixelated_fonts">Пиксельные шрифты</string>
+    <string name="pixelated_fonts_subtitle">Показывает шрифты «Пиксель» и Dial в разделе «Внешний вид».</string>
     <string name="customize_font">Настроить шрифт</string>
     <string name="font_weight">Насыщенность</string>
     <string name="font_roundness">Скругление</string>

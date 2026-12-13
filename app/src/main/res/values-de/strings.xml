@@ -1585,6 +1585,8 @@
     <string name="app_font_pixel">Pixel</string>
     <string name="pixel_body_font">Pixelschrift für Text</string>
     <string name="pixel_body_font_off">Aus</string>
+    <string name="pixelated_fonts">Pixelschriften</string>
+    <string name="pixelated_fonts_subtitle">Zeigt die Schriften Pixel und Dial unter „Erscheinungsbild“.</string>
     <string name="customize_font">Schrift anpassen</string>
     <string name="font_weight">Stärke</string>
     <string name="font_roundness">Rundung</string>

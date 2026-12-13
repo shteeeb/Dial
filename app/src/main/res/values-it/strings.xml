@@ -1524,6 +1524,8 @@
     <string name="app_font_pixel">Pixel</string>
     <string name="pixel_body_font">Carattere pixel del testo</string>
     <string name="pixel_body_font_off">No</string>
+    <string name="pixelated_fonts">Caratteri pixelati</string>
+    <string name="pixelated_fonts_subtitle">Mostra i caratteri Pixel e Dial in Aspetto.</string>
     <string name="customize_font">Personalizza carattere</string>
     <string name="font_weight">Spessore</string>
     <string name="font_roundness">Arrotondamento</string>

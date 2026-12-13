@@ -1542,6 +1542,8 @@
     <string name="app_font_pixel">Piksel</string>
     <string name="pixel_body_font">Metin için piksel yazı tipi</string>
     <string name="pixel_body_font_off">Kapalı</string>
+    <string name="pixelated_fonts">Pikselli yazı tipleri</string>
+    <string name="pixelated_fonts_subtitle">Görünüm bölümünde Piksel ve Dial yazı tiplerini gösterir.</string>
     <string name="customize_font">Yazı tipini özelleştir</string>
     <string name="font_weight">Kalınlık</string>
     <string name="font_roundness">Yuvarlaklık</string>
