@@ -91,6 +91,8 @@ internal object ProfileMenu {
 
     /** The row of icons on main page [page] (a [NavPage] id), out of the photo. */
     fun open(page: Int) {
+        // The press on the photo was recorded for a popup to grow from; this is not one.
+        MenuAnchor.consume()
         state.openRow(page, profileMenuPages(page, downloads = DownloadSession.state.value.visible))
     }
 }
