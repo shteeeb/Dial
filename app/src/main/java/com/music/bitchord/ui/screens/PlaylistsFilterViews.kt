@@ -62,7 +62,11 @@ fun PlaylistsFilterMenu(signedIn: Boolean, hazeState: HazeState) {
 
 /** [PlaylistsFilterMenu]'s rows, which the profile menu's View tab shows too. */
 @Composable
-internal fun PlaylistsFilterRows(signedIn: Boolean, onPick: (PlaylistsFilter) -> Unit) {
+internal fun PlaylistsFilterRows(
+    signedIn: Boolean,
+    fillWidth: Boolean = false,
+    onPick: (PlaylistsFilter) -> Unit,
+) {
     val selected = rememberPlaylistsFilter()
     val choices = rememberPlaylistsFilterChoices()
     val plex by PlexStore.choice.collectAsStateWithLifecycle()
@@ -91,6 +95,7 @@ internal fun PlaylistsFilterRows(signedIn: Boolean, onPick: (PlaylistsFilter) ->
             selected = filter == selected,
             accent = accent,
             onClick = { onPick(filter) },
+            fillWidth = fillWidth,
         )
     }
 }

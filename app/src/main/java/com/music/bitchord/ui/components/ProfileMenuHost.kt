@@ -378,10 +378,11 @@ internal fun ProfileMenuHost(
                                         state.close()
                                     },
                                     onOpenHistory = { if (state.close()) onOpenHistory() },
+                                    fillWidth = true,
                                 )
                             }
                             ProfileMenuPage.VIEW -> {
-                                PlaylistsFilterRows(signedIn) { picked ->
+                                PlaylistsFilterRows(signedIn, fillWidth = true) { picked ->
                                     PlaylistsSource.chosen = picked
                                     state.close()
                                 }

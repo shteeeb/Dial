@@ -796,6 +796,7 @@ internal fun LibraryMenuRows(
     accent: Color,
     onSelect: (LibrarySource) -> Unit,
     onOpenHistory: () -> Unit,
+    fillWidth: Boolean = false,
 ) {
     // Plex is offered once a server and its music library are chosen, in Accounts.
     val plex by com.music.bitchord.data.plex.PlexStore.choice.collectAsStateWithLifecycle()
@@ -839,6 +840,7 @@ internal fun LibraryMenuRows(
             selected = source == selected,
             accent = accent,
             onClick = { onSelect(source) },
+            fillWidth = fillWidth,
         )
     }
     // Grouped (the Google theme), the gap between groups is the break.
@@ -875,6 +877,9 @@ internal fun SourceMenuRow(
     selected: Boolean,
     accent: Color,
     onClick: () -> Unit,
+    // A popup is as wide as its rows ask, and half the free room is held
+    // back for that. A panel of a set width gives the text all of it.
+    fillWidth: Boolean = false,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -887,7 +892,7 @@ internal fun SourceMenuRow(
     ) {
         icon()
         Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f, fill = false).padding(end = 16.dp)) {
+        Column(Modifier.weight(1f, fill = fillWidth).padding(end = 16.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = subtitle,
@@ -895,7 +900,7 @@ internal fun SourceMenuRow(
                 color = LocalContentColor.current.copy(alpha = .7f),
             )
         }
-        Spacer(Modifier.weight(1f))
+        if (!fillWidth) Spacer(Modifier.weight(1f))
         Box(Modifier.size(22.dp)) {
             if (selected) {
                 Icon(Icons.Rounded.Check, contentDescription = null, tint = accent)
