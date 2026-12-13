@@ -88,6 +88,17 @@ private val NON_LATIN_LANGUAGES = setOf("he", "iw", "hi", "ja", "ko", "ru", "th"
 fun pixelTextScale(face: PixelFace?, language: String): Float =
     if (face == null || language in NON_LATIN_LANGUAGES) 1f else face.textScale
 
+/** Of those, the ones in Cyrillic, which Tiny5 has of its own. */
+private val CYRILLIC_LANGUAGES = setOf("ru", "uk")
+
+/**
+ * How much larger than its own size a header is set in [face], in an app set to
+ * [language]. Where the words are ones the normal font draws, they are not to
+ * be enlarged.
+ */
+fun pixelHeaderSize(face: PixelFace?, language: String): Float =
+    if (face == null || (language in NON_LATIN_LANGUAGES && language !in CYRILLIC_LANGUAGES)) 1f else face.headerSize
+
 /** The file of the normal face [base] at [weight]: the one variable file of Allo, or SF Pro's for the weight. */
 fun baseFontResource(base: AppFont, weight: Int): Int = when {
     base != AppFont.CLASSIC -> R.font.allo_variable

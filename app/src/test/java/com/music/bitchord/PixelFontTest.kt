@@ -10,6 +10,7 @@ import com.music.bitchord.ui.theme.baseFontResource
 import com.music.bitchord.ui.theme.face
 import com.music.bitchord.ui.theme.fontChain
 import com.music.bitchord.ui.theme.headerFace
+import com.music.bitchord.ui.theme.pixelHeaderSize
 import com.music.bitchord.ui.theme.pixelTextScale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -76,6 +77,18 @@ class PixelFontTest {
             }
         }
         assertNull(PixelBodyFont.OFF.face)
+    }
+
+    @Test
+    fun dialEnlargesNoHeaderThatTheNormalFontDraws() {
+        listOf("en", "de", "ru", "uk").forEach { assertEquals(it, 1.24f, pixelHeaderSize(PixelFace.DIAL, it), 0f) }
+        listOf("he", "iw", "hi", "ja", "ko", "th", "zh").forEach {
+            assertEquals(it, 1f, pixelHeaderSize(PixelFace.DIAL, it), 0f)
+        }
+        assertEquals(1f, pixelHeaderSize(PixelFace.HEADER, "en"), 0f)
+        assertEquals(1f, pixelHeaderSize(null, "en"), 0f)
+        // Russian and Ukrainian keep the size only because Tiny5 has their letters.
+        "Яжїє".forEach { assertTrue("Tiny5 lacks $it", it.code in characters("tiny5_lcd_regular.ttf")) }
     }
 
     @Test

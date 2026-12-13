@@ -239,6 +239,7 @@ fun appTypography(
     pixelBase: AppFont = AppFont.ALLO,
     pixelBody: PixelBodyFont = PixelBodyFont.OFF,
     textScale: Float = pixelBody.face?.textScale ?: 1f,
+    headerSize: Float = font.headerFace?.headerSize ?: 1f,
 ): Typography = when (font) {
     AppFont.CLASSIC -> BitChordTypography
     AppFont.ALLO -> BitChordTypography.withFamily(alloFamily(allo))
@@ -252,7 +253,7 @@ fun appTypography(
             BitChordTypography.withFamily(pixelFamily(face, base, allo)).forPixelBody(textScale)
         }
         // Sized up by what the body face's scale takes off, and by what the header face needs.
-        val size = header.headerSize / (if (face == null) 1f else textScale)
+        val size = headerSize / (if (face == null) 1f else textScale)
         body.withPixelHeaders(pixelFamily(header, base, allo), size)
     }
 }
@@ -320,9 +321,10 @@ private val LocalHeaderFace = staticCompositionLocalOf<PixelFace?> { null }
 fun TextStyle.asHeader(): TextStyle {
     val header = LocalHeaderFace.current ?: return this
     val scale = LocalTextScale.current
+    val headerSize = LocalHeaderSize.current
     // A header keeps its size on screen whatever the body face takes off.
     val size = if (fontSize.isSp) {
-        (maxOf(fontSize.value, header.headerMinSp) * header.headerSize / scale).sp
+        (maxOf(fontSize.value, header.headerMinSp) * headerSize / scale).sp
     } else {
         fontSize
     }
@@ -366,14 +368,15 @@ fun BitChordTheme(
     val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
     val header = font.headerFace
     val textScale = if (header != null) pixelTextScale(pixelBody.face, language) else 1f
+    val headerSize = pixelHeaderSize(header, language)
     MaterialTheme(
         colorScheme = when {
             vibrant != null -> vibrantColors(vibrant)
             darkTheme -> DarkColors
             else -> LightColors
         },
-        typography = androidx.compose.runtime.remember(font, allo, pixelBase, pixelBody, textScale) {
-            appTypography(font, allo, pixelBase, pixelBody, textScale)
+        typography = androidx.compose.runtime.remember(font, allo, pixelBase, pixelBody, textScale, headerSize) {
+            appTypography(font, allo, pixelBase, pixelBody, textScale, headerSize)
         },
     ) {
         // A plain wash under the finger in place of Android's ripple, which
@@ -384,7 +387,7 @@ fun BitChordTheme(
             ),
             LocalVibrantBackground provides vibrant,
             LocalHeaderFace provides header,
-            LocalHeaderSize provides (header?.headerSize ?: 1f),
+            LocalHeaderSize provides headerSize,
             LocalTextScale provides textScale,
         ) {
             WithTextScale(content)
