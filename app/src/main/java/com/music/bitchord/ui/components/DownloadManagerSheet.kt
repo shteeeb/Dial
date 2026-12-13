@@ -200,8 +200,9 @@ fun DownloadManagerMenu(visible: Boolean, hazeState: HazeState, onDismiss: () ->
     }
 }
 
+/** The list itself, which the profile menu's Downloads tab shows too. */
 @Composable
-private fun DownloadList(onDismiss: () -> Unit) {
+internal fun DownloadList(onDismiss: () -> Unit, modifier: Modifier = Modifier.width(MENU_WIDTH)) {
     val context = LocalContext.current
     val session by DownloadSession.state.collectAsStateWithLifecycle()
     // Newest ask last, the order the queue will actually reach them in.
@@ -209,7 +210,7 @@ private fun DownloadList(onDismiss: () -> Unit) {
 
     // A width of its own: the card takes what its content needs, and a list
     // can't be asked what that is.
-    Column(Modifier.width(MENU_WIDTH)) {
+    Column(modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

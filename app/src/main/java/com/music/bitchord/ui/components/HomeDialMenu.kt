@@ -47,6 +47,14 @@ fun HomeDialMenu(
     hazeState: HazeState,
     onDismiss: () -> Unit,
 ) {
+    GlassMenuPanel(visible = visible, hazeState = hazeState, onDismiss = onDismiss) {
+        HomeDialSettings(Modifier.widthIn(min = 280.dp, max = 340.dp))
+    }
+}
+
+/** The Home dial's settings, for [HomeDialMenu] and the profile menu's Dials tab. */
+@Composable
+internal fun HomeDialSettings(modifier: Modifier = Modifier) {
     val speedDials by CustomizationSettings.speedDials.collectAsStateWithLifecycle()
     val rows by CustomizationSettings.speedDialRows.collectAsStateWithLifecycle()
     val source by CustomizationSettings.speedDialSource.collectAsStateWithLifecycle()
@@ -60,77 +68,75 @@ fun HomeDialMenu(
     val pinIcon by CustomizationSettings.dialPinIcon.collectAsStateWithLifecycle()
     val labels by CustomizationSettings.dialLabels.collectAsStateWithLifecycle()
     val tileStyle by CustomizationSettings.dialTileStyle.collectAsStateWithLifecycle()
-    GlassMenuPanel(visible = visible, hazeState = hazeState, onDismiss = onDismiss) {
-        Column(Modifier.widthIn(min = 280.dp, max = 340.dp)) {
-            DialSwitch(stringResource(R.string.speed_dials_setting), speedDials, CustomizationSettings::setSpeedDials)
-            // The rest only means anything while there are dials to set up.
-            AnimatedVisibility(
-                visible = speedDials,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
-            ) {
-                Column {
-                    MenuHeading(stringResource(R.string.speed_dial_source))
-                    SegmentedControl(
-                        options = speedDialSourceLabels(sources),
-                        selectedIndex = sources.indexOf(source.effective(spotifyToken.isNotBlank())),
-                        onSelect = { CustomizationSettings.setSpeedDialSource(sources[it]) },
-                        glass = true,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
-                    )
-                    // Only the Spotify dial has seeds to choose.
-                    AnimatedVisibility(
-                        visible = source.effective(spotifyToken.isNotBlank()) == SpeedDialSource.SPOTIFY,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically(),
-                    ) {
-                        Column {
-                            MenuHeading(stringResource(R.string.spotify_dial_seeds))
-                            SegmentedControl(
-                                options = spotifyDialSeedLabels(),
-                                selectedIndex = spotifySeeds.ordinal,
-                                onSelect = { CustomizationSettings.setSpotifyDialSeeds(SpotifyDialSeeds.entries[it]) },
-                                glass = true,
-                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
-                            )
-                        }
-                    }
-                    MenuHeading(stringResource(R.string.speed_dial_grid))
-                    // On glass of its own, so the track reads as frosted over the panel.
-                    SegmentedControl(
-                        options = listOf("3 × 3", "3 × 4"),
-                        selectedIndex = rows - 3,
-                        onSelect = { CustomizationSettings.setSpeedDialRows(it + 3) },
-                        glass = true,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
-                    )
-                    DialSwitch(stringResource(R.string.artist_dial), artistDial, CustomizationSettings::setArtistDial)
-                    DialSwitch(stringResource(R.string.mixes_dial), mixesDial, CustomizationSettings::setMixesDial)
-                    DialSwitch(stringResource(R.string.feeling_lucky_setting), feelingLucky, CustomizationSettings::setFeelingLucky)
-                    if (feelingLucky) {
-                        MenuHeading(stringResource(R.string.lucky_die_style))
-                        com.music.bitchord.ui.screens.LuckyDieStyleChoice(
-                            glass = true,
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
-                        )
-                    }
-                    DialSwitch(stringResource(R.string.dial_labels_default), labels, CustomizationSettings::setDialLabels)
-                    DialSwitch(stringResource(R.string.dial_pin_icon), pinIcon, CustomizationSettings::setDialPinIcon)
-                    MenuHeading(stringResource(R.string.dial_tile_style))
-                    // A Quick Theme decides the tiles' border: greyed until Custom.
-                    com.music.bitchord.ui.screens.QuickThemeLock(com.music.bitchord.ui.screens.activeQuickTheme() != null) {
+    Column(modifier) {
+        DialSwitch(stringResource(R.string.speed_dials_setting), speedDials, CustomizationSettings::setSpeedDials)
+        // The rest only means anything while there are dials to set up.
+        AnimatedVisibility(
+            visible = speedDials,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            Column {
+                MenuHeading(stringResource(R.string.speed_dial_source))
+                SegmentedControl(
+                    options = speedDialSourceLabels(sources),
+                    selectedIndex = sources.indexOf(source.effective(spotifyToken.isNotBlank())),
+                    onSelect = { CustomizationSettings.setSpeedDialSource(sources[it]) },
+                    glass = true,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
+                )
+                // Only the Spotify dial has seeds to choose.
+                AnimatedVisibility(
+                    visible = source.effective(spotifyToken.isNotBlank()) == SpeedDialSource.SPOTIFY,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    Column {
+                        MenuHeading(stringResource(R.string.spotify_dial_seeds))
                         SegmentedControl(
-                            options = listOf(
-                                stringResource(R.string.dial_tile_style_none),
-                                stringResource(R.string.dial_tile_style_edge),
-                                stringResource(R.string.dial_tile_style_glass),
-                            ),
-                            selectedIndex = tileStyle.ordinal,
-                            onSelect = { CustomizationSettings.setDialTileStyle(DialTileStyle.entries[it]) },
+                            options = spotifyDialSeedLabels(),
+                            selectedIndex = spotifySeeds.ordinal,
+                            onSelect = { CustomizationSettings.setSpotifyDialSeeds(SpotifyDialSeeds.entries[it]) },
                             glass = true,
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
                         )
                     }
+                }
+                MenuHeading(stringResource(R.string.speed_dial_grid))
+                // On glass of its own, so the track reads as frosted over the panel.
+                SegmentedControl(
+                    options = listOf("3 × 3", "3 × 4"),
+                    selectedIndex = rows - 3,
+                    onSelect = { CustomizationSettings.setSpeedDialRows(it + 3) },
+                    glass = true,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
+                )
+                DialSwitch(stringResource(R.string.artist_dial), artistDial, CustomizationSettings::setArtistDial)
+                DialSwitch(stringResource(R.string.mixes_dial), mixesDial, CustomizationSettings::setMixesDial)
+                DialSwitch(stringResource(R.string.feeling_lucky_setting), feelingLucky, CustomizationSettings::setFeelingLucky)
+                if (feelingLucky) {
+                    MenuHeading(stringResource(R.string.lucky_die_style))
+                    com.music.bitchord.ui.screens.LuckyDieStyleChoice(
+                        glass = true,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
+                    )
+                }
+                DialSwitch(stringResource(R.string.dial_labels_default), labels, CustomizationSettings::setDialLabels)
+                DialSwitch(stringResource(R.string.dial_pin_icon), pinIcon, CustomizationSettings::setDialPinIcon)
+                MenuHeading(stringResource(R.string.dial_tile_style))
+                // A Quick Theme decides the tiles' border: greyed until Custom.
+                com.music.bitchord.ui.screens.QuickThemeLock(com.music.bitchord.ui.screens.activeQuickTheme() != null) {
+                    SegmentedControl(
+                        options = listOf(
+                            stringResource(R.string.dial_tile_style_none),
+                            stringResource(R.string.dial_tile_style_edge),
+                            stringResource(R.string.dial_tile_style_glass),
+                        ),
+                        selectedIndex = tileStyle.ordinal,
+                        onSelect = { CustomizationSettings.setDialTileStyle(DialTileStyle.entries[it]) },
+                        glass = true,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
+                    )
                 }
             }
         }
@@ -150,6 +156,14 @@ fun PodcastsDialMenu(
     hazeState: HazeState,
     onDismiss: () -> Unit,
 ) {
+    GlassMenuPanel(visible = visible, hazeState = hazeState, onDismiss = onDismiss) {
+        PodcastsDialSettings(Modifier.widthIn(min = 280.dp, max = 340.dp))
+    }
+}
+
+/** The Podcasts dial's settings, for [PodcastsDialMenu] and the profile menu's Podcasts tab. */
+@Composable
+internal fun PodcastsDialSettings(modifier: Modifier = Modifier) {
     val rows by CustomizationSettings.speedDialRows.collectAsStateWithLifecycle()
     val pinIcon by CustomizationSettings.dialPinIcon.collectAsStateWithLifecycle()
     val labels by CustomizationSettings.dialLabels.collectAsStateWithLifecycle()
@@ -158,42 +172,40 @@ fun PodcastsDialMenu(
     // Spotify is a choice only while a Spotify account is signed in.
     val spotifyToken by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
     val sources = PodcastSource.choices(spotifyToken.isNotBlank())
-    GlassMenuPanel(visible = visible, hazeState = hazeState, onDismiss = onDismiss) {
-        Column(Modifier.widthIn(min = 280.dp, max = 340.dp)) {
-            if (sources.size > 1) {
-                MenuHeading(stringResource(R.string.podcast_source))
-                SegmentedControl(
-                    options = sources.map { choice ->
-                        stringResource(
-                            when (choice) {
-                                PodcastSource.YOUTUBE -> R.string.speed_dial_source_youtube
-                                PodcastSource.SPOTIFY -> R.string.spotify
-                                PodcastSource.BOTH -> R.string.podcast_source_both
-                            },
-                        )
-                    },
-                    selectedIndex = sources.indexOf(source.effective(spotifyToken.isNotBlank())),
-                    onSelect = { CustomizationSettings.setPodcastSource(sources[it]) },
-                    glass = true,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
-                )
-            }
-            MenuHeading(stringResource(R.string.speed_dial_grid))
+    Column(modifier) {
+        if (sources.size > 1) {
+            MenuHeading(stringResource(R.string.podcast_source))
             SegmentedControl(
-                options = listOf("3 × 3", "3 × 4"),
-                selectedIndex = rows - 3,
-                onSelect = { CustomizationSettings.setSpeedDialRows(it + 3) },
+                options = sources.map { choice ->
+                    stringResource(
+                        when (choice) {
+                            PodcastSource.YOUTUBE -> R.string.speed_dial_source_youtube
+                            PodcastSource.SPOTIFY -> R.string.spotify
+                            PodcastSource.BOTH -> R.string.podcast_source_both
+                        },
+                    )
+                },
+                selectedIndex = sources.indexOf(source.effective(spotifyToken.isNotBlank())),
+                onSelect = { CustomizationSettings.setPodcastSource(sources[it]) },
                 glass = true,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
             )
-            DialSwitch(
-                stringResource(R.string.episodes_for_later),
-                episodesForLater,
-                CustomizationSettings::setPodcastEpisodesForLater,
-            )
-            DialSwitch(stringResource(R.string.dial_labels_default), labels, CustomizationSettings::setDialLabels)
-            DialSwitch(stringResource(R.string.dial_pin_icon), pinIcon, CustomizationSettings::setDialPinIcon)
         }
+        MenuHeading(stringResource(R.string.speed_dial_grid))
+        SegmentedControl(
+            options = listOf("3 × 3", "3 × 4"),
+            selectedIndex = rows - 3,
+            onSelect = { CustomizationSettings.setSpeedDialRows(it + 3) },
+            glass = true,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
+        )
+        DialSwitch(
+            stringResource(R.string.episodes_for_later),
+            episodesForLater,
+            CustomizationSettings::setPodcastEpisodesForLater,
+        )
+        DialSwitch(stringResource(R.string.dial_labels_default), labels, CustomizationSettings::setDialLabels)
+        DialSwitch(stringResource(R.string.dial_pin_icon), pinIcon, CustomizationSettings::setDialPinIcon)
     }
 }
 

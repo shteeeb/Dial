@@ -783,74 +783,86 @@ fun LibraryMenu(
     onOpenHistory: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    GlassMenuPanel(visible = visible, hazeState = hazeState, onDismiss = onDismiss) {
+        LibraryMenuRows(selected, signedIn, accent, onSelect, onOpenHistory)
+    }
+}
+
+/** [LibraryMenu]'s rows, which the profile menu's Library tab shows too. */
+@Composable
+internal fun LibraryMenuRows(
+    selected: LibrarySource,
+    signedIn: Boolean,
+    accent: Color,
+    onSelect: (LibrarySource) -> Unit,
+    onOpenHistory: () -> Unit,
+) {
     // Plex is offered once a server and its music library are chosen, in Accounts.
     val plex by com.music.bitchord.data.plex.PlexStore.choice.collectAsStateWithLifecycle()
     // Jellyfin likewise, once signed in.
     val jellyfin by com.music.bitchord.data.jellyfin.JellyfinStore.choice.collectAsStateWithLifecycle()
-    GlassMenuPanel(visible = visible, hazeState = hazeState, onDismiss = onDismiss) {
-        MenuHeading(stringResource(R.string.choose_library))
-        LibrarySource.entries.filter {
-            it == selected ||
-                when (it) {
-                    LibrarySource.PLEX -> plex != null
-                    LibrarySource.JELLYFIN -> jellyfin != null
-                    else -> true
-                }
-        }.forEach { source ->
-            SourceMenuRow(
-                icon = {
-                    LibrarySourceIcon(
-                        source = source,
-                        tint = if (source == selected) accent else LocalContentColor.current,
-                        modifier = Modifier.size(26.dp),
-                    )
-                },
-                label = source.label(),
-                subtitle = if (source == LibrarySource.PLEX) {
-                    plex?.serverName ?: stringResource(R.string.plex_library_subtitle)
-                } else if (source == LibrarySource.JELLYFIN) {
-                    jellyfin?.serverName ?: stringResource(R.string.jellyfin_library_subtitle)
-                } else {
-                    stringResource(
-                        when (source) {
-                            LibrarySource.YOUTUBE_MUSIC -> if (signedIn) {
-                                R.string.library_source_youtube_music_subtitle
-                            } else {
-                                R.string.library_source_youtube_music_signed_out
-                            }
-                            LibrarySource.LOCAL -> R.string.library_source_local_subtitle
-                            LibrarySource.ALL, LibrarySource.PLEX, LibrarySource.JELLYFIN -> R.string.library_source_all_subtitle
-                        },
-                    )
-                },
-                selected = source == selected,
-                accent = accent,
-                onClick = { onSelect(source) },
-            )
-        }
-        // Grouped (the Google theme), the gap between groups is the break.
-        if (com.music.bitchord.ui.components.LocalSegmentGroups.current != null) {
-            com.music.bitchord.ui.components.IosMenuSeparator()
-        } else {
-            HorizontalDivider(
-                thickness = 0.5.dp,
-                color = LocalContentColor.current.copy(alpha = .2f),
-                modifier = Modifier.padding(vertical = 6.dp),
-            )
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .groupedRow()
-                .heightIn(min = 48.dp)
-                .clickable(role = Role.Button, onClick = onOpenHistory)
-                .padding(start = 18.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
-        ) {
-            Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(26.dp))
-            Spacer(Modifier.width(14.dp))
-            Text(stringResource(R.string.view_song_history), style = MaterialTheme.typography.bodyLarge)
-        }
+    MenuHeading(stringResource(R.string.choose_library))
+    LibrarySource.entries.filter {
+        it == selected ||
+            when (it) {
+                LibrarySource.PLEX -> plex != null
+                LibrarySource.JELLYFIN -> jellyfin != null
+                else -> true
+            }
+    }.forEach { source ->
+        SourceMenuRow(
+            icon = {
+                LibrarySourceIcon(
+                    source = source,
+                    tint = if (source == selected) accent else LocalContentColor.current,
+                    modifier = Modifier.size(26.dp),
+                )
+            },
+            label = source.label(),
+            subtitle = if (source == LibrarySource.PLEX) {
+                plex?.serverName ?: stringResource(R.string.plex_library_subtitle)
+            } else if (source == LibrarySource.JELLYFIN) {
+                jellyfin?.serverName ?: stringResource(R.string.jellyfin_library_subtitle)
+            } else {
+                stringResource(
+                    when (source) {
+                        LibrarySource.YOUTUBE_MUSIC -> if (signedIn) {
+                            R.string.library_source_youtube_music_subtitle
+                        } else {
+                            R.string.library_source_youtube_music_signed_out
+                        }
+                        LibrarySource.LOCAL -> R.string.library_source_local_subtitle
+                        LibrarySource.ALL, LibrarySource.PLEX, LibrarySource.JELLYFIN -> R.string.library_source_all_subtitle
+                    },
+                )
+            },
+            selected = source == selected,
+            accent = accent,
+            onClick = { onSelect(source) },
+        )
+    }
+    // Grouped (the Google theme), the gap between groups is the break.
+    if (com.music.bitchord.ui.components.LocalSegmentGroups.current != null) {
+        com.music.bitchord.ui.components.IosMenuSeparator()
+    } else {
+        HorizontalDivider(
+            thickness = 0.5.dp,
+            color = LocalContentColor.current.copy(alpha = .2f),
+            modifier = Modifier.padding(vertical = 6.dp),
+        )
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .groupedRow()
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onOpenHistory)
+            .padding(start = 18.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
+    ) {
+        Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.width(14.dp))
+        Text(stringResource(R.string.view_song_history), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
