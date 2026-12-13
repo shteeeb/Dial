@@ -1007,12 +1007,16 @@ object CustomizationSettings {
     fun setAppFont(value: AppFont) {
         // Pixel and Dial only change the headers, so remember what the rest was set in.
         val before = appFont.value
-        if (value.hasHeaderFace && !before.hasHeaderFace) {
-            pixelBaseFont.value = before
-            prefs?.edit()?.putString(KEY_PIXEL_BASE_FONT, before.name)?.apply()
-        }
+        if (value.hasHeaderFace && !before.hasHeaderFace) setPixelBaseFont(before)
         appFont.value = value
         prefs?.edit()?.putString(KEY_APP_FONT, value.name)?.apply()
+    }
+
+    /** The font under Pixel and Dial. Not one of the two themselves. */
+    fun setPixelBaseFont(value: AppFont) {
+        if (value.hasHeaderFace) return
+        pixelBaseFont.value = value
+        prefs?.edit()?.putString(KEY_PIXEL_BASE_FONT, value.name)?.apply()
     }
 
     fun setAlloFont(value: AlloFontSettings) {
