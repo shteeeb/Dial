@@ -3,6 +3,7 @@ package com.music.bitchord.ui.screens
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Check
 import com.music.bitchord.data.playlistsync.linkTouching
+import com.music.bitchord.ui.utils.ReadableOverscroll
 import com.music.bitchord.ui.components.cardPress
 import com.music.bitchord.ui.components.compactRowPress
 import com.music.bitchord.ui.components.insetRowPress
@@ -11,6 +12,7 @@ import com.music.bitchord.data.OfflinePlaylists
 import com.music.bitchord.data.MixPaging
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
+import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.draw.drawBehind
@@ -1266,6 +1268,22 @@ fun DetailScreen(
                 val artRoom = (maxHeight * HEADER_ZOOM_REACH - artHeight).coerceIn(0.dp, artHeight * HEADER_ZOOM_MAX)
                 val artRoomPx by rememberUpdatedState(with(LocalDensity.current) { artRoom.toPx() })
 
+                // The list's rubber band, read for the header picture: it
+                // grows as the list bounces off its top, and as the page is
+                // pulled down to refresh (see [headerStretchPx]).
+                val overscroll = rememberOverscrollEffect()
+                val pagePull = com.music.bitchord.ui.components.LocalPagePull.current
+                val pullStretchPx = with(LocalDensity.current) { HEADER_PULL_STRETCH.toPx() }
+                val headerStretch = remember(overscroll, pagePull, pullStretchPx) {
+                    {
+                        headerStretchPx(
+                            bouncePx = (overscroll as? ReadableOverscroll)?.shownPullY ?: 0f,
+                            pullFraction = pagePull?.fraction?.invoke() ?: 0f,
+                            perPullPx = pullStretchPx,
+                        )
+                    }
+                }
+
                 // Tell the top bar and the status bar what they are over: the
                 // top of the picture while it is up there, the page's own
                 // colour once it has faded or scrolled away.
@@ -1321,6 +1339,7 @@ fun DetailScreen(
                     stopScroll = headerStopScroll,
                     collage = collage,
                     clipTone = clipTone,
+                    stretch = headerStretch,
                     modifier = Modifier
                         .matchParentSize()
                         .then(if (realGlass) Modifier.layerBackdrop(artBackdrop) else Modifier),
@@ -1335,6 +1354,7 @@ fun DetailScreen(
                 ) {
                 LazyColumn(
                     state = listState,
+                    overscrollEffect = overscroll,
                     modifier = Modifier
                         .fillMaxSize()
                         // Rows go under the header picture rather than over
@@ -3268,6 +3288,8 @@ private fun PageBackground(
     collage: List<String>? = null,
     /** Told how bright the top of the moving clip is and how much of it shows; see [BannerClipTone]. */
     clipTone: BannerClipTone? = null,
+    /** How much further down the picture is drawn just now, in px: see [headerStretchPx]. */
+    stretch: () -> Float = { 0f },
     modifier: Modifier = Modifier,
 ) {
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
@@ -3383,7 +3405,15 @@ private fun PageBackground(
                 .offset {
                     IntOffset(0, listState.artTop(artHeight.toPx(), stopScroll(), zoomRoom.toPx()).roundToInt())
                 }
-                .graphicsLayer { alpha = listState.artAlpha(stopScroll(), zoomRoom.toPx()) },
+                .graphicsLayer {
+                    alpha = listState.artAlpha(stopScroll(), zoomRoom.toPx())
+                    // Grown from the middle of its top edge, so the top stays
+                    // at the top of the page and the foot goes down.
+                    val grown = stretchedArtScale(artHeight.toPx() + listState.artGrow(zoomRoom.toPx()), stretch())
+                    scaleX = grown
+                    scaleY = grown
+                    transformOrigin = TransformOrigin(0.5f, 0f)
+                },
         ) {
         Box(
             Modifier
@@ -3546,7 +3576,8 @@ private fun PageBackground(
                 .height(HEADER_SEAM_COVER)
                 .offset {
                     val top = listState.artTop(artHeight.toPx(), stopScroll(), zoomRoom.toPx())
-                    val edge = top + artHeight.toPx() + listState.artGrow(zoomRoom.toPx()) - HEADER_SEAM_COVER.toPx() / 2f
+                    val drawn = artHeight.toPx() + listState.artGrow(zoomRoom.toPx())
+                    val edge = top + drawn * stretchedArtScale(drawn, stretch()) - HEADER_SEAM_COVER.toPx() / 2f
                     IntOffset(0, edge.roundToInt())
                 }
                 .background(palette.wash),
@@ -3692,6 +3723,26 @@ internal fun closingArtZoom(zoom: Float, placed: Float): Float {
     val t = placed.coerceIn(0f, 1f)
     return 1f + (zoom - 1f) * t
 }
+
+/**
+ * How much further down the header picture is drawn, in px: as far as the
+ * list stands below its place in a bounce off its top ([bouncePx]; a bounce
+ * at the foot is negative and leaves it), and [perPullPx] by the pull to
+ * refresh's threshold ([pullFraction] 1), more slowly past it. Pure, for the
+ * tests.
+ */
+internal fun headerStretchPx(bouncePx: Float, pullFraction: Float, perPullPx: Float): Float {
+    val pull = pullFraction.coerceAtLeast(0f)
+    val eased = if (pull <= 1f) pull else 1f + (pull - 1f) * 0.35f
+    return bouncePx.coerceAtLeast(0f) + eased * perPullPx
+}
+
+/** The scale that draws a picture [drawnPx] tall [stretchPx] taller. Pure, for the tests. */
+internal fun stretchedArtScale(drawnPx: Float, stretchPx: Float): Float =
+    if (drawnPx <= 0f) 1f else 1f + stretchPx / drawnPx
+
+/** How much taller the header picture is at the pull to refresh's threshold. */
+private val HEADER_PULL_STRETCH = 48.dp
 
 /** How far down the page the zoomed picture may run, as a share of the page's height. */
 private const val HEADER_ZOOM_REACH = 0.72f
