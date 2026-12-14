@@ -31,25 +31,96 @@ import com.music.bitchord.ui.player.tonalInk
  * owner, the page on top last: a page only takes back what it put there.
  */
 object PageChromeAccent {
-    private val pages = mutableStateListOf<Pair<Any, Color>>()
+    private val pages = mutableStateListOf<Pair<Any, PageColours>>()
 
     /** The accent of the page on top, or null on the main tabs. */
-    val current: Color? get() = pages.lastOrNull()?.second
+    val current: Color? get() = pages.lastOrNull()?.second?.fill
 
     /** The accent of the page under the one on top, where a back swipe goes. */
-    val beneath: Color? get() = pages.getOrNull(pages.size - 2)?.second
+    val beneath: Color? get() = pages.getOrNull(pages.size - 2)?.second?.fill
+
+    /** All the colours of the page on top, and of the one under it: see [barAccent]. */
+    val top: PageColours? get() = pages.lastOrNull()?.second
+    val under: PageColours? get() = pages.getOrNull(pages.size - 2)?.second
 
     /** How far a back swipe has taken the page on top away, 0 to 1; set by the app. */
     var backProgress: () -> Float = { 0f }
 
-    fun set(owner: Any, accent: Color) {
+    /**
+     * [accent] is what the bars are filled with; [line] the page's own accent
+     * and [wash] its background, for what the bars draw in colour.
+     */
+    fun set(owner: Any, accent: Color, line: Color = accent, wash: Color = accent) {
+        val colours = PageColours(accent, line, wash)
         val at = pages.indexOfFirst { it.first === owner }
-        if (at >= 0) pages[at] = owner to accent else pages += owner to accent
+        if (at >= 0) pages[at] = owner to colours else pages += owner to colours
     }
 
     fun clear(owner: Any) {
         pages.removeAll { it.first === owner }
     }
+}
+
+/** A page's colours as the bars use them: see [PageChromeAccent.set]. */
+data class PageColours(val fill: Color, val line: Color, val wash: Color)
+
+/**
+ * The page's [line] colour made to show on a bar: at [BAR_ACCENT_CONTRAST] on
+ * the bar's own fill where the bar takes the page's colour ([filled]), else on
+ * the page's wash, which shows through it. Pure, for the tests.
+ */
+fun barAccentTone(page: PageColours, filled: Boolean): Color =
+    com.music.bitchord.ui.player.readableOn(page.line, if (filled) page.fill else page.wash, BAR_ACCENT_CONTRAST)
+
+/** The contrast a line or a glyph needs on its bar. */
+const val BAR_ACCENT_CONTRAST = 3f
+
+/**
+ * The colour of what the bars draw in colour (the progress line, the chosen
+ * tab, Dial Connect's icon): the page on top's own, where it wears its
+ * artwork's colours, else [pageAccent]. Without it the bars turned to the
+ * page's colour and their accents kept the playing song's. The Google theme's
+ * bars keep their own colours.
+ */
+@Composable
+fun barAccent(fallback: Color = MaterialTheme.colorScheme.primary): Color {
+    val rest = pageAccent(fallback)
+    val style = appStyle()
+    val filled = style == AppStyle.SOLID || style == AppStyle.FROST
+    val google = googleTheme()
+    val top = PageChromeAccent.top.takeUnless { google }
+    val target = remember(top, filled) { top?.let { barAccentTone(it, filled) } }
+    val wanted = target ?: rest
+    // Eased as the bar's fill is (see [PageChromeTheme]): from what was on
+    // screen, and only when a page's colour comes, goes or changes.
+    val ease = remember { ChromeEase(target, wanted, wanted) }
+    val progress = remember { androidx.compose.animation.core.Animatable(1f) }
+    if (ease.target != target) {
+        ease.target = target
+        ease.fromFill = ease.shownFill
+        ease.waiting = true
+    }
+    androidx.compose.runtime.LaunchedEffect(target) {
+        if (!ease.waiting) return@LaunchedEffect
+        if (PageChromeAccent.backProgress() > 0.5f) {
+            progress.snapTo(1f)
+            ease.waiting = false
+        } else {
+            progress.snapTo(0f)
+            ease.waiting = false
+            progress.animateTo(1f, tween(PAGE_CHROME_MS, easing = FastOutSlowInEasing))
+        }
+    }
+    val p = progress.value.let { if (ease.waiting) 0f else it }
+    val eased = chromeColour(ease.fromFill, wanted, p)
+    val back = if (target != null) PageChromeAccent.backProgress().coerceIn(0f, 1f) else 0f
+    val shown = if (back > 0f) {
+        lerp(eased, PageChromeAccent.under?.let { barAccentTone(it, filled) } ?: rest, back)
+    } else {
+        eased
+    }
+    ease.shownFill = shown
+    return shown
 }
 
 /**

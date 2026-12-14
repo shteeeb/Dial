@@ -1294,11 +1294,11 @@ fun DetailScreen(
                 // the bars turn back to the tab's colour with the page's way
                 // out, not after it.
                 val pageLeaving = com.music.bitchord.ui.screens.LocalPageLeaving.current
-                LaunchedEffect(toneOwner, pageAccent, pageLeaving) {
+                LaunchedEffect(toneOwner, pageAccent, palette.accent, palette.wash, pageLeaving) {
                     if (pageLeaving) {
                         com.music.bitchord.ui.components.PageChromeAccent.clear(toneOwner)
                     } else {
-                        com.music.bitchord.ui.components.PageChromeAccent.set(toneOwner, pageAccent)
+                        com.music.bitchord.ui.components.PageChromeAccent.set(toneOwner, pageAccent, palette.accent, palette.wash)
                     }
                 }
                 DisposableEffect(toneOwner) { onDispose { com.music.bitchord.ui.components.PageChromeAccent.clear(toneOwner) } }

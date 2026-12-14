@@ -135,7 +135,7 @@ fun GlassNavBar(
     // The selected tab wears the playing song's colour. Read through a state
     // inside the held tab content rather than keyed on, so the crossfade from
     // one song's colour to the next doesn't rebuild the tabs every frame.
-    val selectedColor by rememberUpdatedState(pageAccent(contentColor))
+    val selectedColor by rememberUpdatedState(barAccent(contentColor))
     val unselectedColor = contentColor.copy(alpha = 0.65f)
     val haptics = rememberHaptics()
 
@@ -367,7 +367,7 @@ private fun GlassNowPlaying(
     val swipe = rememberMiniPlayerSwipe()
     val artUrl = rememberRemoteArtworkUrl(song)
     // The app's accent, so the playhead matches the icons and nav pill around it.
-    val progressColor = pageAccent()
+    val progressColor = barAccent()
     val density = androidx.compose.ui.platform.LocalDensity.current
     val pressSource = remember { MutableInteractionSource() }
     val isPressed by pressSource.collectIsPressedAsState()

@@ -311,7 +311,7 @@ private fun PlayerPanelBody(
             if (pillVisible) {
                 // The pill's playhead, along the panel's own bottom edge and
                 // round its corners as they grow, fading with the pill's row.
-                val playhead = com.music.bitchord.ui.player.googleSongColors()?.primary ?: pageAccent()
+                val playhead = com.music.bitchord.ui.player.googleSongColors()?.primary ?: com.music.bitchord.ui.components.barAccent()
                 val px = LocalDensity.current.density
                 Box(
                     Modifier
