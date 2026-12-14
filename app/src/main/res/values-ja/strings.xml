@@ -476,7 +476,6 @@
     <string name="sources_order_header">ソースとアドオン</string>
     <string name="sources_quality_capped">この接続は「高音質」より低く設定されているため、ストリームはその上限に合わせてトランスコードされます。ダウンロードには影響しません。</string>
     <string name="jiosaavn_mismatch_warning">曲の別バージョンに一致してしまうことがあります。自己責任で有効にしてください。</string>
-    <string name="monochrome_source_detail">ロスレス FLAC。</string>
     <string name="enable_jiosaavn">JioSaavnを有効にしますか？</string>
     <string name="enable_anyway">有効にする</string>
     <string name="sources_subtitle">音声の取得元と使用する順序</string>
@@ -1549,31 +1548,6 @@
     <string name="vis_canvas_controls">Canvas の操作ボタン</string>
 
     <!-- Monochrome sign-in and like sync -->
-    <string name="monochrome_signed_in">ログイン済み</string>
-    <string name="monochrome_sign_in_title">Monochrome にログイン</string>
-    <string name="monochrome_sign_in_body">Monochrome アカウントのメールとパスワードを使います。</string>
-    <string name="monochrome_email">メール</string>
-    <string name="monochrome_continue_with">%1$s で続ける</string>
-    <string name="monochrome_or">または</string>
-    <string name="monochrome_copy">YouTube Music のライブラリを Monochrome にコピー</string>
-    <string name="monochrome_copy_summary">高く評価した曲とプレイリストをコピーします。2 回目は足りない曲だけを追加します。</string>
-    <string name="monochrome_copy_confirm_title">ライブラリをコピーしますか？</string>
-    <string name="monochrome_copy_confirm_body">Dial は高く評価した曲とプレイリストの曲を Monochrome で探し、Monochrome アカウントに追加します。Dial は何も削除しません。数分かかることがあります。</string>
-    <string name="monochrome_copy_start">コピー</string>
-    <string name="monochrome_copy_loading">YouTube Music のライブラリを読み込み中…</string>
-    <string name="monochrome_copy_matching">曲を検索中: %1$d / %2$d</string>
-    <string name="monochrome_copy_saving">Monochrome に保存中…</string>
-    <string name="monochrome_copy_done">%1$d 曲と %2$d 件のプレイリストを追加しました。</string>
-    <string name="monochrome_copy_unmatched">Monochrome で見つからない曲が %1$d 曲あります:</string>
-    <string name="monochrome_copy_failed">コピーが止まりました: %1$s</string>
-    <string name="monochrome_like_sync">高評価を同期</string>
-    <string name="monochrome_like_sync_summary">Dial、Monochrome、Spotify のどこかで曲を高く評価すると、Dial はすべてで高く評価します。</string>
-    <string name="monochrome_sync_now">今すぐ同期</string>
-    <string name="monochrome_last_sync">前回の同期: %1$s</string>
-    <string name="monochrome_never_synced">まだ同期していません</string>
-    <string name="monochrome_last_error">前回のエラー: %1$s</string>
-    <string name="monochrome_syncing">同期中…</string>
-    <string name="monochrome_social_failed">ログインに失敗しました: %1$s</string>
     <string name="spotify_likes_in">Spotify の高評価を Dial に取り込む</string>
     <string name="spotify_likes_in_summary">Spotify で曲を高く評価すると、Dial は YouTube Music でも高く評価します。</string>
     <string name="bluetooth_delay">Bluetoothの遅延</string>
@@ -1589,6 +1563,11 @@
     <string name="app_font">フォント</string>
     <string name="app_font_classic">クラシック</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">ピクセル</string>
+    <string name="pixel_body_font">本文のピクセルフォント</string>
+    <string name="pixel_body_font_off">オフ</string>
+    <string name="pixelated_fonts">ドット風フォント</string>
+    <string name="pixelated_fonts_subtitle">「外観」にピクセルとDialのフォントを表示します。</string>
     <string name="customize_font">フォントをカスタマイズ</string>
     <string name="font_weight">太さ</string>
     <string name="font_roundness">丸み</string>

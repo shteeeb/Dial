@@ -23,6 +23,8 @@ object QuickThemeWatcher {
             CustomizationSettings.quickThemeSelected,
             AppSettings.themeMode,
             CustomizationSettings.appFont,
+            CustomizationSettings.pixelBaseFont,
+            CustomizationSettings.pixelatedFonts,
             CustomizationSettings.alloFont,
             AppSettings.liquidGlass,
             AppSettings.reduceDynamicBlur,

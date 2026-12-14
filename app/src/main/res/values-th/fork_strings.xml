@@ -366,8 +366,8 @@
     <string name="onboarding_beat_pin_reorder">ปักหมุด &amp; จัดเรียง</string>
     <string name="onboarding_mixes_swipe_hint">ปัดเพื่อไปยัง Dial มิกซ์</string>
     <string name="onboarding_pin_reorder_hint">กดค้างเพื่อปักหมุด · ลากเพื่อจัดเรียง</string>
-    <string name="onboarding_dial_menu_title">การตั้งค่าหน้า (⋯)</string>
-    <string name="onboarding_dial_menu_body">แตะ ⋯ เพื่อปรับแต่งตาราง Dial แหล่งที่มา ป้ายชื่อ และอื่นๆ ทุกหน้าใน Dial มีการตั้งค่าของตัวเองอยู่ที่นี่</string>
+    <string name="onboarding_dial_menu_title">การตั้งค่าหน้า</string>
+    <string name="onboarding_dial_menu_body">แตะรูปของคุณ เพื่อปรับแต่งตาราง แหล่งที่มา ป้ายกำกับ และอื่น ๆ ของ Dial ทุกหน้าใน Dial มีการตั้งค่าของตัวเองอยู่ที่นั่น</string>
     <string name="onboarding_dial_menu_tap_hint">กำลังเปิดการตั้งค่าหน้า…</string>
     <string name="onboarding_foryou_title">สำหรับคุณ &amp; ป้ายอารมณ์</string>
     <string name="onboarding_foryou_body">เลื่อนลงด้านล่าง Dial เพื่อสำรวจฟีดสำหรับคุณ และแตะป้ายอารมณ์ด้านบนเพื่อกรองทันที</string>
@@ -504,4 +504,12 @@
     <string name="sync_read_failed">Dial อ่านเพลย์ลิสต์ไม่ได้</string>
     <string name="sync_change_services">เปลี่ยนบริการ</string>
     <string name="sync_videos">วิดีโอ</string>
+
+    <string name="profile_menu_dials">ไดอัล</string>
+    <string name="profile_menu_profile">โปรไฟล์</string>
+    <string name="profile_menu_open">เปิดโปรไฟล์และตัวควบคุมของหน้า</string>
+    <string name="profile_menu_close">ปิดเมนู</string>
+    <string name="profile_menu_title">โปรไฟล์และตัวควบคุมของหน้า</string>
+    <string name="profile_menu_expanded">ขยายอยู่</string>
+    <string name="profile_menu_collapsed">ยุบอยู่</string>
 </resources>

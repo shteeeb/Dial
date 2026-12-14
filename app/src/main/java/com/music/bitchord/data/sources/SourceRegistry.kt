@@ -38,8 +38,7 @@ data class SourceConfig(
     val baseUrl: String = "",
     /**
      * JioSaavn is opt-in because catalogue matches can select the wrong
-     * recording, Monochrome because it is a catalogue outside YouTube Music.
-     * See [SourceKind.onByDefault].
+     * recording. See [SourceKind.onByDefault].
      */
     val enabled: Boolean = kind.onByDefault,
     /**
@@ -110,7 +109,7 @@ data class SourceConfig(
 
 /**
  * The user's sources, always tried in the fixed order [SourceKind] declares:
- * their own addons first, then Monochrome, then JioSaavn, then YouTube Music.
+ * their own addons first, then JioSaavn, then YouTube Music.
  *
  * [SourceKind.YOUTUBE] is seeded on first run and cannot be deleted, only
  * disabled — it needs no configuration, so a "remove" would delete something
@@ -174,7 +173,7 @@ object SourceRegistry {
     ): List<SourceConfig> {
         // Seeded rather than persisted-on-first-write, so a build adding a new
         // built-in kind picks it up for existing installs too. SourceConfig's
-        // default is the policy: Monochrome and JioSaavn off, YouTube on.
+        // default is the policy: JioSaavn off, YouTube on.
         val seeded = stored + BUILT_IN_KINDS
             .filter { kind -> stored.none { it.kind == kind } }
             .map { SourceConfig(kind = it) }
@@ -200,7 +199,7 @@ object SourceRegistry {
      * one bad enum value and the user's real, working module config is
      * silently gone along with it.
      */
-    private fun decodeStored(raw: String): List<SourceConfig> {
+    internal fun decodeStored(raw: String): List<SourceConfig> {
         val elements = runCatching { json.parseToJsonElement(raw).jsonArray }
             .getOrElse { return emptyList() }
         return elements.mapNotNull { element ->
@@ -519,7 +518,6 @@ object SourceRegistry {
         // Same protocol, same implementation — the kinds differ only in rank.
         SourceKind.CUSTOM_MODULE -> ModuleSource(config)
         SourceKind.MODULE -> ModuleSource(config)
-        SourceKind.MONOCHROME -> MonochromeSource(config)
         SourceKind.JIOSAAVN -> JioSaavnSource(config)
         SourceKind.YOUTUBE -> YouTubeSource(config)
     }
@@ -565,7 +563,7 @@ object SourceRegistry {
             .build()
             .toString()
 
-    private val BUILT_IN_KINDS = listOf(SourceKind.MONOCHROME, SourceKind.JIOSAAVN, SourceKind.YOUTUBE)
+    private val BUILT_IN_KINDS = listOf(SourceKind.JIOSAAVN, SourceKind.YOUTUBE)
 
     private const val KEY_SOURCES = "sources"
     /** One-shot migration: existing users must explicitly opt in again. */

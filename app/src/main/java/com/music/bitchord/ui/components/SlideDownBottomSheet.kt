@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.ui.theme.WithTextScale
 import kotlinx.coroutines.launch
 
 /**
@@ -255,109 +256,111 @@ private fun SlideDownBottomSheetBody(
         },
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
     ) {
-        // Over the player with its status bar hidden, the sheet's own window
-        // would bring the bar back.
-        com.music.bitchord.ui.theme.FollowBarsAway()
-        // With M3's back off, the dialog's dispatcher ends here.
-        PredictiveBackHandler(enabled = sheetState.isVisible) { events ->
-            // Only what is on screen: a half-open sheet is laid out at full
-            // height with the rest of it below the window's edge.
-            val top = runCatching { sheetState.requireOffset() }.getOrNull()
-            backPivotY = if (top != null && windowHeight > 0 && sheetHeight > 0) {
-                ((windowHeight - top) / sheetHeight).coerceIn(0f, 1f)
-            } else {
-                1f
-            }
-            try {
-                events.collect { event -> backProgress.snapTo(event.progress) }
-                // Carried on from where the swipe left it, as a drag would be.
-                scope.launch {
-                    try {
-                        sheetState.hide()
-                    } finally {
-                        dismiss()
-                        backProgress.snapTo(0f)
+        WithTextScale {
+            // Over the player with its status bar hidden, the sheet's own window
+            // would bring the bar back.
+            com.music.bitchord.ui.theme.FollowBarsAway()
+            // With M3's back off, the dialog's dispatcher ends here.
+            PredictiveBackHandler(enabled = sheetState.isVisible) { events ->
+                // Only what is on screen: a half-open sheet is laid out at full
+                // height with the rest of it below the window's edge.
+                val top = runCatching { sheetState.requireOffset() }.getOrNull()
+                backPivotY = if (top != null && windowHeight > 0 && sheetHeight > 0) {
+                    ((windowHeight - top) / sheetHeight).coerceIn(0f, 1f)
+                } else {
+                    1f
+                }
+                try {
+                    events.collect { event -> backProgress.snapTo(event.progress) }
+                    // Carried on from where the swipe left it, as a drag would be.
+                    scope.launch {
+                        try {
+                            sheetState.hide()
+                        } finally {
+                            dismiss()
+                            backProgress.snapTo(0f)
+                        }
                     }
+                } catch (cancelled: kotlin.coroutines.cancellation.CancellationException) {
+                    scope.launch { backProgress.animateTo(0f, spring()) }
+                    throw cancelled
                 }
-            } catch (cancelled: kotlin.coroutines.cancellation.CancellationException) {
-                scope.launch { backProgress.animateTo(0f, spring()) }
-                throw cancelled
             }
-        }
-        if (ownChrome) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .then(fill)
-                    .predictiveBackShrinkContent({ backProgress.value }, { sheetWidth }, { sheetHeight }, { backPivotY }),
-            ) {
-                if (useGlass) {
-                    // Behind the rows, and on past the foot of the sheet, so
-                    // the glass's rim shows at its top and sides only: open all
-                    // the way, its bottom edge was a line along the screen's foot.
-                    // In [style] where one is given: glass, frost or solid.
-                    androidx.compose.runtime.CompositionLocalProvider(
-                        LocalStyleOverride provides (style ?: LocalStyleOverride.current),
-                    ) {
-                    Box(
-                        Modifier
-                            .matchParentSize()
-                            .layout { measurable, constraints ->
-                                val overhang = SHEET_OVERHANG.roundToPx()
-                                val placeable = measurable.measure(
-                                    constraints.copy(
-                                        minHeight = constraints.minHeight + overhang,
-                                        maxHeight = constraints.maxHeight + overhang,
-                                    ),
-                                )
-                                layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, 0) }
-                            }
-                            // Over the sheet's scrim, which the backdrop doesn't
-                            // record, and frosted at least enough that the page's
-                            // text doesn't come through sharp behind the rows.
-                            .then(
-                                if (backdrop != null) {
-                                    Modifier.glassMenu(SheetShape, backdrop = backdrop, underlay = if (glassDark == true) PLAYER_SHEET_GLASS_TINT.compositeOver(scrim) else scrim, minBlurDp = SHEET_MIN_BLUR_DP, dark = glassDark)
-                                } else {
-                                    Modifier.glassMenu(SheetShape, underlay = scrim, minBlurDp = SHEET_MIN_BLUR_DP, dark = glassDark)
-                                },
-                            ),
-                    )
-                    }
-                }
-                if (style == com.music.bitchord.data.settings.AppStyle.FROST) {
-                    // Run on past the foot, as the glass is, so the hairline
-                    // is along the top and down the sides only.
-                    Box(
-                        Modifier
-                            .matchParentSize()
-                            .layout { measurable, constraints ->
-                                val overhang = SHEET_OVERHANG.roundToPx()
-                                val placeable = measurable.measure(
-                                    constraints.copy(
-                                        minHeight = constraints.minHeight + overhang,
-                                        maxHeight = constraints.maxHeight + overhang,
-                                    ),
-                                )
-                                layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, 0) }
-                            }
-                            .border(GLASS_EDGE_WIDTH, surfaceEdgeColor(), SheetShape),
-                    )
-                }
-                Column(
+            if (ownChrome) {
+                Box(
                     Modifier
                         .fillMaxWidth()
-                        .then(if (fullScreen) Modifier.fillMaxHeight() else Modifier)
-                        .windowInsetsPadding(BottomSheetDefaults.windowInsets),
+                        .then(fill)
+                        .predictiveBackShrinkContent({ backProgress.value }, { sheetWidth }, { sheetHeight }, { backPivotY }),
                 ) {
-                    if (dragHandle != null) {
-                        Box(Modifier.align(Alignment.CenterHorizontally)) { dragHandle() }
+                    if (useGlass) {
+                        // Behind the rows, and on past the foot of the sheet, so
+                        // the glass's rim shows at its top and sides only: open all
+                        // the way, its bottom edge was a line along the screen's foot.
+                        // In [style] where one is given: glass, frost or solid.
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            LocalStyleOverride provides (style ?: LocalStyleOverride.current),
+                        ) {
+                        Box(
+                            Modifier
+                                .matchParentSize()
+                                .layout { measurable, constraints ->
+                                    val overhang = SHEET_OVERHANG.roundToPx()
+                                    val placeable = measurable.measure(
+                                        constraints.copy(
+                                            minHeight = constraints.minHeight + overhang,
+                                            maxHeight = constraints.maxHeight + overhang,
+                                        ),
+                                    )
+                                    layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, 0) }
+                                }
+                                // Over the sheet's scrim, which the backdrop doesn't
+                                // record, and frosted at least enough that the page's
+                                // text doesn't come through sharp behind the rows.
+                                .then(
+                                    if (backdrop != null) {
+                                        Modifier.glassMenu(SheetShape, backdrop = backdrop, underlay = if (glassDark == true) PLAYER_SHEET_GLASS_TINT.compositeOver(scrim) else scrim, minBlurDp = SHEET_MIN_BLUR_DP, dark = glassDark)
+                                    } else {
+                                        Modifier.glassMenu(SheetShape, underlay = scrim, minBlurDp = SHEET_MIN_BLUR_DP, dark = glassDark)
+                                    },
+                                ),
+                        )
+                        }
                     }
-                    content()
+                    if (style == com.music.bitchord.data.settings.AppStyle.FROST) {
+                        // Run on past the foot, as the glass is, so the hairline
+                        // is along the top and down the sides only.
+                        Box(
+                            Modifier
+                                .matchParentSize()
+                                .layout { measurable, constraints ->
+                                    val overhang = SHEET_OVERHANG.roundToPx()
+                                    val placeable = measurable.measure(
+                                        constraints.copy(
+                                            minHeight = constraints.minHeight + overhang,
+                                            maxHeight = constraints.maxHeight + overhang,
+                                        ),
+                                    )
+                                    layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, 0) }
+                                }
+                                .border(GLASS_EDGE_WIDTH, surfaceEdgeColor(), SheetShape),
+                        )
+                    }
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .then(if (fullScreen) Modifier.fillMaxHeight() else Modifier)
+                            .windowInsetsPadding(BottomSheetDefaults.windowInsets),
+                    ) {
+                        if (dragHandle != null) {
+                            Box(Modifier.align(Alignment.CenterHorizontally)) { dragHandle() }
+                        }
+                        content()
+                    }
                 }
+            } else {
+                content()
             }
-        } else {
-            content()
         }
     }
 }

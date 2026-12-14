@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">Dial Connect</string>
+    <string name="connect_subtitle">Controlla Dial sugli altri dispositivi sincronizzati quando sono sulla stessa rete Wi-Fi.</string>
+    <string name="connect_show_others">Mostra la musica di altri dispositivi</string>
+    <string name="connect_show_others_subtitle">Quando un altro dispositivo riproduce, questo dispositivo lo mostra.</string>
+    <string name="connect_devices">Dispositivi che possono controllare questo dispositivo</string>
+    <string name="connect_this_device">Questo dispositivo</string>
+    <string name="connect_playing_on">In riproduzione su %1$s</string>
+    <string name="connect_playing_line">In riproduzione: %1$s · %2$s</string>
+    <string name="connect_paused">In pausa</string>
+    <string name="connect_connecting">Connessione in corso…</string>
+    <string name="connect_not_found">Non trovato su questa rete</string>
+    <string name="connect_found">Trovato su questa rete</string>
+    <string name="connect_awake_title">Rilevabile a schermo spento</string>
+    <string name="connect_awake_on">Gli altri dispositivi possono trovare questo dispositivo anche a schermo spento.</string>
+    <string name="connect_awake_off">Android interrompe la rete di Dial quando lo schermo è spento. Imposta l\'uso della batteria di Dial su «Senza restrizioni» per mantenere rilevabile questo dispositivo.</string>
+    <string name="connect_toast_stays_here">Questo brano è solo su questo dispositivo</string>
+    <string name="connect_toast_unreachable">%1$s è in rete ma non risponde</string>
+    <string name="connect_unreachable">Non raggiungibile</string>
+    <string name="connect_toast_not_found">%1$s non è stato trovato su questa rete</string>
+    <string name="connect_toast_lost">%1$s non è più connesso</string>
+    <string name="connect_toast_unavailable">Non disponibile mentre controlli %1$s</string>
+    <string name="connect_toast_stop_control">Interrompi il controllo di %1$s per riprodurre su questo dispositivo</string>
+    <string name="connect_toast_leave_party">Esci prima dal party</string>
+    <string name="connect_toast_stop_casting">Interrompi prima la trasmissione</string>
+    <string name="connect_toast_cannot_move">Questo brano è solo su %1$s</string>
+    <string name="connect_toast_device_only">I brani presenti solo su questo dispositivo non possono essere riprodotti su %1$s</string>
+    <string name="connect_key_changed">Chiave cambiata. Tocca per fidarti di nuovo.</string>
+    <string name="connect_trust_again">Fidati di nuovo</string>
+    <string name="connect_hint_sync">Sincronizza questo dispositivo e l\'altro dispositivo una volta. Poi compariranno qui.</string>
+    <string name="connect_hint_provider">Dial Connect richiede la sincronizzazione con Google Drive o WebDAV.</string>
+    <string name="connect_control_other">Controlla Dial su un altro dispositivo</string>
+    <string name="connect_searching">Ricerca dei tuoi dispositivi…</string>
+    <string name="connect_unavailable">Dial Connect non è disponibile su questo dispositivo</string>
+    <string name="connect_update_peer">Aggiorna Dial su %1$s</string>
+    <string name="connect_cd_off">Dial Connect, disattivato</string>
+    <string name="connect_cd_on">Dial Connect, controllo di %1$s</string>
+</resources>

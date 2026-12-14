@@ -375,8 +375,8 @@
     <string name="onboarding_beat_pin_reorder">Закріпити й упорядкувати</string>
     <string name="onboarding_mixes_swipe_hint">Проведіть, щоб перейти до набору міксів</string>
     <string name="onboarding_pin_reorder_hint">Утримуйте, щоб закріпити · Перетягніть, щоб змінити порядок</string>
-    <string name="onboarding_dial_menu_title">Налаштування сторінки (⋯)</string>
-    <string name="onboarding_dial_menu_body">Торкніться ⋯, щоб налаштувати сітку, джерела, підписи та інше у вашому наборі. Кожна сторінка в Dial має свої налаштування саме тут.</string>
+    <string name="onboarding_dial_menu_title">Налаштування сторінки</string>
+    <string name="onboarding_dial_menu_body">Торкніться свого фото, щоб налаштувати сітку, джерела, підписи та інше. Кожна сторінка Dial має там власні налаштування.</string>
     <string name="onboarding_dial_menu_tap_hint">Відкриваємо налаштування сторінки…</string>
     <string name="onboarding_foryou_title">«Для вас» і значки настрою</string>
     <string name="onboarding_foryou_body">Прокрутіть нижче наборів, щоб переглянути стрічку «Для вас», і торкніться будь-якого значка настрою вгорі, щоб миттєво відфільтрувати.</string>
@@ -509,4 +509,12 @@
     <string name="sync_read_failed">Dial не може прочитати плейлист.</string>
     <string name="sync_change_services">Змінити сервіси</string>
     <string name="sync_videos">Відео</string>
+
+    <string name="profile_menu_dials">Диски</string>
+    <string name="profile_menu_profile">Профіль</string>
+    <string name="profile_menu_open">Відкрити профіль і параметри сторінки</string>
+    <string name="profile_menu_close">Закрити меню</string>
+    <string name="profile_menu_title">Профіль і параметри сторінки</string>
+    <string name="profile_menu_expanded">Розгорнуто</string>
+    <string name="profile_menu_collapsed">Згорнуто</string>
 </resources>

@@ -29,6 +29,18 @@ Dial's SponsorBlock feature (Settings › SponsorBlock, off by default) uses Spo
 
 ---
 
+## Third-party fonts
+
+The "Pixel" font setting uses these fonts. Characters that a pixel font does not have come from the normal font.
+
+- **Tiny5 LCD**, Copyright 2022-2025 The Tiny5 Project Authors (<https://github.com/Gissio/font_Tiny5>), for the logo's "DIAL" and the Dial font's headers. The headers use a modified copy whose small letters show the capitals (`scripts/make-caps-font.py`); the logo uses the unmodified file. Licensed under the [SIL Open Font License, Version 1.1](https://openfontlicense.org); the license text is also in the font file.
+- **Pixelbasel**, Copyright (c) 2025 GGBotNet (<https://ggbot.net>), with Reserved Font Name "Pixelbasel". Licensed under the [SIL Open Font License, Version 1.1](https://openfontlicense.org). Dial ships the file unmodified, with its license in `assets/licenses/Pixelbasel-OFL.txt`. It is also the header font of the "Pixel" setting.
+- **Dogica Pixel**, Copyright (c) 2020, Roberto Mocci (<patreon.com/rmocci | da.iosonor@gmail.com >), with Reserved Font Name Dogica Pixel. Licensed under the [SIL Open Font License, Version 1.1](https://openfontlicense.org); the license text is also in the font file. Dial ships a **modified copy**, drawn at 3/4 size with taller lines and renamed "Dial Dot 8x8", because the license reserves the original name.
+- **Silkscreen** (regular and bold) by Jason Kottke (<https://kottke.org/plus/type/silkscreen/>). Free for personal and corporate use; it may be redistributed in unmodified form. Dial ships the files unmodified.
+- **Pixel Arial 11** (regular and bold), by "Max Remix", a pixel rendering of Arial at 11 px. Its note says "use this font however you feel". Dial ships a copy whose character map holds ASCII only, because the entries above ASCII are empty or point at the wrong shapes; the normal font draws those characters. The design is from Arial, whose rights holders did not give a license here.
+
+---
+
 ## No Warranty
 
 Dial is distributed in the hope that it will be useful, but **WITHOUT ANY WARRANTY**; without even the implied warranty of **MERCHANTABILITY** or **FITNESS FOR A PARTICULAR PURPOSE**. See [LICENSE](LICENSE) for full details.

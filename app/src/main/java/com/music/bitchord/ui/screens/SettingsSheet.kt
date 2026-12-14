@@ -123,7 +123,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import com.music.bitchord.data.lyrics.translationLanguageName
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -236,12 +235,17 @@ import kotlinx.coroutines.delay
 import com.music.bitchord.data.sources.DeviceCodecs
 import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.settings.DownloadQuality
+import com.music.bitchord.data.settings.PixelBodyFont
 import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.data.settings.VideoQuality
+import com.music.bitchord.data.settings.hasHeaderFace
 import com.music.bitchord.ui.player.MusicVideoEngine
 import com.music.bitchord.data.stats.Backup
 import com.music.bitchord.playback.AudioCache
 import com.music.bitchord.ui.player.fullBleedArtworkAvailable
+import com.music.bitchord.ui.theme.ScaledAlertDialog
+import com.music.bitchord.ui.theme.WithTextScale
+import com.music.bitchord.ui.theme.asHeader
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import java.util.Locale
@@ -1555,13 +1559,27 @@ fun SettingsScreen(
             // Classic is SF Pro; Allo is a variable face, whose own page opens
             // from a row that slides out below the choice once it is picked.
             val fontTitle = stringResource(R.string.app_font)
-            row(fontTitle, "typeface", "allo", "classic", "weight", "roundness", "optical size", "text", locked = quickLocked) {
-                val appFont by CustomizationSettings.appFont.collectAsStateWithLifecycle()
+            val pixelated by CustomizationSettings.pixelatedFonts.collectAsStateWithLifecycle()
+            // Searching for a pixel font finds this row only where it offers one.
+            val pixelWords = if (pixelated) arrayOf("pixel", "dot matrix", "dial", "logo font") else emptyArray()
+            row(fontTitle, "typeface", "allo", "classic", *pixelWords, "weight", "roundness", "optical size", "text", locked = quickLocked) {
+                val appFont = com.music.bitchord.ui.theme.shownAppFont()
+                // Pixel and Dial only with Pixelated Fonts on; they are the last two.
+                val fonts = if (pixelated) AppFont.entries else AppFont.entries.filterNot { it.hasHeaderFace }
                 SettingsRow(icon = Icons.Rounded.TextFields, title = fontTitle)
                 SegmentedControl(
-                    options = listOf(stringResource(R.string.app_font_classic), stringResource(R.string.app_font_allo)),
-                    selectedIndex = AppFont.entries.indexOf(appFont),
-                    onSelect = { CustomizationSettings.setAppFont(AppFont.entries[it]) },
+                    options = fonts.map {
+                        stringResource(
+                            when (it) {
+                                AppFont.CLASSIC -> R.string.app_font_classic
+                                AppFont.ALLO -> R.string.app_font_allo
+                                AppFont.PIXEL -> R.string.app_font_pixel
+                                AppFont.DIAL -> R.string.app_font_dial
+                            },
+                        )
+                    },
+                    selectedIndex = fonts.indexOf(appFont),
+                    onSelect = { CustomizationSettings.chooseFont(fonts[it]) },
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 )
                 androidx.compose.animation.AnimatedVisibility(
@@ -1575,6 +1593,25 @@ fun SettingsScreen(
                         trailing = { Chevron() },
                         onClick = onCustomizeFont,
                     )
+                }
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = appFont.hasHeaderFace,
+                    enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                    exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut(),
+                ) {
+                    val pixelBody by CustomizationSettings.pixelBodyFont.collectAsStateWithLifecycle()
+                    Column {
+                        SettingsRow(icon = Icons.Rounded.TextFields, title = stringResource(R.string.pixel_body_font))
+                        SegmentedControl(
+                            // Off, then the faces by number.
+                            options = PixelBodyFont.entries.map {
+                                if (it == PixelBodyFont.OFF) stringResource(R.string.pixel_body_font_off) else it.ordinal.toString()
+                            },
+                            selectedIndex = PixelBodyFont.entries.indexOf(pixelBody),
+                            onSelect = { CustomizationSettings.setPixelBodyFont(PixelBodyFont.entries[it]) },
+                            modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                        )
+                    }
                 }
             }
             // One choice for what the app's bars, menus and cards are made of,
@@ -1853,19 +1890,21 @@ fun SettingsScreen(
                         expanded = open,
                         onDismissRequest = { open = false },
                     ) {
-                        CustomizationSettings.visibleNavPages(navTabs).forEach { page ->
-                            DropdownMenuItem(
-                                text = { Text(page.label()) },
-                                trailingIcon = if (page == startPage) {
-                                    { Icon(Icons.Rounded.Check, contentDescription = null) }
-                                } else {
-                                    null
-                                },
-                                onClick = {
-                                    CustomizationSettings.setStartPage(page)
-                                    open = false
-                                },
-                            )
+                        WithTextScale {
+                            CustomizationSettings.visibleNavPages(navTabs).forEach { page ->
+                                DropdownMenuItem(
+                                    text = { Text(page.label()) },
+                                    trailingIcon = if (page == startPage) {
+                                        { Icon(Icons.Rounded.Check, contentDescription = null) }
+                                    } else {
+                                        null
+                                    },
+                                    onClick = {
+                                        CustomizationSettings.setStartPage(page)
+                                        open = false
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -2676,6 +2715,22 @@ fun SettingsScreen(
                     onClick = { AppSettings.setSmartVersionAlignment(!smartVersionAlignment) },
                 )
             }
+            val pixelatedTitle = stringResource(R.string.pixelated_fonts)
+            row(pixelatedTitle, "pixel", "pixelated", "dot matrix", "dial", "logo font", "font", "typeface") {
+                val pixelated by CustomizationSettings.pixelatedFonts.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = Icons.Rounded.TextFields,
+                    title = pixelatedTitle,
+                    subtitle = stringResource(R.string.pixelated_fonts_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = pixelated,
+                            onCheckedChange = CustomizationSettings::setPixelatedFonts,
+                        )
+                    },
+                    onClick = { CustomizationSettings.setPixelatedFonts(!pixelated) },
+                )
+            }
             val enableLoggingTitle = stringResource(R.string.enable_logging)
             row(enableLoggingTitle, "log", "debug", "bug", "report", "share") {
                 EnableLoggingRow(enableLoggingTitle)
@@ -2848,7 +2903,7 @@ fun SettingsScreen(
     }
 
     confirmBitPerfect?.let { mode ->
-        AlertDialog(
+        ScaledAlertDialog(
             onDismissRequest = { confirmBitPerfect = null },
             title = { Text(stringResource(R.string.bit_perfect_confirm_title)) },
             text = { Text(stringResource(R.string.bit_perfect_confirm_message)) },
@@ -2869,7 +2924,7 @@ fun SettingsScreen(
     }
 
     if (confirmFixedVolume) {
-        AlertDialog(
+        ScaledAlertDialog(
             onDismissRequest = { confirmFixedVolume = false },
             title = { Text(stringResource(R.string.usb_allow_fixed_volume_confirm_title)) },
             text = { Text(stringResource(R.string.usb_allow_fixed_volume_confirm_message)) },
@@ -2891,7 +2946,7 @@ fun SettingsScreen(
 
     // Everything in the Cached songs folder goes with it, so say so first.
     if (confirmClearSongCache) {
-        AlertDialog(
+        ScaledAlertDialog(
             onDismissRequest = { confirmClearSongCache = false },
             title = { Text(stringResource(R.string.clear_song_cache_title)) },
             text = { Text(stringResource(R.string.clear_song_cache_warning)) },
@@ -2917,7 +2972,7 @@ fun SettingsScreen(
     // thing being confirmed is that this device's own history is about to be
     // thrown away, and that is true whichever file gets picked.
     if (confirmImport) {
-        AlertDialog(
+        ScaledAlertDialog(
             onDismissRequest = { confirmImport = false },
             title = { Text(stringResource(R.string.import_backup_title)) },
             text = {
@@ -2941,7 +2996,7 @@ fun SettingsScreen(
 
     if (showListenBrainzTokenDialog) {
         var tokenInput by remember { mutableStateOf(listenBrainzToken) }
-        AlertDialog(
+        ScaledAlertDialog(
             onDismissRequest = { showListenBrainzTokenDialog = false },
             title = { Text(stringResource(R.string.listenbrainz_token)) },
             text = {
@@ -2974,7 +3029,7 @@ fun SettingsScreen(
         var passwordInput by remember { mutableStateOf("") }
         var lastfmError by remember { mutableStateOf<String?>(null) }
         var lastfmLoading by remember { mutableStateOf(false) }
-        AlertDialog(
+        ScaledAlertDialog(
             onDismissRequest = { if (!lastfmLoading) showLastfmLoginDialog = false },
             title = { Text(stringResource(R.string.lastfm_login)) },
             text = {
@@ -4352,12 +4407,14 @@ internal inline fun SearchableSettingsGroup(
     topSpacing: Dp = 26.dp,
     /** False for a card that goes on under the one above it: its [header] is searched but not drawn. */
     showHeader: Boolean = true,
+    /** A small chip after the [header]: see [SettingsGroup]. */
+    noinline headerBadge: (@Composable () -> Unit)? = null,
     content: @Composable SettingsGroupScope.() -> Unit,
 ): Boolean {
     val scope = SettingsGroupScope(search, header)
     scope.content()
     if (scope.entries.isEmpty()) return false
-    SettingsGroup(header = header.takeIf { showHeader }, footer = footer, topSpacing = topSpacing) {
+    SettingsGroup(header = header.takeIf { showHeader }, footer = footer, topSpacing = topSpacing, headerBadge = headerBadge) {
         scope.entries.forEachIndexed { index, entry ->
             val drawn: @Composable () -> Unit = {
                 when {
@@ -4405,7 +4462,7 @@ internal fun SettingsGroup(
         ) {
             Text(
                 text = header.uppercase(Locale.ROOT),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.asHeader(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (headerBadge != null) {

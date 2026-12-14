@@ -2499,8 +2499,11 @@ internal fun LyricsPanel(
                 }
             } else {
                 val alignEnd = duet && line.alignment == LyricAlignment.End
+                // Sung words are not a header: they keep the body's face where the two differ.
+                val bodyFace = MaterialTheme.typography.bodyLarge.fontFamily
                 val style = if (isSynced) {
                     MaterialTheme.typography.headlineLarge.copy(
+                        fontFamily = bodyFace,
                         fontSize = 34.sp,
                         lineHeight = 41.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -2508,6 +2511,7 @@ internal fun LyricsPanel(
                     )
                 } else {
                     MaterialTheme.typography.headlineMedium.copy(
+                        fontFamily = bodyFace,
                         fontSize = 30.sp,
                         lineHeight = 38.sp,
                         fontWeight = FontWeight.ExtraBold,

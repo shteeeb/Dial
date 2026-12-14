@@ -28,6 +28,8 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import com.music.bitchord.ui.theme.LocalNowPlayingTint
@@ -92,6 +94,7 @@ import com.music.bitchord.ui.theme.ChromeTheme
 import androidx.compose.ui.graphics.luminance
 import com.music.bitchord.data.model.Account
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.ui.theme.asHeader
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
@@ -339,7 +342,7 @@ fun FrostedTopBar(
                         ) {
                             Text(
                                 text = title,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium.asHeader(),
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
@@ -349,7 +352,7 @@ fun FrostedTopBar(
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = trailing,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium.asHeader(),
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
@@ -361,7 +364,7 @@ fun FrostedTopBar(
                     } else {
                         Text(
                             text = title,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleMedium.asHeader(),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -717,12 +720,20 @@ fun TopBarAccountButton(
     /** A long press: opens Settings, whatever a tap does. */
     onLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    /**
+     * The main page the bar is on, where the photo opens the profile menu
+     * ([ProfileMenu]) rather than doing [onClick]; -1 on any other page.
+     */
+    menuPage: Int = -1,
 ) {
+    val menu = menuPage >= 0 && !ListSelection.active
+    val menuState = if (menu) profileMenuAnchorState() else null
+    val haptics = com.music.bitchord.ui.haptics.rememberHaptics()
     // While a list has rows ticked, the photo gives its place to the ⋯ that
     // opens what can be done to all of them — see [ListSelection].
     androidx.compose.animation.Crossfade(
         targetState = ListSelection.active,
-        modifier = modifier,
+        modifier = modifier.then(if (menu) Modifier.profileMenuAnchor(menuPage) else Modifier),
         label = "account or selection",
     ) { selecting ->
         if (selecting) {
@@ -734,7 +745,21 @@ fun TopBarAccountButton(
                 )
             }
         } else {
-            AccountPhotoButton(account, onClick, onSwipeProfile, onLongClick)
+            AccountPhotoButton(
+                account = account,
+                onClick = if (menu) {
+                    {
+                        haptics.play(com.music.bitchord.ui.haptics.Haptic.Select)
+                        ProfileMenu.open(menuPage)
+                    }
+                } else {
+                    onClick
+                },
+                onSwipeProfile = onSwipeProfile,
+                onLongClick = onLongClick,
+                description = stringResource(if (menu) R.string.profile_menu_open else R.string.switch_account),
+                state = menuState,
+            )
         }
     }
 }
@@ -746,6 +771,9 @@ private fun AccountPhotoButton(
     onClick: () -> Unit,
     onSwipeProfile: ((forward: Boolean) -> Boolean)?,
     onLongClick: (() -> Unit)?,
+    description: String,
+    /** Read after the description: the profile menu's state, where the photo opens it. */
+    state: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val translation = remember { Animatable(0f) }
@@ -769,6 +797,7 @@ private fun AccountPhotoButton(
                     }
                 },
             )
+            .then(if (state != null) Modifier.semantics { stateDescription = state } else Modifier)
             .graphicsLayer { translationY = translation.value }
             .pointerInput(onSwipeProfile) {
                 if (onSwipeProfile == null) return@pointerInput
@@ -785,33 +814,39 @@ private fun AccountPhotoButton(
                 )
             },
     ) {
-        val photo = account?.thumbnailUrl
-        if (photo != null) {
-            AsyncImage(
-                model = photo,
-                contentDescription = stringResource(R.string.switch_account),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(AVATAR_SIZE)
-                    .clip(CircleShape)
-                    .thumbnailBorder(CircleShape),
+        AccountPhoto(account, description)
+    }
+}
+
+/** The account's photo as the bar shows it, or the person glyph with none. */
+@Composable
+internal fun AccountPhoto(account: Account?, description: String?) {
+    val photo = account?.thumbnailUrl
+    if (photo != null) {
+        AsyncImage(
+            model = photo,
+            contentDescription = description,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(AVATAR_SIZE)
+                .clip(CircleShape)
+                .thumbnailBorder(CircleShape),
+        )
+    } else {
+        Box(
+            modifier = Modifier
+                .size(AVATAR_SIZE)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .thumbnailBorder(CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Rounded.Person,
+                contentDescription = description,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
             )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(AVATAR_SIZE)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .thumbnailBorder(CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Rounded.Person,
-                    contentDescription = stringResource(R.string.switch_account),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
         }
     }
 }
@@ -864,8 +899,9 @@ private fun RefreshPuck(refreshing: Boolean, pullFraction: () -> Float, modifier
         contentAlignment = Alignment.TopCenter,
     ) {
         SquareLogo(
-            // Wears the playing song's colour, like Home's mark.
-            color = LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.onBackground,
+            // The page's colour on a page in its own colours, else the playing
+            // song's, like Home's mark: see [barAccent].
+            color = barAccent(MaterialTheme.colorScheme.onBackground),
             refreshing = refreshing,
             pullFraction = { currentFraction() },
             modifier = Modifier

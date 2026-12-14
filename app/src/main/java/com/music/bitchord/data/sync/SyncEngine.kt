@@ -11,6 +11,9 @@ interface SyncLocal {
     val deviceName: String
     val appVersion: String
 
+    /** This device's Dial Connect public key for the manifest, or null while Dial Connect is off or has no key. */
+    val connectKey: String? get() = null
+
     /** This device's own months, each with when it last changed. */
     suspend fun ownMonthStamps(): Map<String, Long>
     suspend fun ownMonth(month: String): StoredBucket?
@@ -21,7 +24,11 @@ interface SyncLocal {
     /** Stores another device's month if it is newer than the copy here. */
     suspend fun storeForeign(device: String, name: String, bucket: StoredBucket): Boolean
 
-    fun noteDevice(device: String, name: String, changedAt: Long)
+    /**
+     * [connectKey] is the key the device's manifest showed. It is given only by
+     * a Cloud Sync, never by a Transfer Setup or an import: those do not make trusted devices.
+     */
+    fun noteDevice(device: String, name: String, changedAt: Long, connectKey: String? = null)
 
     /** The synced keys of [files], with values and stamps, removed keys included. */
     fun snapshot(files: Collection<String>): PrefSnapshot
@@ -164,7 +171,7 @@ class SyncEngine(
                 }
             }
         }
-        others.forEach { local.noteDevice(it.deviceId, it.deviceName, it.updatedAt) }
+        others.forEach { local.noteDevice(it.deviceId, it.deviceName, it.updatedAt, it.connectKey) }
 
         // This device's own files: months first, the manifest last.
         var uploaded = 0
@@ -186,6 +193,8 @@ class SyncEngine(
             updatedAt = System.currentTimeMillis(),
             months = months,
             prefs = local.snapshot(prefFiles),
+            connectKey = local.connectKey,
+            connectVersion = if (local.connectKey != null) 1 else 0,
         )
         store.write(SyncFiles.manifest(local.deviceId), SyncFiles.encodeManifest(manifest))
         return SyncResult(

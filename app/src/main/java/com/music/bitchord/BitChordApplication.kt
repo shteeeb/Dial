@@ -175,8 +175,9 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // The speed dial's die follows the Quick Theme (the Google theme's die).
         com.music.bitchord.data.settings.QuickThemeWatcher.start()
         com.music.bitchord.widget.WidgetSettings.init(this)
-        // Monochrome sign-in and the like sync; polls while the app is in front.
-        com.music.bitchord.data.monochrome.MonochromeSync.init(this)
+        // "Sync Likes from Spotify"; polls while the app is in front.
+        com.music.bitchord.data.RetiredMonochrome.cleanUp(this)
+        com.music.bitchord.data.spotify.SpotifyLikesIn.init(this)
         // Plex: the account and server (tokens from authStore), the library's
         // disk copy, and the match scan's list (after LocalLinks, in AppSettings).
         com.music.bitchord.data.plex.PlexStore.init(this, authStore)
@@ -245,6 +246,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // both live in this process — one owner, one directory.
         ListeningStats.init(this)
         com.music.bitchord.data.stats.AutoBackup.init(this)
+        com.music.bitchord.connect.DialConnect.init(this)
         // After AppSettings, whose switch decides whether half of it runs.
         ArtistFacts.init(this)
         // The offscreen WebView that mints a Spotify access token from the

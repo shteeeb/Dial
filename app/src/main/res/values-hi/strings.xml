@@ -490,7 +490,6 @@
     <string name="sources_order_header">स्रोत और ऐडऑन</string>
     <string name="sources_quality_capped">यह कनेक्शन हाई क्वालिटी से नीचे सेट है, इसलिए स्ट्रीम को उस सीमा में फिट करने के लिए ट्रांसकोड किया जाता है। डाउनलोड पर कोई असर नहीं पड़ता।</string>
     <string name="jiosaavn_mismatch_warning">गाने का गलत वर्शन मिल सकता है। अपने जोखिम पर चालू करें।</string>
-    <string name="monochrome_source_detail">लॉसलेस FLAC.</string>
     <string name="enable_jiosaavn">JioSaavn चालू करें?</string>
     <string name="enable_anyway">फिर भी चालू करें</string>
     <string name="sources_subtitle">ऑडियो कहां से आता है और किस क्रम में इस्तेमाल होता है</string>
@@ -1568,31 +1567,6 @@
     <string name="vis_canvas_controls">Canvas नियंत्रण</string>
 
     <!-- Monochrome sign-in and like sync -->
-    <string name="monochrome_signed_in">साइन इन है</string>
-    <string name="monochrome_sign_in_title">Monochrome में साइन इन करें</string>
-    <string name="monochrome_sign_in_body">अपने Monochrome खाते का ईमेल और पासवर्ड इस्तेमाल करें।</string>
-    <string name="monochrome_email">ईमेल</string>
-    <string name="monochrome_continue_with">%1$s से जारी रखें</string>
-    <string name="monochrome_or">या</string>
-    <string name="monochrome_copy">मेरी YouTube Music लाइब्रेरी Monochrome में कॉपी करें</string>
-    <string name="monochrome_copy_summary">आपके पसंद किए गाने और प्लेलिस्ट कॉपी करता है। दूसरी कॉपी सिर्फ़ छूटे हुए गाने जोड़ती है।</string>
-    <string name="monochrome_copy_confirm_title">अपनी लाइब्रेरी कॉपी करें?</string>
-    <string name="monochrome_copy_confirm_body">Dial हर पसंद किया गाना और हर प्लेलिस्ट गाना Monochrome पर ढूंढता है और उसे आपके Monochrome खाते में जोड़ता है। Dial कुछ नहीं हटाता। इसमें कुछ मिनट लग सकते हैं।</string>
-    <string name="monochrome_copy_start">कॉपी करें</string>
-    <string name="monochrome_copy_loading">आपकी YouTube Music लाइब्रेरी पढ़ी जा रही है…</string>
-    <string name="monochrome_copy_matching">गाने ढूंढे जा रहे हैं: %2$d में से %1$d</string>
-    <string name="monochrome_copy_saving">Monochrome में सेव हो रहा है…</string>
-    <string name="monochrome_copy_done">%1$d गाने और %2$d प्लेलिस्ट जोड़ी गईं।</string>
-    <string name="monochrome_copy_unmatched">Monochrome पर %1$d गानों का मेल नहीं मिला:</string>
-    <string name="monochrome_copy_failed">कॉपी रुक गई: %1$s</string>
-    <string name="monochrome_like_sync">पसंद सिंक</string>
-    <string name="monochrome_like_sync_summary">जब आप Dial, Monochrome या Spotify पर कोई गाना पसंद करते हैं, तो Dial उसे सब पर पसंद करता है।</string>
-    <string name="monochrome_sync_now">अभी सिंक करें</string>
-    <string name="monochrome_last_sync">पिछला सिंक: %1$s</string>
-    <string name="monochrome_never_synced">अभी सिंक नहीं हुआ</string>
-    <string name="monochrome_last_error">पिछली त्रुटि: %1$s</string>
-    <string name="monochrome_syncing">सिंक हो रहा है…</string>
-    <string name="monochrome_social_failed">साइन इन नहीं हुआ: %1$s</string>
     <string name="spotify_likes_in">Spotify की पसंद Dial में लाएं</string>
     <string name="spotify_likes_in_summary">जब आप Spotify पर कोई गाना पसंद करते हैं, तो Dial उसे YouTube Music पर भी पसंद करता है।</string>
     <string name="bluetooth_delay">ब्लूटूथ देरी</string>
@@ -1608,6 +1582,11 @@
     <string name="app_font">फ़ॉन्ट</string>
     <string name="app_font_classic">क्लासिक</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">पिक्सेल</string>
+    <string name="pixel_body_font">टेक्स्ट का पिक्सेल फ़ॉन्ट</string>
+    <string name="pixel_body_font_off">बंद</string>
+    <string name="pixelated_fonts">पिक्सेल वाले फ़ॉन्ट</string>
+    <string name="pixelated_fonts_subtitle">दिखावट में पिक्सेल और Dial फ़ॉन्ट दिखाता है।</string>
     <string name="customize_font">फ़ॉन्ट कस्टमाइज़ करें</string>
     <string name="font_weight">वज़न</string>
     <string name="font_roundness">गोलाई</string>

@@ -224,6 +224,9 @@ internal object DebugSettingsTable {
         enumKey("progress_bar_style", com.music.bitchord.data.settings.ProgressBarStyle.entries, { com.music.bitchord.data.settings.CustomizationSettings.progressBarStyle.value }, com.music.bitchord.data.settings.CustomizationSettings::setProgressBarStyle),
         bool("compact_canvas_controls", { com.music.bitchord.data.settings.CustomizationSettings.compactCanvasControls.value }, com.music.bitchord.data.settings.CustomizationSettings::setCompactCanvasControls),
         enumKey("app_font", com.music.bitchord.data.settings.AppFont.entries, { com.music.bitchord.data.settings.CustomizationSettings.appFont.value }, com.music.bitchord.data.settings.CustomizationSettings::setAppFont),
+        enumKey("pixel_body_font", com.music.bitchord.data.settings.PixelBodyFont.entries, { com.music.bitchord.data.settings.CustomizationSettings.pixelBodyFont.value }, com.music.bitchord.data.settings.CustomizationSettings::setPixelBodyFont),
+        enumKey("pixel_base_font", com.music.bitchord.data.settings.AppFont.entries.filter { it != com.music.bitchord.data.settings.AppFont.PIXEL && it != com.music.bitchord.data.settings.AppFont.DIAL }, { com.music.bitchord.data.settings.CustomizationSettings.pixelBaseFont.value }, com.music.bitchord.data.settings.CustomizationSettings::setPixelBaseFont),
+        bool("pixelated_fonts", { com.music.bitchord.data.settings.CustomizationSettings.pixelatedFonts.value }, com.music.bitchord.data.settings.CustomizationSettings::setPixelatedFonts),
         stringOrNull("quick_theme_selected", { com.music.bitchord.data.settings.CustomizationSettings.quickThemeSelected.value }, com.music.bitchord.data.settings.CustomizationSettings::setQuickThemeSelected),
         string("skipped_update", { com.music.bitchord.data.settings.CustomizationSettings.skippedUpdate.value }, com.music.bitchord.data.settings.CustomizationSettings::setSkippedUpdate),
         string("custom_theme", { com.music.bitchord.data.settings.CustomizationSettings.customTheme.value }, com.music.bitchord.data.settings.CustomizationSettings::setCustomTheme),
@@ -244,6 +247,8 @@ internal object DebugSettingsTable {
         enumKey("d.spotify_dial_seeds", com.music.bitchord.data.settings.SpotifyDialSeeds.entries, { com.music.bitchord.data.settings.DialSettings.spotifyDialSeeds.value }, com.music.bitchord.data.settings.DialSettings::setSpotifyDialSeeds),
         enumKey("play_count_source", com.music.bitchord.data.playcount.PlayCountSource.entries, { com.music.bitchord.data.settings.DialSettings.playCountSource.value }, com.music.bitchord.data.settings.DialSettings::setPlayCountSource),
         int("d.speed_dial_rows", { com.music.bitchord.data.settings.DialSettings.speedDialRows.value }, com.music.bitchord.data.settings.DialSettings::setSpeedDialRows),
+        bool("connect_enabled", { com.music.bitchord.connect.ConnectSettings.enabled.value }, com.music.bitchord.connect.ConnectSettings::setEnabled),
+        bool("connect_show_others", { com.music.bitchord.connect.ConnectSettings.showOthers.value }, com.music.bitchord.connect.ConnectSettings::setShowOthers),
     )
 
     val byKey: Map<String, DebugSetting> = entries.associateBy { it.key }

@@ -87,6 +87,7 @@ import com.music.bitchord.data.Onboarding
 import com.music.bitchord.data.OnboardingStep
 import com.music.bitchord.data.TourTarget
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.NavPage
 import com.music.bitchord.ui.player.tonalInk
 import com.music.bitchord.ui.screens.HomeJump
 import com.music.bitchord.ui.screens.HomeJumpTarget
@@ -132,7 +133,7 @@ fun Modifier.tourAnchor(target: TourTarget): Modifier =
 /**
  * Dial's polished, live-choreographed 8-step onboarding tour (Steps 0..7).
  *
- * Drives the real Home screen, Dial pager, `⋯` settings menu, For You feed +
+ * Drives the real Home screen, Dial pager, the account photo's menu, For You feed +
  * mood badges, bottom Navigation Bar + hold-to-press FAB menu, MiniPlayer,
  * Now Playing player screen, and Audio Effects window behind a translucent
  * spotlight overlay — using Rick Astley's "Never Gonna Give You Up" as the
@@ -145,7 +146,6 @@ fun OnboardingHost(
     signInOpen: Boolean,
     onSignIn: () -> Unit,
     onSelectHome: () -> Unit,
-    onSetDialMenuOpen: (Boolean) -> Unit,
     onSetPlayerOpen: (Boolean) -> Unit,
     onOpenAudioEffects: (Rect?) -> Unit,
     onCloseAudioEffects: () -> Unit,
@@ -220,7 +220,6 @@ fun OnboardingHost(
 
     // Keep references fresh for long-running choreography coroutines.
     val latestSelectHome by rememberUpdatedState(onSelectHome)
-    val latestSetDialMenuOpen by rememberUpdatedState(onSetDialMenuOpen)
     val latestSetPlayerOpen by rememberUpdatedState(onSetPlayerOpen)
     val latestOpenAudioEffects by rememberUpdatedState(onOpenAudioEffects)
     val latestCloseAudioEffects by rememberUpdatedState(onCloseAudioEffects)
@@ -241,7 +240,7 @@ fun OnboardingHost(
     if (signInOpen) return
 
     val finish: () -> Unit = {
-        latestSetDialMenuOpen(false)
+        ProfileMenu.state.close()
         latestCloseNavMore()
         latestCloseAudioEffects()
         latestSetPlayerOpen(false)
@@ -280,7 +279,7 @@ fun OnboardingHost(
         holdTargetRect = null
         OnboardingCue.demoSongActive = current.usesDemoSong
 
-        if (current != OnboardingStep.DIAL_MENU) latestSetDialMenuOpen(false)
+        if (current != OnboardingStep.DIAL_MENU) ProfileMenu.state.close()
         if (current != OnboardingStep.NAV_BAR) latestCloseNavMore()
         if (current != OnboardingStep.FOR_YOU) latestToggleDemoMoodChip(false)
         if (current != OnboardingStep.PLAYER) {
@@ -317,21 +316,26 @@ fun OnboardingHost(
             OnboardingStep.DIAL_MENU -> {
                 latestSelectHome()
                 HomeReset.request()
-                latestSetDialMenuOpen(false)
-                // Pulse a brief tap cue on the ⋯ button, then open the REAL HomeDialMenu!
-                val anchor = TourAnchors.bounds[TourTarget.DIAL_MENU]
-                if (anchor != null) {
-                    holdTargetRect = anchor
-                    val anim = Animatable(0f)
-                    anim.animateTo(1f, tween(if (reduceMotion) 180 else 580)) {
-                        holdProgress = value
+                ProfileMenu.state.close()
+                // A tap cue on the photo; the REAL menu opens on its Dials panel.
+                suspend fun tapCue(target: TourTarget) {
+                    val anchor = TourAnchors.bounds[target]
+                    if (anchor != null) {
+                        holdTargetRect = anchor
+                        val anim = Animatable(0f)
+                        anim.animateTo(1f, tween(if (reduceMotion) 180 else 580)) {
+                            holdProgress = value
+                        }
+                    } else {
+                        delay(250L)
                     }
-                } else {
-                    delay(250L)
+                    holdTargetRect = null
+                    holdProgress = 0f
                 }
-                holdTargetRect = null
-                holdProgress = 0f
-                latestSetDialMenuOpen(true)
+                // Home has to be up, and its photo in place, before either.
+                delay(250L)
+                tapCue(TourTarget.ACCOUNT)
+                ProfileMenu.open(NavPage.HOME.id)
             }
 
             OnboardingStep.FOR_YOU -> {
@@ -470,6 +474,8 @@ fun OnboardingHost(
         while (true) {
             spot = when (target) {
                 TourTarget.DIAL_GRID -> OnboardingCue.dialGridBounds ?: TourAnchors.bounds[target]
+                // The photo until its menu is out, then the Dials tab in it.
+                TourTarget.DIAL_MENU -> TourAnchors.bounds[if (ProfileMenu.state.isOpen) target else TourTarget.ACCOUNT]
                 TourTarget.PLAY_BUTTON -> OnboardingCue.playButtonBounds ?: TourAnchors.bounds[target]
                 else -> TourAnchors.bounds[target]
             }
@@ -530,7 +536,8 @@ fun OnboardingHost(
             val rect = spot?.translate(-origin)
             if (rect != null && rect.width > 0f && rect.height > 0f) {
                 val pad = SPOT_MARGIN.toPx()
-                val isCircular = current == OnboardingStep.DIAL_MENU ||
+                // Round while the target is: the Dials tab widens into a pill.
+                val isCircular = (current == OnboardingStep.DIAL_MENU && rect.width < rect.height * 1.25f) ||
                     (current == OnboardingStep.PLAYER && subBeat == 2)
                 if (isCircular) {
                     val radius = maxOf(rect.width, rect.height) / 2f + pad

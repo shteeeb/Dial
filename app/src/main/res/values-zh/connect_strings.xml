@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">Dial Connect</string>
+    <string name="connect_subtitle">在同一 Wi-Fi 网络下，可在其他已同步的设备上控制 Dial。</string>
+    <string name="connect_show_others">显示其他设备的音乐</string>
+    <string name="connect_show_others_subtitle">其他设备播放时，此设备会显示。</string>
+    <string name="connect_devices">可控制此设备的设备</string>
+    <string name="connect_this_device">此设备</string>
+    <string name="connect_playing_on">正在 %1$s 上播放</string>
+    <string name="connect_playing_line">正在播放：%1$s · %2$s</string>
+    <string name="connect_paused">已暂停</string>
+    <string name="connect_connecting">正在连接…</string>
+    <string name="connect_not_found">在此网络中未找到</string>
+    <string name="connect_found">在此网络中已找到</string>
+    <string name="connect_awake_title">关闭屏幕时仍可被发现</string>
+    <string name="connect_awake_on">即使屏幕关闭，其他设备也能发现此设备。</string>
+    <string name="connect_awake_off">屏幕关闭时，Android 会切断 Dial 的网络。请将 Dial 的电池使用设为“无限制”，以便此设备保持可被发现。</string>
+    <string name="connect_toast_stays_here">这首歌只在此设备上</string>
+    <string name="connect_toast_unreachable">%1$s 在网络上，但没有响应</string>
+    <string name="connect_unreachable">无法连接</string>
+    <string name="connect_toast_not_found">在此网络中未找到 %1$s</string>
+    <string name="connect_toast_lost">%1$s 已断开连接</string>
+    <string name="connect_toast_unavailable">控制 %1$s 时不可用</string>
+    <string name="connect_toast_stop_control">请先停止控制 %1$s，再在此设备上播放</string>
+    <string name="connect_toast_leave_party">请先离开派对</string>
+    <string name="connect_toast_stop_casting">请先停止投放</string>
+    <string name="connect_toast_cannot_move">这首歌只在 %1$s 上</string>
+    <string name="connect_toast_device_only">仅存在于此设备的歌曲无法在 %1$s 上播放</string>
+    <string name="connect_key_changed">密钥已更改。点按以重新信任。</string>
+    <string name="connect_trust_again">重新信任</string>
+    <string name="connect_hint_sync">请将此设备与另一台设备同步一次，之后它们会显示在这里。</string>
+    <string name="connect_hint_provider">Dial Connect 需要 Google Drive 或 WebDAV 同步。</string>
+    <string name="connect_control_other">在其他设备上控制 Dial</string>
+    <string name="connect_searching">正在查找你的设备…</string>
+    <string name="connect_unavailable">Dial Connect 在此设备上不可用</string>
+    <string name="connect_update_peer">在 %1$s 上更新 Dial</string>
+    <string name="connect_cd_off">Dial Connect，已关闭</string>
+    <string name="connect_cd_on">Dial Connect，正在控制 %1$s</string>
+</resources>

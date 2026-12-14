@@ -44,7 +44,7 @@
   </tr>
 </table>
 
-<img src="docs/screenshots/10-and-more.jpg?v=2" width="100%" alt="And more in Dial 2.0.0: YouTube comments, App Sync, Plex, Monochrome lossless, mood badges, per-word lyrics, local file matching, manual accents, and artist blocking" />
+<img src="docs/screenshots/10-and-more.jpg?v=2" width="100%" alt="And more in Dial 2.0.0: YouTube comments, App Sync, Plex, mood badges, per-word lyrics, local file matching, manual accents, and artist blocking" />
 
 </div>
 
@@ -60,7 +60,7 @@
 - **For You.** New releases, recents and recommendations below the dials.
 
 ### Library, Sources & Sync
-- **One library.** Stream from YouTube Music, **Monochrome lossless**, **Plex**, uploads, device files, downloads and Spotify together.
+- **One library.** Stream from YouTube Music, **Plex**, uploads, device files, downloads and Spotify together.
 - **Podcasts & RSS.** Follow YouTube shows or import any RSS feed in a dedicated Podcasts tab you can show or hide anytime.
 - **Local file matching & song details.** Match local files seamlessly alongside streams, or compare and fix title, artist, album and cover art.
 - **App Sync.** Sync your settings and history over Google Drive, WebDAV, or local network.

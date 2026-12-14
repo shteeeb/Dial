@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.music.bitchord.R
+import com.music.bitchord.ui.theme.WithTextScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -102,103 +103,105 @@ internal fun CustomCoverDialog(
     }
 
     Dialog(onDismissRequest = { if (!saving) onDismiss() }) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ) {
-            Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = stringResource(R.string.custom_cover),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(Modifier.height(16.dp))
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(background ?: MaterialTheme.colorScheme.surfaceVariant),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val shown = preview
-                    when {
-                        shown != null -> Image(
-                            bitmap = shown,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.matchParentSize(),
-                        )
-                        draft != null && ready == null -> Text(
-                            text = stringResource(R.string.custom_cover_unavailable),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(24.dp),
-                        )
-                        else -> CircularProgressIndicator()
-                    }
-                    if (ready != null) {
-                        FilledTonalIconButton(
-                            onClick = {
-                                picking = true
-                                picks++
-                            },
-                            enabled = !picking && !saving,
-                            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                        ) {
-                            if (picking) {
-                                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                            } else {
-                                Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.custom_cover_shuffle))
+        WithTextScale {
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = stringResource(R.string.custom_cover),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(background ?: MaterialTheme.colorScheme.surfaceVariant),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val shown = preview
+                        when {
+                            shown != null -> Image(
+                                bitmap = shown,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.matchParentSize(),
+                            )
+                            draft != null && ready == null -> Text(
+                                text = stringResource(R.string.custom_cover_unavailable),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(24.dp),
+                            )
+                            else -> CircularProgressIndicator()
+                        }
+                        if (ready != null) {
+                            FilledTonalIconButton(
+                                onClick = {
+                                    picking = true
+                                    picks++
+                                },
+                                enabled = !picking && !saving,
+                                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                            ) {
+                                if (picking) {
+                                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                } else {
+                                    Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.custom_cover_shuffle))
+                                }
                             }
                         }
                     }
-                }
-                if (ready != null) {
-                    Spacer(Modifier.height(14.dp))
-                    Text(
-                        text = stringResource(R.string.custom_cover_background),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        val auto = stringResource(R.string.custom_cover_automatic)
-                        Swatch(ready.automatic, selected = chosen == null, label = auto, automatic = true) { chosen = null }
-                        ready.choices.forEach { color ->
-                            Swatch(color, selected = chosen == color, label = null) { chosen = color }
+                    if (ready != null) {
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            text = stringResource(R.string.custom_cover_background),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            val auto = stringResource(R.string.custom_cover_automatic)
+                            Swatch(ready.automatic, selected = chosen == null, label = auto, automatic = true) { chosen = null }
+                            ready.choices.forEach { color ->
+                                Swatch(color, selected = chosen == color, label = null) { chosen = color }
+                            }
                         }
                     }
-                }
-                Spacer(Modifier.height(18.dp))
-                Button(
-                    onClick = {
-                        val d = ready ?: return@Button
-                        val ground = background ?: return@Button
-                        saving = true
-                        scope.launch { onSaved(saveCollageCover(context, d, ground)) }
-                    },
-                    enabled = ready != null && !saving && !picking,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    if (saving) {
-                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    } else {
-                        Text(stringResource(R.string.custom_cover_generate))
+                    Spacer(Modifier.height(18.dp))
+                    Button(
+                        onClick = {
+                            val d = ready ?: return@Button
+                            val ground = background ?: return@Button
+                            saving = true
+                            scope.launch { onSaved(saveCollageCover(context, d, ground)) }
+                        },
+                        enabled = ready != null && !saving && !picking,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        if (saving) {
+                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        } else {
+                            Text(stringResource(R.string.custom_cover_generate))
+                        }
                     }
-                }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = onChooseFromDevice,
-                    enabled = !saving,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.custom_cover_from_device))
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = onChooseFromDevice,
+                        enabled = !saving,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(R.string.custom_cover_from_device))
+                    }
                 }
             }
         }

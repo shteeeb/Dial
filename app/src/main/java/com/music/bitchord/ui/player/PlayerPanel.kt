@@ -103,8 +103,15 @@ import kotlin.math.roundToInt
 private const val PILL_UNTIL_DARK = 0.2f
 private const val PILL_UNTIL_LIGHT = 0.12f
 
-/** What the panel is filled with once it has left the pill behind. */
-private val PanelFill = Color(0xFF151517)
+/**
+ * What the panel is filled with once it has left the pill behind: the colour
+ * the pill shows, so a close goes straight to it (it was a near-black grey,
+ * and a pill in a page's colours was reached by way of grey). [surface] is the
+ * pill's own surface; [pageWash] the background of a page in its own colours,
+ * which is what the [glass] pill shows through itself. Pure, for the tests.
+ */
+internal fun panelRestFill(surface: Color, pageWash: Color?, glass: Boolean): Color =
+    (pageWash?.takeIf { glass } ?: surface).copy(alpha = 1f)
 
 /** The corner the panel rounds to on its way up, as a sheet's top corners do. */
 private val SHEET_CORNER = 22.dp
@@ -191,6 +198,12 @@ private fun PlayerPanelBody(
         onDispose { dock.releasePanel() }
     }
     val full = remember { arrayOf(IntSize.Zero) }
+    val restFill = accentFill ?: panelRestFill(
+        surface = MaterialTheme.colorScheme.surface,
+        pageWash = com.music.bitchord.ui.components.PageChromeAccent.top?.wash
+            ?.takeUnless { com.music.bitchord.ui.components.googleTheme() },
+        glass = com.music.bitchord.ui.components.appStyle() == com.music.bitchord.data.settings.AppStyle.GLASS,
+    )
     val shape = remember(dock) { RoundedCornerShape(PanelCorner(dock)) }
     val lightTheme = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val pillUntil = if (lightTheme) PILL_UNTIL_LIGHT else PILL_UNTIL_DARK
@@ -266,8 +279,8 @@ private fun PlayerPanelBody(
                     Modifier
                         .matchParentSize()
                         .graphicsLayer { alpha = dock.panelFill(pillUntil) }
-                        // The accent pill keeps its colour as it grows: no dark card over it.
-                        .background(accentFill ?: PanelFill, shape),
+                        // The pill keeps its colour as it grows and comes back to it: no dark card over it.
+                        .background(restFill, shape),
                 )
             }
             Box(Modifier.fillMaxSize().clip(shape)) {
@@ -311,7 +324,7 @@ private fun PlayerPanelBody(
             if (pillVisible) {
                 // The pill's playhead, along the panel's own bottom edge and
                 // round its corners as they grow, fading with the pill's row.
-                val playhead = com.music.bitchord.ui.player.googleSongColors()?.primary ?: pageAccent()
+                val playhead = com.music.bitchord.ui.player.googleSongColors()?.primary ?: com.music.bitchord.ui.components.barAccent()
                 val px = LocalDensity.current.density
                 Box(
                     Modifier
@@ -522,6 +535,17 @@ private fun PanelMiniRow(
                     val down = dock.textShift(rtl).y
                     if (down == 0f) drawContent() else translate(top = down) { this@drawWithContent.drawContent() }
                 }
+            // Dial Connect's icon, as the pill has it (not the folded bar's):
+            // without it here the icon was gone for the whole movement and
+            // came back all at once as the pill took over.
+            if (!inline) {
+                com.music.bitchord.ui.components.ConnectButton(
+                    accent = com.music.bitchord.ui.player.googleSongColors()?.primary
+                        ?: com.music.bitchord.ui.components.barAccent(),
+                    modifier = levelWithWords,
+                    interactive = false,
+                )
+            }
             Box(Modifier.size(glyphSlot).then(levelWithWords), contentAlignment = Alignment.Center) {
                 if (isLoading) {
                     CircularProgressIndicator(

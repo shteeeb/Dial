@@ -52,40 +52,51 @@ import kotlinx.coroutines.CancellationException
 @Composable
 fun PlaylistsFilterMenu(signedIn: Boolean, hazeState: HazeState) {
     BackHandler(enabled = PlaylistsSource.menuOpen) { PlaylistsSource.menuOpen = false }
+    GlassMenuPanel(visible = PlaylistsSource.menuOpen, hazeState = hazeState, onDismiss = { PlaylistsSource.menuOpen = false }) {
+        PlaylistsFilterRows(signedIn) {
+            PlaylistsSource.chosen = it
+            PlaylistsSource.menuOpen = false
+        }
+    }
+}
+
+/** [PlaylistsFilterMenu]'s rows, which the profile menu's View tab shows too. */
+@Composable
+internal fun PlaylistsFilterRows(
+    signedIn: Boolean,
+    fillWidth: Boolean = false,
+    onPick: (PlaylistsFilter) -> Unit,
+) {
     val selected = rememberPlaylistsFilter()
     val choices = rememberPlaylistsFilterChoices()
     val plex by PlexStore.choice.collectAsStateWithLifecycle()
     val jellyfin by JellyfinStore.choice.collectAsStateWithLifecycle()
     val accent = pageAccent()
-    GlassMenuPanel(visible = PlaylistsSource.menuOpen, hazeState = hazeState, onDismiss = { PlaylistsSource.menuOpen = false }) {
-        MenuHeading(stringResource(R.string.choose_library))
-        choices.forEach { filter ->
-            val tint = if (filter == selected) accent else LocalContentColor.current
-            SourceMenuRow(
-                icon = { PlaylistsFilterIcon(filter, tint, Modifier.size(26.dp)) },
-                label = filter.label(),
-                subtitle = when (filter) {
-                    PlaylistsFilter.ALL -> stringResource(R.string.playlists_filter_all_subtitle)
-                    PlaylistsFilter.YOUTUBE_MUSIC -> stringResource(
-                        if (signedIn) {
-                            R.string.library_source_youtube_music_subtitle
-                        } else {
-                            R.string.library_source_youtube_music_signed_out
-                        },
-                    )
-                    PlaylistsFilter.SPOTIFY -> stringResource(R.string.playlists_filter_spotify_subtitle)
-                    PlaylistsFilter.PLEX -> plex?.serverName ?: stringResource(R.string.plex_library_subtitle)
-                    PlaylistsFilter.JELLYFIN -> jellyfin?.serverName ?: stringResource(R.string.jellyfin_library_subtitle)
-                    PlaylistsFilter.LOCAL -> stringResource(R.string.library_source_local_subtitle)
-                },
-                selected = filter == selected,
-                accent = accent,
-                onClick = {
-                    PlaylistsSource.chosen = filter
-                    PlaylistsSource.menuOpen = false
-                },
-            )
-        }
+    MenuHeading(stringResource(R.string.choose_library))
+    choices.forEach { filter ->
+        val tint = if (filter == selected) accent else LocalContentColor.current
+        SourceMenuRow(
+            icon = { PlaylistsFilterIcon(filter, tint, Modifier.size(26.dp)) },
+            label = filter.label(),
+            subtitle = when (filter) {
+                PlaylistsFilter.ALL -> stringResource(R.string.playlists_filter_all_subtitle)
+                PlaylistsFilter.YOUTUBE_MUSIC -> stringResource(
+                    if (signedIn) {
+                        R.string.library_source_youtube_music_subtitle
+                    } else {
+                        R.string.library_source_youtube_music_signed_out
+                    },
+                )
+                PlaylistsFilter.SPOTIFY -> stringResource(R.string.playlists_filter_spotify_subtitle)
+                PlaylistsFilter.PLEX -> plex?.serverName ?: stringResource(R.string.plex_library_subtitle)
+                PlaylistsFilter.JELLYFIN -> jellyfin?.serverName ?: stringResource(R.string.jellyfin_library_subtitle)
+                PlaylistsFilter.LOCAL -> stringResource(R.string.library_source_local_subtitle)
+            },
+            selected = filter == selected,
+            accent = accent,
+            onClick = { onPick(filter) },
+            fillWidth = fillWidth,
+        )
     }
 }
 

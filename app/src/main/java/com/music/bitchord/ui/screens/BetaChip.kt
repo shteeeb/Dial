@@ -16,7 +16,7 @@ import com.music.bitchord.R
 import java.util.Locale
 
 /**
- * A small "BETA" chip for a feature still in beta (Plex, Jellyfin), drawn
+ * A small "BETA" chip for a feature still in beta (Plex, Jellyfin, Dial Connect), drawn
  * after a settings group's header: the accent's ink on a light wash of it.
  */
 @Composable

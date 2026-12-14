@@ -2,6 +2,7 @@ package com.music.bitchord.playback
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.google.common.util.concurrent.ListenableFuture
 import com.music.bitchord.data.model.Song
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -16,6 +17,12 @@ import kotlinx.serialization.json.Json
  * They live in a file of their own, too. SharedPreferences rewrites its whole
  * file on every change, so a position kept beside the queue put the queue's
  * JSON back on disk at every progress sample.
+ *
+ * Every write and clear goes to [RestartSnapshotWriter], in the order they
+ * are asked for; the caller gives plain [Song]s it already read from the
+ * player. The JSON is made and the disk is waited on there, never on the
+ * main thread. [load] does not wait for the writer either: what this process
+ * asked for last is kept in memory ([latest]) and read from there.
  */
 object LastPlayed {
 
@@ -30,6 +37,49 @@ object LastPlayed {
     fun init(context: Context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         progress = context.getSharedPreferences(PROGRESS_PREFS_NAME, Context.MODE_PRIVATE)
+    }
+
+    /** Test-only: two in-memory files, and writes run at once. */
+    internal fun initForTesting(queuePrefs: SharedPreferences, progressPrefs: SharedPreferences) {
+        prefs = queuePrefs
+        progress = progressPrefs
+        synchronized(lock) { latest = null }
+        RestartSnapshotWriter.runDirectlyForTesting()
+    }
+
+    /** Test-only: forget what this process asked for, as a new process would. */
+    internal fun forgetMemoryForTesting() {
+        synchronized(lock) { latest = null }
+    }
+
+    /**
+     * What this process asked for last. [cleared] with no [tracks]: there is no
+     * queue. A null field is not known here: [load] reads it from the files,
+     * where no queued write changes it. Null as a whole until this process
+     * writes anything.
+     */
+    private class Latest(
+        val seq: Long,
+        val cleared: Boolean,
+        val tracks: List<Song>?,
+        val index: Int?,
+        val positionMs: Long?,
+    )
+
+    private val lock = Any()
+    private var latest: Latest? = null
+    private var seq = 0L
+
+    /** Records [next] as the newest; gives its mark. Call with [lock] held. */
+    private fun remember(cleared: Boolean, tracks: List<Song>?, index: Int?, positionMs: Long?): Long {
+        seq += 1
+        latest = Latest(seq, cleared, tracks, index, positionMs)
+        return seq
+    }
+
+    /** The writer could not encode the queue of [mark]: unless something newer came, read the files. */
+    private fun forgetIfStill(mark: Long) {
+        synchronized(lock) { if (latest?.seq == mark) latest = null }
     }
 
     internal fun window(size: Int, index: Int): IntRange {
@@ -47,51 +97,91 @@ object LastPlayed {
         }
         val safeIndex = index.coerceIn(songs.indices)
         val bounds = window(songs.size, safeIndex)
-        val stored = StoredQueue(
-            tracks = songs.subList(bounds.first, bounds.last + 1).map { StoredTrack.from(it) },
-        )
-        val encoded = runCatching {
-            json.encodeToString(StoredQueue.serializer(), stored)
-        }.getOrNull() ?: return
-        prefs.edit().putString(KEY_QUEUE, encoded).apply()
-        progress.edit().putInt(KEY_INDEX, safeIndex - bounds.first).apply()
+        val tracks = songs.subList(bounds.first, bounds.last + 1).toList()
+        val mark = synchronized(lock) {
+            val before = latest
+            // This write leaves the position on disk as it is; after a clear there is none (0).
+            val position = before?.positionMs ?: if (before?.cleared == true) 0L else null
+            remember(cleared = false, tracks = tracks, index = safeIndex - bounds.first, positionMs = position)
+        }
+        RestartSnapshotWriter.execute {
+            val encoded = encode(tracks)
+            if (encoded == null) {
+                forgetIfStill(mark)
+                return@execute
+            }
+            prefs.edit().putString(KEY_QUEUE, encoded).apply()
+            progress.edit().putInt(KEY_INDEX, safeIndex - bounds.first).apply()
+        }
     }
 
+    private fun encode(tracks: List<Song>): String? = runCatching {
+        json.encodeToString(StoredQueue.serializer(), StoredQueue(tracks = tracks.map { StoredTrack.from(it) }))
+    }.getOrNull()
+
     /**
-     * Atomically replaces the restart snapshot and waits until it reaches disk.
-     * Used at an explicit queue boundary, where restoring the queue from before
-     * that boundary would be worse than the small cost of a synchronous write.
+     * Replaces the restart snapshot with `commit()`. The future ends when it
+     * is on disk: true, or false when a write failed. Used at an explicit
+     * queue boundary, where restoring the queue from before that boundary
+     * would be worse than a wait; the wait is on the writer, not the caller.
      */
-    fun saveQueueImmediately(songs: List<Song>, index: Int, positionMs: Long) {
-        if (songs.isEmpty()) {
-            clearImmediately()
-            return
-        }
+    fun saveQueueImmediately(songs: List<Song>, index: Int, positionMs: Long): ListenableFuture<Boolean> {
+        if (songs.isEmpty()) return clearImmediately()
         val safeIndex = index.coerceIn(songs.indices)
         val bounds = window(songs.size, safeIndex)
-        val stored = StoredQueue(
-            tracks = songs.subList(bounds.first, bounds.last + 1).map { StoredTrack.from(it) },
-        )
-        val encoded = runCatching {
-            json.encodeToString(StoredQueue.serializer(), stored)
-        }.getOrNull() ?: return
-        prefs.edit().putString(KEY_QUEUE, encoded).commit()
-        progress.edit()
-            .putInt(KEY_INDEX, safeIndex - bounds.first)
-            .putLong(KEY_POSITION, positionMs.coerceAtLeast(0L))
-            .commit()
+        val tracks = songs.subList(bounds.first, bounds.last + 1).toList()
+        val position = positionMs.coerceAtLeast(0L)
+        val mark = synchronized(lock) {
+            remember(cleared = false, tracks = tracks, index = safeIndex - bounds.first, positionMs = position)
+        }
+        return RestartSnapshotWriter.submit {
+            val encoded = encode(tracks)
+            if (encoded == null) {
+                forgetIfStill(mark)
+                return@submit false
+            }
+            val queueOk = prefs.edit().putString(KEY_QUEUE, encoded).commit()
+            val progressOk = progress.edit()
+                .putInt(KEY_INDEX, safeIndex - bounds.first)
+                .putLong(KEY_POSITION, position)
+                .commit()
+            queueOk && progressOk
+        }
     }
 
     /** Update only cheap scalar state; this performs no queue conversion or JSON work. */
     fun savePlaybackState(index: Int, positionMs: Long) {
-        if (!prefs.contains(KEY_QUEUE)) return
-        progress.edit()
-            .putInt(KEY_INDEX, index.coerceAtLeast(0))
-            .putLong(KEY_POSITION, positionMs.coerceAtLeast(0L))
-            .apply()
+        synchronized(lock) {
+            val before = latest
+            // No queue since the last clear: nothing to move, as on disk.
+            if (before == null || !before.cleared || before.tracks != null) {
+                seq += 1
+                latest = Latest(seq, before?.cleared ?: false, before?.tracks, index.coerceAtLeast(0), positionMs.coerceAtLeast(0L))
+            }
+        }
+        // After the queue writes asked for before it, so it is checked against that queue.
+        RestartSnapshotWriter.execute {
+            if (!prefs.contains(KEY_QUEUE)) return@execute
+            progress.edit()
+                .putInt(KEY_INDEX, index.coerceAtLeast(0))
+                .putLong(KEY_POSITION, positionMs.coerceAtLeast(0L))
+                .apply()
+        }
     }
 
     fun load(): Snapshot? {
+        val now = synchronized(lock) { latest }
+        if (now != null && now.cleared && now.tracks == null) return null
+        val files = if (now?.tracks != null && now.index != null && now.positionMs != null) null else loadFromFiles()
+        // Through the stored form, so a song reads the same as after a restart.
+        val songs = now?.tracks?.map { StoredTrack.from(it).toSong() } ?: files?.songs ?: return null
+        if (songs.isEmpty()) return null
+        val index = now?.index ?: files?.index ?: 0
+        val positionMs = now?.positionMs ?: files?.positionMs ?: 0L
+        return Snapshot(songs = songs, index = index.coerceIn(songs.indices), positionMs = positionMs.coerceAtLeast(0L))
+    }
+
+    private fun loadFromFiles(): Snapshot? {
         val raw = prefs.getString(KEY_QUEUE, null) ?: return null
         val stored = runCatching { json.decodeFromString<StoredQueue>(raw) }.getOrNull()
             ?: return null
@@ -117,14 +207,21 @@ object LastPlayed {
     }
 
     fun clear() {
-        prefs.edit().clear().apply()
-        progress.edit().clear().apply()
+        synchronized(lock) { remember(cleared = true, tracks = null, index = null, positionMs = null) }
+        RestartSnapshotWriter.execute {
+            prefs.edit().clear().apply()
+            progress.edit().clear().apply()
+        }
     }
 
-    /** Remove a stale queue before another one is installed. */
-    fun clearImmediately() {
-        prefs.edit().clear().commit()
-        progress.edit().clear().commit()
+    /** Remove a stale queue before another one is installed. The future ends when that is on disk. */
+    fun clearImmediately(): ListenableFuture<Boolean> {
+        synchronized(lock) { remember(cleared = true, tracks = null, index = null, positionMs = null) }
+        return RestartSnapshotWriter.submit {
+            val queueOk = prefs.edit().clear().commit()
+            val progressOk = progress.edit().clear().commit()
+            queueOk && progressOk
+        }
     }
 
     @Serializable

@@ -250,6 +250,7 @@ import com.music.bitchord.data.settings.SpeedDialSource
 import com.music.bitchord.data.settings.LibrarySort
 import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.ui.components.AccountProfileSelector
+import com.music.bitchord.ui.components.profileMenuPane
 import com.music.bitchord.ui.components.DacVolumeHud
 import com.music.bitchord.ui.components.DacVolumeKeys
 import com.music.bitchord.ui.components.handleDacVolumeKey
@@ -620,7 +621,9 @@ class MainActivity : AppCompatActivity() {
                 CustomizationSettings.alloFont,
                 CustomizationSettings.appColorPrimary,
                 CustomizationSettings.ambientFollowsArtwork,
-            ) { font, allo, accent, follows -> listOf(font, allo, accent, follows) }
+                // Picked alone while Pixelated Fonts is off with Pixel or Dial stored.
+                CustomizationSettings.pixelBaseFont,
+            ) { font, allo, accent, follows, base -> listOf(font, allo, accent, follows, base) }
                 .collect {
                     if (first) first = false else com.music.bitchord.widget.MediaWidget.refresh(applicationContext)
                 }
@@ -1465,12 +1468,22 @@ private fun BitChordApp(
     // and the search field is drawn in the top bar, not on the page.
     val folderTabs = remember { mutableStateMapOf<String, Int>() }
     val folderQueries = remember { mutableStateMapOf<String, String>() }
-    // The feed as Home draws it — see [rememberHomeFeed].
-    val homeFeed = rememberHomeFeed(viewModel, speedDialPins, hiddenFromDial)
-    val holdSavedDial = homeFeed.holdSavedDial
-    val arrangedHomeState = homeFeed.state
-    val artistDialPinnedIds = homeFeed.artistDialPinnedIds
-    val speedDialsOn = homeFeed.speedDials
+    // The feed as Home draws it — see [rememberHomeFeed]. Built in a scope of
+    // its own ([HomeFeedBuilder]) and read where it is used: each feed answer
+    // (more shelves as Home is scrolled, the dial dealt) changes it, and read
+    // here it composed the whole app again, nav bar and player included, in
+    // the frame the answer landed. The app's own level reads only the parts
+    // below, which change far less often.
+    val homeFeedState = remember { mutableStateOf<HomeFeed?>(null) }
+    HomeFeedBuilder(viewModel, speedDialPins, hiddenFromDial, homeFeedState)
+    val homeFeed by remember { derivedStateOf { checkNotNull(homeFeedState.value) } }
+    val holdSavedDial by remember { derivedStateOf { homeFeed.holdSavedDial } }
+    val arrangedHomeState by remember { derivedStateOf { homeFeed.state } }
+    val artistDialPinnedIds by remember { derivedStateOf { homeFeed.artistDialPinnedIds } }
+    val speedDialsOn by remember { derivedStateOf { homeFeed.speedDials } }
+    val homeFiltered by remember { derivedStateOf { homeFeed.filtered } }
+    // Whether Home has something to show yet, for the splash: not the feed itself.
+    val homeLoaded by remember { derivedStateOf { homeFeed.state !is UiState.Loading } }
     val homeLoadingMore by viewModel.homeLoadingMore.collectAsStateWithLifecycle()
     val homeRecentlyPlayedLoading by viewModel.homeRecentlyPlayedLoading.collectAsStateWithLifecycle()
     val topPicks by viewModel.topPicks.collectAsStateWithLifecycle()
@@ -1478,8 +1491,8 @@ private fun BitChordApp(
     val hiddenHomeSections by CustomizationSettings.hiddenHomeSections.collectAsStateWithLifecycle()
     // The category chips hidden while one is picked: back to the whole of Home,
     // or there would be no way back to it.
-    LaunchedEffect(hiddenHomeSections, homeFeed.filtered) {
-        if (com.music.bitchord.data.settings.HomeSection.CATEGORIES in hiddenHomeSections && homeFeed.filtered) {
+    LaunchedEffect(hiddenHomeSections, homeFiltered) {
+        if (com.music.bitchord.data.settings.HomeSection.CATEGORIES in hiddenHomeSections && homeFiltered) {
             HomeCategory.clear()
         }
     }
@@ -2661,7 +2674,14 @@ private fun BitChordApp(
                 }
                 // Cancel any armed crossfade/AutoPlay work and erase the old
                 // cold-start snapshot before the visible queue is replaced.
-                activeController.beginRadioQueue()
+                // When that fails the radio still plays: the commit below
+                // clears the old snapshot again and only then reports success.
+                if (!activeController.beginRadioQueue()) {
+                    TrackLog.w("BitChord", "radio: old restart snapshot not cleared; the commit clears it again")
+                }
+                // A newer play request came while the old snapshot was cleared:
+                // that one owns the queue now.
+                if (request != playRequestGeneration) return@launch
                 val currentIndex = activeController.currentMediaItemIndex
                 val currentItem = activeController.currentMediaItem
                 if (currentIndex >= 0 && currentItem?.mediaId == song.videoId) {
@@ -2690,7 +2710,7 @@ private fun BitChordApp(
                 }
                 // Make this station — never the queue from before it — what a
                 // fresh process restores, even if it is killed immediately.
-                activeController.commitRadioQueue()
+                activeController.commitRadioQueue { request == playRequestGeneration }
                 } finally {
                     // However it ended. A second call does nothing: the die
                     // only waits for the first.
@@ -3083,9 +3103,12 @@ private fun BitChordApp(
                     )
                 }
                 activeRadioSeed = null
-                activeController.beginRadioQueue()
+                if (!activeController.beginRadioQueue()) {
+                    TrackLog.w("BitChord", "radio: old restart snapshot not cleared; the commit clears it again")
+                }
+                if (request != playRequestGeneration) return@launch
                 activeController.playSongs(station, 0)
-                activeController.commitRadioQueue()
+                activeController.commitRadioQueue { request == playRequestGeneration }
             }
         }
     }
@@ -4228,9 +4251,14 @@ private fun BitChordApp(
             }
         }
     }
+    // On either dial: derived apart from [homePage], so the move from the
+    // speed dial to the Artists page changes nothing read here. Reading
+    // homePage itself here recomposed the whole app (player pane included)
+    // in the frame the page changed: 7–9 ms on the Pad, in a trace.
+    val onHomeDial by remember { derivedStateOf { homePage != HomePage.EXPLORE } }
     // The Podcasts page's dial holds the bar open the same way.
     val dialShowing = (
-        (homePage != HomePage.EXPLORE && selectedTab == TAB_HOME) ||
+        (onHomeDial && selectedTab == TAB_HOME) ||
             (selectedTab == TAB_PODCASTS && PodcastsTab.dialShowing)
         ) && detail == null && selectedMoodGenre == null && libraryShowAll == null && !showSettings
     LaunchedEffect(dialShowing, navBarScroll) { navBarScroll.holdExpanded = dialShowing }
@@ -4271,8 +4299,12 @@ private fun BitChordApp(
         }
         dialArtReady = true
     }
-    val splashReady = startTab != TAB_HOME || splashTimedOut ||
-        (arrangedHomeState !is UiState.Loading && dialArtReady)
+    // Read through a derived value: the timer's write at five seconds came
+    // when Home had long been ready, and read here it composed the whole app
+    // again for nothing. Now only a change of the answer does.
+    val splashReady by remember(startTab) {
+        derivedStateOf { splashGateReady(startTab == TAB_HOME, splashTimedOut, homeLoaded, dialArtReady) }
+    }
     // Lets the system splash go once the app is ready, and not before its
     // animation has played through.
     LaunchedEffect(splashReady) {
@@ -6820,13 +6852,19 @@ private fun BitChordApp(
                     },
                     // Home, the Podcasts page and the Library show a pull in their
                     // own marks, so the bar's puck stays put on all three.
+                    // So does the Playlists page, but not off the bar: its heading
+                    // has no mark there, so its Spotify pull is the puck's.
                     refreshing = rootTab != TAB_HOME && rootTab != TAB_PODCASTS && !libraryRoot && (
                         (currentFeed != null && currentFeed in refreshing) ||
-                            (currentFeed == null && detail != null && detail.browseId in detailRefreshing)
+                            (currentFeed == null && detail != null && detail.browseId in detailRefreshing) ||
+                            (rootTab == TAB_PLAYLISTS && playlistsUnder &&
+                                com.music.bitchord.ui.components.playlistsSpotifyRefreshing())
                         ),
                     pullFraction = {
                         when {
                             rootTab == TAB_HOME || rootTab == TAB_PODCASTS || libraryRoot -> 0f
+                            rootTab == TAB_PLAYLISTS && playlistsUnder ->
+                                com.music.bitchord.ui.components.PlaylistsSource.pullFraction()
                             currentPull != null -> currentPull.distanceFraction
                             detail != null -> detailPull?.distanceFraction ?: 0f
                             else -> 0f
@@ -6864,7 +6902,7 @@ private fun BitChordApp(
                             })
                         else -> null
                     },
-                    modifier = Modifier.align(Alignment.TopCenter),
+                    modifier = Modifier.align(Alignment.TopCenter).profileMenuPane(),
                     // Only on the Search tab itself, not on anything pushed over it.
                     accessory = if (
                         selectedTab == TAB_SEARCH && detail == null && selectedMoodGenre == null &&
@@ -6989,12 +7027,16 @@ private fun BitChordApp(
                         }
                         // No update icon on Home: the notice says it once, and Settings can check again.
                         if (!showSettings && !showAccountScrobbling) {
+                            // On a main page the photo alone: what these buttons
+                            // open is in its menu, [ProfileMenuHost]. They stay
+                            // while rows are ticked, the photo being the ⋯ then.
+                            val inMenu = rootTab >= 0 && !com.music.bitchord.ui.components.ListSelection.active
                             // Left of the account photo, and only on Library itself:
                             // which library the page reads, and the song history —
                             // a record of what was played, which reads as that
                             // tab's business rather than every tab's. The menu is
                             // [LibraryMenu], composed with the other overlays below.
-                            if (!showHistory && !showStats && !showDiscord && !showSpotify &&
+                            if (!inMenu && !showHistory && !showStats && !showDiscord && !showSpotify &&
                                 libraryShowAll == null && detail == null && selectedTab == TAB_LIBRARY
                             ) {
                                 IconButton(
@@ -7053,7 +7095,7 @@ private fun BitChordApp(
                             // Left of the account photo, on Home itself: the
                             // dial's settings. The menu is [HomeDialMenu],
                             // composed with the other frosted overlays below.
-                            if (rootTab == TAB_HOME) {
+                            if (!inMenu && rootTab == TAB_HOME) {
                                 IconButton(
                                     onClick = { dialMenuOpen = true },
                                     modifier = Modifier.tourAnchor(com.music.bitchord.data.TourTarget.DIAL_MENU),
@@ -7067,11 +7109,11 @@ private fun BitChordApp(
                             }
                             // The same place on the Playlists page: its filter and
                             // its grid's columns.
-                            if (rootTab == TAB_PLAYLISTS) {
+                            if (!inMenu && rootTab == TAB_PLAYLISTS) {
                                 com.music.bitchord.ui.components.PlaylistsTopActions()
                             }
                             // The Podcasts page's Subscriptions (its library), left of its ⋯.
-                            if (rootTab == TAB_PODCASTS && signedIn) {
+                            if (!inMenu && rootTab == TAB_PODCASTS && signedIn) {
                                 IconButton(onClick = {
                                     viewModel.openDetail(
                                         browseId = com.music.bitchord.ui.components.PODCAST_SUBSCRIPTIONS_ID,
@@ -7088,7 +7130,7 @@ private fun BitChordApp(
                                 }
                             }
                             // The same place on the Podcasts page: its dial's settings.
-                            if (rootTab == TAB_PODCASTS) {
+                            if (!inMenu && rootTab == TAB_PODCASTS) {
                                 IconButton(onClick = { PodcastsTab.menuOpen = true }) {
                                     Icon(
                                         Icons.Rounded.MoreHoriz,
@@ -7101,7 +7143,7 @@ private fun BitChordApp(
                             // there is a batch to report on — see
                             // [TopBarDownloadButton], which decides that for
                             // itself rather than being told.
-                            TopBarDownloadButton(onClick = { showDownloadManager = true })
+                            if (!inMenu) TopBarDownloadButton(onClick = { showDownloadManager = true })
                             // An album or playlist page puts its own ⋯ where
                             // the photo goes: see [ReleaseChrome].
                             if (detailActiveShelf == null && !showStats &&
@@ -7132,6 +7174,7 @@ private fun BitChordApp(
                                 onLongClick = { showSettings = true },
                                 onSwipeProfile = { forward -> viewModel.stepProfile(forward) },
                                 modifier = Modifier.tourAnchor(com.music.bitchord.data.TourTarget.ACCOUNT),
+                                menuPage = rootTab,
                             )
                         }
                     },
@@ -7139,11 +7182,18 @@ private fun BitChordApp(
                 }
 
                 // Home's mark held up in the top bar while the Artists page is up.
-                val homeTitleLift = androidx.compose.animation.core.animateFloatAsState(
-                    targetValue = if (homePage == HomePage.ARTISTS) 1f else 0f,
-                    animationSpec = tween(320),
-                    label = "homeTitleLift",
-                )
+                // Driven from a flow, not read here: a read here put this
+                // whole scope into the frame the page changed.
+                val homeTitleLift = remember {
+                    // Where it is at the start, unanimated, as the state's first value was; not a read for this scope.
+                    val artists = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { homePage == HomePage.ARTISTS }
+                    Animatable(if (artists) 1f else 0f)
+                }
+                LaunchedEffect(Unit) {
+                    androidx.compose.runtime.snapshotFlow { homePage == HomePage.ARTISTS }.collectLatest { artists ->
+                        homeTitleLift.animateTo(if (artists) 1f else 0f, tween(320))
+                    }
+                }
                 // The mark, above the bar and its fade so neither washes it out.
                 // Between tabs it fades and settles in with Home's page, and
                 // fades out with it, as the Library's heading does with its
@@ -7214,7 +7264,8 @@ private fun BitChordApp(
                                     color = MaterialTheme.colorScheme.onBackground,
                                     fontFamily = com.music.bitchord.ui.theme.titleFontFamily(),
                                     fontWeight = FontWeight.W800,
-                                    fontSize = 30.sp,
+                                    fontSize = com.music.bitchord.ui.theme.headerSp(30),
+                                    letterSpacing = com.music.bitchord.ui.theme.titleLetterSpacing(),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -7251,6 +7302,9 @@ private fun BitChordApp(
                 // The Library's heading and the Playlists page's, pinned over the
                 // page and above the blur at the top of the screen.
                 val playlistsRoot = pageKey == "$TAB_KEY$TAB_PLAYLISTS" && detail == null
+                // Fading out, it stays the heading it was, not the Library's.
+                val lastHeadingPlaylists = remember { booleanArrayOf(false) }
+                if (libraryRoot || playlistsRoot) lastHeadingPlaylists[0] = playlistsRoot
                 androidx.compose.animation.AnimatedVisibility(
                     visible = libraryRoot || playlistsRoot,
                     enter = fadeIn(tween(TAB_FADE_IN_MS)),
@@ -7260,11 +7314,14 @@ private fun BitChordApp(
                         .padding(top = androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding()),
                 ) {
                     androidx.compose.animation.Crossfade(
-                        targetState = playlistsRoot,
+                        targetState = lastHeadingPlaylists[0],
                         animationSpec = tween(TAB_FADE_IN_MS),
                         label = "tabHeading",
                     ) { playlists ->
                         com.music.bitchord.ui.screens.LibraryHeading(
+                            // Off the bar, the Playlists page has a back button.
+                            besideBack = playlists &&
+                                !com.music.bitchord.ui.components.NavParent.playlistsIsTab(barPages, TAB_PLAYLISTS),
                             source = if (playlists) com.music.bitchord.ui.components.playlistsHeadingMark() else librarySource,
                             accent = com.music.bitchord.ui.components.LocalLogoTint.current
                                 ?: com.music.bitchord.ui.components.pageAccent(),
@@ -8633,7 +8690,7 @@ private fun BitChordApp(
                                 playerSheetMotion.laidOut = true
                             },
                     ) {
-                        playerBody()
+                        com.music.bitchord.ui.theme.WithTextScale(playerBody)
                     }
                 }
             }
@@ -9798,6 +9855,34 @@ private fun BitChordApp(
             )
         }
 
+        // The main pages' menu out of the account photo: over the page and the
+        // player, and under the tour's card.
+        com.music.bitchord.ui.components.ProfileMenuHost(
+            viewModel = viewModel,
+            hazeState = hazeState,
+            account = account,
+            accounts = googleAccounts,
+            activeAccountId = activeAccountId,
+            activeProfileId = activeProfileId,
+            signedIn = signedIn,
+            onOpenSettings = { showSettings = true },
+            onAddAccount = { webSession = WebSessionMode.SIGN_IN },
+            onOpenStats = {
+                showSettings = false
+                settingsSubScreen = null
+                showAccountScrobbling = false
+                showSources = false
+                showListenTogether = false
+                showEqualizer = false
+                showStats = true
+            },
+            onOpenHistory = {
+                historyMode = HistoryMode.YOUTUBE
+                viewModel.loadHistory()
+                showHistory = true
+            },
+        )
+
         // ---- First launch: the onboarding tour ----
         // After the dial's and the Library's menus, the nav bar's More menu, the
         // player and Audio Effects, so its card is over all of them as it opens
@@ -9808,7 +9893,6 @@ private fun BitChordApp(
             signInOpen = webSession != null,
             onSignIn = { webSession = WebSessionMode.SIGN_IN },
             onSelectHome = { selectedTab = TAB_HOME },
-            onSetDialMenuOpen = { dialMenuOpen = it },
             onSetPlayerOpen = { open ->
                 val demo = com.music.bitchord.ui.components.OnboardingDemo
                 if (playerDocked) {
@@ -10036,6 +10120,7 @@ private fun BitChordApp(
         com.music.bitchord.ui.components.GlassAlertHost(hazeState)
         com.music.bitchord.ui.components.DownloadSourceHost(hazeState)
         com.music.bitchord.ui.components.PlaylistSyncHost(hazeState)
+        com.music.bitchord.ui.components.ConnectDialogHost()
 
         if (showAppLanguage) {
             BackHandler { showAppLanguage = false }
@@ -10397,8 +10482,6 @@ private fun BitChordApp(
             }
         }
 
-        // ---- Monochrome social sign-in (full screen WebView) ----
-        com.music.bitchord.auth.MonochromeSocialHost()
 
         if (showSpotifyCanvasAuth) {
             BackHandler { showSpotifyCanvasAuth = false }
@@ -10787,6 +10870,15 @@ private enum class HomePage { DIAL, ARTISTS, EXPLORE }
 /** The longest the launch screen waits for Home before giving way anyway. */
 private const val SPLASH_MAX_MS = 5_000L
 
+/**
+ * Whether the system splash may go: at once when the app starts on another
+ * page than Home; for Home, when its feed is no longer loading and the dial's
+ * first page of artwork is in, or when [SPLASH_MAX_MS] has passed without
+ * them (a feed that never answers must not keep the splash up).
+ */
+internal fun splashGateReady(homeStart: Boolean, timedOut: Boolean, homeLoaded: Boolean, dialArtReady: Boolean): Boolean =
+    !homeStart || timedOut || (homeLoaded && dialArtReady)
+
 /** How long the splash waits for the dial's artwork before lifting anyway. */
 private const val DIAL_ART_WAIT_MS = 800L
 
@@ -10850,6 +10942,24 @@ private class HomeFeed(
      */
     val speedDialSpares: List<ShelfItem> = emptyList(),
 )
+
+/**
+ * [rememberHomeFeed] in a restartable scope of its own, its result put in
+ * [into]. A composable that returns a value cannot be restarted alone, so
+ * every state it read belonged to the app's whole composable; here a feed
+ * change composes only this and what reads [into].
+ */
+@Composable
+private fun HomeFeedBuilder(
+    viewModel: MainViewModel,
+    speedDialPins: List<ShelfItem>,
+    hiddenFromDial: Set<String>,
+    into: androidx.compose.runtime.MutableState<HomeFeed?>,
+) {
+    // Written before anything reads it: it is read only further down the
+    // app's composable, never above this call.
+    into.value = rememberHomeFeed(viewModel, speedDialPins, hiddenFromDial)
+}
 
 /**
  * Builds Home's feed: the speed dial built in, then the sections in the order

@@ -476,7 +476,6 @@
     <string name="sources_order_header">Sumber dan add-on</string>
     <string name="sources_quality_capped">Koneksi ini diatur di bawah Kualitas tinggi, sehingga stream ditranskode agar sesuai dengan batas tersebut. Unduhan tidak terpengaruh.</string>
     <string name="jiosaavn_mismatch_warning">Bisa mencocokkan versi lagu yang salah. Aktifkan dengan risiko sendiri.</string>
-    <string name="monochrome_source_detail">FLAC lossless.</string>
     <string name="enable_jiosaavn">Aktifkan JioSaavn?</string>
     <string name="enable_anyway">Tetap aktifkan</string>
     <string name="sources_subtitle">Dari mana audio berasal dan urutan yang digunakan</string>
@@ -1548,31 +1547,6 @@
     <string name="vis_canvas_controls">Kontrol Canvas</string>
 
     <!-- Monochrome sign-in and like sync -->
-    <string name="monochrome_signed_in">Sudah masuk</string>
-    <string name="monochrome_sign_in_title">Masuk ke Monochrome</string>
-    <string name="monochrome_sign_in_body">Gunakan email dan kata sandi akun Monochrome Anda.</string>
-    <string name="monochrome_email">Email</string>
-    <string name="monochrome_continue_with">Lanjutkan dengan %1$s</string>
-    <string name="monochrome_or">atau</string>
-    <string name="monochrome_copy">Salin pustaka YouTube Music saya ke Monochrome</string>
-    <string name="monochrome_copy_summary">Menyalin lagu yang Anda sukai dan playlist. Salinan kedua hanya menambah lagu yang belum ada.</string>
-    <string name="monochrome_copy_confirm_title">Salin pustaka Anda?</string>
-    <string name="monochrome_copy_confirm_body">Dial mencari setiap lagu yang disukai dan setiap lagu playlist di Monochrome lalu menambahkannya ke akun Monochrome Anda. Dial tidak menghapus apa pun. Ini bisa memakan beberapa menit.</string>
-    <string name="monochrome_copy_start">Salin</string>
-    <string name="monochrome_copy_loading">Membaca pustaka YouTube Music Anda…</string>
-    <string name="monochrome_copy_matching">Mencari lagu: %1$d dari %2$d</string>
-    <string name="monochrome_copy_saving">Menyimpan ke Monochrome…</string>
-    <string name="monochrome_copy_done">Menambahkan %1$d lagu dan %2$d playlist.</string>
-    <string name="monochrome_copy_unmatched">Monochrome tidak menemukan %1$d lagu:</string>
-    <string name="monochrome_copy_failed">Penyalinan berhenti: %1$s</string>
-    <string name="monochrome_like_sync">Sinkronisasi suka</string>
-    <string name="monochrome_like_sync_summary">Saat Anda menyukai lagu di Dial, Monochrome, atau Spotify, Dial menyukainya di semuanya.</string>
-    <string name="monochrome_sync_now">Sinkronkan sekarang</string>
-    <string name="monochrome_last_sync">Sinkronisasi terakhir: %1$s</string>
-    <string name="monochrome_never_synced">Belum disinkronkan</string>
-    <string name="monochrome_last_error">Galat terakhir: %1$s</string>
-    <string name="monochrome_syncing">Menyinkronkan…</string>
-    <string name="monochrome_social_failed">Gagal masuk: %1$s</string>
     <string name="spotify_likes_in">Bawa suka Spotify ke Dial</string>
     <string name="spotify_likes_in_summary">Saat Anda menyukai lagu di Spotify, Dial juga menyukainya di YouTube Music.</string>
     <string name="bluetooth_delay">Jeda Bluetooth</string>
@@ -1588,6 +1562,11 @@
     <string name="app_font">Font</string>
     <string name="app_font_classic">Klasik</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">Piksel</string>
+    <string name="pixel_body_font">Font piksel teks isi</string>
+    <string name="pixel_body_font_off">Nonaktif</string>
+    <string name="pixelated_fonts">Font Berpiksel</string>
+    <string name="pixelated_fonts_subtitle">Menampilkan font Piksel dan Dial di Tampilan.</string>
     <string name="customize_font">Sesuaikan font</string>
     <string name="font_weight">Ketebalan</string>
     <string name="font_roundness">Kebulatan</string>

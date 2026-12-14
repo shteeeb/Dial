@@ -105,6 +105,7 @@ import com.music.bitchord.data.stats.ListeningStats
 import com.music.bitchord.data.stats.ReplayPeriod
 import com.music.bitchord.ui.components.LIBRARY_GRID_SPACING
 import com.music.bitchord.ui.components.MessageState
+import com.music.bitchord.ui.components.BAR_GUTTER
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.PopupLayer
 import com.music.bitchord.ui.components.PullToRefresh
@@ -237,6 +238,11 @@ fun LibraryHomeScreen(
  * before it. Pulled down, the mark gives way to the app's own square logo
  * lighting up row by row, and spinning while the refresh runs — the same
  * thing Home's mark does.
+ *
+ * With [besideBack] the bar has its back button where the mark goes (the
+ * Playlists page off the bar), so the words start after the button. The app's
+ * own squares are left out, a single library's mark still says which one is
+ * picked, and a pull shows under the bar as on the other pushed pages.
  */
 @Composable
 internal fun LibraryHeading(
@@ -246,6 +252,7 @@ internal fun LibraryHeading(
     pullFraction: () -> Float,
     /** The words beside the mark: "Library", or the Playlists page's own. */
     title: String = stringResource(R.string.library),
+    besideBack: Boolean = false,
 ) {
     Box(Modifier.fillMaxWidth()) {
     Row(
@@ -255,35 +262,41 @@ internal fun LibraryHeading(
             .padding(bottom = 6.dp)
             .height(TopBarContentHeight)
             // Clear of the "…" button and account photo at the other end.
-            .padding(start = PAGE_GUTTER, end = 120.dp),
+            .padding(
+                start = if (besideBack) BAR_GUTTER + 44.dp + 12.dp else PAGE_GUTTER,
+                end = 120.dp,
+            ),
     ) {
         // The Google theme: Material 3's indicator shows the pull (see [MarkPull]); the mark holds still.
-        val handsOff = com.music.bitchord.ui.components.MarkPull.handsOff
+        // Beside the back button the bar shows it, so the mark holds still then too.
+        val handsOff = besideBack || com.music.bitchord.ui.components.MarkPull.handsOff
         if (!handsOff) LogoPullHaptics(refreshing = refreshing, pullFraction = pullFraction)
         val pulling = !handsOff && (refreshing || pullFraction() > 0.02f)
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(34.dp)) {
-            AnimatedContent(
-                targetState = pulling || source == LibrarySource.ALL,
-                transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(160)) },
-                label = "libraryMark",
-            ) { dial ->
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(34.dp)) {
-                    if (dial) {
-                        SquareLogo(
-                            color = accent,
-                            refreshing = refreshing,
-                            pullFraction = pullFraction,
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .aspectRatio(SQUARE_LOGO_ASPECT),
-                        )
-                    } else {
-                        LibrarySourceIcon(source = source, tint = accent, modifier = Modifier.size(30.dp))
+        if (!besideBack || source != LibrarySource.ALL) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(34.dp)) {
+                AnimatedContent(
+                    targetState = pulling || source == LibrarySource.ALL,
+                    transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(160)) },
+                    label = "libraryMark",
+                ) { dial ->
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(34.dp)) {
+                        if (dial) {
+                            SquareLogo(
+                                color = accent,
+                                refreshing = refreshing,
+                                pullFraction = pullFraction,
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .aspectRatio(SQUARE_LOGO_ASPECT),
+                            )
+                        } else {
+                            LibrarySourceIcon(source = source, tint = accent, modifier = Modifier.size(30.dp))
+                        }
                     }
                 }
             }
+            Spacer(Modifier.width(10.dp))
         }
-        Spacer(Modifier.width(10.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.headlineLarge,
@@ -295,12 +308,14 @@ internal fun LibraryHeading(
         )
     }
     // The Google theme: Material 3's indicator for the pull, over the heading, below the bar.
-    com.music.bitchord.ui.components.MarkPull.indicator?.invoke(
-        refreshing,
-        pullFraction,
-        TopBarContentHeight + 6.dp,
-        Modifier.align(Alignment.TopCenter),
-    )
+    if (!besideBack) {
+        com.music.bitchord.ui.components.MarkPull.indicator?.invoke(
+            refreshing,
+            pullFraction,
+            TopBarContentHeight + 6.dp,
+            Modifier.align(Alignment.TopCenter),
+        )
+    }
     }
 }
 
@@ -768,74 +783,88 @@ fun LibraryMenu(
     onOpenHistory: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    GlassMenuPanel(visible = visible, hazeState = hazeState, onDismiss = onDismiss) {
+        LibraryMenuRows(selected, signedIn, accent, onSelect, onOpenHistory)
+    }
+}
+
+/** [LibraryMenu]'s rows, which the profile menu's Library tab shows too. */
+@Composable
+internal fun LibraryMenuRows(
+    selected: LibrarySource,
+    signedIn: Boolean,
+    accent: Color,
+    onSelect: (LibrarySource) -> Unit,
+    onOpenHistory: () -> Unit,
+    fillWidth: Boolean = false,
+) {
     // Plex is offered once a server and its music library are chosen, in Accounts.
     val plex by com.music.bitchord.data.plex.PlexStore.choice.collectAsStateWithLifecycle()
     // Jellyfin likewise, once signed in.
     val jellyfin by com.music.bitchord.data.jellyfin.JellyfinStore.choice.collectAsStateWithLifecycle()
-    GlassMenuPanel(visible = visible, hazeState = hazeState, onDismiss = onDismiss) {
-        MenuHeading(stringResource(R.string.choose_library))
-        LibrarySource.entries.filter {
-            it == selected ||
-                when (it) {
-                    LibrarySource.PLEX -> plex != null
-                    LibrarySource.JELLYFIN -> jellyfin != null
-                    else -> true
-                }
-        }.forEach { source ->
-            SourceMenuRow(
-                icon = {
-                    LibrarySourceIcon(
-                        source = source,
-                        tint = if (source == selected) accent else LocalContentColor.current,
-                        modifier = Modifier.size(26.dp),
-                    )
-                },
-                label = source.label(),
-                subtitle = if (source == LibrarySource.PLEX) {
-                    plex?.serverName ?: stringResource(R.string.plex_library_subtitle)
-                } else if (source == LibrarySource.JELLYFIN) {
-                    jellyfin?.serverName ?: stringResource(R.string.jellyfin_library_subtitle)
-                } else {
-                    stringResource(
-                        when (source) {
-                            LibrarySource.YOUTUBE_MUSIC -> if (signedIn) {
-                                R.string.library_source_youtube_music_subtitle
-                            } else {
-                                R.string.library_source_youtube_music_signed_out
-                            }
-                            LibrarySource.LOCAL -> R.string.library_source_local_subtitle
-                            LibrarySource.ALL, LibrarySource.PLEX, LibrarySource.JELLYFIN -> R.string.library_source_all_subtitle
-                        },
-                    )
-                },
-                selected = source == selected,
-                accent = accent,
-                onClick = { onSelect(source) },
-            )
-        }
-        // Grouped (the Google theme), the gap between groups is the break.
-        if (com.music.bitchord.ui.components.LocalSegmentGroups.current != null) {
-            com.music.bitchord.ui.components.IosMenuSeparator()
-        } else {
-            HorizontalDivider(
-                thickness = 0.5.dp,
-                color = LocalContentColor.current.copy(alpha = .2f),
-                modifier = Modifier.padding(vertical = 6.dp),
-            )
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .groupedRow()
-                .heightIn(min = 48.dp)
-                .clickable(role = Role.Button, onClick = onOpenHistory)
-                .padding(start = 18.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
-        ) {
-            Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(26.dp))
-            Spacer(Modifier.width(14.dp))
-            Text(stringResource(R.string.view_song_history), style = MaterialTheme.typography.bodyLarge)
-        }
+    MenuHeading(stringResource(R.string.choose_library))
+    LibrarySource.entries.filter {
+        it == selected ||
+            when (it) {
+                LibrarySource.PLEX -> plex != null
+                LibrarySource.JELLYFIN -> jellyfin != null
+                else -> true
+            }
+    }.forEach { source ->
+        SourceMenuRow(
+            icon = {
+                LibrarySourceIcon(
+                    source = source,
+                    tint = if (source == selected) accent else LocalContentColor.current,
+                    modifier = Modifier.size(26.dp),
+                )
+            },
+            label = source.label(),
+            subtitle = if (source == LibrarySource.PLEX) {
+                plex?.serverName ?: stringResource(R.string.plex_library_subtitle)
+            } else if (source == LibrarySource.JELLYFIN) {
+                jellyfin?.serverName ?: stringResource(R.string.jellyfin_library_subtitle)
+            } else {
+                stringResource(
+                    when (source) {
+                        LibrarySource.YOUTUBE_MUSIC -> if (signedIn) {
+                            R.string.library_source_youtube_music_subtitle
+                        } else {
+                            R.string.library_source_youtube_music_signed_out
+                        }
+                        LibrarySource.LOCAL -> R.string.library_source_local_subtitle
+                        LibrarySource.ALL, LibrarySource.PLEX, LibrarySource.JELLYFIN -> R.string.library_source_all_subtitle
+                    },
+                )
+            },
+            selected = source == selected,
+            accent = accent,
+            onClick = { onSelect(source) },
+            fillWidth = fillWidth,
+        )
+    }
+    // Grouped (the Google theme), the gap between groups is the break.
+    if (com.music.bitchord.ui.components.LocalSegmentGroups.current != null) {
+        com.music.bitchord.ui.components.IosMenuSeparator()
+    } else {
+        HorizontalDivider(
+            thickness = 0.5.dp,
+            color = LocalContentColor.current.copy(alpha = .2f),
+            modifier = Modifier.padding(vertical = 6.dp),
+        )
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .groupedRow()
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onOpenHistory)
+            .padding(start = 18.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
+    ) {
+        Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.width(14.dp))
+        Text(stringResource(R.string.view_song_history), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -848,6 +877,9 @@ internal fun SourceMenuRow(
     selected: Boolean,
     accent: Color,
     onClick: () -> Unit,
+    // A popup is as wide as its rows ask, and half the free room is held
+    // back for that. A panel of a set width gives the text all of it.
+    fillWidth: Boolean = false,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -860,7 +892,7 @@ internal fun SourceMenuRow(
     ) {
         icon()
         Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f, fill = false).padding(end = 16.dp)) {
+        Column(Modifier.weight(1f, fill = fillWidth).padding(end = 16.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = subtitle,
@@ -868,7 +900,7 @@ internal fun SourceMenuRow(
                 color = LocalContentColor.current.copy(alpha = .7f),
             )
         }
-        Spacer(Modifier.weight(1f))
+        if (!fillWidth) Spacer(Modifier.weight(1f))
         Box(Modifier.size(22.dp)) {
             if (selected) {
                 Icon(Icons.Rounded.Check, contentDescription = null, tint = accent)

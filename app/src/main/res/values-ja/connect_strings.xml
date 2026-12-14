@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">Dial Connect</string>
+    <string name="connect_subtitle">同じ Wi-Fi ネットワーク上にあるときは、同期済みの他のデバイスで Dial を操作できます。</string>
+    <string name="connect_show_others">他のデバイスの音楽を表示</string>
+    <string name="connect_show_others_subtitle">他のデバイスで再生すると、このデバイスに表示されます。</string>
+    <string name="connect_devices">このデバイスを操作できるデバイス</string>
+    <string name="connect_this_device">このデバイス</string>
+    <string name="connect_playing_on">%1$s で再生中</string>
+    <string name="connect_playing_line">再生中: %1$s · %2$s</string>
+    <string name="connect_paused">一時停止中</string>
+    <string name="connect_connecting">接続中…</string>
+    <string name="connect_not_found">このネットワークで見つかりません</string>
+    <string name="connect_found">このネットワークで見つかりました</string>
+    <string name="connect_awake_title">画面オフでも検出される</string>
+    <string name="connect_awake_on">画面がオフでも、他のデバイスがこのデバイスを見つけられます。</string>
+    <string name="connect_awake_off">画面がオフのとき、Android は Dial のネットワークを切断します。このデバイスを検出可能にするには、Dial のバッテリー使用量を「制限なし」に設定してください。</string>
+    <string name="connect_toast_stays_here">この曲はこのデバイスにしかありません</string>
+    <string name="connect_toast_unreachable">%1$s はネットワーク上にありますが応答しません</string>
+    <string name="connect_unreachable">接続できません</string>
+    <string name="connect_toast_not_found">このネットワークで %1$s が見つかりませんでした</string>
+    <string name="connect_toast_lost">%1$s との接続が切れました</string>
+    <string name="connect_toast_unavailable">%1$s を操作中は利用できません</string>
+    <string name="connect_toast_stop_control">このデバイスで再生するには、%1$s の操作を停止してください</string>
+    <string name="connect_toast_leave_party">先にパーティーを出てください</string>
+    <string name="connect_toast_stop_casting">先にキャストを停止してください</string>
+    <string name="connect_toast_cannot_move">この曲は %1$s にしかありません</string>
+    <string name="connect_toast_device_only">このデバイスにしかない曲は %1$s で再生できません</string>
+    <string name="connect_key_changed">キーが変更されました。タップして再度信頼してください。</string>
+    <string name="connect_trust_again">再度信頼する</string>
+    <string name="connect_hint_sync">このデバイスと他のデバイスを一度同期してください。その後、ここに表示されます。</string>
+    <string name="connect_hint_provider">Dial Connect には Google Drive または WebDAV の同期が必要です。</string>
+    <string name="connect_control_other">別のデバイスで Dial を操作</string>
+    <string name="connect_searching">デバイスを探しています…</string>
+    <string name="connect_unavailable">このデバイスでは Dial Connect を利用できません</string>
+    <string name="connect_update_peer">%1$s の Dial を更新</string>
+    <string name="connect_cd_off">Dial Connect、オフ</string>
+    <string name="connect_cd_on">Dial Connect、%1$s を操作中</string>
+</resources>

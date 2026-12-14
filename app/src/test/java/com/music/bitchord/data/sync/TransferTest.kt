@@ -204,6 +204,15 @@ class TransferTest {
     }
 
     @Test
+    fun aTransferNeverGivesAConnectKey() {
+        val tablet = FakeDevice(receiver, "Tablet") { 1L }
+        runBlocking { applyTransfer(TransferPackage.decode(TransferPackage.encode(pkg())), tablet) }
+        // The phone is noted (it is a device), but with no key: transfers do not make trusted devices.
+        assertTrue(tablet.noted.isNotEmpty())
+        assertTrue(tablet.noted.values.all { it == null })
+    }
+
+    @Test
     fun sendingTheSameSetupTwiceCountsNothingTwice() = loopback { server, client ->
         val tablet = FakeDevice(receiver, "Tablet") { 1L }
         runBlocking {

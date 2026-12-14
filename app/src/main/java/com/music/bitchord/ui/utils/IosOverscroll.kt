@@ -59,11 +59,20 @@ private fun rubberBand(rawDistance: Float, containerPx: Float): Float {
  * It replaces Android's stretch/glow with a UIScrollView-like rubber band during a
  * drag, then critically damps the content back to its resting position on release.
  */
-private class IosOverscrollEffect : OverscrollEffect {
+/** A rubber band a page can read, to move something along with it (a detail page's header picture). */
+interface ReadableOverscroll : OverscrollEffect {
+    /** How far the content stands below its place (negative: above), in px. State: read it where it is drawn. */
+    val shownPullY: Float
+}
+
+private class IosOverscrollEffect : ReadableOverscroll {
     private val rawPullX = mutableFloatStateOf(0f)
     private val rawPullY = mutableFloatStateOf(0f)
     private var containerWidthPx = 0f
     private var containerHeightPx = 0f
+
+    override val shownPullY: Float
+        get() = rubberBand(rawPullY.floatValue, containerHeightPx)
 
     /** Whether the content is off its resting place at all. */
     private val pulled: Boolean

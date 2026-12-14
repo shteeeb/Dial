@@ -210,6 +210,7 @@ import com.music.bitchord.data.model.PLAYER_ART_PX
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.isEpisode
+import com.music.bitchord.ui.theme.headerSp
 import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
@@ -6584,13 +6585,13 @@ fun NowPlayingScreen(
                             label = "playerCredits",
                         ) {
                             val scrolling = scrolls()
-                            val titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp)
+                            val titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = headerSp(20))
                             // To the mini player's name and artist and back.
                             // Each line to the mini player's same line and back: see `dockCreditsLine`.
                             val creditsFly = !lyricsOpen && !queueOpen
                             val artistStyle = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.W500,
-                                fontSize = 20.sp,
+                                fontSize = headerSp(20),
                             )
                             Column {
                                 MarqueeText(

@@ -366,8 +366,8 @@
     <string name="onboarding_beat_pin_reorder">Sematkan &amp; urutkan</string>
     <string name="onboarding_mixes_swipe_hint">Geser untuk membuka Dial Mix</string>
     <string name="onboarding_pin_reorder_hint">Tahan untuk sematkan · Seret untuk urutkan</string>
-    <string name="onboarding_dial_menu_title">Setelan halaman (⋯)</string>
-    <string name="onboarding_dial_menu_body">Ketuk ⋯ untuk menyesuaikan kisi Dial, sumber, label, dan lainnya. Setiap halaman di Dial memiliki setelannya sendiri di sini.</string>
+    <string name="onboarding_dial_menu_title">Setelan halaman</string>
+    <string name="onboarding_dial_menu_body">Ketuk foto Anda untuk menyesuaikan kisi, sumber, label, dan lainnya pada Dial Anda. Setiap halaman di Dial punya setelannya sendiri di sana.</string>
     <string name="onboarding_dial_menu_tap_hint">Membuka setelan halaman…</string>
     <string name="onboarding_foryou_title">Untuk Anda &amp; lencana suasana</string>
     <string name="onboarding_foryou_body">Gulir di bawah Dial untuk menjelajahi umpan Untuk Anda, dan ketuk lencana suasana di atas untuk langsung menyaringnya.</string>
@@ -504,4 +504,12 @@
     <string name="sync_read_failed">Dial tidak bisa membaca playlist.</string>
     <string name="sync_change_services">Ubah layanan</string>
     <string name="sync_videos">Video</string>
+
+    <string name="profile_menu_dials">Dial</string>
+    <string name="profile_menu_profile">Profil</string>
+    <string name="profile_menu_open">Buka profil dan kontrol halaman</string>
+    <string name="profile_menu_close">Tutup menu</string>
+    <string name="profile_menu_title">Profil dan kontrol halaman</string>
+    <string name="profile_menu_expanded">Diluaskan</string>
+    <string name="profile_menu_collapsed">Diciutkan</string>
 </resources>

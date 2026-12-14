@@ -551,7 +551,6 @@
     <string name="sources_order_header">Fonti e componenti aggiuntivi</string>
     <string name="sources_quality_capped">Questa connessione è impostata sotto Alta qualità, quindi gli stream vengono transcodificati per rispettare questo limite. I download non ne risentono.</string>
     <string name="jiosaavn_mismatch_warning">Potrebbe trovare la versione sbagliata di un brano. Attivalo a tuo rischio.</string>
-    <string name="monochrome_source_detail">FLAC lossless.</string>
     <string name="enable_jiosaavn">Attivare JioSaavn?</string>
     <string name="enable_anyway">Attiva comunque</string>
     <string name="sources_subtitle">Da dove proviene l\'audio e l\'ordine usato</string>
@@ -1507,31 +1506,6 @@
     <string name="vis_canvas_controls">Controlli del Canvas</string>
 
     <!-- Monochrome sign-in and like sync -->
-    <string name="monochrome_signed_in">Accesso eseguito</string>
-    <string name="monochrome_sign_in_title">Accedi a Monochrome</string>
-    <string name="monochrome_sign_in_body">Usa l\'email e la password del tuo account Monochrome.</string>
-    <string name="monochrome_email">Email</string>
-    <string name="monochrome_continue_with">Continua con %1$s</string>
-    <string name="monochrome_or">oppure</string>
-    <string name="monochrome_copy">Copia la mia libreria di YouTube Music su Monochrome</string>
-    <string name="monochrome_copy_summary">Copia i brani che ti piacciono e le playlist. Una seconda copia aggiunge solo i brani mancanti.</string>
-    <string name="monochrome_copy_confirm_title">Copiare la libreria?</string>
-    <string name="monochrome_copy_confirm_body">Dial cerca su Monochrome ogni brano che ti piace e ogni brano delle playlist e lo aggiunge al tuo account Monochrome. Dial non rimuove nulla. Può richiedere alcuni minuti.</string>
-    <string name="monochrome_copy_start">Copia</string>
-    <string name="monochrome_copy_loading">Lettura della libreria di YouTube Music…</string>
-    <string name="monochrome_copy_matching">Ricerca brani: %1$d di %2$d</string>
-    <string name="monochrome_copy_saving">Salvataggio su Monochrome…</string>
-    <string name="monochrome_copy_done">Aggiunti %1$d brani e %2$d playlist.</string>
-    <string name="monochrome_copy_unmatched">Monochrome non trova %1$d brani:</string>
-    <string name="monochrome_copy_failed">La copia si è fermata: %1$s</string>
-    <string name="monochrome_like_sync">Sincronizza Mi piace</string>
-    <string name="monochrome_like_sync_summary">Quando metti Mi piace a un brano in Dial, su Monochrome o su Spotify, Dial lo mette ovunque.</string>
-    <string name="monochrome_sync_now">Sincronizza ora</string>
-    <string name="monochrome_last_sync">Ultima sincronizzazione: %1$s</string>
-    <string name="monochrome_never_synced">Non ancora sincronizzato</string>
-    <string name="monochrome_last_error">Ultimo errore: %1$s</string>
-    <string name="monochrome_syncing">Sincronizzazione…</string>
-    <string name="monochrome_social_failed">Accesso non riuscito: %1$s</string>
     <string name="spotify_likes_in">Porta i Mi piace di Spotify su Dial</string>
     <string name="spotify_likes_in_summary">Quando metti Mi piace a un brano su Spotify, Dial lo mette anche su YouTube Music.</string>
     <string name="bluetooth_delay">Ritardo Bluetooth</string>
@@ -1547,6 +1521,11 @@
     <string name="app_font">Carattere</string>
     <string name="app_font_classic">Classico</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">Pixel</string>
+    <string name="pixel_body_font">Carattere pixel del testo</string>
+    <string name="pixel_body_font_off">No</string>
+    <string name="pixelated_fonts">Caratteri pixelati</string>
+    <string name="pixelated_fonts_subtitle">Mostra i caratteri Pixel e Dial in Aspetto.</string>
     <string name="customize_font">Personalizza carattere</string>
     <string name="font_weight">Spessore</string>
     <string name="font_roundness">Arrotondamento</string>

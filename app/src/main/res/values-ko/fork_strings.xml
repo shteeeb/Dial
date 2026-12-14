@@ -366,8 +366,8 @@
     <string name="onboarding_beat_pin_reorder">고정 및 순서 변경</string>
     <string name="onboarding_mixes_swipe_hint">스와이프해 믹스 다이얼로 이동</string>
     <string name="onboarding_pin_reorder_hint">길게 눌러 고정 · 드래그해 순서 변경</string>
-    <string name="onboarding_dial_menu_title">페이지 설정 (⋯)</string>
-    <string name="onboarding_dial_menu_body">⋯을 탭해 Dial의 그리드, 소스, 라벨 등을 맞춤 설정하세요. Dial의 모든 페이지에는 각자의 설정이 여기에 있습니다.</string>
+    <string name="onboarding_dial_menu_title">페이지 설정</string>
+    <string name="onboarding_dial_menu_body">사진을 탭하면 다이얼의 그리드, 소스, 라벨 등을 바꿀 수 있습니다. Dial의 모든 페이지는 여기에 자체 설정이 있습니다.</string>
     <string name="onboarding_dial_menu_tap_hint">페이지 설정 여는 중…</string>
     <string name="onboarding_foryou_title">맞춤 추천 및 분위기 배지</string>
     <string name="onboarding_foryou_body">Dial 아래로 스크롤해 맞춤 추천 피드를 둘러보고, 상단의 분위기 배지를 탭해 즉시 필터링하세요.</string>
@@ -504,4 +504,12 @@
     <string name="sync_read_failed">재생목록을 읽을 수 없습니다.</string>
     <string name="sync_change_services">서비스 변경</string>
     <string name="sync_videos">동영상</string>
+
+    <string name="profile_menu_dials">다이얼</string>
+    <string name="profile_menu_profile">프로필</string>
+    <string name="profile_menu_open">프로필 및 페이지 설정 열기</string>
+    <string name="profile_menu_close">메뉴 닫기</string>
+    <string name="profile_menu_title">프로필 및 페이지 설정</string>
+    <string name="profile_menu_expanded">펼쳐짐</string>
+    <string name="profile_menu_collapsed">접힘</string>
 </resources>

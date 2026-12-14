@@ -15,7 +15,6 @@ import android.os.Bundle
 import android.os.Looper
 import android.os.Handler
 import android.os.SystemClock
-import com.music.bitchord.data.TelemetryProvenance
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import android.util.Log
@@ -77,6 +76,7 @@ import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.guava.future
 import com.music.bitchord.playback.audio.DspChain
 import com.music.bitchord.playback.cast.CastController
@@ -1943,9 +1943,11 @@ class PlaybackService : MediaLibraryService() {
         QueueShuffle.isCrossfadeTransitioning = { crossfade?.isTransitioning() == true }
         controller.start()
 
+        val firstSessionPlayer = newSessionPlayer(exoPlayer, controller)
+        localSessionPlayer = firstSessionPlayer
         mediaSession = MediaLibrarySession.Builder(
             this,
-            newSessionPlayer(exoPlayer, controller),
+            firstSessionPlayer,
             MediaLibraryCallback(),
         )
             .setId(SESSION_ID)
@@ -1954,11 +1956,61 @@ class PlaybackService : MediaLibraryService() {
             .setBitmapLoader(PlexAwareBitmapLoader.create(this))
             .build()
         refreshCustomLayouts()
+        com.music.bitchord.connect.DialConnect.onServiceCreated(connectBridge)
 
         // Last, so a receiver that outlived the app is adopted by a service
         // whose queue is already restored.
         CastController.ensureStarted(this)
         CastController.attach(castPlayback)
+    }
+
+    /**
+     * The one place that sets the session's player to the local one. While this
+     * device controls another through Dial Connect the session shows that device
+     * (the mirror), and a handoff or an output rebuild must not put the local
+     * player back by accident.
+     */
+    private var localSessionPlayer: Player? = null
+
+    private fun installLocalSessionPlayer(p: Player) {
+        localSessionPlayer = p
+        if (!com.music.bitchord.connect.DialConnect.controlling) mediaSession?.player = p
+        com.music.bitchord.connect.DialConnect.onLocalSessionPlayer(p)
+    }
+
+    /** What Dial Connect needs from this service; all its logic is in the connect package. */
+    private val connectBridge = object : com.music.bitchord.connect.ConnectServiceBridge {
+        override fun localPlayer(): Player? = localSessionPlayer
+
+        override fun setSessionPlayer(mirror: Player?) {
+            (mirror ?: localSessionPlayer)?.let { mediaSession?.player = it }
+        }
+
+        override fun pauseLocal() {
+            localSessionPlayer?.pause()
+        }
+
+        override fun toggleShuffle() = toggleShuffleFromSession()
+
+        override fun shuffleEnabled(): Boolean = QueueShuffle.enabled.value
+
+        override fun controlsLocked(): Boolean = ListenTogether.state.value.controlsLocked
+
+        override fun isCasting(): Boolean = castPlayback.active
+
+        override fun inParty(): Boolean = ListenTogether.state.value.inParty
+
+        override fun playSongs(songs: List<Song>, startIndex: Int, positionMs: Long, play: Boolean) {
+            val p = localSessionPlayer ?: return
+            p.setMediaItems(songs.map { it.toMediaItem() }, startIndex, positionMs)
+            p.prepare()
+            if (play) p.play() else p.pause()
+        }
+
+        override fun insertSongs(index: Int, songs: List<Song>) {
+            val p = localSessionPlayer ?: return
+            p.addMediaItems(index.coerceIn(0, p.mediaItemCount), songs.map { it.toMediaItem() })
+        }
     }
 
     private fun newSessionPlayer(player: Player, crossfade: CrossfadeController) = SessionPlayer(
@@ -2250,7 +2302,7 @@ class PlaybackService : MediaLibraryService() {
                 return@launch
             }
 
-            beginRadioQueue()
+            val begun = beginRadioQueue()
             val currentIndex = activePlayer.currentMediaItemIndex
             // Station first, old tail after, so the current track is never
             // briefly last and AutoPlay does not append this radio again.
@@ -2260,7 +2312,13 @@ class PlaybackService : MediaLibraryService() {
                 activePlayer.removeMediaItems(oldTail, activePlayer.mediaItemCount)
             }
             if (currentIndex > 0) activePlayer.removeMediaItems(0, currentIndex)
-            saveQueueSnapshotImmediately(activePlayer)
+            // The station plays whatever the disk says; a failed write only means
+            // a restart may not find it, so that is logged, not shown.
+            RestartSnapshotWriter.onFailure(
+                RestartSnapshotWriter.allWritten(begun, saveQueueSnapshotImmediately(activePlayer)),
+            ) {
+                TrackLog.w("BitChord", "station restart snapshot was not written", about = seed.videoId)
+            }
         }
     }
 
@@ -2708,7 +2766,7 @@ class PlaybackService : MediaLibraryService() {
         // as the queue change it is.
         carryQueueAcross(outgoing, incoming)
 
-        mediaSession?.player = newSessionPlayer(incoming, requireNotNull(crossfade))
+        installLocalSessionPlayer(newSessionPlayer(incoming, requireNotNull(crossfade)))
         crossfade?.onSessionPlayerChanged()
 
         incoming.volume = 1f
@@ -3045,8 +3103,11 @@ class PlaybackService : MediaLibraryService() {
         startBoundedContinuationLoading(contextToken)
     }
 
-    /** Clears local bounded state before a non-context queue replaces the player. */
-    private fun clearBoundedContext() {
+    /**
+     * Clears local bounded state before a non-context queue replaces the player.
+     * The future ends when the bounded snapshot is off the disk (false when that failed).
+     */
+    private fun clearBoundedContext(): ListenableFuture<Boolean> {
         boundedEditState = BoundedQueueEdits.invalidateContext(boundedEditState)
         boundedContextRequest?.handoffToken?.let(BoundedContextRequests::discard)
         boundedContinuationJob?.cancel()
@@ -3060,12 +3121,13 @@ class PlaybackService : MediaLibraryService() {
             songs = emptyList(),
             continuationToken = null,
         )
-        BoundedContextPersistence.clearImmediately()
+        val cleared = BoundedContextPersistence.clearImmediately()
         boundedContextWindow = null
         boundedContextToken = null
         boundedContextSource = null
         boundedContextRequest = null
         QueueShuffle.clearCanonicalContext()
+        return cleared
     }
 
     /** Follows the continuation independently of the detail-page lifecycle. */
@@ -3373,7 +3435,8 @@ class PlaybackService : MediaLibraryService() {
             val latest = player ?: return@launch
             if (!autoplayEnabled(ListenTogether.state.value) || ListenTogether.state.value.inParty) return@launch
             val queuedNow = (0 until latest.mediaItemCount).map { latest.getMediaItemAt(it).toSong() }
-            val fresh = resolved.filterNot { song -> queuedNow.any { QueueBuilder.isSameRecording(it, song) } }
+            val queuedIndex = QueueBuilder.RecordingIndex(queuedNow)
+            val fresh = resolved.filterNot { song -> song in queuedIndex }
             if (fresh.isEmpty()) return@launch
             latest.addMediaItems(fresh.map { it.toMediaItem() })
             if (AppSettings.dontRepeatSuggestions.value) sessionSongHistory += fresh
@@ -3533,8 +3596,9 @@ class PlaybackService : MediaLibraryService() {
                         val room = MAX_QUEUED_AUTOPLAY -
                             (latestPlayer.currentMediaItemIndex + 1 until latestPlayer.mediaItemCount)
                                 .count { latestPlayer.getMediaItemAt(it).fromAutoplay }
+                        val queuedIndex = QueueBuilder.RecordingIndex(queuedNow)
                         val fresh = resolved
-                            .filterNot { song -> queuedNow.any { QueueBuilder.isSameRecording(it, song) } }
+                            .filterNot { song -> song in queuedIndex }
                             .take(room.coerceAtLeast(0))
                         if (fresh.isNotEmpty()) latestPlayer.addMediaItems(fresh.map { it.toMediaItem() })
                     }
@@ -3766,12 +3830,9 @@ class PlaybackService : MediaLibraryService() {
                         metadata?.artist?.toString(),
                         liked = target == LikeStatus.LIKE,
                     )
-                    com.music.bitchord.data.monochrome.MonochromeSync.onDialLike(
-                        videoId,
-                        song = null,
-                        title = metadata?.title?.toString(),
-                        artist = metadata?.artist?.toString(),
-                        liked = target == LikeStatus.LIKE,
+                    com.music.bitchord.data.spotify.SpotifyLikesIn.onDialLike(
+                        metadata?.title?.toString(),
+                        metadata?.artist?.toString(),
                     )
                     // "Add Likes to Library", as a like or unlike in the app does.
                     val libraryResult = com.music.bitchord.data.SongLibrary.afterRating(
@@ -3852,7 +3913,7 @@ class PlaybackService : MediaLibraryService() {
         incoming.addListener(playbackListener)
         incoming.addAnalyticsListener(formatListener)
 
-        mediaSession?.player = newSessionPlayer(incoming, requireNotNull(crossfade))
+        installLocalSessionPlayer(newSessionPlayer(incoming, requireNotNull(crossfade)))
 
         // The queue moving on used to arrive here as an item transition on the
         // one player that owned the queue. It cannot any more — the incoming
@@ -6950,28 +7011,6 @@ class PlaybackService : MediaLibraryService() {
         return FlacStreamInfo(sampleRate, channels, bitDepth).takeIf { sampleRate > 0 }
     }
 
-    /**
-     * Publishes what the decoder is really being fed, for "stats for nerds"
-     * and for the quality badge above it.
-     *
-     * Everything the badge is decided on is measured off the stream in hand —
-     * see [Measured] and [NerdStats.Snapshot.isLossless]. What a source said
-     * it was about to send is carried alongside as [NerdStats.Snapshot.claimed]
-     * and used for nothing but the mismatch note, because a claim is the one
-     * thing that stays true after the stream it described has stopped playing.
-     *
-     * Bitrate is the awkward one. A lossless stream gets the rate its samples
-     * decode to, which is a product of three figures already measured and is
-     * the number a listener can compare between tracks. A lossy one gets the
-     * container's, when the container states it — YouTube's WebM and MP4 do
-     * not, so [Format.bitrate] arrives as `NO_VALUE` and the honest figure is
-     * whatever named this stream instead. The source's own figure comes ahead
-     * of YouTube's because a track can have both: one resolved through YouTube
-     * and then upgraded to a module stream mid-song has a stale 160 sitting in
-     * [NerdStats.pickedBitrateKbps] describing audio that stopped playing
-     * several seconds ago. Anything still unknown is left null for the UI to
-     * omit — better a shorter line than a made-up number.
-     */
     private fun isLocalPlayback(mediaId: String, mediaItem: MediaItem?): Boolean {
         if (mediaId.startsWith("content://") || mediaId.startsWith("file://") || mediaId.startsWith("/")) {
             return true
@@ -7151,6 +7190,21 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    /**
+     * Publishes what the decoder is really being fed, for "stats for nerds"
+     * and for the quality badge above it.
+     *
+     * Everything the badge is decided on is measured off the stream in hand —
+     * see [Measured] and [NerdStats.Snapshot.isLossless]. What a source said
+     * it was about to send is carried alongside as [NerdStats.Snapshot.claimed]
+     * and used for the mismatch note, because a claim is the one thing that
+     * stays true after the stream it described has stopped playing.
+     *
+     * Bitrate is the awkward one, because a container usually withholds it;
+     * [NerdStats.shownBitrate] says which figure stands in. Anything still
+     * unknown is left null for the UI to omit — better a shorter line than a
+     * made-up number.
+     */
     private fun publishNerdStats() {
         val player = player ?: return
         val mediaId = player.currentMediaItem?.mediaId
@@ -7164,27 +7218,19 @@ class PlaybackService : MediaLibraryService() {
         val dsd = format?.codecs?.takeIf { it.startsWith("dsd") }
         val dsdRateHz = dsd?.removePrefix("dsd")?.toIntOrNull()?.times(44_100)
         val isLossless = dsd != null || NerdStats.isLosslessMime(format?.sampleMimeType)
-        val isRawPcm = NerdStats.isRawPcm(format?.sampleMimeType)
         val pcmDataRate = measured?.pcmBitrateKbps
 
-        val (bitrate, provenance) = when {
-            format?.averageBitrate != null && format.averageBitrate > 0 ->
-                Pair((format.averageBitrate + 500) / 1000, TelemetryProvenance.AUTHORITATIVE)
-            format?.bitrate != null && format.bitrate > 0 ->
-                Pair((format.bitrate + 500) / 1000, TelemetryProvenance.AUTHORITATIVE)
-            mediaId != null && localBitrateCache.containsKey(mediaId) ->
-                Pair(localBitrateCache[mediaId], TelemetryProvenance.AUTHORITATIVE)
-            NerdStats.declaredFormat(mediaId)?.kbps != null ->
-                Pair(NerdStats.declaredFormat(mediaId)?.kbps, TelemetryProvenance.AUTHORITATIVE)
-            NerdStats.pickedBitrateKbps(mediaId) != null ->
-                Pair(NerdStats.pickedBitrateKbps(mediaId), TelemetryProvenance.AUTHORITATIVE)
-            mediaId != null && cachedStreamBitrate.containsKey(mediaId) ->
-                Pair(cachedStreamBitrate[mediaId], TelemetryProvenance.AUTHORITATIVE)
-            dsd == null && isRawPcm && pcmDataRate != null ->
-                Pair(pcmDataRate, TelemetryProvenance.DERIVED)
-            else ->
-                Pair(null, TelemetryProvenance.UNKNOWN)
-        }
+        val (bitrate, provenance) = NerdStats.shownBitrate(
+            mimeType = format?.sampleMimeType,
+            isDsd = dsd != null,
+            averageBps = format?.averageBitrate ?: 0,
+            peakBps = format?.bitrate ?: 0,
+            localKbps = mediaId?.let { localBitrateCache[it] },
+            declaredKbps = NerdStats.declaredFormat(mediaId)?.kbps,
+            pickedKbps = NerdStats.pickedBitrateKbps(mediaId),
+            cachedKbps = mediaId?.let { cachedStreamBitrate[it] },
+            pcmKbps = pcmDataRate,
+        )
 
         NerdStats.current.value = NerdStats.Snapshot(
             mimeType = dsd?.let { "audio/$it" } ?: format?.sampleMimeType,
@@ -7224,35 +7270,50 @@ class PlaybackService : MediaLibraryService() {
         savePlaybackState(player)
     }
 
-    /** Make the newly installed radio queue the durable cold-start boundary. */
-    private fun saveQueueSnapshotImmediately(player: ExoPlayer) {
-        if (ListenTogether.state.value.inParty) return
+    /**
+     * Make the newly installed radio queue the durable cold-start boundary.
+     *
+     * The player is read here, on its own thread, and only the window that
+     * is kept (at most 76 songs) is converted; [RestartSnapshotWriter] encodes
+     * and writes it. The future ends when all of it is on disk (false when a
+     * write failed), so the caller can report the station only then without
+     * the main thread waiting for the disk.
+     */
+    private fun saveQueueSnapshotImmediately(player: ExoPlayer): ListenableFuture<Boolean> {
+        if (ListenTogether.state.value.inParty) return Futures.immediateFuture(true)
         if (player.mediaItemCount == 0) {
             persistedQueueStart = 0
-            LastPlayed.clearImmediately()
-            BoundedContextPersistence.clearImmediately()
-            return
+            return RestartSnapshotWriter.allWritten(
+                BoundedContextPersistence.clearImmediately(),
+                LastPlayed.clearImmediately(),
+            )
         }
         val range = LastPlayed.window(player.mediaItemCount, player.currentMediaItemIndex)
         persistedQueueStart = range.first
-        LastPlayed.saveQueueImmediately(
-            songs = (0 until player.mediaItemCount).map { player.getMediaItemAt(it).toSong() },
-            index = player.currentMediaItemIndex,
+        val saved = LastPlayed.saveQueueImmediately(
+            songs = range.map { player.getMediaItemAt(it).toSong() },
+            index = player.currentMediaItemIndex - range.first,
             positionMs = player.currentPosition,
         )
-        saveBoundedContextSnapshot(player, immediately = true)
+        // With no bounded snapshot of its own, the bounded store is emptied: an
+        // older queue that a failed clear left there must not come back.
+        return RestartSnapshotWriter.queueWritten(saved, saveBoundedContextSnapshot(player, immediately = true))
     }
 
-    /** Capture logical state and only the materialized bounded projection. */
-    private fun saveBoundedContextSnapshot(player: ExoPlayer, immediately: Boolean = false) {
-        if (ListenTogether.state.value.inParty) return
-        val window = boundedContextWindow ?: return
-        val context = boundedContextRegistry.snapshot() ?: return
-        val source = boundedContextSource ?: return
-        if (context.contextToken != boundedContextToken || context.songs.isEmpty()) return
+    /**
+     * Capture logical state and only the materialized bounded projection.
+     * With [immediately], the future of the write ([BoundedContextPersistence.saveImmediately]);
+     * null when nothing was written.
+     */
+    private fun saveBoundedContextSnapshot(player: ExoPlayer, immediately: Boolean = false): ListenableFuture<Boolean>? {
+        if (ListenTogether.state.value.inParty) return null
+        val window = boundedContextWindow ?: return null
+        val context = boundedContextRegistry.snapshot() ?: return null
+        val source = boundedContextSource ?: return null
+        if (context.contextToken != boundedContextToken || context.songs.isEmpty()) return null
         val currentIndex = player.currentMediaItemIndex.coerceIn(0, player.mediaItemCount - 1)
         val range = LastPlayed.window(player.mediaItemCount, currentIndex)
-        if (range.isEmpty()) return
+        if (range.isEmpty()) return null
         val entries = range.map { index ->
             val item = player.getMediaItemAt(index)
             BoundedContextPersistence.Entry(
@@ -7269,13 +7330,33 @@ class PlaybackService : MediaLibraryService() {
             currentIndex = currentIndex - range.first,
             positionMs = player.currentPosition,
         )
-        if (immediately) BoundedContextPersistence.saveImmediately(state) else BoundedContextPersistence.save(state)
+        if (immediately) return BoundedContextPersistence.saveImmediately(state)
+        BoundedContextPersistence.save(state)
+        return null
     }
 
-    /** Drop every service-side reference that could resurrect the former queue. */
-    private fun beginRadioQueue() {
+    /** A session command's answer for a restart-snapshot write: success once it is on disk, an I/O error if it failed. */
+    private fun snapshotWriteResult(write: ListenableFuture<Boolean>): ListenableFuture<SessionResult> {
+        val answer = Futures.transform(
+            write,
+            { ok -> SessionResult(if (ok == true) SessionResult.RESULT_SUCCESS else SessionError.ERROR_IO) },
+            MoreExecutors.directExecutor(),
+        )
+        return Futures.catching(
+            answer,
+            Throwable::class.java,
+            { SessionResult(SessionError.ERROR_IO) },
+            MoreExecutors.directExecutor(),
+        )
+    }
+
+    /**
+     * Drop every service-side reference that could resurrect the former queue.
+     * The future ends when the old snapshot is off the disk.
+     */
+    private fun beginRadioQueue(): ListenableFuture<Boolean> {
         crossfade?.onSkipRequested()
-        clearBoundedContext()
+        val boundedCleared = clearBoundedContext()
         autoplayLoadJob?.cancel()
         autoplayLoadJob = null
         autoplaySeed = null
@@ -7283,7 +7364,8 @@ class PlaybackService : MediaLibraryService() {
         repeatAllStashSeed = null
         sessionSongHistory.clear()
         persistedQueueStart = 0
-        LastPlayed.clearImmediately()
+        // Both results: one store can fail while the other is written.
+        return RestartSnapshotWriter.allWritten(boundedCleared, LastPlayed.clearImmediately())
     }
 
     /** Persist index and position without touching or serializing queue contents. */
@@ -8151,7 +8233,7 @@ class PlaybackService : MediaLibraryService() {
         val newCrossfade = createCrossfadeController()
         crossfade = newCrossfade
         newCrossfade.start()
-        mediaSession?.player = newSessionPlayer(newActive, newCrossfade)
+        installLocalSessionPlayer(newSessionPlayer(newActive, newCrossfade))
         applyOutputRoute()
         if (items.isNotEmpty()) newActive.prepare()
         newActive.playWhenReady = playWhenReady
@@ -8855,6 +8937,7 @@ class PlaybackService : MediaLibraryService() {
 
 
     override fun onDestroy() {
+        com.music.bitchord.connect.DialConnect.onServiceDestroyed()
         // Let go of the receiver's player but leave its session alone: a
         // service that idles out while casting is not the listener choosing to
         // stop, and the next one picks the session up where it was.
@@ -8869,6 +8952,13 @@ class PlaybackService : MediaLibraryService() {
         player?.let {
             saveQueueSnapshot(it)
             savePlaybackState(it)
+        }
+        // The writer runs these saves on its own thread. Wait for it here (it
+        // only has to hand them to SharedPreferences), so that Android's own
+        // wait for pending preference writes after onDestroy includes them, as
+        // it did when they were made on this thread.
+        if (!RestartSnapshotWriter.awaitIdle(timeoutMs = 500L)) {
+            TrackLog.w("BitChord", "restart snapshot writer still busy at onDestroy")
         }
         // And to leave the widgets showing a play button. Nothing else reports a
         // swipe-away, so a widget left on the home screen would sit there with a
@@ -9628,6 +9718,11 @@ class PlaybackService : MediaLibraryService() {
             customCommand: SessionCommand,
             args: Bundle,
         ): ListenableFuture<SessionResult> {
+            // While this device controls another one (Dial Connect), the commands that
+            // only make sense on the playing device are answered there; null means as usual.
+            if (com.music.bitchord.connect.DialConnect.controlling) {
+                com.music.bitchord.connect.DialConnect.onCustomCommand(customCommand, args)?.let { return it }
+            }
             when (customCommand.customAction) {
                 ACTION_START_BOUNDED_CONTEXT -> startBoundedContext(args)
                 ACTION_CLEAR_BOUNDED_CONTEXT -> clearBoundedContext()
@@ -9665,8 +9760,10 @@ class PlaybackService : MediaLibraryService() {
                 ACTION_START_STATION -> startStationFromSession()
                 ACTION_REVERT_TO_ORIGINAL -> revertCurrentToOriginal()
                 ACTION_SWAP_TO_VERSION -> swapCurrentToVersion(args)
-                ACTION_BEGIN_RADIO_QUEUE -> beginRadioQueue()
-                ACTION_COMMIT_RADIO_QUEUE -> player?.let(::saveQueueSnapshotImmediately)
+                // Answered when the write is on disk, as before, but without
+                // the main thread waiting for it.
+                ACTION_BEGIN_RADIO_QUEUE -> return snapshotWriteResult(beginRadioQueue())
+                ACTION_COMMIT_RADIO_QUEUE -> player?.let { return snapshotWriteResult(saveQueueSnapshotImmediately(it)) }
                 ACTION_UPGRADE_QUALITY -> upgradeQualityNow()
                 ACTION_USE_SOURCE -> useSourceForCurrent(args.getString(EXTRA_SOURCE_CONFIG_ID))
                 ACTION_RETAG_CURRENT -> args.getBundle(EXTRA_RETAG_SONG)?.let { retagCurrent(songFromBundle(it)) }

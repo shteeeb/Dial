@@ -89,6 +89,7 @@ import com.music.bitchord.ui.player.MeshPalette
 import com.music.bitchord.ui.player.rememberArtworkColors
 import com.music.bitchord.ui.replay.localizedLabel
 import com.music.bitchord.ui.theme.AccentRed
+import com.music.bitchord.ui.theme.WithTextScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -461,11 +462,13 @@ private fun WrappedStoryPlayer(
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = MaterialTheme.colorScheme.background,
         ) {
-            WrappedShareSheet(
-                deck = deck,
-                holder = holder,
-                onDismiss = { showShareSheet = false },
-            )
+            WithTextScale {
+                WrappedShareSheet(
+                    deck = deck,
+                    holder = holder,
+                    onDismiss = { showShareSheet = false },
+                )
+            }
         }
     }
 }

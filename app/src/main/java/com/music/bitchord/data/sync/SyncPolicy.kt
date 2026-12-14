@@ -170,6 +170,7 @@ object SyncPolicy {
         "custom_dial_parallax", "custom_ambient_style", "custom_start_page", "custom_keep_nav_expanded",
         "custom_mini_player_shape", "custom_seasonal_decorations", "custom_mini_player_color",
         "custom_quick_theme_selected", "custom_quick_theme_custom", "custom_skipped_update", "custom_app_font",
+        "custom_pixel_body_font", "custom_pixel_base_font", "custom_pixelated_fonts",
         "custom_allo_weight", "custom_allo_roundness", "custom_allo_optical_size",
         // The dials (pins are in DIAL_PINS).
         "custom_speed_dials", "custom_artist_dial", "custom_feeling_lucky", "custom_lucky_die_style",

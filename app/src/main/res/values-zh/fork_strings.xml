@@ -366,8 +366,8 @@
     <string name="onboarding_beat_pin_reorder">固定与排序</string>
     <string name="onboarding_mixes_swipe_hint">滑动进入混音拨盘</string>
     <string name="onboarding_pin_reorder_hint">长按固定 · 拖动排序</string>
-    <string name="onboarding_dial_menu_title">页面设置（⋯）</string>
-    <string name="onboarding_dial_menu_body">点击 ⋯ 可自定义 Dial 的网格、来源、标签等。Dial 的每个页面都在这里提供专属设置。</string>
+    <string name="onboarding_dial_menu_title">页面设置</string>
+    <string name="onboarding_dial_menu_body">点按你的头像，即可自定义拨盘的网格、来源、标签等。Dial 的每个页面都能在这里找到自己的设置。</string>
     <string name="onboarding_dial_menu_tap_hint">正在打开页面设置…</string>
     <string name="onboarding_foryou_title">为你推荐与心情标签</string>
     <string name="onboarding_foryou_body">在拨盘下方滚动浏览“为你推荐”，点击顶部任意心情标签即可即时筛选。</string>
@@ -504,4 +504,12 @@
     <string name="sync_read_failed">Dial 无法读取播放列表。</string>
     <string name="sync_change_services">更改服务</string>
     <string name="sync_videos">视频</string>
+
+    <string name="profile_menu_dials">拨盘</string>
+    <string name="profile_menu_profile">个人资料</string>
+    <string name="profile_menu_open">打开个人资料和页面控件</string>
+    <string name="profile_menu_close">关闭菜单</string>
+    <string name="profile_menu_title">个人资料和页面控件</string>
+    <string name="profile_menu_expanded">已展开</string>
+    <string name="profile_menu_collapsed">已收起</string>
 </resources>

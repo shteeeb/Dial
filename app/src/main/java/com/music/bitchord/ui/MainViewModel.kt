@@ -1150,11 +1150,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             SpotifyLikeSync.mirror(song.title, song.artist, liked = false)
                         }
                     }
-                    // And to Monochrome, when its like sync is on.
+                    // Noted, so Spotify showing it is not taken for a new like.
                     if (status == LikeStatus.LIKE || previous == LikeStatus.LIKE) {
-                        com.music.bitchord.data.monochrome.MonochromeSync.onDialLike(
-                            videoId, song, song?.title, song?.artist, liked = status == LikeStatus.LIKE,
-                        )
+                        com.music.bitchord.data.spotify.SpotifyLikesIn.onDialLike(song?.title, song?.artist)
                     }
                     // Liked Music is now out of date either way: the copy
                     // kept for a quick reopen too.

@@ -75,7 +75,6 @@ fun AccountProfileSelector(
     modifier: Modifier = Modifier,
 ) {
     var managing by remember(visible) { mutableStateOf(false) }
-    val plans by AccountPlanState.youtubePlans.collectAsStateWithLifecycle()
     val shape = MaterialTheme.shapes.extraLarge
     // Out of the bar's pill the photo sits in, as wide as its rows need, as
     // the ⋯ menus are: across a tablet's page it was mostly empty.
@@ -107,31 +106,58 @@ fun AccountProfileSelector(
                         tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
-            // The Google theme: each account's profiles a group of Material 3's
-            // containers, then Add account and Manage accounts, then Stats,
-            // as the other menus' options are. Elsewhere, plain rows as before.
-            val segmented = LocalSegmentGroups.current != null
-            accounts.forEachIndexed { index, account ->
-                if (segmented && index > 0) GroupBreak()
-                Text(account.email.ifBlank { account.name.ifBlank { stringResource(R.string.accounts) } },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(20.dp, 12.dp, 20.dp, 4.dp))
-                account.profiles.forEach { profile ->
-                    ProfileRow(profile, account.accountId == activeAccountId && profile.profileId == activeProfileId,
-                        managing, { onSelect(account, profile); onDismiss() }, { onRemoveAccount(account) },
-                        plan = plans["${account.accountId}:${profile.profileId}"])
-                }
-            }
-            if (segmented) GroupBreak()
-            SelectorAction(Icons.Rounded.Add, stringResource(R.string.add_account), onAddAccount)
-            SelectorAction(Icons.Rounded.ManageAccounts, stringResource(R.string.manage_accounts)) { managing = !managing }
-            if (segmented) GroupBreak()
-            SelectorAction(Icons.Rounded.BarChart, stringResource(R.string.stats), onOpenStats)
+            AccountProfileRows(
+                accounts = accounts,
+                activeAccountId = activeAccountId,
+                activeProfileId = activeProfileId,
+                managing = managing,
+                onToggleManaging = { managing = !managing },
+                onSelect = { account, profile -> onSelect(account, profile); onDismiss() },
+                onAddAccount = onAddAccount,
+                onRemoveAccount = onRemoveAccount,
+                onOpenStats = onOpenStats,
+            )
         }
     }
+}
+
+/** The accounts and what can be done with them, which the profile menu's Profile tab shows too. */
+@Composable
+internal fun AccountProfileRows(
+    accounts: List<GoogleAccountSession>,
+    activeAccountId: String?,
+    activeProfileId: String?,
+    managing: Boolean,
+    onToggleManaging: () -> Unit,
+    onSelect: (GoogleAccountSession, YouTubeProfile) -> Unit,
+    onAddAccount: () -> Unit,
+    onRemoveAccount: (GoogleAccountSession) -> Unit,
+    onOpenStats: () -> Unit,
+) {
+    val plans by AccountPlanState.youtubePlans.collectAsStateWithLifecycle()
+    // The Google theme: each account's profiles a group of Material 3's
+    // containers, then Add account and Manage accounts, then Stats,
+    // as the other menus' options are. Elsewhere, plain rows as before.
+    val segmented = LocalSegmentGroups.current != null
+    accounts.forEachIndexed { index, account ->
+        if (segmented && index > 0) GroupBreak()
+        Text(account.email.ifBlank { account.name.ifBlank { stringResource(R.string.accounts) } },
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(20.dp, 12.dp, 20.dp, 4.dp))
+        account.profiles.forEach { profile ->
+            ProfileRow(profile, account.accountId == activeAccountId && profile.profileId == activeProfileId,
+                managing, { onSelect(account, profile) }, { onRemoveAccount(account) },
+                plan = plans["${account.accountId}:${profile.profileId}"])
+        }
+    }
+    if (segmented) GroupBreak()
+    SelectorAction(Icons.Rounded.Add, stringResource(R.string.add_account), onAddAccount)
+    SelectorAction(Icons.Rounded.ManageAccounts, stringResource(R.string.manage_accounts), onToggleManaging)
+    if (segmented) GroupBreak()
+    SelectorAction(Icons.Rounded.BarChart, stringResource(R.string.stats), onOpenStats)
 }
 
 /** The air between two groups of containers: see [IosMenuSeparator]. */
@@ -176,7 +202,7 @@ private val MENU_MAX_WIDTH = 360.dp
     }
 }
 
-@Composable private fun SelectorAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+@Composable internal fun SelectorAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().groupedRow().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick)
         .semantics { contentDescription = label }.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null); Spacer(Modifier.width(16.dp)); Text(label)

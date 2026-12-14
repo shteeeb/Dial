@@ -398,7 +398,8 @@ internal fun BoxScope.PodcastsMarkLayer(
                         color = MaterialTheme.colorScheme.onBackground,
                         fontFamily = com.music.bitchord.ui.theme.titleFontFamily(),
                         fontWeight = FontWeight.W800,
-                        fontSize = 30.sp,
+                        fontSize = com.music.bitchord.ui.theme.headerSp(30),
+                        letterSpacing = com.music.bitchord.ui.theme.titleLetterSpacing(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier

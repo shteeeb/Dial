@@ -91,6 +91,9 @@ kotlin {
         jvmTest.dependencies {
             implementation(kotlin("test"))
             implementation("junit:junit:4.13.2")
+            // Compose UI tests with no window: what the list keeps made as it is scrolled.
+            implementation("org.jetbrains.compose.ui:ui-test-junit4:$CMP_DESKTOP")
+            implementation(compose.desktop.currentOs)
         }
         androidMain.dependencies {
             // The phone's own versions, so nothing here moves them.

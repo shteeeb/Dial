@@ -41,6 +41,43 @@ class SyncEngineTest {
     }
 
     @Test
+    fun theManifestCarriesTheConnectKeyOnlyWhenItIsOn() {
+        val store = FakeRemoteStore()
+        val a = device(1)
+        sync(store, a)
+        assertNull(SyncFiles.decodeManifest(store.files[SyncFiles.manifest(a.deviceId)]!!).connectKey)
+        a.connectKey = "KEY-A"
+        sync(store, a)
+        val manifest = SyncFiles.decodeManifest(store.files[SyncFiles.manifest(a.deviceId)]!!)
+        assertEquals("KEY-A", manifest.connectKey)
+        assertEquals(1, manifest.connectVersion)
+    }
+
+    @Test
+    fun aManifestWithNoKeyStillSyncsAndIsNotedWithoutOne() {
+        val store = FakeRemoteStore()
+        val a = device(1)
+        val b = device(2)
+        a.set(settings, "theme_mode", "DARK")
+        sync(store, a)
+        sync(store, b)
+        assertEquals("DARK", b.get(settings, "theme_mode"))
+        assertTrue(b.noted.containsKey(a.deviceId))
+        assertNull(b.noted[a.deviceId])
+    }
+
+    @Test
+    fun aSyncHandsTheOtherDevicesKeyToNoteDevice() {
+        val store = FakeRemoteStore()
+        val a = device(1)
+        val b = device(2)
+        a.connectKey = "KEY-A"
+        sync(store, a)
+        sync(store, b)
+        assertEquals("KEY-A", b.noted[a.deviceId])
+    }
+
+    @Test
     fun aSecondSyncChangesNothing() {
         val store = FakeRemoteStore()
         val a = device(1)

@@ -366,8 +366,8 @@
     <string name="onboarding_beat_pin_reorder">पिन और क्रम बदलें</string>
     <string name="onboarding_mixes_swipe_hint">मिक्सेस डायल पर जाने के लिए स्वाइप करें</string>
     <string name="onboarding_pin_reorder_hint">पिन करने के लिए दबाए रखें · क्रम बदलने के लिए खींचें</string>
-    <string name="onboarding_dial_menu_title">पेज सेटिंग्स (⋯)</string>
-    <string name="onboarding_dial_menu_body">अपने Dial के ग्रिड, स्रोत, लेबल आदि को कस्टमाइज़ करने के लिए ⋯ पर टैप करें। Dial के हर पेज की अपनी सेटिंग्स यहीं होती हैं।</string>
+    <string name="onboarding_dial_menu_title">पेज सेटिंग</string>
+    <string name="onboarding_dial_menu_body">अपने Dial का ग्रिड, स्रोत, लेबल वगैरह बदलने के लिए अपनी फ़ोटो पर टैप करें। Dial के हर पेज की अपनी सेटिंग वहीं हैं।</string>
     <string name="onboarding_dial_menu_tap_hint">पेज सेटिंग्स खुल रही हैं…</string>
     <string name="onboarding_foryou_title">आपके लिए और मूड बैज</string>
     <string name="onboarding_foryou_body">अपना \'आपके लिए\' फ़ीड देखने के लिए अपने Dial के नीचे स्क्रॉल करें, और इसे तुरंत फ़िल्टर करने के लिए ऊपर किसी भी मूड बैज पर टैप करें।</string>
@@ -504,4 +504,12 @@
     <string name="sync_read_failed">Dial प्लेलिस्ट नहीं पढ़ सकता।</string>
     <string name="sync_change_services">सेवाएँ बदलें</string>
     <string name="sync_videos">वीडियो</string>
+
+    <string name="profile_menu_dials">डायल</string>
+    <string name="profile_menu_profile">प्रोफ़ाइल</string>
+    <string name="profile_menu_open">प्रोफ़ाइल और पेज के कंट्रोल खोलें</string>
+    <string name="profile_menu_close">मेन्यू बंद करें</string>
+    <string name="profile_menu_title">प्रोफ़ाइल और पेज के कंट्रोल</string>
+    <string name="profile_menu_expanded">विस्तृत</string>
+    <string name="profile_menu_collapsed">संक्षिप्त</string>
 </resources>

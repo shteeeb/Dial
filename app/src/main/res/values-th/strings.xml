@@ -518,7 +518,6 @@
     <string name="sources_order_header">แหล่งและส่วนเสริม</string>
     <string name="sources_quality_capped">การเชื่อมต่อนี้ตั้งไว้ต่ำกว่าคุณภาพสูง สตรีมจึงถูกแปลงให้พอดีกับขีดจำกัดนั้น การดาวน์โหลดไม่ได้รับผลกระทบ</string>
     <string name="jiosaavn_mismatch_warning">อาจจับคู่กับเพลงผิดเวอร์ชัน เปิดใช้โดยยอมรับความเสี่ยงเอง</string>
-    <string name="monochrome_source_detail">FLAC แบบไม่สูญเสีย</string>
     <string name="enable_jiosaavn">เปิดใช้ JioSaavn หรือไม่</string>
     <string name="enable_anyway">เปิดใช้ต่อไป</string>
     <string name="sources_subtitle">เสียงมาจากที่ใดและลำดับที่ใช้</string>
@@ -1554,31 +1553,6 @@
     <string name="vis_canvas_controls">ปุ่มควบคุมบน Canvas</string>
 
     <!-- Monochrome sign-in and like sync -->
-    <string name="monochrome_signed_in">ลงชื่อเข้าใช้แล้ว</string>
-    <string name="monochrome_sign_in_title">ลงชื่อเข้าใช้ Monochrome</string>
-    <string name="monochrome_sign_in_body">ใช้อีเมลและรหัสผ่านของบัญชี Monochrome ของคุณ</string>
-    <string name="monochrome_email">อีเมล</string>
-    <string name="monochrome_continue_with">ดำเนินการต่อด้วย %1$s</string>
-    <string name="monochrome_or">หรือ</string>
-    <string name="monochrome_copy">คัดลอกคลัง YouTube Music ของฉันไปยัง Monochrome</string>
-    <string name="monochrome_copy_summary">คัดลอกเพลงที่ชอบและเพลย์ลิสต์ การคัดลอกครั้งที่สองจะเพิ่มเฉพาะเพลงที่ยังขาด</string>
-    <string name="monochrome_copy_confirm_title">คัดลอกคลังของคุณไหม</string>
-    <string name="monochrome_copy_confirm_body">Dial จะค้นหาเพลงที่ชอบและเพลงในเพลย์ลิสต์แต่ละเพลงบน Monochrome แล้วเพิ่มลงในบัญชี Monochrome ของคุณ Dial ไม่ลบสิ่งใด อาจใช้เวลาหลายนาที</string>
-    <string name="monochrome_copy_start">คัดลอก</string>
-    <string name="monochrome_copy_loading">กำลังอ่านคลัง YouTube Music ของคุณ…</string>
-    <string name="monochrome_copy_matching">กำลังค้นหาเพลง: %1$d จาก %2$d</string>
-    <string name="monochrome_copy_saving">กำลังบันทึกไปยัง Monochrome…</string>
-    <string name="monochrome_copy_done">เพิ่ม %1$d เพลงและ %2$d เพลย์ลิสต์แล้ว</string>
-    <string name="monochrome_copy_unmatched">Monochrome ไม่พบเพลงที่ตรงกัน %1$d เพลง:</string>
-    <string name="monochrome_copy_failed">การคัดลอกหยุดลง: %1$s</string>
-    <string name="monochrome_like_sync">ซิงค์การกดถูกใจ</string>
-    <string name="monochrome_like_sync_summary">เมื่อคุณกดถูกใจเพลงใน Dial, Monochrome หรือ Spotify Dial จะกดถูกใจในทุกที่</string>
-    <string name="monochrome_sync_now">ซิงค์ตอนนี้</string>
-    <string name="monochrome_last_sync">ซิงค์ล่าสุด: %1$s</string>
-    <string name="monochrome_never_synced">ยังไม่ได้ซิงค์</string>
-    <string name="monochrome_last_error">ข้อผิดพลาดล่าสุด: %1$s</string>
-    <string name="monochrome_syncing">กำลังซิงค์…</string>
-    <string name="monochrome_social_failed">ลงชื่อเข้าใช้ไม่สำเร็จ: %1$s</string>
     <string name="spotify_likes_in">นำการกดถูกใจจาก Spotify มายัง Dial</string>
     <string name="spotify_likes_in_summary">เมื่อคุณกดถูกใจเพลงใน Spotify Dial จะกดถูกใจใน YouTube Music ด้วย</string>
     <string name="bluetooth_delay">ความหน่วงบลูทูธ</string>
@@ -1594,6 +1568,11 @@
     <string name="app_font">แบบอักษร</string>
     <string name="app_font_classic">คลาสสิก</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">พิกเซล</string>
+    <string name="pixel_body_font">ฟอนต์พิกเซลของเนื้อความ</string>
+    <string name="pixel_body_font_off">ปิด</string>
+    <string name="pixelated_fonts">แบบอักษรพิกเซล</string>
+    <string name="pixelated_fonts_subtitle">แสดงแบบอักษรพิกเซลและ Dial ในลักษณะที่ปรากฏ</string>
     <string name="customize_font">ปรับแต่งแบบอักษร</string>
     <string name="font_weight">ความหนา</string>
     <string name="font_roundness">ความมน</string>

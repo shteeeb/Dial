@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import com.music.bitchord.ui.theme.LocalNowPlayingTint
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -357,8 +356,8 @@ private fun FloatingBottomBarBody(
                     tab = tab,
                     selected = index == selectedIndex,
                     glassSpec = glassSpec,
-                    // The playing song's colour when there is one.
-                    selectedTint = LocalAmbientAccent.current ?: LocalNowPlayingTint.current ?: adaptiveTint,
+                    // The page's colour, else the playing song's when there is one.
+                    selectedTint = barAccent(adaptiveTint ?: MaterialTheme.colorScheme.primary),
                     unselectedTint = adaptiveTint?.copy(alpha = 0.65f),
                     labelShown = labelShown,
                     compactProgress = compactProgress,

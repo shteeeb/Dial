@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.HideImage
 import androidx.compose.material.icons.rounded.Movie
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import com.music.bitchord.R
 import com.music.bitchord.data.LogRecorder
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.components.IosSwitch
+import com.music.bitchord.ui.theme.ScaledAlertDialog
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -84,7 +84,7 @@ internal fun EnableLoggingRow(title: String) {
     )
 
     finished?.let { file ->
-        AlertDialog(
+        ScaledAlertDialog(
             onDismissRequest = { finished = null },
             title = { Text(stringResource(R.string.log_ready_title)) },
             text = {

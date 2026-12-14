@@ -509,7 +509,6 @@
     <string name="sources_order_header">Источники и дополнения</string>
     <string name="sources_quality_capped">Это соединение установлено ниже высокого качества, поэтому потоки перекодируются под это ограничение. На загрузки это не влияет.</string>
     <string name="jiosaavn_mismatch_warning">Может подобрать не ту версию песни. Включайте на свой страх и риск.</string>
-    <string name="monochrome_source_detail">FLAC без потерь.</string>
     <string name="enable_jiosaavn">Включить JioSaavn?</string>
     <string name="enable_anyway">Всё равно включить</string>
     <string name="sources_subtitle">Откуда поступает аудио и в каком порядке</string>
@@ -1596,31 +1595,6 @@
     <string name="vis_canvas_controls">Управление на Canvas</string>
 
     <!-- Monochrome sign-in and like sync -->
-    <string name="monochrome_signed_in">Вход выполнен</string>
-    <string name="monochrome_sign_in_title">Вход в Monochrome</string>
-    <string name="monochrome_sign_in_body">Используйте почту и пароль своего аккаунта Monochrome.</string>
-    <string name="monochrome_email">Почта</string>
-    <string name="monochrome_continue_with">Продолжить через %1$s</string>
-    <string name="monochrome_or">или</string>
-    <string name="monochrome_copy">Копировать мою медиатеку YouTube Music в Monochrome</string>
-    <string name="monochrome_copy_summary">Копирует понравившиеся треки и плейлисты. Повторная копия добавляет только недостающие треки.</string>
-    <string name="monochrome_copy_confirm_title">Копировать медиатеку?</string>
-    <string name="monochrome_copy_confirm_body">Dial находит в Monochrome каждый понравившийся трек и каждый трек из плейлистов и добавляет его в ваш аккаунт Monochrome. Dial ничего не удаляет. Это может занять несколько минут.</string>
-    <string name="monochrome_copy_start">Копировать</string>
-    <string name="monochrome_copy_loading">Чтение медиатеки YouTube Music…</string>
-    <string name="monochrome_copy_matching">Поиск треков: %1$d из %2$d</string>
-    <string name="monochrome_copy_saving">Сохранение в Monochrome…</string>
-    <string name="monochrome_copy_done">Добавлено треков: %1$d, плейлистов: %2$d.</string>
-    <string name="monochrome_copy_unmatched">В Monochrome нет совпадений для %1$d треков:</string>
-    <string name="monochrome_copy_failed">Копирование остановлено: %1$s</string>
-    <string name="monochrome_like_sync">Синхронизация лайков</string>
-    <string name="monochrome_like_sync_summary">Когда вы ставите лайк треку в Dial, Monochrome или Spotify, Dial ставит лайк везде.</string>
-    <string name="monochrome_sync_now">Синхронизировать</string>
-    <string name="monochrome_last_sync">Последняя синхронизация: %1$s</string>
-    <string name="monochrome_never_synced">Ещё не синхронизировано</string>
-    <string name="monochrome_last_error">Последняя ошибка: %1$s</string>
-    <string name="monochrome_syncing">Синхронизация…</string>
-    <string name="monochrome_social_failed">Не удалось войти: %1$s</string>
     <string name="spotify_likes_in">Переносить лайки из Spotify в Dial</string>
     <string name="spotify_likes_in_summary">Когда вы ставите лайк треку в Spotify, Dial ставит лайк и в YouTube Music.</string>
     <string name="bluetooth_delay">Задержка Bluetooth</string>
@@ -1636,6 +1610,11 @@
     <string name="app_font">Шрифт</string>
     <string name="app_font_classic">Классический</string>
     <string name="app_font_allo">Allo</string>
+    <string name="app_font_pixel">Пиксель</string>
+    <string name="pixel_body_font">Пиксельный шрифт текста</string>
+    <string name="pixel_body_font_off">Выкл.</string>
+    <string name="pixelated_fonts">Пиксельные шрифты</string>
+    <string name="pixelated_fonts_subtitle">Показывает шрифты «Пиксель» и Dial в разделе «Внешний вид».</string>
     <string name="customize_font">Настроить шрифт</string>
     <string name="font_weight">Насыщенность</string>
     <string name="font_roundness">Скругление</string>

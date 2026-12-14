@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">Dial Connect</string>
+    <string name="connect_subtitle">Control Dial on your other synced devices when they are on the same Wi-Fi network.</string>
+    <string name="connect_show_others">Show Music From Other Devices</string>
+    <string name="connect_show_others_subtitle">When another device plays, this device shows it.</string>
+    <string name="connect_devices">Devices That Can Control This Device</string>
+    <string name="connect_this_device">This Device</string>
+    <string name="connect_playing_on">Playing on %1$s</string>
+    <string name="connect_playing_line">Playing: %1$s · %2$s</string>
+    <string name="connect_paused">Paused</string>
+    <string name="connect_connecting">Connecting…</string>
+    <string name="connect_not_found">Not found on this network</string>
+    <string name="connect_found">Found on this network</string>
+    <string name="connect_awake_title">Found when the screen is off</string>
+    <string name="connect_awake_on">Other devices can find this device when its screen is off.</string>
+    <string name="connect_awake_off">Android cuts the network of Dial when the screen is off. Set the battery use of Dial to Unrestricted (on OnePlus: Allow background activity) to keep this device findable.</string>
+    <string name="connect_toast_stays_here">This song is only on this device</string>
+    <string name="connect_toast_unreachable">%1$s is on the network but does not answer</string>
+    <string name="connect_unreachable">Not reachable</string>
+    <string name="connect_toast_not_found">%1$s was not found on this network</string>
+    <string name="connect_toast_lost">%1$s is not connected any more</string>
+    <string name="connect_toast_unavailable">Not available while you control %1$s</string>
+    <string name="connect_toast_stop_control">Stop the control of %1$s to play on this device</string>
+    <string name="connect_toast_leave_party">Leave the party first</string>
+    <string name="connect_toast_stop_casting">Stop casting first</string>
+    <string name="connect_toast_cannot_move">This song is only on %1$s</string>
+    <string name="connect_toast_device_only">Songs that are only on this device cannot play on %1$s</string>
+    <string name="connect_key_changed">Key changed. Tap to trust again.</string>
+    <string name="connect_trust_again">Trust Again</string>
+    <string name="connect_hint_sync">Sync this device and your other device one time. Then they show here.</string>
+    <string name="connect_hint_provider">Dial Connect needs Google Drive or WebDAV sync.</string>
+    <string name="connect_control_other">Control Dial on another device</string>
+    <string name="connect_searching">Looking for your devices…</string>
+    <string name="connect_unavailable">Dial Connect is not available on this device</string>
+    <string name="connect_update_peer">Update Dial on %1$s</string>
+    <string name="connect_cd_off">Dial Connect, off</string>
+    <string name="connect_cd_on">Dial Connect, controlling %1$s</string>
+</resources>

@@ -56,6 +56,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.ui.theme.HideSystemBars
+import com.music.bitchord.ui.theme.WithTextScale
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -304,23 +305,25 @@ private fun VideoQualityBox() {
             shape = RoundedCornerShape(14.dp),
             containerColor = Color(0xFF2A2A2C),
         ) {
-            QualityRow(
-                name = "Auto",
-                detail = if (held == null) selected?.let(::videoQualityLabel) else null,
-                checked = held == null,
-            ) {
-                open = false
-                PlayerPlatform.host.setMusicVideoQuality(null)
-            }
-            HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-            quality.heights.forEach { height ->
+            WithTextScale {
                 QualityRow(
-                    name = videoQualityLabel(height),
-                    detail = "${height}p",
-                    checked = held != null && selected == height,
+                    name = "Auto",
+                    detail = if (held == null) selected?.let(::videoQualityLabel) else null,
+                    checked = held == null,
                 ) {
                     open = false
-                    PlayerPlatform.host.setMusicVideoQuality(height)
+                    PlayerPlatform.host.setMusicVideoQuality(null)
+                }
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                quality.heights.forEach { height ->
+                    QualityRow(
+                        name = videoQualityLabel(height),
+                        detail = "${height}p",
+                        checked = held != null && selected == height,
+                    ) {
+                        open = false
+                        PlayerPlatform.host.setMusicVideoQuality(height)
+                    }
                 }
             }
         }

@@ -26,7 +26,7 @@ enum class TelemetryProvenance {
  * `PlaybackService.measure`. Bitrate is the one a container usually withholds,
  * so a lossless stream reports what its samples decode to and a lossy one
  * falls back to the bitrate of the stream the resolver genuinely chose for
- * that track. Anything the player hasn't reported stays null and is left out
+ * that track; see [shownBitrate]. Anything the player hasn't reported stays null and is left out
  * of the display instead of being guessed at.
  *
  * [claimed] is the one figure here that is *not* measured, and is kept apart
@@ -173,6 +173,51 @@ object NerdStats {
      */
     fun isLosslessMime(mimeType: String?): Boolean =
         mimeType != null && (LOSSLESS_CODEC_SUFFIXES.any { mimeType.endsWith(it) } || mimeType.startsWith("audio/dsd"))
+
+    /**
+     * The bitrate to show for the stream in hand, and where it came from.
+     *
+     * [averageBps] and [peakBps] are what the decoder's format states, in bits
+     * per second, zero or less where it states none. [localKbps] is the
+     * average of a file on this device. Both describe the bytes in hand and
+     * come first.
+     *
+     * [declaredKbps] (the source's claim), [pickedKbps] (the resolver's
+     * choice) and [cachedKbps] (kept with the disk cache) name a stream from
+     * outside it, and can name one that stopped playing: a track that starts
+     * on YouTube and is upgraded to FLAC still has YouTube's 149 picked for
+     * it. So they never describe a lossless stream, which gets [pcmKbps], the
+     * rate its samples decode to, or nothing.
+     *
+     * DSD is left as it was: its rate is the DSD stream's own, never [pcmKbps],
+     * which is the rate of the PCM it was turned into.
+     */
+    fun shownBitrate(
+        mimeType: String?,
+        isDsd: Boolean,
+        averageBps: Int,
+        peakBps: Int,
+        localKbps: Int?,
+        declaredKbps: Int?,
+        pickedKbps: Int?,
+        cachedKbps: Int?,
+        pcmKbps: Int?,
+    ): Pair<Int?, TelemetryProvenance> {
+        val lossless = !isDsd && isLosslessMime(mimeType)
+        val stated = when {
+            averageBps > 0 -> (averageBps + 500) / 1000
+            peakBps > 0 -> (peakBps + 500) / 1000
+            localKbps != null -> localKbps
+            lossless -> null
+            else -> declaredKbps ?: pickedKbps ?: cachedKbps
+        }
+        return when {
+            stated != null -> stated to TelemetryProvenance.AUTHORITATIVE
+            !isDsd && pcmKbps != null && (lossless || isRawPcm(mimeType)) ->
+                pcmKbps to TelemetryProvenance.DERIVED
+            else -> null to TelemetryProvenance.UNKNOWN
+        }
+    }
 
     /**
      * A rate of a megahertz or more, as DSD's are named: 2822400 -> "2.8224 MHz".

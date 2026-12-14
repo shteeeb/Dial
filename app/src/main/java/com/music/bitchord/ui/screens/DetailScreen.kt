@@ -3,6 +3,7 @@ package com.music.bitchord.ui.screens
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Check
 import com.music.bitchord.data.playlistsync.linkTouching
+import com.music.bitchord.ui.utils.ReadableOverscroll
 import com.music.bitchord.ui.components.cardPress
 import com.music.bitchord.ui.components.compactRowPress
 import com.music.bitchord.ui.components.insetRowPress
@@ -11,6 +12,7 @@ import com.music.bitchord.data.OfflinePlaylists
 import com.music.bitchord.data.MixPaging
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
+import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.draw.drawBehind
@@ -1064,28 +1066,36 @@ fun DetailScreen(
     // The page's name docks in the top bar as the header comes up to its
     // stop: it leaves its place in the header and travels in beside the back
     // button, the details under it fading away, and holds there from then on.
+    // The scroll only says when; the move itself runs to its end (followDock).
     val titleDock = remember(page.browseId) { TitleDock() }
     val dockDensity = LocalDensity.current
-    val dockRangePx = with(dockDensity) { DOCK_RANGE.toPx() }
+    val dockStartPx = with(dockDensity) { DOCK_START.toPx() }
     val dockLeftPx = with(dockDensity) { (BAR_GUTTER + DOCK_BACK_WIDTH + DOCK_TITLE_GAP).toPx() }
     val barCentrePx = with(dockDensity) { (topBarHeight() - TopBarContentHeight / 2).toPx() }
-    titleDock.progress = {
-        val overshoot = controlsOvershoot()
-        if (overshoot == null || !titleDock.anchor.isSpecified) {
-            0f
-        } else {
-            ((overshoot + dockRangePx) / dockRangePx).coerceIn(0f, 1f)
-        }
+    // Where the page has the name's top now. Past the header's item the
+    // overshoot is MAX_VALUE, and the name is simply in the bar.
+    val naturalNameTop = { headerStopTop - (controlsOvershoot() ?: 0f) + titleDock.anchor.y }
+    titleDock.nameTop = {
+        dockedNameTop(naturalNameTop(), barCentrePx - titleDock.dockedHeight / 2f, titleDock.progress())
     }
     titleDock.shift = {
         val p = titleDock.progress()
         if (p <= 0f) {
             Offset.Zero
         } else {
-            Offset(
-                (dockLeftPx - titleDock.anchor.x) * p,
-                (barCentrePx - titleDock.dockedHeight / 2f - headerStopTop - titleDock.anchor.y) * p,
-            )
+            Offset((dockLeftPx - titleDock.anchor.x) * p, titleDock.nameTop() - naturalNameTop())
+        }
+    }
+    LaunchedEffect(titleDock, controlsOvershoot) {
+        titleDock.motion.followDock {
+            val overshoot = controlsOvershoot()
+            if (overshoot == null || !titleDock.anchor.isSpecified) {
+                null
+            } else {
+                // Never with the page at its top, however short its header is.
+                overshoot > -dockStartPx &&
+                    (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)
+            }
         }
     }
 
@@ -1258,6 +1268,22 @@ fun DetailScreen(
                 val artRoom = (maxHeight * HEADER_ZOOM_REACH - artHeight).coerceIn(0.dp, artHeight * HEADER_ZOOM_MAX)
                 val artRoomPx by rememberUpdatedState(with(LocalDensity.current) { artRoom.toPx() })
 
+                // The list's rubber band, read for the header picture: it
+                // grows as the list bounces off its top, and as the page is
+                // pulled down to refresh (see [headerStretchPx]).
+                val overscroll = rememberOverscrollEffect()
+                val pagePull = com.music.bitchord.ui.components.LocalPagePull.current
+                val pullStretchPx = with(LocalDensity.current) { HEADER_PULL_STRETCH.toPx() }
+                val headerStretch = remember(overscroll, pagePull, pullStretchPx) {
+                    {
+                        headerStretchPx(
+                            bouncePx = (overscroll as? ReadableOverscroll)?.shownPullY ?: 0f,
+                            pullFraction = pagePull?.fraction?.invoke() ?: 0f,
+                            perPullPx = pullStretchPx,
+                        )
+                    }
+                }
+
                 // Tell the top bar and the status bar what they are over: the
                 // top of the picture while it is up there, the page's own
                 // colour once it has faded or scrolled away.
@@ -1286,11 +1312,11 @@ fun DetailScreen(
                 // the bars turn back to the tab's colour with the page's way
                 // out, not after it.
                 val pageLeaving = com.music.bitchord.ui.screens.LocalPageLeaving.current
-                LaunchedEffect(toneOwner, pageAccent, pageLeaving) {
+                LaunchedEffect(toneOwner, pageAccent, palette.accent, palette.wash, pageLeaving) {
                     if (pageLeaving) {
                         com.music.bitchord.ui.components.PageChromeAccent.clear(toneOwner)
                     } else {
-                        com.music.bitchord.ui.components.PageChromeAccent.set(toneOwner, pageAccent)
+                        com.music.bitchord.ui.components.PageChromeAccent.set(toneOwner, pageAccent, palette.accent, palette.wash)
                     }
                 }
                 DisposableEffect(toneOwner) { onDispose { com.music.bitchord.ui.components.PageChromeAccent.clear(toneOwner) } }
@@ -1313,6 +1339,7 @@ fun DetailScreen(
                     stopScroll = headerStopScroll,
                     collage = collage,
                     clipTone = clipTone,
+                    stretch = headerStretch,
                     modifier = Modifier
                         .matchParentSize()
                         .then(if (realGlass) Modifier.layerBackdrop(artBackdrop) else Modifier),
@@ -1327,6 +1354,7 @@ fun DetailScreen(
                 ) {
                 LazyColumn(
                     state = listState,
+                    overscrollEffect = overscroll,
                     modifier = Modifier
                         .fillMaxSize()
                         // Rows go under the header picture rather than over
@@ -1967,7 +1995,6 @@ fun DetailScreen(
                             color = palette.onBackground,
                             dock = titleDock,
                             slotWidthPx = (rightPx - dockLeftPx).coerceAtLeast(0f),
-                            headerTop = { headerStopTop - (controlsOvershoot() ?: 0f).coerceAtMost(0f) },
                             shown = { (1f - searchOpen) * (1f - editOpen) },
                         )
                     }
@@ -2702,8 +2729,8 @@ private val TOP_RELEASE_MAX_WIDTH = 460.dp
 /** The gap between the top bar and the controls held under it. */
 private val CONTROLS_PIN_GAP = 6.dp
 
-/** How far the page scrolls while the name travels from the header into the bar. */
-private val DOCK_RANGE = 110.dp
+/** How far short of the controls' stop the page is when the name goes to the bar. */
+private val DOCK_START = 110.dp
 
 /** The back button the docked name sits beside, and the room either side of the name. */
 private val DOCK_BACK_WIDTH = 44.dp
@@ -3261,6 +3288,8 @@ private fun PageBackground(
     collage: List<String>? = null,
     /** Told how bright the top of the moving clip is and how much of it shows; see [BannerClipTone]. */
     clipTone: BannerClipTone? = null,
+    /** How much further down the picture is drawn just now, in px: see [headerStretchPx]. */
+    stretch: () -> Float = { 0f },
     modifier: Modifier = Modifier,
 ) {
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
@@ -3376,7 +3405,15 @@ private fun PageBackground(
                 .offset {
                     IntOffset(0, listState.artTop(artHeight.toPx(), stopScroll(), zoomRoom.toPx()).roundToInt())
                 }
-                .graphicsLayer { alpha = listState.artAlpha(stopScroll(), zoomRoom.toPx()) },
+                .graphicsLayer {
+                    alpha = listState.artAlpha(stopScroll(), zoomRoom.toPx())
+                    // Grown from the middle of its top edge, so the top stays
+                    // at the top of the page and the foot goes down.
+                    val grown = stretchedArtScale(artHeight.toPx() + listState.artGrow(zoomRoom.toPx()), stretch())
+                    scaleX = grown
+                    scaleY = grown
+                    transformOrigin = TransformOrigin(0.5f, 0f)
+                },
         ) {
         Box(
             Modifier
@@ -3539,7 +3576,8 @@ private fun PageBackground(
                 .height(HEADER_SEAM_COVER)
                 .offset {
                     val top = listState.artTop(artHeight.toPx(), stopScroll(), zoomRoom.toPx())
-                    val edge = top + artHeight.toPx() + listState.artGrow(zoomRoom.toPx()) - HEADER_SEAM_COVER.toPx() / 2f
+                    val drawn = artHeight.toPx() + listState.artGrow(zoomRoom.toPx())
+                    val edge = top + drawn * stretchedArtScale(drawn, stretch()) - HEADER_SEAM_COVER.toPx() / 2f
                     IntOffset(0, edge.roundToInt())
                 }
                 .background(palette.wash),
@@ -3685,6 +3723,26 @@ internal fun closingArtZoom(zoom: Float, placed: Float): Float {
     val t = placed.coerceIn(0f, 1f)
     return 1f + (zoom - 1f) * t
 }
+
+/**
+ * How much further down the header picture is drawn, in px: as far as the
+ * list stands below its place in a bounce off its top ([bouncePx]; a bounce
+ * at the foot is negative and leaves it), and [perPullPx] by the pull to
+ * refresh's threshold ([pullFraction] 1), more slowly past it. Pure, for the
+ * tests.
+ */
+internal fun headerStretchPx(bouncePx: Float, pullFraction: Float, perPullPx: Float): Float {
+    val pull = pullFraction.coerceAtLeast(0f)
+    val eased = if (pull <= 1f) pull else 1f + (pull - 1f) * 0.35f
+    return bouncePx.coerceAtLeast(0f) + eased * perPullPx
+}
+
+/** The scale that draws a picture [drawnPx] tall [stretchPx] taller. Pure, for the tests. */
+internal fun stretchedArtScale(drawnPx: Float, stretchPx: Float): Float =
+    if (drawnPx <= 0f) 1f else 1f + stretchPx / drawnPx
+
+/** How much taller the header picture is at the pull to refresh's threshold. */
+private val HEADER_PULL_STRETCH = 48.dp
 
 /** How far down the page the zoomed picture may run, as a share of the page's height. */
 private const val HEADER_ZOOM_REACH = 0.72f
@@ -4686,8 +4744,14 @@ private class TitleDock {
     /** How tall the name is in the bar, px. */
     var dockedHeight by mutableFloatStateOf(0f)
 
-    /** 0 with the header at rest, 1 once the name is in the bar. Set by the page. */
-    var progress: () -> Float = { 0f }
+    /** Run by the page with [followDock]. */
+    val motion = Animatable(0f)
+
+    /** 0 with the header at rest, 1 once the name is in the bar. */
+    fun progress(): Float = motion.value
+
+    /** Where the name's top is drawn, in the window, px. Set by the page. */
+    var nameTop: () -> Float = { 0f }
 
     /** How far the name has moved off its place in the header, px. Set by the page. */
     var shift: () -> Offset = { Offset.Zero }
@@ -4761,7 +4825,6 @@ private fun DockedTitle(
     color: Color,
     dock: TitleDock,
     slotWidthPx: Float,
-    headerTop: () -> Float,
     /** 0 to 1: faded out while the bar's pill is the search field. */
     shown: () -> Float = { 1f },
 ) {
@@ -4785,9 +4848,8 @@ private fun DockedTitle(
                         alpha = 0f
                         return@placeWithLayer
                     }
-                    val shift = dock.shift()
-                    translationX = dock.anchor.x + shift.x
-                    translationY = headerTop() + dock.anchor.y + shift.y
+                    translationX = dock.anchor.x + dock.shift().x
+                    translationY = dock.nameTop()
                     transformOrigin = TransformOrigin(0f, 0f)
                     val s = dock.scale(q)
                     scaleX = s

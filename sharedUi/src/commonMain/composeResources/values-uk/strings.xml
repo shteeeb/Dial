@@ -308,4 +308,7 @@
     <string name="play_all">Відтворити все</string>
     <string name="episode_video">Відео</string>
     <string name="fx_audio_effects">Аудіоефекти</string>
+    <string name="connect_row_title">Dial Connect</string>
+    <string name="connect_row_idle">Керування Dial на іншому пристрої</string>
+    <string name="connect_playing_on">Відтворюється на %1$s</string>
 </resources>

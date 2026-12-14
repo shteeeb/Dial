@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">Dial Connect</string>
+    <string name="connect_subtitle">Управляйте Dial на других синхронизированных устройствах, когда они в одной сети Wi-Fi.</string>
+    <string name="connect_show_others">Показывать музыку с других устройств</string>
+    <string name="connect_show_others_subtitle">Когда на другом устройстве идёт воспроизведение, оно отображается здесь.</string>
+    <string name="connect_devices">Устройства, которые могут управлять этим устройством</string>
+    <string name="connect_this_device">Это устройство</string>
+    <string name="connect_playing_on">Играет на %1$s</string>
+    <string name="connect_playing_line">Играет: %1$s · %2$s</string>
+    <string name="connect_paused">Пауза</string>
+    <string name="connect_connecting">Подключение…</string>
+    <string name="connect_not_found">Не найдено в этой сети</string>
+    <string name="connect_found">Найдено в этой сети</string>
+    <string name="connect_awake_title">Виден при выключенном экране</string>
+    <string name="connect_awake_on">Другие устройства могут найти это устройство, когда его экран выключен.</string>
+    <string name="connect_awake_off">Когда экран выключен, Android отключает сеть Dial. Установите для Dial использование батареи «Без ограничений», чтобы это устройство оставалось видимым.</string>
+    <string name="connect_toast_stays_here">Этот трек есть только на этом устройстве</string>
+    <string name="connect_toast_unreachable">%1$s есть в сети, но не отвечает</string>
+    <string name="connect_unreachable">Недоступно</string>
+    <string name="connect_toast_not_found">Устройство %1$s не найдено в этой сети</string>
+    <string name="connect_toast_lost">Устройство %1$s больше не подключено</string>
+    <string name="connect_toast_unavailable">Недоступно, пока вы управляете устройством %1$s</string>
+    <string name="connect_toast_stop_control">Остановите управление %1$s, чтобы воспроизводить на этом устройстве</string>
+    <string name="connect_toast_leave_party">Сначала покиньте вечеринку</string>
+    <string name="connect_toast_stop_casting">Сначала остановите трансляцию</string>
+    <string name="connect_toast_cannot_move">Этот трек есть только на %1$s</string>
+    <string name="connect_toast_device_only">Песни, которые есть только на этом устройстве, нельзя воспроизвести на %1$s</string>
+    <string name="connect_key_changed">Ключ изменён. Нажмите, чтобы снова доверять.</string>
+    <string name="connect_trust_again">Доверять снова</string>
+    <string name="connect_hint_sync">Один раз синхронизируйте это устройство и другое устройство. Потом они появятся здесь.</string>
+    <string name="connect_hint_provider">Для Dial Connect нужна синхронизация через Google Drive или WebDAV.</string>
+    <string name="connect_control_other">Управление Dial на другом устройстве</string>
+    <string name="connect_searching">Поиск ваших устройств…</string>
+    <string name="connect_unavailable">Dial Connect недоступен на этом устройстве</string>
+    <string name="connect_update_peer">Обновите Dial на %1$s</string>
+    <string name="connect_cd_off">Dial Connect, выключено</string>
+    <string name="connect_cd_on">Dial Connect, управление %1$s</string>
+</resources>

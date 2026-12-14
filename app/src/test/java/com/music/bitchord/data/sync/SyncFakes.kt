@@ -44,6 +44,10 @@ class FakeDevice(
     val own = HashMap<String, StoredBucket>()
     val foreign = HashMap<String, HashMap<String, StoredBucket>>()
     val names = HashMap<String, String>()
+
+    /** The Dial Connect key each noted device was noted with (null when the path gave none). */
+    val noted = HashMap<String, String?>()
+    override var connectKey: String? = null
     var applyCalls = 0
 
     fun set(file: String, key: String, value: Any?) {
@@ -90,8 +94,9 @@ class FakeDevice(
         return true
     }
 
-    override fun noteDevice(device: String, name: String, changedAt: Long) {
+    override fun noteDevice(device: String, name: String, changedAt: Long, connectKey: String?) {
         names[device] = name
+        noted[device] = connectKey
     }
 
     override fun snapshot(files: Collection<String>): PrefSnapshot = files.associateWith { file ->

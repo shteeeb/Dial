@@ -505,7 +505,7 @@ fun MiniPlayer(
     val artUrl = rememberRemoteArtworkUrl(song)
     // The app's accent, so the playhead matches the icons and nav pill around it.
     // The Google theme: the song's first colour, as the player shows it.
-    val progressColor = com.music.bitchord.ui.player.googleSongColors()?.primary ?: pageAccent()
+    val progressColor = com.music.bitchord.ui.player.googleSongColors()?.primary ?: barAccent()
     // percent rather than a dp figure, so the corner stays exactly half the
     // height if the row's contents ever change it — which is what keeps a pill
     // a pill instead of a rounded rectangle. Same idiom as [FloatingBottomBar]
@@ -664,6 +664,8 @@ fun MiniPlayer(
                 }
             }
           }
+            // Dial Connect: nothing drawn unless the feature is on and a device is trusted.
+            ConnectButton(accent = progressColor)
             if (isLoading) {
                 Box(Modifier.size(GLYPH_SLOT), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(

@@ -3,6 +3,7 @@ package com.music.bitchord.data.stats
 import com.music.bitchord.data.sync.DeviceIdentity
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromStream
 import java.io.File
 import java.time.YearMonth
 
@@ -78,7 +79,7 @@ class DeviceSlices(val root: File) {
         if (!DeviceIdentity.isValidId(device)) return null
         val file = File(File(root, device), "$month.json")
         if (!file.exists()) return null
-        return runCatching { json.decodeFromString(StoredBucket.serializer(), file.readText()) }.getOrNull()
+        return runCatching { decodeBucket(json, file) }.getOrNull()
     }
 
     /** Every device's copy of [month]. */
@@ -229,3 +230,14 @@ fun StoredBucket.effectiveMs(): Long = maxOf(totalMs, tracks.sumOf { it.ms })
 
 /** As [effectiveMs], for plays. */
 fun StoredBucket.effectivePlays(): Int = maxOf(totalPlays, tracks.sumOf { it.plays })
+
+/**
+ * A month file, read as it is decoded. A month of listening is megabytes of
+ * JSON; read as text first, it was held whole twice over (its bytes, then a
+ * string of them) for every read, and the all-time Replay the artists' dial
+ * asks for at launch reads every month of every device. Those large arrays
+ * were much of what the collector cleared while Home started.
+ */
+@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+internal fun decodeBucket(json: Json, file: File): StoredBucket =
+    file.inputStream().buffered().use { json.decodeFromStream(StoredBucket.serializer(), it) }

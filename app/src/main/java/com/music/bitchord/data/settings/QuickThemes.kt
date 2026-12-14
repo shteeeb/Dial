@@ -83,7 +83,8 @@ object QuickThemes {
     /** The settings as they are now, in a preset's terms. */
     fun current(): QuickThemeValues = QuickThemeValues(
         themeMode = AppSettings.themeMode.value,
-        appFont = CustomizationSettings.appFont.value,
+        // As drawn: a preset is a look.
+        appFont = CustomizationSettings.shownFont(),
         alloFont = CustomizationSettings.alloFont.value,
         appStyle = AppStyle.of(AppSettings.liquidGlass.value, AppSettings.reduceDynamicBlur.value),
         ambientBackground = CustomizationSettings.ambientBackground.value,
@@ -271,15 +272,22 @@ object QuickThemes {
 
     /** The settings as they are now, everything a Custom theme keeps. */
     fun currentCustom(): CustomThemeValues = CustomThemeValues(
-        values = current(),
+        // The font as picked, not as drawn: a Pixel or Dial choice is kept.
+        values = current().copy(appFont = CustomizationSettings.appFont.value),
         materialYouScheme = AppSettings.materialYouScheme.value,
         miniPlayerColor = CustomizationSettings.miniPlayerColor.value,
+        pixelBaseFont = CustomizationSettings.pixelBaseFont.value,
+        pixelBodyFont = CustomizationSettings.pixelBodyFont.value,
     )
 
     fun applyCustom(custom: CustomThemeValues) {
         val v = custom.values
         AppSettings.setThemeMode(v.themeMode)
         CustomizationSettings.setAppFont(v.appFont)
+        // After the font: picking Pixel or Dial takes the outgoing font as the
+        // one under it, which here would be that of the preset being left.
+        CustomizationSettings.setPixelBaseFont(custom.pixelBaseFont)
+        CustomizationSettings.setPixelBodyFont(custom.pixelBodyFont)
         CustomizationSettings.setAlloFont(v.alloFont)
         AppSettings.setAppStyle(v.appStyle)
         CustomizationSettings.setAmbientBackground(v.ambientBackground)
@@ -312,9 +320,16 @@ object QuickThemes {
         "blur" to (c.values.playerTheme?.name ?: ""),
         "my" to c.materialYouScheme.name,
         "miniColor" to c.miniPlayerColor.name,
+        "pixelBase" to c.pixelBaseFont.name,
+        "pixelBody" to c.pixelBodyFont.name,
     ).joinToString(";") { (k, v) -> "$k=$v" }
 
-    /** Reads [encodeCustom]'s line back; anything missing or unknown is taken from the settings as they are. */
+    /**
+     * Reads [encodeCustom]'s line back; anything missing or unknown is taken
+     * from the settings as they are. A line saved before it held the font under
+     * Pixel and Dial and their body font so keeps those the listener has now,
+     * which no preset changes.
+     */
     fun decodeCustom(line: String): CustomThemeValues? {
         val map = line.split(";").mapNotNull { part ->
             part.split("=", limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] }
@@ -345,6 +360,8 @@ object QuickThemes {
             ),
             materialYouScheme = pick("my", MaterialYouScheme.entries, now.materialYouScheme),
             miniPlayerColor = pick("miniColor", MiniPlayerColor.entries, now.miniPlayerColor),
+            pixelBaseFont = pick("pixelBase", AppFont.entries.filterNot { it.hasHeaderFace }, now.pixelBaseFont),
+            pixelBodyFont = pick("pixelBody", PixelBodyFont.entries, now.pixelBodyFont),
         )
     }
 }
@@ -363,4 +380,7 @@ data class CustomThemeValues(
     val values: QuickThemeValues,
     val materialYouScheme: MaterialYouScheme,
     val miniPlayerColor: MiniPlayerColor,
+    /** The font under Pixel and Dial, and the pixel body font over it. */
+    val pixelBaseFont: AppFont = AppFont.ALLO,
+    val pixelBodyFont: PixelBodyFont = PixelBodyFont.OFF,
 )

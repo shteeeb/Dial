@@ -39,6 +39,12 @@ data class DeviceManifest(
     val months: Map<String, Long> = emptyMap(),
     /** Its synced settings and song data, by preference file; absent files are not synced by it. */
     val prefs: PrefSnapshot = emptyMap(),
+    /**
+     * This device's Dial Connect public key (X.509, base64), written only while
+     * its Dial Connect switch is on. Older builds ignore it.
+     */
+    val connectKey: String? = null,
+    val connectVersion: Int = 0,
 ) {
     companion object {
         const val FORMAT = 1

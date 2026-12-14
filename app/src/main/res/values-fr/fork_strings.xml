@@ -366,8 +366,8 @@
     <string name="onboarding_beat_pin_reorder">Épingler et trier</string>
     <string name="onboarding_mixes_swipe_hint">Balayez pour accéder aux mix</string>
     <string name="onboarding_pin_reorder_hint">Maintenir pour épingler · Glisser pour trier</string>
-    <string name="onboarding_dial_menu_title">Paramètres de page (⋯)</string>
-    <string name="onboarding_dial_menu_body">Appuyez sur ⋯ pour personnaliser la grille, les sources, les libellés et plus encore. Chaque page de Dial dispose ici de ses propres réglages.</string>
+    <string name="onboarding_dial_menu_title">Réglages de la page</string>
+    <string name="onboarding_dial_menu_body">Touchez votre photo pour personnaliser la grille, les sources, les libellés et plus encore de votre Dial. Chaque page de Dial y a ses propres réglages.</string>
     <string name="onboarding_dial_menu_tap_hint">Ouverture des paramètres de page…</string>
     <string name="onboarding_foryou_title">Pour vous et badges d\'ambiance</string>
     <string name="onboarding_foryou_body">Faites défiler sous l\'accès rapide pour explorer votre flux Pour vous, et appuyez sur un badge d\'ambiance en haut pour le filtrer instantanément.</string>
@@ -504,4 +504,12 @@
     <string name="sync_read_failed">Dial ne peut pas lire la playlist.</string>
     <string name="sync_change_services">Modifier les services</string>
     <string name="sync_videos">Vidéos</string>
+
+    <string name="profile_menu_dials">Dials</string>
+    <string name="profile_menu_profile">Profil</string>
+    <string name="profile_menu_open">Ouvrir le profil et les options de la page</string>
+    <string name="profile_menu_close">Fermer le menu</string>
+    <string name="profile_menu_title">Profil et options de la page</string>
+    <string name="profile_menu_expanded">Développé</string>
+    <string name="profile_menu_collapsed">Réduit</string>
 </resources>
