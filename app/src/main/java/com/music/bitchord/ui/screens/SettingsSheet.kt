@@ -4407,12 +4407,14 @@ internal inline fun SearchableSettingsGroup(
     topSpacing: Dp = 26.dp,
     /** False for a card that goes on under the one above it: its [header] is searched but not drawn. */
     showHeader: Boolean = true,
+    /** A small chip after the [header]: see [SettingsGroup]. */
+    noinline headerBadge: (@Composable () -> Unit)? = null,
     content: @Composable SettingsGroupScope.() -> Unit,
 ): Boolean {
     val scope = SettingsGroupScope(search, header)
     scope.content()
     if (scope.entries.isEmpty()) return false
-    SettingsGroup(header = header.takeIf { showHeader }, footer = footer, topSpacing = topSpacing) {
+    SettingsGroup(header = header.takeIf { showHeader }, footer = footer, topSpacing = topSpacing, headerBadge = headerBadge) {
         scope.entries.forEachIndexed { index, entry ->
             val drawn: @Composable () -> Unit = {
                 when {

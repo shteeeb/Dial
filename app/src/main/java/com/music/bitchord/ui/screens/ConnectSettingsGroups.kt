@@ -37,7 +37,7 @@ internal fun ConnectSettingsGroups(search: SettingsSearch) {
     val devices by DialConnect.devices.collectAsStateWithLifecycle()
     val trusted by ConnectTrust.get(context).entries.collectAsStateWithLifecycle()
 
-    SearchableSettingsGroup(search, header = stringResource(R.string.connect_title)) {
+    SearchableSettingsGroup(search, header = stringResource(R.string.connect_title), headerBadge = { BetaChip() }) {
         val title = stringResource(R.string.connect_title)
         row(title, "connect", "remote", "control", "other device", "speaker", "wi-fi") {
             SettingsRow(
