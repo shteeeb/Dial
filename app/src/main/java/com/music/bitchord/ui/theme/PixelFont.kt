@@ -19,8 +19,7 @@ import com.music.bitchord.data.settings.PixelBodyFont
 
 /**
  * The pixel faces of [AppFont.PIXEL] and [AppFont.DIAL]. None of them holds
- * every character: the dot matrix has no comma, full stop or apostrophe, and
- * none has Hebrew or CJK. So each one is chained in front of the face the
+ * every character (none has Hebrew or CJK). So each one is chained in front of the face the
  * listener had before ([fontChain]), which draws whatever the pixel face lacks,
  * one character at a time.
  */
@@ -36,8 +35,8 @@ enum class PixelFace(
     /** As a header face: the space added after each letter, in em; less than 0 sets them closer. */
     val headerTracking: Float = 0f,
 ) {
-    /** Square Dot-Matrix, the Pixel font's headers: all capitals, and faint when small. */
-    HEADER(R.font.pixel_header),
+    /** The Pixel font's headers: Pixelbasel, low in the em, so set larger than the header's own size. */
+    HEADER(R.font.pixelbasel, headerSize = 1.25f),
 
     /**
      * Tiny5 LCD, the face of "DIAL" in the logo, for the Dial font's headers,
@@ -111,17 +110,17 @@ private val CYRILLIC_LANGUAGES = setOf("ru", "uk")
  * be enlarged.
  */
 fun pixelHeaderSize(face: PixelFace?, language: String): Float =
-    if (face == null || !headerFaceDraws(language)) 1f else face.headerSize
+    if (face == null || !headerFaceDraws(face, language)) 1f else face.headerSize
 
 /**
  * [PixelFace.headerTracking] in an app set to [language]. Letters the normal
  * font draws keep their own spacing, which in some scripts joins them.
  */
 fun pixelHeaderTracking(face: PixelFace?, language: String): Float =
-    if (face == null || !headerFaceDraws(language)) 0f else face.headerTracking
+    if (face == null || !headerFaceDraws(face, language)) 0f else face.headerTracking
 
-private fun headerFaceDraws(language: String): Boolean =
-    language !in NON_LATIN_LANGUAGES || language in CYRILLIC_LANGUAGES
+private fun headerFaceDraws(face: PixelFace, language: String): Boolean =
+    language !in NON_LATIN_LANGUAGES || (face == PixelFace.DIAL && language in CYRILLIC_LANGUAGES)
 
 /** The file of the normal face [base] at [weight]: the one variable file of Allo, or SF Pro's for the weight. */
 fun baseFontResource(base: AppFont, weight: Int): Int = when {

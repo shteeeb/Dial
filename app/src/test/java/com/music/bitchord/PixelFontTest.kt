@@ -39,7 +39,8 @@ class PixelFontTest {
             assertEquals(normal.titleMedium, pixel.titleMedium)
             assertEquals(normal.bodyLarge, pixel.bodyLarge)
             assertEquals(normal.labelSmall, pixel.labelSmall)
-            assertEquals(normal.displayLarge.fontSize, pixel.displayLarge.fontSize)
+            // Set larger: Pixelbasel is low in the em.
+            assertEquals(normal.displayLarge.fontSize.value * 1.25f, pixel.displayLarge.fontSize.value, 0.01f)
         }
     }
 
@@ -56,7 +57,7 @@ class PixelFontTest {
             assertEquals(normal.bodyLarge, dial.bodyLarge)
             // Set larger, as the logo sets "DIAL": Tiny5's capitals are low in the em.
             assertEquals(normal.headlineLarge.fontSize.value * 1.24f, dial.headlineLarge.fontSize.value, 0.01f)
-            // A little closer than the face puts them; the dot matrix is left as it is.
+            // A little closer than the face puts them; Pixelbasel is left as it is.
             assertEquals((-0.025f).em, dial.headlineLarge.letterSpacing)
             assertEquals((-0.025f).em, dial.titleLarge.letterSpacing)
             assertEquals(0.sp, pixel.headlineLarge.letterSpacing)
@@ -93,7 +94,9 @@ class PixelFontTest {
         listOf("he", "iw", "hi", "ja", "ko", "th", "zh").forEach {
             assertEquals(it, 1f, pixelHeaderSize(PixelFace.DIAL, it), 0f)
         }
-        assertEquals(1f, pixelHeaderSize(PixelFace.HEADER, "en"), 0f)
+        assertEquals(1.25f, pixelHeaderSize(PixelFace.HEADER, "en"), 0f)
+        // Pixelbasel has no Cyrillic, so the normal font draws those headers.
+        assertEquals(1f, pixelHeaderSize(PixelFace.HEADER, "ru"), 0f)
         assertEquals(1f, pixelHeaderSize(null, "en"), 0f)
         // Russian and Ukrainian keep the size only because Tiny5 has their letters.
         "Яжїє".forEach { assertTrue("Tiny5 lacks $it", it.code in characters("tiny5_lcd_caps.ttf")) }
@@ -197,9 +200,7 @@ class PixelFontTest {
     }
 
     @Test
-    fun theHeaderFontLacksPunctuationThatTheNormalFontsHave() {
-        val header = characters("pixel_header.ttf")
-        "\"#&'*,.=@\\`{|}~".forEach { assertTrue("header has '$it'", it.code !in header) }
+    fun theNormalFontsHoldAllOfAscii() {
         NORMAL_FILES.forEach { file ->
             val normal = characters(file)
             (32..126).forEach { assertTrue("$file lacks ${it.toChar()}", it in normal) }
@@ -212,7 +213,6 @@ class PixelFontTest {
             val covered = characters(file)
             "Яж中あ한".forEach { assertTrue("$file claims $it", it.code !in covered) }
         }
-        assertTrue('ß'.code !in characters("pixel_header.ttf"))
         assertTrue('é'.code !in characters("silkscreen_regular.ttf"))
         // Tiny5 has Cyrillic of its own; the rest of these come from the normal font.
         "中あ한א".forEach { assertTrue("Tiny5 claims $it", it.code !in characters("tiny5_lcd_caps.ttf")) }
@@ -324,7 +324,7 @@ class PixelFontTest {
 
     private companion object {
         val PIXEL_FILES = listOf(
-            "pixel_header.ttf", "pixel_body.ttf", "silkscreen_regular.ttf", "silkscreen_bold.ttf",
+            "pixel_body.ttf", "silkscreen_regular.ttf", "silkscreen_bold.ttf",
             "pixel_arial_regular.ttf", "pixel_arial_bold.ttf", "pixelbasel.ttf",
         )
         val CAPS_FILES = listOf("tiny5_lcd_caps.ttf", "tiny5_lcd_caps_tr.ttf")
