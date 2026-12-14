@@ -103,8 +103,15 @@ import kotlin.math.roundToInt
 private const val PILL_UNTIL_DARK = 0.2f
 private const val PILL_UNTIL_LIGHT = 0.12f
 
-/** What the panel is filled with once it has left the pill behind. */
-private val PanelFill = Color(0xFF151517)
+/**
+ * What the panel is filled with once it has left the pill behind: the colour
+ * the pill shows, so a close goes straight to it (it was a near-black grey,
+ * and a pill in a page's colours was reached by way of grey). [surface] is the
+ * pill's own surface; [pageWash] the background of a page in its own colours,
+ * which is what the [glass] pill shows through itself. Pure, for the tests.
+ */
+internal fun panelRestFill(surface: Color, pageWash: Color?, glass: Boolean): Color =
+    (pageWash?.takeIf { glass } ?: surface).copy(alpha = 1f)
 
 /** The corner the panel rounds to on its way up, as a sheet's top corners do. */
 private val SHEET_CORNER = 22.dp
@@ -191,6 +198,12 @@ private fun PlayerPanelBody(
         onDispose { dock.releasePanel() }
     }
     val full = remember { arrayOf(IntSize.Zero) }
+    val restFill = accentFill ?: panelRestFill(
+        surface = MaterialTheme.colorScheme.surface,
+        pageWash = com.music.bitchord.ui.components.PageChromeAccent.top?.wash
+            ?.takeUnless { com.music.bitchord.ui.components.googleTheme() },
+        glass = com.music.bitchord.ui.components.appStyle() == com.music.bitchord.data.settings.AppStyle.GLASS,
+    )
     val shape = remember(dock) { RoundedCornerShape(PanelCorner(dock)) }
     val lightTheme = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val pillUntil = if (lightTheme) PILL_UNTIL_LIGHT else PILL_UNTIL_DARK
@@ -266,8 +279,8 @@ private fun PlayerPanelBody(
                     Modifier
                         .matchParentSize()
                         .graphicsLayer { alpha = dock.panelFill(pillUntil) }
-                        // The accent pill keeps its colour as it grows: no dark card over it.
-                        .background(accentFill ?: PanelFill, shape),
+                        // The pill keeps its colour as it grows and comes back to it: no dark card over it.
+                        .background(restFill, shape),
                 )
             }
             Box(Modifier.fillMaxSize().clip(shape)) {
