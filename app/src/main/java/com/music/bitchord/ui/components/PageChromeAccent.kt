@@ -67,10 +67,16 @@ data class PageColours(val fill: Color, val line: Color, val wash: Color)
 /**
  * The page's [line] colour made to show on a bar: at [BAR_ACCENT_CONTRAST] on
  * the bar's own fill where the bar takes the page's colour ([filled]), else on
- * the page's wash, which shows through it. Pure, for the tests.
+ * the page's wash, which shows through it. Only ever lightened, never flipped
+ * to a dark shade: a fill that white words barely read on turned the progress
+ * line and the chosen tab near black. On a wash too light for any light shade,
+ * the page's colour as it is. Pure, for the tests.
  */
-fun barAccentTone(page: PageColours, filled: Boolean): Color =
-    com.music.bitchord.ui.player.readableOn(page.line, if (filled) page.fill else page.wash, BAR_ACCENT_CONTRAST)
+fun barAccentTone(page: PageColours, filled: Boolean): Color {
+    val behind = if (filled) page.fill else page.wash
+    if (com.music.bitchord.ui.player.inkContrast(Color.White, behind) < BAR_ACCENT_CONTRAST) return page.line
+    return com.music.bitchord.ui.player.readableOn(page.line, behind, BAR_ACCENT_CONTRAST, darker = false)
+}
 
 /** The contrast a line or a glyph needs on its bar. */
 const val BAR_ACCENT_CONTRAST = 3f

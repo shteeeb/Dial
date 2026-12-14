@@ -1,6 +1,7 @@
 package com.music.bitchord
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.music.bitchord.ui.components.BAR_ACCENT_CONTRAST
 import com.music.bitchord.ui.components.PageColours
 import com.music.bitchord.ui.components.barAccentTone
@@ -26,6 +27,17 @@ class PageBarColoursTest {
     @Test
     fun `the accent of a see-through bar is the page's own where it already shows`() {
         assertEquals(page.line, barAccentTone(page, filled = false))
+    }
+
+    @Test
+    fun `the accent is never flipped to a dark shade`() {
+        // A fill that white words only just read on, as a bright page's can be.
+        val edge = Color(0xFF767676)
+        val tone = barAccentTone(page.copy(fill = edge), filled = true)
+        assertTrue(tone.luminance() > page.line.luminance())
+        assertTrue(inkContrast(tone, edge) >= BAR_ACCENT_CONTRAST)
+        // A light wash behind a see-through bar: the page's colour as it is.
+        assertEquals(page.line, barAccentTone(page.copy(wash = Color(0xFFF2EBC8)), filled = false))
     }
 
     @Test

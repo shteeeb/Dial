@@ -203,12 +203,12 @@ fun accentSubtext(fill: Color): Color {
 
 /**
  * [color] moved in lightness (its hue kept) away from [fill] until the two are
- * [min] apart: darker on a light fill, lighter on a dark one.
+ * [min] apart: darker on a light fill, lighter on a dark one, unless the
+ * caller says which way with [darker].
  */
-fun readableOn(color: Color, fill: Color, min: Float): Color {
+fun readableOn(color: Color, fill: Color, min: Float, darker: Boolean = fill.copy(alpha = 1f).luminance() > 0.18f): Color {
     val solid = fill.copy(alpha = 1f)
     val (h, s, l0) = hslTriple(color.copy(alpha = 1f))
-    val darker = solid.luminance() > 0.18f
     var l = l0
     var out = color.copy(alpha = 1f)
     var steps = 0
