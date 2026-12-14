@@ -45,7 +45,12 @@ import com.music.bitchord.ui.haptics.rememberHaptics
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ConnectButton(accent: Color, modifier: Modifier = Modifier) {
+fun ConnectButton(
+    accent: Color,
+    modifier: Modifier = Modifier,
+    /** False for the stand-in on the player's panel, which only shows the icon. */
+    interactive: Boolean = true,
+) {
     val ui by DialConnect.ui.collectAsStateWithLifecycle()
     val visible = ui.look != ConnectLook.HIDDEN
     // The last look that showed, kept while the icon fades out, so it leaves without a jump.
@@ -74,15 +79,21 @@ fun ConnectButton(accent: Color, modifier: Modifier = Modifier) {
             modifier = modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .combinedClickable(
-                    role = androidx.compose.ui.semantics.Role.Button,
-                    onClick = {
-                        haptics.play(Haptic.Select)
-                        DialConnect.onButtonTap()
-                    },
-                    onLongClick = {
-                        haptics.play(Haptic.Select)
-                        DialConnect.showChooser()
+                .then(
+                    if (!interactive) {
+                        Modifier
+                    } else {
+                        Modifier.combinedClickable(
+                            role = androidx.compose.ui.semantics.Role.Button,
+                            onClick = {
+                                haptics.play(Haptic.Select)
+                                DialConnect.onButtonTap()
+                            },
+                            onLongClick = {
+                                haptics.play(Haptic.Select)
+                                DialConnect.showChooser()
+                            },
+                        )
                     },
                 ),
         ) {

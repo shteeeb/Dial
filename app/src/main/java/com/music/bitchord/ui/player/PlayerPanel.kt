@@ -522,6 +522,17 @@ private fun PanelMiniRow(
                     val down = dock.textShift(rtl).y
                     if (down == 0f) drawContent() else translate(top = down) { this@drawWithContent.drawContent() }
                 }
+            // Dial Connect's icon, as the pill has it (not the folded bar's):
+            // without it here the icon was gone for the whole movement and
+            // came back all at once as the pill took over.
+            if (!inline) {
+                com.music.bitchord.ui.components.ConnectButton(
+                    accent = com.music.bitchord.ui.player.googleSongColors()?.primary
+                        ?: com.music.bitchord.ui.components.barAccent(),
+                    modifier = levelWithWords,
+                    interactive = false,
+                )
+            }
             Box(Modifier.size(glyphSlot).then(levelWithWords), contentAlignment = Alignment.Center) {
                 if (isLoading) {
                     CircularProgressIndicator(
