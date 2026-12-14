@@ -25,6 +25,9 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -191,7 +194,14 @@ object InnerTubeXResolver {
     private val remoteStore = RemotePlayerConfigStore(http, repository, logger)
     private val cipherService = YouTubeCipherService(http, remoteStore, logger)
     private val extractor = InnerTubeExtractor(
-        configParser = YtConfigParserImpl(http, innerTube, remoteStore, logger),
+        configParser = TimestampedConfigParser(
+            delegate = YtConfigParserImpl(http, innerTube, remoteStore, logger),
+            fetchScript = { url ->
+                val response = http.get(url)
+                if (response.status.isSuccess()) response.bodyAsText() else null
+            },
+            store = { prefs },
+        ),
         cipherService = cipherService,
         innerTube = innerTube,
         tokenProvider = tokenProvider,
