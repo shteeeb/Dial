@@ -899,8 +899,9 @@ private fun RefreshPuck(refreshing: Boolean, pullFraction: () -> Float, modifier
         contentAlignment = Alignment.TopCenter,
     ) {
         SquareLogo(
-            // Wears the playing song's colour, like Home's mark.
-            color = LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.onBackground,
+            // The page's colour on a page in its own colours, else the playing
+            // song's, like Home's mark: see [barAccent].
+            color = barAccent(MaterialTheme.colorScheme.onBackground),
             refreshing = refreshing,
             pullFraction = { currentFraction() },
             modifier = Modifier
