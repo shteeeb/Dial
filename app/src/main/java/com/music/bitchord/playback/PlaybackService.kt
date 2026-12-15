@@ -346,6 +346,23 @@ class PlaybackService : MediaLibraryService() {
     private var mediaSession: MediaLibrarySession? = null
     private val searchResults = ConcurrentHashMap<String, List<Song>>()
     private val searchBrowseResults = ConcurrentHashMap<String, List<BrowseItem>>()
+
+    /**
+     * The song ids of the last lists each outside controller (a car) was shown,
+     * by package name, newest first. A car sends back only the song that was
+     * tapped; this is how [MediaLibraryCallback.onSetMediaItems] gives it the
+     * whole list as a queue. A few lists are kept, because a car can load
+     * another list (or Dial can refresh one) between the browse and the tap.
+     * See [expandFromFolder].
+     */
+    private val carFolders = ConcurrentHashMap<String, List<List<String>>>()
+
+    private fun rememberCarFolder(packageName: String, ids: List<String>) {
+        if (ids.isEmpty()) return
+        carFolders.compute(packageName) { _, old ->
+            listOf(ids) + old.orEmpty().filter { it != ids }.take(CAR_FOLDERS_KEPT - 1)
+        }
+    }
     private val songCache = ConcurrentHashMap<String, Song>()
 
     /**
@@ -10022,6 +10039,10 @@ class PlaybackService : MediaLibraryService() {
                     }
                 }
             }
+            // Songs only: folders and info rows cannot start a queue.
+            items.filter { it.mediaMetadata.isBrowsable != true && it.mediaMetadata.isPlayable != false }
+                .map { it.mediaId }
+                .let { rememberCarFolder(browser.packageName, it) }
             val returnParams = LibraryParams.Builder().setExtras(
                 buildContentStyleBundle(
                     if (isGridFolder) CONTENT_STYLE_GRID_ITEM_HINT_VALUE else CONTENT_STYLE_LIST_ITEM_HINT_VALUE,
@@ -10180,6 +10201,7 @@ class PlaybackService : MediaLibraryService() {
                 searchAll(query).also { storeSearchResults(query, it.first, it.second) }
             }
             songs.forEach { songCache[it.videoId] = it }
+            rememberCarFolder(browser.packageName, songs.map { it.videoId })
             val items = songs.map { it.toMediaItem() } + browses.map(::browseItemToGridItem)
             LibraryResult.ofItemList(ImmutableList.copyOf(paginate(items, page, pageSize)), params)
         }
@@ -10191,6 +10213,20 @@ class PlaybackService : MediaLibraryService() {
             startIndex: Int,
             startPositionMs: Long,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.future(Dispatchers.IO) {
+            // A car sends back the one song that was tapped. Dial's own app
+            // sends the queue it wants, so it is left alone.
+            if (mediaItems.size == 1 && controller.packageName != packageName) {
+                val queue = carFolders[controller.packageName]
+                    ?.firstNotNullOfOrNull { expandFromFolder(it, { id -> id }, mediaItems[0].mediaId) }
+                val songs = queue?.items?.mapNotNull { songCache[it]?.toMediaItem() }
+                if (queue != null && songs != null && songs.size == queue.items.size) {
+                    return@future MediaSession.MediaItemsWithStartPosition(
+                        ImmutableList.copyOf(songs),
+                        queue.startIndex,
+                        startPositionMs.coerceAtLeast(0L),
+                    )
+                }
+            }
             val resolved = resolveMediaItems(mediaItems)
             val validIndex = startIndex.coerceIn(0, (resolved.size - 1).coerceAtLeast(0))
             MediaSession.MediaItemsWithStartPosition(
@@ -10538,6 +10574,8 @@ class PlaybackService : MediaLibraryService() {
         const val MEDIA_DOWNLOADS_ID = "downloads"
         const val MEDIA_LOCAL_MUSIC_ID = "local_music"
         const val MAX_AUTO_PAGE_SIZE = 50
+        /** How many recent lists [carFolders] keeps for each car. */
+        const val CAR_FOLDERS_KEPT = 8
         const val MAX_AUTO_SEARCH_QUERY_CHARS = 200
         const val MAX_AUTO_SEARCH_CACHE_ENTRIES = 20
 
