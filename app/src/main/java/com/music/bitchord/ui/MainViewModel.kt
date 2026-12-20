@@ -5475,6 +5475,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             "%d:%02d".format(ms / 60000, ms / 1000 % 60)
         },
         albumName = album,
+        // A file of the listener's own, which Spotify has no song for: the row says so after the artist.
+        downloadFormat = if (isLocalFile) text(R.string.spotify_local_file) else null,
     )
 
     /**

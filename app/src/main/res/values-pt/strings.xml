@@ -1494,7 +1494,7 @@
     <string name="song_fix_find_video_detail">Pesquisar um vídeo para usar como Canvas</string>
     <string name="song_fix_find_video_about">Escolha o videoclipe a mostrar como Canvas desta música. Ele fica guardado para esta música.</string>
     <string name="song_fix_video_paired">Vídeo definido como Canvas</string>
-    <string name="song_fix_find_song">Encontrar a música certa</string>
+    <string name="song_fix_find_song">Corrigir a correspondência da música</string>
     <string name="song_fix_find_song_detail">O áudio é outra música</string>
     <string name="song_fix_find_song_about">Escolha a música que deve tocar aqui. Ela toca no lugar a partir de agora.</string>
     <string name="song_fix_song_picked">Tocando sua música</string>

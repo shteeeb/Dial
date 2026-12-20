@@ -1470,7 +1470,7 @@
     <string name="song_fix_find_video_detail">Canvasに使う動画を検索</string>
     <string name="song_fix_find_video_about">この曲のCanvasとして表示するミュージックビデオを選んでください。この曲に保存されます。</string>
     <string name="song_fix_video_paired">動画をCanvasに設定しました</string>
-    <string name="song_fix_find_song">正しい曲を探す</string>
+    <string name="song_fix_find_song">曲の照合を修正</string>
     <string name="song_fix_find_song_detail">音声が別の曲です</string>
     <string name="song_fix_find_song_about">ここで再生する曲を選んでください。今後はその曲が代わりに再生されます。</string>
     <string name="song_fix_song_picked">選んだ曲を再生中</string>

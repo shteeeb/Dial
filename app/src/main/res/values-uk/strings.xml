@@ -243,7 +243,7 @@
     <string name="song_fix_find_video_detail">для використання як canvas.</string>
     <string name="song_fix_find_video_about">Виберіть музичне відео для показу як Canvas цієї пісні. Воно збережеться для цієї пісні відтепер.</string>
     <string name="song_fix_video_paired">Відео вибрано як Canvas</string>
-    <string name="song_fix_find_song">Неправильна версія пісні</string>
+    <string name="song_fix_find_song">Виправити відповідність пісні</string>
     <string name="song_fix_find_song_detail">Аудіо — не та пісня</string>
     <string name="song_fix_find_song_about">Виберіть пісню, яка має відтворюватися тут. Відтепер вона відтворюватиметься на її місці.</string>
     <string name="song_fix_song_picked">Грає ваш трек</string>

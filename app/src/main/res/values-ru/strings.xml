@@ -1517,7 +1517,7 @@
     <string name="song_fix_find_video_detail">Найти видео для Canvas</string>
     <string name="song_fix_find_video_about">Выберите клип, который будет Canvas этой песни. Он сохранится для неё.</string>
     <string name="song_fix_video_paired">Видео выбрано как Canvas</string>
-    <string name="song_fix_find_song">Найти правильную песню</string>
+    <string name="song_fix_find_song">Исправить совпадение песни</string>
     <string name="song_fix_find_song_detail">Звучит другая песня</string>
     <string name="song_fix_find_song_about">Выберите песню, которая должна играть здесь. Теперь она будет играть вместо этой.</string>
     <string name="song_fix_song_picked">Играет ваш трек</string>

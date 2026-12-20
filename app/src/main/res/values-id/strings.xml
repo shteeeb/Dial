@@ -1469,7 +1469,7 @@
     <string name="song_fix_find_video_detail">Cari video untuk dipakai sebagai Canvas</string>
     <string name="song_fix_find_video_about">Pilih video musik yang ditampilkan sebagai Canvas lagu ini. Disimpan untuk lagu ini.</string>
     <string name="song_fix_video_paired">Video dijadikan Canvas</string>
-    <string name="song_fix_find_song">Cari lagu yang benar</string>
+    <string name="song_fix_find_song">Perbaiki kecocokan lagu</string>
     <string name="song_fix_find_song_detail">Audionya lagu lain</string>
     <string name="song_fix_find_song_about">Pilih lagu yang seharusnya diputar di sini. Lagu itu diputar sebagai gantinya mulai sekarang.</string>
     <string name="song_fix_song_picked">Memutar lagu Anda</string>

@@ -72,6 +72,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.session.MediaController
 import com.music.bitchord.R
 import com.music.bitchord.data.CanvasAudioFixes
+import com.music.bitchord.data.DeviceFileIndex
+import com.music.bitchord.data.SpotifyOrigins
+import com.music.bitchord.data.playlistsync.PlaylistSync
 import com.music.bitchord.data.LocalLinks
 import com.music.bitchord.data.LocalMatchScan
 import com.music.bitchord.data.SongDetailChoices
@@ -187,7 +190,8 @@ fun rememberSongFixChoices(song: Song, onClose: () -> Unit): List<SongMenuChoice
                 SongFixRequests.open(SongFixRequests.Kind.VIDEO, song)
             },
         )
-        if (youTubeTrack) {
+        // A song a Spotify page found for a Spotify track can be matched again, to another song or to a file, even where the match is a file.
+        if (youTubeTrack || SpotifyOrigins.trackOf(song.videoId) != null) {
             add(
                 SongMenuChoice(
                     icon = Icons.Rounded.LibraryMusic,
@@ -340,31 +344,58 @@ fun SongFixHost(
                 dismiss()
                 onNotice(ToastGlyph.DONE, context.getString(R.string.song_fix_video_paired))
             }
-            SongFixRequests.Kind.SONG -> SearchPicker(
-                title = stringResource(R.string.song_fix_find_song),
-                about = stringResource(R.string.song_fix_find_song_about),
-                song = open.song,
-                current = open.song.videoId,
-                search = YtMusicRepository::searchSongsForFix,
-                albums = true,
-            ) { picked ->
-                dismiss()
-                if (picked.videoId == open.song.videoId) return@SearchPicker
-                // A song standing in for a music video: the pick answers for
-                // the video, and keeps that video's picture as its Canvas.
-                val source = VideoCanvases.sourceOf(open.song.videoId)
-                    ?: open.song.videoId.takeIf { open.song.isVideo }
-                CanvasAudioFixes.pickSong(source ?: open.song.videoId, picked)
-                if (source != null) VideoCanvases.link(picked.videoId, source)
-                val c = controller
-                if (c != null && c.currentMediaItem?.mediaId == open.song.videoId) {
-                    val playing = c.currentMediaItem?.toSong() ?: open.song
-                    c.swapToVersion(
-                        picked.copy(isVideoOrigin = source != null).withQueueOf(playing),
-                        fromStart = c.currentPosition < FRESH_START_MS,
-                    )
+            SongFixRequests.Kind.SONG -> {
+                // The Spotify track this song stands for, where a Spotify page found it: its match is fixed, not only the song.
+                val spotifyTrack = remember(open) { SpotifyOrigins.trackOf(open.song.videoId) }
+                val applyPick: (Song) -> Unit = pick@{ picked ->
+                    dismiss()
+                    if (picked.videoId == open.song.videoId) return@pick
+                    val file = picked.localUri != null
+                    if (spotifyTrack != null) {
+                        // A Spotify page plays the pick for the track from now on, and a synced copy of the track follows it.
+                        if (file) LocalLinks.linkSpotifyFile(spotifyTrack, picked) else LocalLinks.linkSpotify(spotifyTrack, picked)
+                        PlaylistSync.followPick(spotifyTrack, picked.takeUnless { file })
+                    }
+                    // A song standing in for a music video: the pick answers for
+                    // the video, and keeps that video's picture as its Canvas.
+                    val source = VideoCanvases.sourceOf(open.song.videoId)
+                        ?: open.song.videoId.takeIf { open.song.isVideo }
+                    // A file is not a replacement for a YouTube Music song everywhere, and a file that was the match
+                    // is not replaced everywhere either: only the Spotify track's own match changes.
+                    if (!file && open.song.localUri == null) {
+                        CanvasAudioFixes.pickSong(source ?: open.song.videoId, picked)
+                        if (source != null) VideoCanvases.link(picked.videoId, source)
+                    }
+                    val c = controller
+                    if (c != null && c.currentMediaItem?.mediaId == open.song.videoId) {
+                        val playing = c.currentMediaItem?.toSong() ?: open.song
+                        c.swapToVersion(
+                            picked.copy(isVideoOrigin = source != null).withQueueOf(playing),
+                            fromStart = c.currentPosition < FRESH_START_MS,
+                        )
+                    }
+                    onNotice(ToastGlyph.DONE, context.getString(R.string.song_fix_song_picked))
                 }
-                onNotice(ToastGlyph.DONE, context.getString(R.string.song_fix_song_picked))
+                if (spotifyTrack == null) {
+                    SearchPicker(
+                        title = stringResource(R.string.song_fix_find_song),
+                        about = stringResource(R.string.song_fix_find_song_about),
+                        song = open.song,
+                        current = open.song.videoId,
+                        search = YtMusicRepository::searchSongsForFix,
+                        albums = true,
+                        onPick = applyPick,
+                    )
+                } else {
+                    // YouTube Music's songs, or the listener's own file from the music folder.
+                    val deviceIndex = remember { DeviceFileIndex(context.applicationContext) }
+                    MatchPickSheet(
+                        song = open.song,
+                        title = stringResource(R.string.song_fix_find_song),
+                        search = YtMusicRepository::searchSongsForFix,
+                        deviceSearch = deviceIndex::search,
+                    ) { picked -> applyPick(picked) }
+                }
             }
             SongFixRequests.Kind.DETAILS -> {
                 // The song picked from the search, while its details are

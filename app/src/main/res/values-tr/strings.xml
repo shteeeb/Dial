@@ -1446,7 +1446,7 @@
     <string name="song_fix_find_video_detail">Canvas olarak kullanılacak bir video ara</string>
     <string name="song_fix_find_video_about">Bu şarkının Canvas\'ı olarak gösterilecek müzik videosunu seç. Bu şarkı için saklanır.</string>
     <string name="song_fix_video_paired">Video, Canvas olarak ayarlandı</string>
-    <string name="song_fix_find_song">Doğru şarkıyı bul</string>
+    <string name="song_fix_find_song">Şarkı eşleşmesini düzelt</string>
     <string name="song_fix_find_song_detail">Ses başka bir şarkı</string>
     <string name="song_fix_find_song_about">Burada çalması gereken şarkıyı seç. Bundan sonra onun yerine çalar.</string>
     <string name="song_fix_song_picked">Şarkınız çalıyor</string>

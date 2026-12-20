@@ -1469,7 +1469,7 @@
     <string name="song_fix_find_video_detail">搜索一个视频用作 Canvas</string>
     <string name="song_fix_find_video_about">选择要作为这首歌 Canvas 显示的音乐视频。会为这首歌保存。</string>
     <string name="song_fix_video_paired">已将视频设为 Canvas</string>
-    <string name="song_fix_find_song">查找正确的歌曲</string>
+    <string name="song_fix_find_song">修正歌曲匹配</string>
     <string name="song_fix_find_song_detail">音频是另一首歌</string>
     <string name="song_fix_find_song_about">选择这里应播放的歌曲。今后会用它代替播放。</string>
     <string name="song_fix_song_picked">正在播放所选歌曲</string>

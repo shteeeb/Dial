@@ -233,7 +233,7 @@
     <string name="song_fix_find_video_detail">to use as canvas.</string>
     <string name="song_fix_find_video_about">Pick the music video to show as this song\'s Canvas. It\'s kept for this song from now on.</string>
     <string name="song_fix_video_paired">Video set as Canvas</string>
-    <string name="song_fix_find_song">Incorrect song version</string>
+    <string name="song_fix_find_song">Fix song match</string>
     <string name="song_fix_find_song_detail">The audio is the wrong song</string>
     <string name="song_fix_find_song_about">Pick the song that should play here. It plays in its place from now on.</string>
     <string name="song_fix_song_picked">Playing your song</string>

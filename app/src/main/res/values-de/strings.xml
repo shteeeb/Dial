@@ -1489,7 +1489,7 @@
     <string name="song_fix_find_video_detail">Ein Video als Canvas suchen</string>
     <string name="song_fix_find_video_about">Wähle das Musikvideo, das als Canvas dieses Songs angezeigt wird. Es bleibt für diesen Song gespeichert.</string>
     <string name="song_fix_video_paired">Video als Canvas festgelegt</string>
-    <string name="song_fix_find_song">Richtigen Song suchen</string>
+    <string name="song_fix_find_song">Songzuordnung korrigieren</string>
     <string name="song_fix_find_song_detail">Der Ton ist ein anderer Song</string>
     <string name="song_fix_find_song_about">Wähle den Song, der hier laufen soll. Er läuft ab jetzt an seiner Stelle.</string>
     <string name="song_fix_song_picked">Dein Song läuft</string>

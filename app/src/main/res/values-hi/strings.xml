@@ -1489,7 +1489,7 @@
     <string name="song_fix_find_video_detail">Canvas के रूप में इस्तेमाल के लिए वीडियो खोजें</string>
     <string name="song_fix_find_video_about">इस गाने के Canvas के रूप में दिखाने के लिए म्यूज़िक वीडियो चुनें। यह इस गाने के लिए सहेजा रहेगा।</string>
     <string name="song_fix_video_paired">वीडियो Canvas बन गया</string>
-    <string name="song_fix_find_song">सही गाना खोजें</string>
+    <string name="song_fix_find_song">गाने का मिलान ठीक करें</string>
     <string name="song_fix_find_song_detail">ऑडियो कोई दूसरा गाना है</string>
     <string name="song_fix_find_song_about">वह गाना चुनें जो यहाँ बजना चाहिए। अब से यह उसकी जगह बजेगा।</string>
     <string name="song_fix_song_picked">आपका गाना चल रहा है</string>

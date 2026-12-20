@@ -1494,7 +1494,7 @@
     <string name="song_fix_find_video_detail">חיפוש סרטון לשימוש כ-Canvas</string>
     <string name="song_fix_find_video_about">בחרו את הקליפ שיוצג כ-Canvas של השיר הזה. הוא יישמר לשיר הזה.</string>
     <string name="song_fix_video_paired">הסרטון הוגדר כ-Canvas</string>
-    <string name="song_fix_find_song">חיפוש השיר הנכון</string>
+    <string name="song_fix_find_song">תיקון התאמת השיר</string>
     <string name="song_fix_find_song_detail">האודיו הוא שיר אחר</string>
     <string name="song_fix_find_song_about">בחרו את השיר שצריך להתנגן כאן. מעכשיו הוא יתנגן במקומו.</string>
     <string name="song_fix_song_picked">מנגן את השיר שבחרתם</string>

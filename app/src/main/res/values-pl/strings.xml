@@ -1523,7 +1523,7 @@
     <string name="song_fix_find_video_detail">Wyszukaj wideo do użycia jako Canvas</string>
     <string name="song_fix_find_video_about">Wybierz teledysk wyświetlany jako Canvas tego utworu. Zostanie zapamiętany dla tego utworu.</string>
     <string name="song_fix_video_paired">Wideo ustawione jako Canvas</string>
-    <string name="song_fix_find_song">Znajdź właściwy utwór</string>
+    <string name="song_fix_find_song">Popraw dopasowanie utworu</string>
     <string name="song_fix_find_song_detail">Dźwięk to inny utwór</string>
     <string name="song_fix_find_song_about">Wybierz utwór, który ma tu grać. Od teraz będzie grał zamiast niego.</string>
     <string name="song_fix_song_picked">Odtwarzam wybrany utwór</string>

@@ -1254,7 +1254,7 @@
     <string name="song_fix_find_video_detail">Canvas로 쓸 동영상 검색</string>
     <string name="song_fix_find_video_about">이 곡의 Canvas로 보여줄 뮤직비디오를 고르세요. 이 곡에 저장됩니다.</string>
     <string name="song_fix_video_paired">동영상을 Canvas로 설정했습니다</string>
-    <string name="song_fix_find_song">올바른 곡 찾기</string>
+    <string name="song_fix_find_song">곡 매칭 수정</string>
     <string name="song_fix_find_song_detail">오디오가 다른 곡입니다</string>
     <string name="song_fix_find_song_about">여기서 재생할 곡을 고르세요. 이제부터 그 곡이 대신 재생됩니다.</string>
     <string name="song_fix_song_picked">선택한 곡 재생 중</string>

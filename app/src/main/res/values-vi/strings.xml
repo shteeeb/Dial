@@ -1406,7 +1406,7 @@
     <string name="song_fix_find_video_detail">Tìm video để dùng làm Canvas</string>
     <string name="song_fix_find_video_about">Chọn video âm nhạc hiển thị làm Canvas của bài này. Sẽ được lưu cho bài này.</string>
     <string name="song_fix_video_paired">Đã đặt video làm Canvas</string>
-    <string name="song_fix_find_song">Tìm đúng bài hát</string>
+    <string name="song_fix_find_song">Sửa kết quả khớp bài hát</string>
     <string name="song_fix_find_song_detail">Âm thanh là bài khác</string>
     <string name="song_fix_find_song_about">Chọn bài sẽ phát ở đây. Từ giờ bài đó sẽ phát thay thế.</string>
     <string name="song_fix_song_picked">Đang phát bài của bạn</string>
