@@ -520,4 +520,14 @@
     <string name="sync_removed">הוסר מ-%1$s</string>
     <string name="sync_remove_failed">לא ניתן להסיר</string>
     <string name="spotify_matching_wait">Dial עדיין מתאים שירים</string>
+    <string name="sync_device_files">קבצים במכשיר</string>
+    <string name="sync_device_hint">חיפוש בתיקיית המוזיקה שלך</string>
+    <string name="sync_device_none">אף קובץ בתיקיית המוזיקה שלך לא מתאים. בדוק את התיקייה בהגדרות.</string>
+    <string name="sync_file_linked">קושר לקובץ כאן</string>
+    <string name="sync_local_files">קבצים מקומיים (%1$d)</string>
+    <string name="sync_local_hint">קבצים מהמכשיר שלך. הקש על שיר כדי למצוא אותו ב-YouTube Music או בתיקיית המוזיקה שלך.</string>
+    <string name="sync_on_device">במכשיר הזה (%1$d)</string>
+    <string name="sync_on_device_hint">שירים אלה מתנגנים מקובץ כאן. קובץ לא יכול להיות ברשימת השמעה של YouTube Music, ולכן הסנכרון משאיר אותם בחוץ. הקש על שיר כדי לשנות אותו.</string>
+    <string name="sync_synced_hint">הקש על שיר כדי לתקן את ההתאמה שלו.</string>
+    <string name="spotify_local_file">קובץ מקומי</string>
 </resources>

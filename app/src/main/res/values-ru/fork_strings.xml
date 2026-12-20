@@ -520,4 +520,14 @@
     <string name="sync_removed">Удалено из %1$s</string>
     <string name="sync_remove_failed">Не удалось удалить</string>
     <string name="spotify_matching_wait">Dial ещё подбирает песни</string>
+    <string name="sync_device_files">Файлы устройства</string>
+    <string name="sync_device_hint">Поиск в папке с музыкой</string>
+    <string name="sync_device_none">В папке с музыкой нет подходящего файла. Проверьте папку в настройках.</string>
+    <string name="sync_file_linked">Привязано к файлу здесь</string>
+    <string name="sync_local_files">Локальные файлы (%1$d)</string>
+    <string name="sync_local_hint">Файлы с вашего устройства. Нажмите на песню, чтобы найти её в YouTube Music или в папке с музыкой.</string>
+    <string name="sync_on_device">На этом устройстве (%1$d)</string>
+    <string name="sync_on_device_hint">Эти песни воспроизводятся из файла здесь. Файл нельзя добавить в плейлист YouTube Music, поэтому синхронизация их пропускает. Нажмите на песню, чтобы изменить.</string>
+    <string name="sync_synced_hint">Нажмите на песню, чтобы исправить совпадение.</string>
+    <string name="spotify_local_file">Локальный файл</string>
 </resources>

@@ -520,4 +520,14 @@
     <string name="sync_removed">Đã xóa khỏi %1$s</string>
     <string name="sync_remove_failed">Không thể xóa</string>
     <string name="spotify_matching_wait">Dial vẫn đang ghép bài hát</string>
+    <string name="sync_device_files">Tệp trên thiết bị</string>
+    <string name="sync_device_hint">Tìm trong thư mục nhạc của bạn</string>
+    <string name="sync_device_none">Không có tệp nào trong thư mục nhạc khớp. Hãy kiểm tra thư mục trong Cài đặt.</string>
+    <string name="sync_file_linked">Đã liên kết với một tệp ở đây</string>
+    <string name="sync_local_files">Tệp cục bộ (%1$d)</string>
+    <string name="sync_local_hint">Tệp từ chính thiết bị của bạn. Chạm vào một bài để tìm trên YouTube Music hoặc trong thư mục nhạc của bạn.</string>
+    <string name="sync_on_device">Trên thiết bị này (%1$d)</string>
+    <string name="sync_on_device_hint">Các bài này phát từ một tệp ở đây. Tệp không thể nằm trong danh sách phát YouTube Music, nên việc đồng bộ bỏ qua chúng. Chạm vào một bài để thay đổi.</string>
+    <string name="sync_synced_hint">Chạm vào một bài để sửa kết quả khớp.</string>
+    <string name="spotify_local_file">Tệp cục bộ</string>
 </resources>

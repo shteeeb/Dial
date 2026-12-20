@@ -520,4 +520,14 @@
     <string name="sync_removed">%1$s에서 제거됨</string>
     <string name="sync_remove_failed">제거하지 못했습니다</string>
     <string name="spotify_matching_wait">Dial이 아직 곡을 매칭하는 중입니다</string>
+    <string name="sync_device_files">기기 파일</string>
+    <string name="sync_device_hint">음악 폴더에서 검색</string>
+    <string name="sync_device_none">음악 폴더에서 일치하는 파일이 없습니다. 설정에서 폴더를 확인하세요.</string>
+    <string name="sync_file_linked">이 기기의 파일에 연결됨</string>
+    <string name="sync_local_files">로컬 파일 (%1$d)</string>
+    <string name="sync_local_hint">내 기기의 파일입니다. 탭하여 YouTube Music 또는 음악 폴더에서 찾아보세요.</string>
+    <string name="sync_on_device">이 기기에 있음 (%1$d)</string>
+    <string name="sync_on_device_hint">이 곡들은 이 기기의 파일에서 재생됩니다. 파일은 YouTube Music 재생목록에 넣을 수 없어서 동기화에서 제외됩니다. 탭하여 변경하세요.</string>
+    <string name="sync_synced_hint">곡을 탭하여 매칭을 수정하세요.</string>
+    <string name="spotify_local_file">로컬 파일</string>
 </resources>

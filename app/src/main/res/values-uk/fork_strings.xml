@@ -525,4 +525,14 @@
     <string name="sync_removed">Видалено з %1$s</string>
     <string name="sync_remove_failed">Не вдалося видалити</string>
     <string name="spotify_matching_wait">Dial ще добирає пісні</string>
+    <string name="sync_device_files">Файли пристрою</string>
+    <string name="sync_device_hint">Пошук у папці з музикою</string>
+    <string name="sync_device_none">У папці з музикою немає відповідного файлу. Перевірте папку в налаштуваннях.</string>
+    <string name="sync_file_linked">Прив’язано до файлу тут</string>
+    <string name="sync_local_files">Локальні файли (%1$d)</string>
+    <string name="sync_local_hint">Файли з вашого пристрою. Торкніться пісні, щоб знайти її в YouTube Music або в папці з музикою.</string>
+    <string name="sync_on_device">На цьому пристрої (%1$d)</string>
+    <string name="sync_on_device_hint">Ці пісні відтворюються з файлу тут. Файл не може бути в плейлисті YouTube Music, тому синхронізація їх пропускає. Торкніться пісні, щоб змінити.</string>
+    <string name="sync_synced_hint">Торкніться пісні, щоб виправити відповідність.</string>
+    <string name="spotify_local_file">Локальний файл</string>
 </resources>

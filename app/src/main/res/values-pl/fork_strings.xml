@@ -520,4 +520,14 @@
     <string name="sync_removed">Usunięto z %1$s</string>
     <string name="sync_remove_failed">Nie udało się usunąć</string>
     <string name="spotify_matching_wait">Dial wciąż dopasowuje utwory</string>
+    <string name="sync_device_files">Pliki z urządzenia</string>
+    <string name="sync_device_hint">Szukaj w folderze z muzyką</string>
+    <string name="sync_device_none">Żaden plik w folderze z muzyką nie pasuje. Sprawdź folder w Ustawieniach.</string>
+    <string name="sync_file_linked">Powiązano z plikiem tutaj</string>
+    <string name="sync_local_files">Pliki lokalne (%1$d)</string>
+    <string name="sync_local_hint">Pliki z Twojego urządzenia. Dotknij utworu, aby znaleźć go w YouTube Music lub w folderze z muzyką.</string>
+    <string name="sync_on_device">Na tym urządzeniu (%1$d)</string>
+    <string name="sync_on_device_hint">Te utwory są odtwarzane z pliku tutaj. Plik nie może być na liście YouTube Music, więc synchronizacja je pomija. Dotknij utworu, aby to zmienić.</string>
+    <string name="sync_synced_hint">Dotknij utworu, aby poprawić jego dopasowanie.</string>
+    <string name="spotify_local_file">Plik lokalny</string>
 </resources>

@@ -63,8 +63,12 @@ object LocalLinks {
         // comments) is asked for a matched file's song there.
         YouTubeTwin.resolver = { song -> linkFor(song)?.videoId }
         YouTubeTwin.changes = links
-        // A Spotify song matched by hand plays as that song wherever it is listed.
-        com.music.bitchord.data.spotify.SpotifyImporter.pinned = { track ->
+        SpotifyDeviceLinks.init(context)
+        com.music.bitchord.data.spotify.SpotifyImporter.matched = { track, song -> SpotifyOrigins.note(song.videoId, track.id) }
+        // A Spotify song matched by hand plays as that song wherever it is listed:
+        // the file picked from the device first, else the YouTube Music song.
+        com.music.bitchord.data.spotify.SpotifyImporter.pinned = pin@{ track ->
+            SpotifyDeviceLinks.songFor(track.id)?.let { return@pin it }
             spotifyLink(track.id)?.let { link ->
                 Song(
                     videoId = link.videoId,
@@ -140,7 +144,29 @@ object LocalLinks {
      * ([com.music.bitchord.data.spotify.SpotifyImporter.pinned]).
      */
     fun linkSpotify(trackId: String, track: Song) {
+        // One pick answers for the track: a file picked before gives way to this song.
+        SpotifyDeviceLinks.unlink(trackId)
         put(mapOf(SPOTIFY_PREFIX + trackId to track.toLink()))
+    }
+
+    /** Lets go of the YouTube Music song picked by hand for the Spotify track [trackId]. */
+    fun unlinkSpotify(trackId: String) {
+        val key = SPOTIFY_PREFIX + trackId
+        if (key !in _links.value) return
+        _links.update { it - key }
+        persist()
+    }
+
+    /**
+     * Ties the Spotify track [trackId] to the file [file] of this device, in
+     * place of any song picked before: a Spotify page plays the file for it,
+     * and the sync keeps the track out of the YouTube Music playlist.
+     * False where [file] is not a file of this device.
+     */
+    fun linkSpotifyFile(trackId: String, file: Song): Boolean {
+        if (!SpotifyDeviceLinks.link(trackId, file)) return false
+        unlinkSpotify(trackId)
+        return true
     }
 
     // The file each song is matched from, built again only when the links change.

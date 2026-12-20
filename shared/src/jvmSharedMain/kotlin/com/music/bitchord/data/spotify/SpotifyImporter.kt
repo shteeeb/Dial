@@ -168,7 +168,18 @@ object SpotifyImporter {
      * best candidate by title, artist, length and album, and failing that the
      * search's first hit.
      */
-    suspend fun matchTrack(track: SpotifyTrack): Song? {
+    suspend fun matchTrack(track: SpotifyTrack): Song? =
+        findMatch(track)?.also { found -> matched?.invoke(track, found) }
+
+    /**
+     * Told the song [matchTrack] found for a Spotify track, picked by hand or
+     * searched for. Installed by the app, which notes where the song came from
+     * so that a song fix can change the match of the Spotify track it stands for.
+     */
+    @Volatile
+    var matched: ((SpotifyTrack, Song) -> Unit)? = null
+
+    private suspend fun findMatch(track: SpotifyTrack): Song? {
         pinned?.invoke(track)?.let { return it }
         val query = listOf(track.title, track.artist).filter { it.isNotBlank() }.joinToString(" ")
         val candidates = YtMusicRepository.search(query, SearchFilter.SONGS).getOrNull()

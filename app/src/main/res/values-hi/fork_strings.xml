@@ -520,4 +520,14 @@
     <string name="sync_removed">%1$s से हटाया गया</string>
     <string name="sync_remove_failed">हटा नहीं सका</string>
     <string name="spotify_matching_wait">Dial अभी गानों का मिलान कर रहा है</string>
+    <string name="sync_device_files">डिवाइस की फ़ाइलें</string>
+    <string name="sync_device_hint">अपने संगीत फ़ोल्डर में खोजें</string>
+    <string name="sync_device_none">आपके संगीत फ़ोल्डर की कोई फ़ाइल मेल नहीं खाती। सेटिंग में फ़ोल्डर जांचें।</string>
+    <string name="sync_file_linked">यहाँ की फ़ाइल से जोड़ा गया</string>
+    <string name="sync_local_files">स्थानीय फ़ाइलें (%1$d)</string>
+    <string name="sync_local_hint">आपके अपने डिवाइस की फ़ाइलें। YouTube Music या अपने संगीत फ़ोल्डर में खोजने के लिए किसी गाने पर टैप करें।</string>
+    <string name="sync_on_device">इस डिवाइस पर (%1$d)</string>
+    <string name="sync_on_device_hint">ये गाने यहाँ की फ़ाइल से चलते हैं। फ़ाइल YouTube Music प्लेलिस्ट में नहीं हो सकती, इसलिए सिंक इन्हें छोड़ देता है। बदलने के लिए किसी गाने पर टैप करें।</string>
+    <string name="sync_synced_hint">मिलान ठीक करने के लिए किसी गाने पर टैप करें।</string>
+    <string name="spotify_local_file">स्थानीय फ़ाइल</string>
 </resources>

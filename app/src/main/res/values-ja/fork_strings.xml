@@ -520,4 +520,14 @@
     <string name="sync_removed">%1$s から削除しました</string>
     <string name="sync_remove_failed">削除できませんでした</string>
     <string name="spotify_matching_wait">Dial はまだ曲を照合しています</string>
+    <string name="sync_device_files">デバイスのファイル</string>
+    <string name="sync_device_hint">ミュージックフォルダを検索</string>
+    <string name="sync_device_none">ミュージックフォルダに一致するファイルがありません。設定でフォルダを確認してください。</string>
+    <string name="sync_file_linked">端末のファイルにリンクしました</string>
+    <string name="sync_local_files">ローカルファイル（%1$d）</string>
+    <string name="sync_local_hint">お使いのデバイスのファイルです。タップして YouTube Music またはミュージックフォルダから探します。</string>
+    <string name="sync_on_device">このデバイス上（%1$d）</string>
+    <string name="sync_on_device_hint">これらの曲は端末のファイルから再生されます。ファイルは YouTube Music のプレイリストに入れられないため、同期では除外されます。タップして変更できます。</string>
+    <string name="sync_synced_hint">曲をタップして照合を修正します。</string>
+    <string name="spotify_local_file">ローカルファイル</string>
 </resources>

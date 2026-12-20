@@ -22,6 +22,7 @@ import com.music.bitchord.data.spotify.SpotifyPlayedList
 import com.music.bitchord.data.spotify.SpotifyPlayedSync
 import com.music.bitchord.data.spotify.SpotifyQueryHashes
 import com.music.bitchord.data.spotify.SpotifyTrack
+import com.music.bitchord.data.spotify.spotifyUriOfId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -72,7 +73,7 @@ private const val SEARCH_LIMIT = 20
 
 /** A Spotify track as a list row; its id is the "spotify:track:" address a playlist holds. */
 fun SpotifyTrack.asSyncRow() = Song(
-    videoId = SPOTIFY_TRACK_PREFIX + id,
+    videoId = spotifyUriOfId(id),
     title = title,
     artist = artist,
     thumbnailUrl = imageUrl,

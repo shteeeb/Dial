@@ -1,13 +1,11 @@
 package com.music.bitchord
 
 import com.music.bitchord.data.playlistsync.RemoteEntry
-import com.music.bitchord.data.playlistsync.SPOTIFY_TRACK_PREFIX
 import com.music.bitchord.data.playlistsync.SyncService
 import com.music.bitchord.data.playlistsync.SyncSong
 import com.music.bitchord.data.playlistsync.SyncTarget
 import com.music.bitchord.data.playlistsync.asSyncRow
 import com.music.bitchord.data.playlistsync.entriesOfSongs
-import com.music.bitchord.data.playlistsync.remoteIdOf
 import com.music.bitchord.data.playlistsync.removeSongs
 import com.music.bitchord.data.spotify.SpotifyTrack
 import kotlinx.coroutines.runBlocking
@@ -50,10 +48,9 @@ class UnmatchedSongsTest {
             id = "local:Two+Feathers:Warframe:Stygia:245", title = "Stygia", artist = "Two Feathers",
             album = null, durationMs = 245_000, imageUrl = null, uri = local,
         ).asSyncRow()
-        assertEquals(local, remoteIdOf(SyncService.SPOTIFY, file.videoId))
-        assertEquals("spotify:track:abc", remoteIdOf(SyncService.SPOTIFY, SPOTIFY_TRACK_PREFIX + "abc"))
-        // YouTube Music rows are named by their video id already.
-        assertEquals("vid1", remoteIdOf(SyncService.YOUTUBE_MUSIC, "vid1"))
+        assertEquals(local, file.videoId)
+        val track = SpotifyTrack(id = "abc", title = "T", artist = "A", album = null, durationMs = 1000, imageUrl = null, uri = "spotify:track:abc")
+        assertEquals("spotify:track:abc", track.asSyncRow().videoId)
     }
 
     @Test
