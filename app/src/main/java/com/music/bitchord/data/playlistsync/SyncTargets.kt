@@ -78,7 +78,11 @@ fun SpotifyTrack.asSyncRow() = Song(
     artist = artist,
     thumbnailUrl = imageUrl,
     albumName = album,
-    durationText = durationMs.takeIf { it > 0 }?.let { "%d:%02d".format(it / 60000, it / 1000 % 60) },
+    // A local file is read to the nearest second, as its match is checked to two seconds.
+    durationText = durationMs.takeIf { it > 0 }?.let { ms ->
+        val seconds = if (isLocalFile) (ms + 500) / 1000 else ms / 1000
+        "%d:%02d".format(seconds / 60, seconds % 60)
+    },
 )
 
 const val SPOTIFY_TRACK_PREFIX = "spotify:track:"
@@ -97,7 +101,10 @@ class YouTubeTarget(private val signedIn: () -> Boolean) : SyncTarget {
     override suspend fun find(song: SyncSong): String? {
         val query = listOf(song.title, song.artist).filter { it.isNotBlank() }.joinToString(" ")
         val results = YtMusicRepository.search(query, SearchFilter.SONGS).getOrThrow()
-        return TrackMatcher.best(results.filterIsInstance<SearchResult.Track>().map { it.song }, song.target())?.videoId
+        val candidates = results.filterIsInstance<SearchResult.Track>().map { it.song }
+        // A Spotify local file is taken only for a surely identical song.
+        if (isSpotifyLocalRow(song.videoId)) return sureLocalMatch(song, candidates)?.videoId
+        return TrackMatcher.best(candidates, song.target())?.videoId
     }
 
     override suspend fun search(query: String): List<Song> =

@@ -6,6 +6,7 @@ import com.music.bitchord.data.plex.PlexConfig
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.spotify.SpotifyLibrary
 import com.music.bitchord.data.spotify.SPOTIFY_LOCAL_PREFIX
+import com.music.bitchord.data.spotify.SpotifyLocalMatch
 import kotlinx.serialization.Serializable
 
 /** A service a playlist can be copied to and kept the same on. [label] is its own name, in every language. */
@@ -313,3 +314,14 @@ fun rematched(tracks: Map<String, String>, remoteId: String, videoId: String?): 
         else -> rest + (videoId to remoteId)
     }
 }
+
+/**
+ * The song among [candidates] that is surely the Spotify local file [song]
+ * ([SpotifyLocalMatch]'s rule: same title, artists, album and runtime within
+ * two seconds), or null. A candidate with no album is asked for it.
+ */
+suspend fun sureLocalMatch(song: SyncSong, candidates: List<Song>): Song? =
+    SpotifyLocalMatch.pick(
+        SpotifyLocalMatch.Wanted(song.title, song.artist, song.album, song.durationSec),
+        candidates,
+    ) { candidate -> com.music.bitchord.data.YtMusicRepository.trackLinks(candidate.videoId).getOrNull()?.albumName }

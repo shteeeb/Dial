@@ -186,6 +186,12 @@ object SpotifyImporter {
             ?.filterIsInstance<SearchResult.Track>()
             ?.map { it.song }
             .orEmpty()
+        // A local file is tagged by hand: only a surely identical song is taken (see SpotifyLocalMatch).
+        if (track.isLocalFile) {
+            return SpotifyLocalMatch.pick(SpotifyLocalMatch.wantedOf(track), candidates) { candidate ->
+                YtMusicRepository.trackLinks(candidate.videoId).getOrNull()?.albumName
+            }
+        }
         return TrackMatcher.best(
             candidates,
             TrackMatcher.Target(

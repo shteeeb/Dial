@@ -202,7 +202,7 @@ object PlaylistSync {
                     title = it.title,
                     artist = it.artist,
                     album = it.album,
-                    durationSec = (it.durationMs / 1000).takeIf { seconds -> seconds > 0 },
+                    durationSec = (if (it.isLocalFile) (it.durationMs + 500) / 1000 else it.durationMs / 1000).takeIf { seconds -> seconds > 0 },
                 )
             }
             val made = copyTo(target(service), name, songs) ?: return@guarded
@@ -510,7 +510,13 @@ object PlaylistSync {
         }
         val wanted = TrackMatcher.targetOf(song)
         val plain = listOf(song.title, song.artist).filter { it.isNotBlank() }.joinToString(" ")
+        // A Spotify local file is taken only for a surely identical song, as the first copy does.
+        val local = target.service == SyncService.YOUTUBE_MUSIC && isSpotifyLocalRow(song.videoId)
         for (query in (listOf(plain) + TrackMatcher.queries(wanted)).distinct()) {
+            if (local) {
+                sureLocalMatch(song.toSyncSong(), target.search(query))?.let { return it }
+                continue
+            }
             val best = TrackMatcher.best(target.search(query), wanted) ?: continue
             if (!TrackMatcher.matchedOnVideoDrift(best, wanted)) return best
         }
