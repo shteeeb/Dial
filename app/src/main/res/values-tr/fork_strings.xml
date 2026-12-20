@@ -512,4 +512,12 @@
     <string name="profile_menu_title">Profil ve sayfa denetimleri</string>
     <string name="profile_menu_expanded">Genişletildi</string>
     <string name="profile_menu_collapsed">Daraltıldı</string>
+    <string name="sync_remove_title">Şarkı kaldırılsın mı?</string>
+    <string name="sync_remove_title_many">%1$d şarkı kaldırılsın mı?</string>
+    <string name="sync_remove_text">Dial şarkıyı %1$s çalma listesinden kaldırır.</string>
+    <string name="sync_remove_text_many">Dial şarkıları %1$s çalma listesinden kaldırır.</string>
+    <string name="sync_remove_all">Tümünü kaldır</string>
+    <string name="sync_removed">%1$s listesinden kaldırıldı</string>
+    <string name="sync_remove_failed">Kaldırılamadı</string>
+    <string name="spotify_matching_wait">Dial şarkıları hâlâ eşleştiriyor</string>
 </resources>

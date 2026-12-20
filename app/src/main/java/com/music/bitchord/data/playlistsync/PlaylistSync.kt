@@ -6,11 +6,13 @@ import com.music.bitchord.R
 import com.music.bitchord.data.LocalLinks
 import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.YtMusicRepository
+import com.music.bitchord.data.model.SPOTIFY_MISSING_PREFIX
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.sources.TrackMatcher
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.spotify.SpotifyLibrary
+import com.music.bitchord.data.spotify.spotifyUriOfId
 import com.music.bitchord.ui.components.DialToasts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -90,6 +92,29 @@ object PlaylistSync {
 
     /** The delete that is waiting for its yes. */
     val deleting = MutableStateFlow<PlaylistDeletion?>(null)
+
+    /**
+     * Songs of the sync page that have no match, waiting for a yes before they
+     * are taken out of the playlist that holds them: the copy's when
+     * [toYouTube] (they have no match on YouTube Music), else YouTube Music's.
+     */
+    data class Removing(val youTubeId: String, val service: SyncService, val toYouTube: Boolean, val songs: List<Song>) {
+        /** The service whose playlist holds the songs. */
+        val holder: SyncService get() = if (toYouTube) service else SyncService.YOUTUBE_MUSIC
+    }
+
+    val removing = MutableStateFlow<Removing?>(null)
+
+    /** Fires when a removal from the sync page is over, for the page to read the playlists again. */
+    val removedMissing = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+
+    /** A song of a Spotify page with no match on YouTube Music, waiting for a yes before Spotify's playlist loses it. */
+    data class RemovingRow(val spotifyId: String, val song: Song)
+
+    val removingRow = MutableStateFlow<RemovingRow?>(null)
+
+    /** The page [first] and its row [second] (a video id) that a removal took out, for an open page to drop. */
+    val rowRemoved = MutableSharedFlow<Pair<String, String>>(extraBufferCapacity = 4)
 
     /** Each playlist a delete took away, for the pages to stop showing it. */
     val deleted = MutableSharedFlow<ServicePlaylist>(extraBufferCapacity = 8)
@@ -286,6 +311,72 @@ object PlaylistSync {
                 say(R.string.sync_failed, side.label, error = true)
             } finally {
                 _searching.value = null
+            }
+        }
+    }
+
+    /**
+     * Takes [songs], which have no match on the other side, out of the
+     * playlist that holds them (see [Removing]). Only songs the sync never
+     * matched go: the matched ones are kept, whatever is asked.
+     */
+    fun removeMissing(removal: Removing) {
+        if (removal.songs.isEmpty()) return
+        scope.launch {
+            val holder = removal.holder
+            try {
+                // Not while a waiting change is being sent to the same playlist.
+                sending.withLock {
+                    val link = PlaylistLinks.links.value.linkOf(removal.youTubeId) ?: return@withLock
+                    val copy = link.copies.firstOrNull { it.service == removal.service } ?: return@withLock
+                    val side = target(holder)
+                    if (!side.connected || (holder != SyncService.YOUTUBE_MUSIC && copy.server.isNotEmpty() && copy.server != side.server)) {
+                        throw IOException("Not signed in to ${holder.label}")
+                    }
+                    val playlist = if (removal.toYouTube) copy.playlistId else link.youTubeId
+                    // The ids the sync tied together are on the other side of this one.
+                    val matched = if (removal.toYouTube) copy.tracks.values else copy.tracks.keys
+                    removeSongs(side, playlist, removal.songs.map { remoteIdOf(holder, it.videoId) }, matched)
+                    Unit
+                }
+                say(R.string.sync_removed, holder.label, glyph = ToastGlyph.REMOVED)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                TrackLog.w(TAG, "remove from ${holder.label} failed: ${e.message}")
+                say(R.string.sync_remove_failed, error = true)
+            } finally {
+                removedMissing.tryEmit(Unit)
+            }
+        }
+    }
+
+    /** Asks whether to take [song], a row of the Spotify page [spotifyId] with no match on YouTube Music, out of that playlist. */
+    fun askToRemoveRow(spotifyId: String, song: Song, stillMatching: Boolean) {
+        if (spotifyId == SpotifyLibrary.LIKED_ID) return
+        // The page swaps each row for its match by place: a row gone now would shift the rest.
+        if (stillMatching) return say(R.string.spotify_matching_wait, glyph = ToastGlyph.INFO)
+        removingRow.value = RemovingRow(spotifyId, song)
+    }
+
+    /** Takes the song of [asked] out of its Spotify playlist, and has the open page drop the row. */
+    fun removeRow(asked: RemovingRow) {
+        scope.launch {
+            try {
+                val id = spotifyUriOfId(asked.song.videoId.removePrefix(SPOTIFY_MISSING_PREFIX))
+                sending.withLock {
+                    val side = target(SyncService.SPOTIFY)
+                    if (!side.connected) throw IOException("Not signed in to Spotify")
+                    removeSongs(side, asked.spotifyId, listOf(id))
+                    Unit
+                }
+                rowRemoved.tryEmit((SPOTIFY_PAGE_PREFIX + asked.spotifyId) to asked.song.videoId)
+                say(R.string.sync_removed, SyncService.SPOTIFY.label, glyph = ToastGlyph.REMOVED)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                TrackLog.w(TAG, "remove from Spotify failed: ${e.message}")
+                say(R.string.sync_remove_failed, error = true)
             }
         }
     }

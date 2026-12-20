@@ -512,4 +512,12 @@
     <string name="profile_menu_title">Профиль и настройки страницы</string>
     <string name="profile_menu_expanded">Развернуто</string>
     <string name="profile_menu_collapsed">Свернуто</string>
+    <string name="sync_remove_title">Удалить песню?</string>
+    <string name="sync_remove_title_many">Удалить песни (%1$d)?</string>
+    <string name="sync_remove_text">Dial удалит песню из плейлиста %1$s.</string>
+    <string name="sync_remove_text_many">Dial удалит песни из плейлиста %1$s.</string>
+    <string name="sync_remove_all">Удалить все</string>
+    <string name="sync_removed">Удалено из %1$s</string>
+    <string name="sync_remove_failed">Не удалось удалить</string>
+    <string name="spotify_matching_wait">Dial ещё подбирает песни</string>
 </resources>

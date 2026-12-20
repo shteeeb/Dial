@@ -5,6 +5,7 @@ import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.plex.PlexConfig
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.spotify.SpotifyLibrary
+import com.music.bitchord.data.spotify.spotifyUriOfId
 import kotlinx.serialization.Serializable
 
 /** A service a playlist can be copied to and kept the same on. [label] is its own name, in every language. */
@@ -184,6 +185,39 @@ fun syncSides(tracks: Map<String, String>, youTube: List<Song>, remote: List<Son
     // A match YouTube Music does not list yet is shown as the copy has it.
     val unlisted = theirs.filter { it.videoId in held && it.videoId !in shown }
     return SyncSides(matched + unlisted, theirs.filterNot { it.videoId in held }, alone)
+}
+
+/**
+ * The id that [service] keeps for the song of a sync page's row [videoId]. The
+ * rows of a Spotify copy are named "spotify:track:" and the id; Spotify keeps
+ * the whole uri, which for a local file is not a track's.
+ */
+fun remoteIdOf(service: SyncService, videoId: String): String =
+    if (service == SyncService.SPOTIFY && videoId.startsWith(SPOTIFY_TRACK_PREFIX)) {
+        spotifyUriOfId(videoId.removePrefix(SPOTIFY_TRACK_PREFIX))
+    } else {
+        videoId
+    }
+
+/**
+ * The rows to take out of a playlist for the songs [trackIds] (every row of
+ * each). A song in [keep], the ids the sync has matched, is never taken: only
+ * songs with no match are removed this way.
+ */
+fun entriesOfSongs(entries: List<RemoteEntry>, trackIds: Collection<String>, keep: Collection<String> = emptyList()): List<RemoteEntry> {
+    val wanted = trackIds.toHashSet() - keep.toHashSet()
+    return entries.filter { it.trackId in wanted }
+}
+
+/**
+ * Takes the songs [trackIds] out of the playlist [playlistId] on [target], and
+ * says how many rows went. Looks at the playlist first, so a song that is
+ * gone already (a second try) removes nothing and fails nothing.
+ */
+suspend fun removeSongs(target: SyncTarget, playlistId: String, trackIds: Collection<String>, keep: Collection<String> = emptyList()): Int {
+    val rows = entriesOfSongs(target.entries(playlistId), trackIds, keep)
+    if (rows.isNotEmpty()) target.remove(playlistId, rows)
+    return rows.size
 }
 
 /** [tracks] with the video [videoId] tied to [remoteId]; null where either is tied to another song already. */

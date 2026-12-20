@@ -512,4 +512,12 @@
     <string name="profile_menu_title">프로필 및 페이지 설정</string>
     <string name="profile_menu_expanded">펼쳐짐</string>
     <string name="profile_menu_collapsed">접힘</string>
+    <string name="sync_remove_title">곡을 제거할까요?</string>
+    <string name="sync_remove_title_many">곡 %1$d개를 제거할까요?</string>
+    <string name="sync_remove_text">Dial이 %1$s 플레이리스트에서 곡을 제거합니다.</string>
+    <string name="sync_remove_text_many">Dial이 %1$s 플레이리스트에서 곡을 제거합니다.</string>
+    <string name="sync_remove_all">모두 제거</string>
+    <string name="sync_removed">%1$s에서 제거됨</string>
+    <string name="sync_remove_failed">제거하지 못했습니다</string>
+    <string name="spotify_matching_wait">Dial이 아직 곡을 매칭하는 중입니다</string>
 </resources>

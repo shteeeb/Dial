@@ -512,4 +512,12 @@
     <string name="profile_menu_title">Hồ sơ và tuỳ chọn trang</string>
     <string name="profile_menu_expanded">Đã mở rộng</string>
     <string name="profile_menu_collapsed">Đã thu gọn</string>
+    <string name="sync_remove_title">Xóa bài hát?</string>
+    <string name="sync_remove_title_many">Xóa %1$d bài hát?</string>
+    <string name="sync_remove_text">Dial xóa bài hát khỏi danh sách phát %1$s.</string>
+    <string name="sync_remove_text_many">Dial xóa các bài hát khỏi danh sách phát %1$s.</string>
+    <string name="sync_remove_all">Xóa tất cả</string>
+    <string name="sync_removed">Đã xóa khỏi %1$s</string>
+    <string name="sync_remove_failed">Không thể xóa</string>
+    <string name="spotify_matching_wait">Dial vẫn đang ghép bài hát</string>
 </resources>

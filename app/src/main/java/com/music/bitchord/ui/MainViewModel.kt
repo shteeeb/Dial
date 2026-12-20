@@ -2711,6 +2711,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             PlaylistSync.deleted.collect { showPlaylistGone(it) }
         }
+        // A song a removal took out of a Spotify playlist leaves its open page.
+        viewModelScope.launch {
+            PlaylistSync.rowRemoved.collect { (browseId, videoId) ->
+                _detailStack.value = _detailStack.value.map { page ->
+                    val songs = (page.songs as? UiState.Success<List<Song>>)?.data
+                    if (page.browseId != browseId || songs == null) page else page.copy(songs = UiState.Success(songs.filterNot { it.videoId == videoId }))
+                }
+            }
+        }
         // The placeholder account switched off while it was the one in use:
         // back to the real account, if there is one.
         viewModelScope.launch {

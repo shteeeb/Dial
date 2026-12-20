@@ -512,4 +512,12 @@
     <string name="profile_menu_title">Profil dan kontrol halaman</string>
     <string name="profile_menu_expanded">Diluaskan</string>
     <string name="profile_menu_collapsed">Diciutkan</string>
+    <string name="sync_remove_title">Hapus lagu?</string>
+    <string name="sync_remove_title_many">Hapus %1$d lagu?</string>
+    <string name="sync_remove_text">Dial menghapus lagu dari playlist %1$s.</string>
+    <string name="sync_remove_text_many">Dial menghapus lagu dari playlist %1$s.</string>
+    <string name="sync_remove_all">Hapus semua</string>
+    <string name="sync_removed">Dihapus dari %1$s</string>
+    <string name="sync_remove_failed">Tidak bisa menghapus</string>
+    <string name="spotify_matching_wait">Dial masih mencocokkan lagu</string>
 </resources>

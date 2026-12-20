@@ -512,4 +512,12 @@
     <string name="profile_menu_title">Perfil y controles de la página</string>
     <string name="profile_menu_expanded">Expandido</string>
     <string name="profile_menu_collapsed">Contraído</string>
+    <string name="sync_remove_title">¿Quitar canción?</string>
+    <string name="sync_remove_title_many">¿Quitar %1$d canciones?</string>
+    <string name="sync_remove_text">Dial quita la canción de la lista de %1$s.</string>
+    <string name="sync_remove_text_many">Dial quita las canciones de la lista de %1$s.</string>
+    <string name="sync_remove_all">Quitar todas</string>
+    <string name="sync_removed">Quitada de %1$s</string>
+    <string name="sync_remove_failed">No se pudo quitar</string>
+    <string name="spotify_matching_wait">Dial sigue buscando coincidencias</string>
 </resources>

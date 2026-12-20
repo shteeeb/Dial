@@ -542,4 +542,12 @@
     <string name="profile_menu_title">Profile and page controls</string>
     <string name="profile_menu_expanded">Expanded</string>
     <string name="profile_menu_collapsed">Collapsed</string>
+    <string name="sync_remove_title">Remove song?</string>
+    <string name="sync_remove_title_many">Remove %1$d songs?</string>
+    <string name="sync_remove_text">Dial takes the song out of the %1$s playlist.</string>
+    <string name="sync_remove_text_many">Dial takes the songs out of the %1$s playlist.</string>
+    <string name="sync_remove_all">Remove all</string>
+    <string name="sync_removed">Removed from %1$s</string>
+    <string name="sync_remove_failed">Could not remove</string>
+    <string name="spotify_matching_wait">Dial is still matching songs</string>
 </resources>

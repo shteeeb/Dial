@@ -512,4 +512,12 @@
     <string name="profile_menu_title">Profilo e comandi della pagina</string>
     <string name="profile_menu_expanded">Espanso</string>
     <string name="profile_menu_collapsed">Compresso</string>
+    <string name="sync_remove_title">Rimuovere il brano?</string>
+    <string name="sync_remove_title_many">Rimuovere %1$d brani?</string>
+    <string name="sync_remove_text">Dial toglie il brano dalla playlist di %1$s.</string>
+    <string name="sync_remove_text_many">Dial toglie i brani dalla playlist di %1$s.</string>
+    <string name="sync_remove_all">Rimuovi tutti</string>
+    <string name="sync_removed">Rimosso da %1$s</string>
+    <string name="sync_remove_failed">Impossibile rimuovere</string>
+    <string name="spotify_matching_wait">Dial sta ancora cercando i brani</string>
 </resources>

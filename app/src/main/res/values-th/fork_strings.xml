@@ -512,4 +512,12 @@
     <string name="profile_menu_title">โปรไฟล์และตัวควบคุมของหน้า</string>
     <string name="profile_menu_expanded">ขยายอยู่</string>
     <string name="profile_menu_collapsed">ยุบอยู่</string>
+    <string name="sync_remove_title">ลบเพลงนี้ไหม?</string>
+    <string name="sync_remove_title_many">ลบ %1$d เพลงไหม?</string>
+    <string name="sync_remove_text">Dial จะลบเพลงออกจากเพลย์ลิสต์ %1$s</string>
+    <string name="sync_remove_text_many">Dial จะลบเพลงออกจากเพลย์ลิสต์ %1$s</string>
+    <string name="sync_remove_all">ลบทั้งหมด</string>
+    <string name="sync_removed">ลบออกจาก %1$s แล้ว</string>
+    <string name="sync_remove_failed">ลบไม่ได้</string>
+    <string name="spotify_matching_wait">Dial ยังจับคู่เพลงอยู่</string>
 </resources>

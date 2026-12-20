@@ -512,4 +512,12 @@
     <string name="profile_menu_title">Profil et options de la page</string>
     <string name="profile_menu_expanded">Développé</string>
     <string name="profile_menu_collapsed">Réduit</string>
+    <string name="sync_remove_title">Retirer le titre ?</string>
+    <string name="sync_remove_title_many">Retirer %1$d titres ?</string>
+    <string name="sync_remove_text">Dial retire le titre de la playlist %1$s.</string>
+    <string name="sync_remove_text_many">Dial retire les titres de la playlist %1$s.</string>
+    <string name="sync_remove_all">Tout retirer</string>
+    <string name="sync_removed">Retiré de %1$s</string>
+    <string name="sync_remove_failed">Impossible de retirer</string>
+    <string name="spotify_matching_wait">Dial cherche encore les correspondances</string>
 </resources>

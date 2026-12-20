@@ -126,6 +126,9 @@ private fun SyncPageBody(page: PlaylistSync.Page) {
         }
     }
 
+    // A removal is over: the playlists are read again, without the songs that went.
+    LaunchedEffect(Unit) { PlaylistSync.removedMissing.collect { attempt++ } }
+
     var picking by remember { mutableStateOf<Picking?>(null) }
 
     Box(
@@ -203,6 +206,7 @@ private fun SyncPageBody(page: PlaylistSync.Page) {
                         searching = searching,
                         onReload = { attempt++ },
                         onPick = { picking = it },
+                        onRemove = { removal -> PlaylistSync.removing.value = removal },
                     )
                 }
                 // Where a YouTube Music playlist is synced to is chosen from here once it is synced.
@@ -262,6 +266,7 @@ private fun LazyListScope.copySection(
     searching: PlaylistSync.Searching?,
     onReload: () -> Unit,
     onPick: (Picking) -> Unit,
+    onRemove: (PlaylistSync.Removing) -> Unit,
 ) {
     val service = copy.service
     item(key = "$service-head") {
@@ -334,6 +339,9 @@ private fun LazyListScope.copySection(
                             },
                         )
                     }
+                    TextButton(onClick = { onRemove(PlaylistSync.Removing(link.youTubeId, service, toYouTube, songs)) }) {
+                        Text(stringResource(R.string.sync_remove_all))
+                    }
                 }
                 Text(
                     text = stringResource(R.string.sync_missing_hint),
@@ -344,7 +352,11 @@ private fun LazyListScope.copySection(
             }
         }
         items(songs, key = { "$service-$toYouTube-${it.videoId}" }) { song ->
-            SyncSongRow(song) { onPick(Picking(link.youTubeId, service, toYouTube, song)) }
+            SyncSongRow(
+                song = song,
+                onClick = { onPick(Picking(link.youTubeId, service, toYouTube, song)) },
+                onMore = { onRemove(PlaylistSync.Removing(link.youTubeId, service, toYouTube, listOf(song))) },
+            )
         }
     }
     if (sides.synced.isEmpty()) return
@@ -359,12 +371,15 @@ private fun LazyListScope.copySection(
     items(sides.synced, key = { "$service-synced-${it.videoId}" }) { song -> SyncSongRow(song, onClick = {}) }
 }
 
+/** A row of the page. With [onMore], its ⋮ and a hold open what can be done to a song that has no match. */
 @Composable
-private fun SyncSongRow(song: Song, onClick: () -> Unit) {
+private fun SyncSongRow(song: Song, onClick: () -> Unit, onMore: (() -> Unit)? = null) {
     SongRow(
         song = song,
         onClick = onClick,
-        showMore = false,
+        onLongPress = onMore,
+        onMore = onMore,
+        showMore = onMore != null,
         showLiked = false,
         downloadedTint = null,
         rowBackground = Color.Transparent,

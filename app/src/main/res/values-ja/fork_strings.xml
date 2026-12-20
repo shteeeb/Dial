@@ -512,4 +512,12 @@
     <string name="profile_menu_title">プロフィールとページの操作</string>
     <string name="profile_menu_expanded">展開しています</string>
     <string name="profile_menu_collapsed">折りたたんでいます</string>
+    <string name="sync_remove_title">曲を削除しますか？</string>
+    <string name="sync_remove_title_many">%1$d 曲を削除しますか？</string>
+    <string name="sync_remove_text">Dial は %1$s のプレイリストから曲を削除します。</string>
+    <string name="sync_remove_text_many">Dial は %1$s のプレイリストから曲を削除します。</string>
+    <string name="sync_remove_all">すべて削除</string>
+    <string name="sync_removed">%1$s から削除しました</string>
+    <string name="sync_remove_failed">削除できませんでした</string>
+    <string name="spotify_matching_wait">Dial はまだ曲を照合しています</string>
 </resources>

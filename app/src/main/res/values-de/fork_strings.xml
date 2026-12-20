@@ -512,4 +512,12 @@
     <string name="profile_menu_title">Profil und Seitenoptionen</string>
     <string name="profile_menu_expanded">Maximiert</string>
     <string name="profile_menu_collapsed">Minimiert</string>
+    <string name="sync_remove_title">Titel entfernen?</string>
+    <string name="sync_remove_title_many">%1$d Titel entfernen?</string>
+    <string name="sync_remove_text">Dial entfernt den Titel aus der %1$s-Playlist.</string>
+    <string name="sync_remove_text_many">Dial entfernt die Titel aus der %1$s-Playlist.</string>
+    <string name="sync_remove_all">Alle entfernen</string>
+    <string name="sync_removed">Aus %1$s entfernt</string>
+    <string name="sync_remove_failed">Entfernen nicht möglich</string>
+    <string name="spotify_matching_wait">Dial gleicht noch Titel ab</string>
 </resources>

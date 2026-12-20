@@ -512,4 +512,12 @@
     <string name="profile_menu_title">Profil i opcje strony</string>
     <string name="profile_menu_expanded">Rozwinięte</string>
     <string name="profile_menu_collapsed">Zwinięte</string>
+    <string name="sync_remove_title">Usunąć utwór?</string>
+    <string name="sync_remove_title_many">Usunąć %1$d utworów?</string>
+    <string name="sync_remove_text">Dial usuwa utwór z playlisty %1$s.</string>
+    <string name="sync_remove_text_many">Dial usuwa utwory z playlisty %1$s.</string>
+    <string name="sync_remove_all">Usuń wszystkie</string>
+    <string name="sync_removed">Usunięto z %1$s</string>
+    <string name="sync_remove_failed">Nie udało się usunąć</string>
+    <string name="spotify_matching_wait">Dial wciąż dopasowuje utwory</string>
 </resources>

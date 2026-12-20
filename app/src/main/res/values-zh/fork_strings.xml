@@ -512,4 +512,12 @@
     <string name="profile_menu_title">个人资料和页面控件</string>
     <string name="profile_menu_expanded">已展开</string>
     <string name="profile_menu_collapsed">已收起</string>
+    <string name="sync_remove_title">移除歌曲？</string>
+    <string name="sync_remove_title_many">移除 %1$d 首歌曲？</string>
+    <string name="sync_remove_text">Dial 会将歌曲从 %1$s 播放列表中移除。</string>
+    <string name="sync_remove_text_many">Dial 会将歌曲从 %1$s 播放列表中移除。</string>
+    <string name="sync_remove_all">全部移除</string>
+    <string name="sync_removed">已从 %1$s 移除</string>
+    <string name="sync_remove_failed">无法移除</string>
+    <string name="spotify_matching_wait">Dial 仍在匹配歌曲</string>
 </resources>

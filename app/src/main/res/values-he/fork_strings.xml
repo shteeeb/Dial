@@ -512,4 +512,12 @@
     <string name="profile_menu_title">פרופיל ופקדי הדף</string>
     <string name="profile_menu_expanded">מורחב</string>
     <string name="profile_menu_collapsed">מכווץ</string>
+    <string name="sync_remove_title">להסיר את השיר?</string>
+    <string name="sync_remove_title_many">להסיר %1$d שירים?</string>
+    <string name="sync_remove_text">Dial מסיר את השיר מהפלייליסט של %1$s.</string>
+    <string name="sync_remove_text_many">Dial מסיר את השירים מהפלייליסט של %1$s.</string>
+    <string name="sync_remove_all">הסר הכול</string>
+    <string name="sync_removed">הוסר מ-%1$s</string>
+    <string name="sync_remove_failed">לא ניתן להסיר</string>
+    <string name="spotify_matching_wait">Dial עדיין מתאים שירים</string>
 </resources>

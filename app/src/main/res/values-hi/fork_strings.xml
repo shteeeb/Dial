@@ -512,4 +512,12 @@
     <string name="profile_menu_title">प्रोफ़ाइल और पेज के कंट्रोल</string>
     <string name="profile_menu_expanded">विस्तृत</string>
     <string name="profile_menu_collapsed">संक्षिप्त</string>
+    <string name="sync_remove_title">गाना हटाएँ?</string>
+    <string name="sync_remove_title_many">%1$d गाने हटाएँ?</string>
+    <string name="sync_remove_text">Dial गाने को %1$s प्लेलिस्ट से हटाएगा।</string>
+    <string name="sync_remove_text_many">Dial गानों को %1$s प्लेलिस्ट से हटाएगा।</string>
+    <string name="sync_remove_all">सभी हटाएँ</string>
+    <string name="sync_removed">%1$s से हटाया गया</string>
+    <string name="sync_remove_failed">हटा नहीं सका</string>
+    <string name="spotify_matching_wait">Dial अभी गानों का मिलान कर रहा है</string>
 </resources>
