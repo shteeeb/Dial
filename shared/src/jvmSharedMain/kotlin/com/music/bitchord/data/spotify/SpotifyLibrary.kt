@@ -26,6 +26,20 @@ import okhttp3.RequestBody.Companion.toRequestBody
 /** A Spotify playlist's page id in the detail stack: this plus the playlist id (or [SpotifyLibrary.LIKED_ID]). */
 const val SPOTIFY_PAGE_PREFIX = "spotify:playlist:"
 
+/** What the uri of a Spotify local file starts with: a file that only the account's own playlist holds. */
+const val SPOTIFY_LOCAL_PREFIX = "spotify:local:"
+
+/**
+ * The id Dial keeps for the track at [uri]: the part after the last colon. A
+ * local file's uri ends in its length, which many files share, so its id is
+ * its whole uri less "spotify:" ("local:artist:album:title:length").
+ */
+fun spotifyTrackId(uri: String): String =
+    if (uri.startsWith(SPOTIFY_LOCAL_PREFIX)) uri.removePrefix("spotify:") else uri.substringAfterLast(":")
+
+/** The uri of the track that has [id] (see [spotifyTrackId]). */
+fun spotifyUriOfId(id: String): String = if (id.startsWith("local:")) "spotify:$id" else "spotify:track:$id"
+
 data class SpotifyPlaylist(
     val id: String,
     val name: String,
@@ -50,7 +64,14 @@ data class SpotifyTrack(
     val imageUrl: String?,
     /** The Spotify ids of its artists, where the answer gives them ("Hide AI music"). */
     val artistIds: List<String> = emptyList(),
-)
+    /** Its uri; blank where the answer gave none. */
+    val uri: String = "",
+    /** Its place in the playlist it was read from (what a change names it by); blank in a search. */
+    val uid: String = "",
+) {
+    /** A file from the account's own computer: no catalogue has it, so no other service can match it. */
+    val isLocalFile: Boolean get() = uri.startsWith(SPOTIFY_LOCAL_PREFIX)
+}
 
 /** An artist hit of a Spotify search. */
 data class SpotifyArtist(val id: String, val name: String, val imageUrl: String?)
@@ -652,12 +673,14 @@ internal fun parseTrackPage(root: JsonObject): Triple<List<SpotifyTrack>, Int, I
         }.joinToString(", ")
         val album = data.obj("albumOfTrack")
         SpotifyTrack(
-            id = uri.substringAfterLast(":"),
+            id = spotifyTrackId(uri),
             title = title,
             artist = artist,
             album = album?.str("name"),
             durationMs = data.obj("duration")?.int("totalMilliseconds") ?: 0,
             imageUrl = album?.obj("coverArt")?.arr("sources")?.lastUrl(),
+            uri = uri,
+            uid = element.jsonObject.str("uid").orEmpty(),
         )
     }
     return Triple(items, content.int("totalCount") ?: rawItems.size, rawItems.size)
