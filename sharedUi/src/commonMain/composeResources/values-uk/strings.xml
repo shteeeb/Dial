@@ -75,6 +75,7 @@
     <string name="lyrics_already_in_language">Текст уже мовою: %1$s</string>
     <string name="lyrics_already_romanized">Текст уже латиницею</string>
     <string name="lyrics_by">Текст пісні від %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (створені автоматично)</string>
     <string-array name="lyrics_loading_lines">
         <item>Отримання тексту пісні</item>
         <item>Пошук слів</item>

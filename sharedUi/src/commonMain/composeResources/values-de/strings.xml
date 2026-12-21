@@ -61,6 +61,7 @@
     <string name="lyrics_already_in_language">Lyrics schon auf %1$s</string>
     <string name="lyrics_already_romanized">Lyrics schon in Lateinschrift</string>
     <string name="lyrics_by">Songtexte von %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (automatisch erstellt)</string>
     <string-array name="lyrics_loading_lines">
         <item>Songtexte werden geholt</item>
         <item>Die Worte werden gesucht</item>

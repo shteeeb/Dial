@@ -61,6 +61,7 @@
     <string name="lyrics_already_in_language">歌詞已是%1$s</string>
     <string name="lyrics_already_romanized">歌詞已是拉丁字母</string>
     <string name="lyrics_by">歌詞來自 %1$s</string>
+    <string name="lyrics_auto_generated">%1$s（自動產生）</string>
     <string-array name="lyrics_loading_lines">
         <item>正在獲取歌詞</item>
         <item>正在尋找歌詞</item>

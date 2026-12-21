@@ -92,6 +92,7 @@ object LyricsDiskCache {
                 put("duration", durationMs)
                 put("source", result.source.name)
                 if (result.source == LyricsSource.YOUTUBE_MUSIC) put(ASKED_FOR_TIMES, true)
+                if (result.automatic) put("auto", true)
                 put("rules", rules)
                 put("at", savedAtMs)
                 put("lines", buildJsonArray { result.lines.forEach { add(lineJson(it)) } })
@@ -140,7 +141,7 @@ object LyricsDiskCache {
         val source = LyricsSource.entries.firstOrNull { it.name == name } ?: return null
         val lines = root.getValue("lines").jsonArray.map { lineFrom(it.jsonObject) }
         if (lines.isEmpty()) return null
-        val result = LyricsRepository.Result(source, lines)
+        val result = LyricsRepository.Result(source, lines, automatic = "auto" in root)
         if (source == LyricsSource.YOUTUBE_MUSIC && !result.isTimed && ASKED_FOR_TIMES !in root) return null
         return Triple(
             root.getValue("id").jsonPrimitive.content,

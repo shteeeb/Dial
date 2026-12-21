@@ -3859,6 +3859,11 @@ private fun BitChordApp(
                 onDispose { com.music.bitchord.ui.player.QualityLongPress.handler = null }
             }
         }
+        // Read by the caption under the lyrics: see [LocalLyricsAutomatic].
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.music.bitchord.ui.player.LocalLyricsAutomatic provides
+                viewModel.lyricsAutomatic.collectAsStateWithLifecycle().value,
+        ) {
         NowPlayingScreen(
             song = displayedSong,
             playedBy = playedBy,
@@ -4146,6 +4151,7 @@ private fun BitChordApp(
                 }
             },
         )
+        }
     }
 
     // The playing song's one accent colour, for everything that wears it: see

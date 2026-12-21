@@ -61,6 +61,7 @@
     <string name="lyrics_already_in_language">Sözler zaten %1$s dilinde</string>
     <string name="lyrics_already_romanized">Sözler zaten Latin harfli</string>
     <string name="lyrics_by">Sözler: %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (otomatik oluşturuldu)</string>
     <string-array name="lyrics_loading_lines">
         <item>Sözler alınıyor</item>
         <item>Kelimeler bulunuyor</item>

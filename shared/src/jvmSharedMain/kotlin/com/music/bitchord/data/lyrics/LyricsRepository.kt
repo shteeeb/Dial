@@ -72,7 +72,12 @@ import java.util.concurrent.ConcurrentHashMap
 object LyricsRepository {
 
     /** Lyrics, and which source they turned out to come from. */
-    data class Result(val source: LyricsSource, val lines: List<LyricLine>) {
+    data class Result(
+        val source: LyricsSource,
+        val lines: List<LyricLine>,
+        /** Captions YouTube wrote from the sound, which the player says. */
+        val automatic: Boolean = false,
+    ) {
         /** Whether this answer times individual words, not just whole lines. */
         val isWordSynced: Boolean get() = lines.any { it.isWordSynced }
 
@@ -173,7 +178,7 @@ object LyricsRepository {
                         hit,
                         documents::get,
                     ).also { answers.put(key, it) }
-                    val found = lines?.takeIf { fitsTrack(it, durationMs) }?.let { result(source, it, title, artist) }
+                    val found = lines?.takeIf { fitsTrack(it, durationMs) }?.let { result(source, it, videoId, title, artist) }
                     onSourceResult?.invoke(source, found)
                     found
                 } catch (cancelled: CancellationException) {
@@ -250,7 +255,7 @@ object LyricsRepository {
                     ?.lines
             LyricsSource.UNISON -> Unison.lyrics(title, artist, durationMs, album)
             LyricsSource.SIMP_MUSIC -> SimpMusicLyrics.lyrics(videoId, durationMs)
-            LyricsSource.YOUTUBE_TRANSCRIPT -> YouTubeTranscriptLyrics.lyrics(videoId)
+            LyricsSource.YOUTUBE_TRANSCRIPT -> YouTubeCaptionLyrics.lyrics(videoId)
             LyricsSource.YOUTUBE_MUSIC -> YouTubeMusicLyrics.lyrics(videoId)
             LyricsSource.LRCLIB -> LrcLib.lyrics(title, artist, durationMs)
             LyricsSource.SPOTIFY -> SpotifyLyrics.lyrics(title, artist, durationMs)
@@ -271,8 +276,13 @@ object LyricsRepository {
      * [TtmlLyrics] knows it structurally — [withBackgroundVocals] leaves that
      * one's own split alone.
      */
-    private fun result(source: LyricsSource, lines: List<LyricLine>, title: String, artist: String) =
-        Result(source, lines.withoutLeadingCredits(title, artist).withBackgroundVocals())
+    private fun result(source: LyricsSource, lines: List<LyricLine>, videoId: String, title: String, artist: String) =
+        if (source == LyricsSource.YOUTUBE_TRANSCRIPT) {
+            // Speech as written: no credits to take out, and a bracket is not a second singer.
+            Result(source, lines, automatic = YouTubeCaptionLyrics.isAutomatic(videoId))
+        } else {
+            Result(source, lines.withoutLeadingCredits(title, artist).withBackgroundVocals())
+        }
 
     /**
      * Longest the lookup will wait to find out which recording this is.

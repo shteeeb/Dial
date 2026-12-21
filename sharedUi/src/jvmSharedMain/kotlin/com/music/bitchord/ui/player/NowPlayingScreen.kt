@@ -2415,8 +2415,8 @@ fun NowPlayingScreen(
     // open but the half-player was not, so every trip into lyrics briefly
     // started an exit animation and reversed it on the following frame.
     val openLyrics: () -> Unit = {
-        if (song.isEpisode) {
-            // An episode has no lyrics to open: its comments are what there is to read.
+        if (song.isEpisode && lyrics.isNullOrEmpty()) {
+            // An episode with no captions has no words to open: its comments are what there is to read.
             showComments = true
         } else {
             lyricsControlsOpen = true
@@ -3011,8 +3011,10 @@ fun NowPlayingScreen(
     // And only for a song with timed lyrics, word by word or line by line:
     // with none, or plain lyrics only, there is no line, and the controls
     // close up the room it took.
+    val episodeCommentsButton = song.isEpisode && !lyricsOpen &&
+        (lyrics.isNullOrEmpty() || (syncedLyricsEnabled && lyricsLineWanted))
     val lyricStripShown = rememberLyricLineWanted(
-        allowed = syncedLyricsEnabled && lyricsLineWanted && !lyricsInstrumental && !song.isEpisode,
+        allowed = syncedLyricsEnabled && lyricsLineWanted && !lyricsInstrumental && (!song.isEpisode || !lyrics.isNullOrEmpty()),
         trackKey = song.videoId,
         lines = lyricsTranslation.displayedLyrics,
         unavailable = lyricsUnavailable,
@@ -3022,7 +3024,7 @@ fun NowPlayingScreen(
     // an episode, or with the line switched off, where no song has one.
     val lyricSlotFold = rememberLyricSlotFold(
         shown = lyricStripShown,
-        held = syncedLyricsEnabled && lyricsLineWanted && !song.isEpisode,
+        held = syncedLyricsEnabled && lyricsLineWanted && (!song.isEpisode || !lyrics.isNullOrEmpty()),
     )
     // How compact the control deck is: under the queue and lyrics, or over a
     // Canvas in the mode above. Read only in layout and draw lambdas.
@@ -3386,8 +3388,10 @@ fun NowPlayingScreen(
             shuffleEnabled = shuffleEnabled,
             repeatMode = repeatMode,
             autoplayEnabled = autoplayEnabled,
-            onToggleLyrics = toggleLyrics,
-            comments = song.isEpisode,
+            // An episode's button is its comments'. Its captions open from their
+            // line; with that line switched off, or none, the button opens them.
+            onToggleLyrics = if (episodeCommentsButton) ({ showComments = true }) else toggleLyrics,
+            comments = episodeCommentsButton,
             onToggleQueue = toggleQueue,
             onToggleShuffle = onToggleShuffle,
             onCycleRepeat = onCycleRepeat,
@@ -3453,7 +3457,9 @@ fun NowPlayingScreen(
                 fromMusicVideo = commentsFrom.second,
             )
         }
-        if (showLyricsProviders) {
+        // An episode's words are its captions: there is nobody else to ask.
+        if (showLyricsProviders && song.isEpisode) SideEffect { showLyricsProviders = false }
+        if (showLyricsProviders && !song.isEpisode) {
             LyricsProviderSheet(
                 hazeState = playerHaze,
                 currentSource = lyricsSource,
@@ -4547,7 +4553,7 @@ fun NowPlayingScreen(
                     clipOverCover = { ytClipNowKey != null && ytClipInFor == ytClipNowKey },
                     statusBarTop = statusBarTop,
                     showRevertCue = showRevertCue,
-                    comments = song.isEpisode,
+                    comments = song.isEpisode && lyrics.isNullOrEmpty(),
                     lyricsOpen = lyricsOpen,
                     queueOpen = queueOpen,
                     onOpenLyrics = openLyrics,

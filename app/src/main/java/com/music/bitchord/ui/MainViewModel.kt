@@ -563,6 +563,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Which of the four databases [lyrics] came from, for the panel's credit. */
     private val _lyricsSource = MutableStateFlow<LyricsSource?>(null)
     val lyricsSource: StateFlow<LyricsSource?> = _lyricsSource.asStateFlow()
+    private val _lyricsAutomatic = MutableStateFlow(false)
+    /** The lyrics on screen are captions YouTube wrote itself. */
+    val lyricsAutomatic: StateFlow<Boolean> = _lyricsAutomatic.asStateFlow()
 
     /**
      * Whether the lookup for the current track has finished. [lyrics] alone
@@ -657,13 +660,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         durationMs: Long,
         album: String? = null,
         localUri: String? = null,
-        /** A podcast episode: it has no lyrics, so none are looked for. */
+        /** A podcast episode: only its captions are looked for. */
         episode: Boolean = false,
     ) {
         reloadLyrics = { loadLyrics(videoId, title, artist, durationMs, album, localUri, episode) }
         // Looked up whether or not "Synced lyrics" is on: that setting only
         // hides the strip on the player, and the lyrics button still opens them.
-        val sources = AppSettings.lyricsSources.value
+        // An episode is talk, not a song: no lyrics service is asked about it.
+        val sources = AppSettings.lyricsSources.value.let { chosen ->
+            if (episode) chosen.filterTo(mutableSetOf()) { it == LyricsSource.YOUTUBE_TRANSCRIPT } else chosen
+        }
         // The word-by-word preference is part of the key, so flipping it from
         // the provider drawer looks the playing track up again under the new rule.
         val key = LyricsKey(
@@ -712,12 +718,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _lyricsInstrumental.value = videoId in AppSettings.instrumentalTracks.value
         if (_lyricsInstrumental.value) {
             // Marked instrumental: nothing to look up and nothing to show.
-            _lyricsChecked.value = true
-            return
-        }
-        if (episode) {
-            // Talk, not a song: no service is asked, and the player offers
-            // the episode's comments where the lyrics would be.
             _lyricsChecked.value = true
             return
         }
@@ -783,6 +783,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (selected == null && kept != null) return@launch
             _lyrics.value = selected?.lines
             _lyricsSource.value = selected?.source
+            _lyricsAutomatic.value = selected?.automatic == true
             _lyricsChecked.value = true
             selected?.let(::keepLyrics)
         }
@@ -965,6 +966,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun showLyricsResult(result: LyricsRepository.Result) {
         _lyrics.value = result.lines
         _lyricsSource.value = result.source
+        _lyricsAutomatic.value = result.automatic
         _lyricsChecked.value = true
     }
 

@@ -61,6 +61,7 @@
     <string name="lyrics_already_in_language">가사가 이미 %1$s입니다</string>
     <string name="lyrics_already_romanized">가사가 이미 로마자입니다</string>
     <string name="lyrics_by">가사: %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (자동 생성)</string>
     <string-array name="lyrics_loading_lines">
         <item>가사를 가져오는 중</item>
         <item>가사를 찾는 중</item>

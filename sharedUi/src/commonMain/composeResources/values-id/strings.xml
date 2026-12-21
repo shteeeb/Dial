@@ -61,6 +61,7 @@
     <string name="lyrics_already_in_language">Lirik sudah dalam %1$s</string>
     <string name="lyrics_already_romanized">Lirik sudah berhuruf Latin</string>
     <string name="lyrics_by">Lirik oleh %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (dibuat otomatis)</string>
     <string-array name="lyrics_loading_lines">
         <item>Mengambil lirik</item>
         <item>Mencari kata-katanya</item>

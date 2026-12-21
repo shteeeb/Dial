@@ -61,6 +61,7 @@
     <string name="lyrics_already_in_language">המילים כבר ב%1$s</string>
     <string name="lyrics_already_romanized">המילים כבר באותיות לטיניות</string>
     <string name="lyrics_by">מילים מאת %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (נוצרו אוטומטית)</string>
     <string-array name="lyrics_loading_lines">
         <item>משיג את המילים</item>
         <item>מוצא את המילים</item>

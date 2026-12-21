@@ -61,6 +61,7 @@
     <string name="lyrics_already_in_language">Testo già in %1$s</string>
     <string name="lyrics_already_romanized">Testo già in caratteri latini</string>
     <string name="lyrics_by">Testi di %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (generati automaticamente)</string>
     <string-array name="lyrics_loading_lines">
         <item>Recupero dei testi</item>
         <item>Ricerca delle parole</item>

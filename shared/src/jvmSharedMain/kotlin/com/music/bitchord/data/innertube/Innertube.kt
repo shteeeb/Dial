@@ -43,7 +43,6 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import java.io.IOException
 import java.security.MessageDigest
-import java.util.Base64
 import java.util.Locale
 
 /**
@@ -703,12 +702,46 @@ object Innertube {
         }.body<JsonObject>()
     }
 
-    /** Timed caption transcript used as a last-resort lyrics source. */
-    suspend fun transcript(videoId: String): JsonObject = postMusic("get_transcript") {
-        // get_transcript expects a tiny protobuf: field 1, length, video id.
-        val bytes = byteArrayOf(10, videoId.toByteArray().size.toByte()) + videoId.toByteArray()
-        put("params", Base64.getEncoder().encodeToString(bytes))
+    /**
+     * The player answer of [videoId], for its list of caption tracks. Asked as
+     * the YouTube app for Android, signed out: the web player's caption
+     * addresses want a proof token, and these do not. No cookie goes with it,
+     * and the visitor id is not the session's.
+     */
+    suspend fun captionPlayer(videoId: String): JsonObject {
+        val visitor = scanVisitorId()
+        return client.post("https://www.youtube.com/youtubei/v1/player") {
+            contentType(ContentType.Application.Json)
+            parameter("prettyPrint", "false")
+            header("User-Agent", CAPTION_USER_AGENT)
+            visitor?.let { header("X-Goog-Visitor-Id", it) }
+            setBody(
+                buildJsonObject {
+                    putJsonObject("context") {
+                        putJsonObject("client") {
+                            put("clientName", "ANDROID")
+                            put("clientVersion", CAPTION_CLIENT_VERSION)
+                            put("hl", captionLanguage())
+                            put("gl", currentRegion)
+                            visitor?.let { put("visitorData", it) }
+                        }
+                    }
+                    put("videoId", videoId)
+                },
+            )
+        }.body<JsonObject>()
     }
+
+    /** The captions at [url], an address from [captionPlayer]. */
+    suspend fun captionText(url: String): String =
+        client.get(url) { header("User-Agent", CAPTION_USER_AGENT) }.bodyAsText()
+
+    /** The language captions are wanted in: the app's. */
+    fun captionLanguage(): String = currentLanguage
+
+    private const val CAPTION_CLIENT_VERSION = "20.10.38"
+    private const val CAPTION_USER_AGENT =
+        "com.google.android.youtube/$CAPTION_CLIENT_VERSION (Linux; U; Android 14) gzip"
 
     /**
      * Anonymous unless [anonymous] is false: a signed-in search lands in the

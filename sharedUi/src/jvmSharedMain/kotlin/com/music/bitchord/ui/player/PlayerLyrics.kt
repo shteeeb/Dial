@@ -3644,7 +3644,9 @@ internal fun rememberLyricsTranslation(
             stringResource(Res.string.lyrics_already_in_language, translationLanguageName)
         romanizationState is LyricsTranslationUiState.SameLanguage ->
             stringResource(Res.string.lyrics_already_romanized)
-        lyricsSource != null -> stringResource(Res.string.lyrics_by, lyricsSource.label)
+        lyricsSource != null -> stringResource(Res.string.lyrics_by, lyricsSource.label).let { by ->
+            if (LocalLyricsAutomatic.current) stringResource(Res.string.lyrics_auto_generated, by) else by
+        }
         instrumental -> stringResource(Res.string.lyrics_instrumental)
         lyricsUnavailable -> stringResource(Res.string.no_lyrics_found)
         lyrics.isNullOrEmpty() -> loadingText
@@ -3673,3 +3675,6 @@ private fun usesArabicScript(text: String): Boolean = text.any { ch ->
         code in 0x08A0..0x08FF || code in 0xFB50..0xFDFF ||
         code in 0xFE70..0xFEFF
 }
+
+/** Whether the lyrics on screen are captions YouTube wrote itself, which the caption under them says. */
+val LocalLyricsAutomatic = androidx.compose.runtime.staticCompositionLocalOf { false }

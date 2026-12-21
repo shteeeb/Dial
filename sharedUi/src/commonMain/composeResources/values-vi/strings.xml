@@ -61,6 +61,7 @@
     <string name="lyrics_already_in_language">Lời đã là %1$s</string>
     <string name="lyrics_already_romanized">Lời đã dùng chữ Latinh</string>
     <string name="lyrics_by">Lời bài hát bởi %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (tạo tự động)</string>
     <string-array name="lyrics_loading_lines">
         <item>Đang tải lời bài hát</item>
         <item>Đang tìm lời ca</item>
