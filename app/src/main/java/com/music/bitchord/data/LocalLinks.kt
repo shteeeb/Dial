@@ -11,6 +11,9 @@ import com.music.bitchord.data.sources.TrackMatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.json.JSONArray
@@ -134,6 +137,20 @@ object LocalLinks {
 
     /** A Spotify song's key: its Spotify track id after this. */
     internal const val SPOTIFY_PREFIX = "spotify-track:"
+
+    /**
+     * What is picked by hand for each Spotify track that has a pick, by track
+     * id: the file of this device, else the YouTube Music song.
+     */
+    val spotifyPicks: Flow<Map<String, Any>>
+        get() = combine(SpotifyDeviceLinks.links, links) { files, songs ->
+            buildMap<String, Any> {
+                songs.forEach { (key, link) ->
+                    if (key.startsWith(SPOTIFY_PREFIX)) put(key.removePrefix(SPOTIFY_PREFIX), link)
+                }
+                putAll(files)
+            }
+        }.distinctUntilChanged()
 
     /** The YouTube Music song picked by hand for the Spotify track [trackId], or null. */
     fun spotifyLink(trackId: String): Link? = _links.value[SPOTIFY_PREFIX + trackId]

@@ -161,6 +161,9 @@ import com.music.bitchord.data.model.BrowseItem
 import kotlinx.coroutines.flow.map
 import com.music.bitchord.data.LibraryDuplicates
 import com.music.bitchord.data.LocalLinks
+import com.music.bitchord.data.SpotifyOrigins
+import com.music.bitchord.data.changedPicks
+import com.music.bitchord.data.rowsWithPicks
 import com.music.bitchord.data.settings.LibrarySource
 import com.music.bitchord.data.settings.CustomizationSettings
 import com.music.bitchord.ui.screens.matchesSearch
@@ -2704,12 +2707,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (_library.value is UiState.Success) refresh(Feed.LIBRARY)
     }
 
+    /** The Spotify tracks of the pages and searches opened in this run, by id. */
+    private val spotifyRowTracks = java.util.concurrent.ConcurrentHashMap<String, SpotifyTrack>()
+
     init {
         viewModelScope.launch {
             PlaylistSync.madeOnYouTube.collect { showSyncedPlaylist(it) }
         }
         viewModelScope.launch {
             PlaylistSync.deleted.collect { showPlaylistGone(it) }
+        }
+        // A pick made by hand (a file of this device, or another song) reaches
+        // the Spotify rows that are up already, which found their songs before it.
+        viewModelScope.launch {
+            var before: Map<String, Any>? = null
+            LocalLinks.spotifyPicks.collect { picks ->
+                before?.let { showSpotifyPicks(changedPicks(it, picks)) }
+                before = picks
+            }
         }
         // A song a removal took out of a Spotify playlist leaves its open page.
         viewModelScope.launch {
@@ -4323,9 +4338,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (current != null && !current.isMatchPending && spotifySearchTracks.getOrNull(index) === track) {
             return current
         }
-        val match = runCatching { SpotifyImporter.matchTrack(track) }.getOrNull()
-        val found = match?.copy(thumbnailUrl = match.thumbnailUrl ?: track.imageUrl)
-            ?: track.asPendingSong().copy(videoId = SPOTIFY_MISSING_PREFIX + track.id)
+        val found = findSpotifyRow(track)
         if (spotifySearchTracks.getOrNull(index) === track) {
             val list = (_spotifyResults.value as? UiState.Success<List<Song>>)?.data
             if (list != null && index < list.size && list[index].isMatchPending) {
@@ -5448,11 +5461,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     launch {
                         gate.withPermit {
                             if (!open()) return@withPermit
-                            val match = runCatching { SpotifyImporter.matchTrack(track) }.getOrNull()
-                            val found = match?.copy(thumbnailUrl = match.thumbnailUrl ?: track.imageUrl)
-                                ?: track.asPendingSong().let {
-                                    it.copy(videoId = SPOTIFY_MISSING_PREFIX + track.id)
-                                }
+                            val found = findSpotifyRow(track)
                             _detailStack.value = _detailStack.value.map { page ->
                                 val list = (page.songs as? UiState.Success<List<Song>>)?.data
                                 if (page.browseId == browseId && list != null && index < list.size) {
@@ -5463,6 +5472,43 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * The row for [track] of a Spotify page or search: the song it plays, or
+     * the track itself marked as having none.
+     */
+    private suspend fun findSpotifyRow(track: SpotifyTrack): Song {
+        spotifyRowTracks[track.id] = track
+        val match = runCatching { SpotifyImporter.matchTrack(track) }.getOrNull()
+        // A pick made while the search ran wins over what the search found.
+        return pickedSpotifyRow(track.id)
+            ?: match?.copy(thumbnailUrl = match.thumbnailUrl ?: track.imageUrl)
+            ?: track.asPendingSong().copy(videoId = SPOTIFY_MISSING_PREFIX + track.id)
+    }
+
+    /** The row for what is picked by hand for the Spotify track [trackId], or null where nothing is. */
+    private fun pickedSpotifyRow(trackId: String): Song? {
+        val track = spotifyRowTracks[trackId] ?: return null
+        val pick = SpotifyImporter.pinned?.invoke(track) ?: return null
+        SpotifyOrigins.note(pick.videoId, track.id)
+        return pick.copy(thumbnailUrl = pick.thumbnailUrl ?: track.imageUrl)
+    }
+
+    /** Puts the new pick of each track in [changed] into the Spotify rows that are up. */
+    private fun showSpotifyPicks(changed: Set<String>) {
+        if (changed.isEmpty()) return
+        fun picked(rows: List<Song>) = rowsWithPicks(rows, changed, SpotifyOrigins::trackOf, ::pickedSpotifyRow)
+        _detailStack.value = _detailStack.value.map { page ->
+            val rows = (page.songs as? UiState.Success<List<Song>>)?.data
+            if (rows == null || !page.browseId.startsWith(SPOTIFY_PAGE_PREFIX)) return@map page
+            val next = picked(rows)
+            if (next === rows) page else page.copy(songs = UiState.Success(next))
+        }
+        (_spotifyResults.value as? UiState.Success<List<Song>>)?.data?.let { rows ->
+            val next = picked(rows)
+            if (next !== rows) _spotifyResults.value = UiState.Success(next)
         }
     }
 
