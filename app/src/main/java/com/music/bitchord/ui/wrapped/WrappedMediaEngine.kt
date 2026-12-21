@@ -498,6 +498,7 @@ internal fun WrappedBackdropView(
 
     val videoPlayer = remember {
         ExoPlayer.Builder(context, DefaultRenderersFactory(context).setEnableDecoderFallback(true))
+            .setLoadControl(com.music.bitchord.ui.player.VideoBuffers.clip())
             .build()
             .apply {
                 volume = 0f
