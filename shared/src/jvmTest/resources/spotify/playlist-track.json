@@ -1,0 +1,10 @@
+{"data":{"playlistV2":{"content":{"totalCount":1,"items":[
+  {"uid":"a1","itemV2":{"__typename":"TrackResponseWrapper","data":{
+    "__typename":"Track",
+    "name":"Catalogue Song",
+    "uri":"spotify:track:0000000000000000000001",
+    "trackDuration":{"totalMilliseconds":215484},
+    "albumOfTrack":{"name":"Catalogue Album","coverArt":{"sources":[{"url":"https://img/c","width":300}]}},
+    "artists":{"items":[{"profile":{"name":"Catalogue Artist"},"uri":"spotify:artist:0000000000000000000002"}]}
+  }}}
+]}}}}

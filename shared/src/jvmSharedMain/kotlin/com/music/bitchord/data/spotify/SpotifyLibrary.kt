@@ -677,7 +677,8 @@ internal fun parseTrackPage(root: JsonObject): Triple<List<SpotifyTrack>, Int, I
             title = title,
             artist = artist,
             album = album?.str("name"),
-            durationMs = data.obj("duration")?.int("totalMilliseconds") ?: 0,
+            // A playlist calls it "trackDuration"; Liked Songs and search have called it "duration".
+            durationMs = (data.obj("trackDuration") ?: data.obj("duration"))?.int("totalMilliseconds") ?: 0,
             imageUrl = album?.obj("coverArt")?.arr("sources")?.lastUrl(),
             uri = uri,
             uid = element.jsonObject.str("uid").orEmpty(),
