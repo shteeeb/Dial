@@ -810,7 +810,9 @@ private fun Song.buildMediaItem(): MediaItem {
     // [MediaItem.toSong], so an item waiting in the live queue can carry a URI
     // that has become stale since it was created. Checking only the lookup
     // leaves that path unguarded.
-    val offlineUri = localUri?.takeUnless(Downloads::isMissingLocalFile)
+    // A file picked by hand for this song ("Fix song match") comes before the rest.
+    val offlineUri = com.music.bitchord.data.LocalLinks.pickedFileFor(videoId)?.takeUnless(Downloads::isMissingLocalFile)
+        ?: localUri?.takeUnless(Downloads::isMissingLocalFile)
         ?: Downloads.verifiedSavedUri(videoId)
         // A song a file of the listener's is matched to: the file plays.
         ?: com.music.bitchord.data.LocalLinks.fileFor(videoId)?.takeUnless(Downloads::isMissingLocalFile)

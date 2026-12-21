@@ -73,7 +73,10 @@ import androidx.media3.session.MediaController
 import com.music.bitchord.R
 import com.music.bitchord.data.CanvasAudioFixes
 import com.music.bitchord.data.DeviceFileIndex
+import com.music.bitchord.data.FileTie
 import com.music.bitchord.data.SpotifyOrigins
+import com.music.bitchord.data.planFileTie
+import com.music.bitchord.data.spotifyTrackToFix
 import com.music.bitchord.data.playlistsync.PlaylistSync
 import com.music.bitchord.data.LocalLinks
 import com.music.bitchord.data.LocalMatchScan
@@ -190,18 +193,16 @@ fun rememberSongFixChoices(song: Song, onClose: () -> Unit): List<SongMenuChoice
                 SongFixRequests.open(SongFixRequests.Kind.VIDEO, song)
             },
         )
-        // A song a Spotify page found for a Spotify track can be matched again, to another song or to a file, even where the match is a file.
-        if (youTubeTrack || SpotifyOrigins.trackOf(song.videoId) != null) {
-            add(
-                SongMenuChoice(
-                    icon = Icons.Rounded.LibraryMusic,
-                    label = context.getString(R.string.song_fix_find_song),
-                ) {
-                    close()
-                    SongFixRequests.open(SongFixRequests.Kind.SONG, song)
-                },
-            )
-        }
+        // Every song can be matched again, to another song or to a file of this device.
+        add(
+            SongMenuChoice(
+                icon = Icons.Rounded.LibraryMusic,
+                label = context.getString(R.string.song_fix_find_song),
+            ) {
+                close()
+                SongFixRequests.open(SongFixRequests.Kind.SONG, song)
+            },
+        )
         if (ownSong) {
             add(
                 SongMenuChoice(
@@ -345,13 +346,25 @@ fun SongFixHost(
                 onNotice(ToastGlyph.DONE, context.getString(R.string.song_fix_video_paired))
             }
             SongFixRequests.Kind.SONG -> {
-                // The Spotify track this song stands for, where a Spotify page found it: its match is fixed, not only the song.
-                val spotifyTrack = remember(open) { SpotifyOrigins.trackOf(open.song.videoId) }
+                // The Spotify track this song stands for, where it is played from a Spotify page: its match is fixed, not only the song.
+                val spotifyTrack = remember(open) { spotifyTrackToFix(open.song, SpotifyOrigins::trackOf) }
+                val deviceIndex = remember { DeviceFileIndex(context.applicationContext) }
                 val applyPick: (Song) -> Unit = pick@{ picked ->
                     dismiss()
-                    if (picked.videoId == open.song.videoId) return@pick
                     val file = picked.localUri != null
+                    // With no Spotify track, a file is tied to the song itself; a song picked instead lets the file go.
+                    val tie = if (spotifyTrack == null) {
+                        planFileTie(open.song, picked, LocalLinks::songTiedTo) { id ->
+                            LocalLinks.pickedFileFor(id) ?: LocalLinks.fileFor(id)
+                        }
+                    } else {
+                        FileTie()
+                    }
+                    if (picked.videoId == open.song.videoId && !tie.tie && tie.letGo == null) return@pick
+                    tie.letGo?.let(LocalLinks::untie)
+                    if (tie.tie) tie.song?.let { LocalLinks.tiePicked(picked, open.song.copy(videoId = it)) }
                     if (spotifyTrack != null) {
+                        SpotifyOrigins.note(picked.videoId, spotifyTrack)
                         // A Spotify page plays the pick for the track from now on, and a synced copy of the track follows it.
                         if (file) LocalLinks.linkSpotifyFile(spotifyTrack, picked) else LocalLinks.linkSpotify(spotifyTrack, picked)
                         PlaylistSync.followPick(spotifyTrack, picked.takeUnless { file })
@@ -362,8 +375,14 @@ fun SongFixHost(
                         ?: open.song.videoId.takeIf { open.song.isVideo }
                     // A file is not a replacement for a YouTube Music song everywhere, and a file that was the match
                     // is not replaced everywhere either: only the Spotify track's own match changes.
-                    if (!file && open.song.localUri == null) {
-                        CanvasAudioFixes.pickSong(source ?: open.song.videoId, picked)
+                    // The song the pick takes the place of: this one, or the one whose file was let go.
+                    val replaced = when {
+                        file -> null
+                        open.song.localUri == null -> open.song.videoId
+                        else -> tie.song?.takeIf { tie.letGo != null }
+                    }
+                    if (replaced != null && replaced != picked.videoId) {
+                        CanvasAudioFixes.pickSong(source ?: replaced, picked)
                         if (source != null) VideoCanvases.link(picked.videoId, source)
                     }
                     val c = controller
@@ -384,11 +403,11 @@ fun SongFixHost(
                         current = open.song.videoId,
                         search = YtMusicRepository::searchSongsForFix,
                         albums = true,
+                        deviceSearch = deviceIndex::search,
                         onPick = applyPick,
                     )
                 } else {
                     // YouTube Music's songs, or the listener's own file from the music folder.
-                    val deviceIndex = remember { DeviceFileIndex(context.applicationContext) }
                     MatchPickSheet(
                         song = open.song,
                         title = stringResource(R.string.song_fix_find_song),
@@ -520,6 +539,11 @@ private const val FRESH_START_MS = 3_000L
 internal class SongFixPickerState(song: Song) {
     /** The Albums search is shown, not the Songs search. */
     var showAlbums by mutableStateOf(false)
+    /** The search of this device's files is shown. */
+    var showFiles by mutableStateOf(false)
+    var filesFound by mutableStateOf<Result<List<Song>>?>(null)
+    /** The query [filesFound] answers. */
+    var filesFor: String? = null
     var songQuery by mutableStateOf(SongFixSearch.songQuery(song))
     var songAsked by mutableStateOf(songQuery)
     /** Null while the search runs. */
@@ -554,6 +578,8 @@ private fun SearchPicker(
      * Music's Songs search shows on another release only.
      */
     albums: Boolean = false,
+    /** Offer a search of the files of this device: a pick of one is a song with a [Song.localUri]. */
+    deviceSearch: (suspend (String) -> Result<List<Song>>)? = null,
     state: SongFixPickerState = remember(song.videoId) { SongFixPickerState(song) },
     onPick: (Song) -> Unit,
 ) {
@@ -566,6 +592,14 @@ private fun SearchPicker(
         state.songsFor = asked
     }
     val showAlbums = albums && state.showAlbums
+    val showFiles = deviceSearch != null && state.showFiles && !showAlbums
+    LaunchedEffect(state.songAsked, showFiles) {
+        val asked = state.songAsked
+        if (!showFiles || deviceSearch == null || (state.filesFor == asked && state.filesFound != null)) return@LaunchedEffect
+        state.filesFound = null
+        state.filesFound = answer { deviceSearch(asked) }
+        state.filesFor = asked
+    }
     LaunchedEffect(state.albumAsked, showAlbums) {
         val asked = state.albumAsked
         if (!showAlbums || (state.albumsFor == asked && state.albumsFound != null)) return@LaunchedEffect
@@ -604,7 +638,7 @@ private fun SearchPicker(
         PillTextField(
             value = if (showAlbums) state.albumQuery else state.songQuery,
             onValueChange = { if (showAlbums) state.albumQuery = it else state.songQuery = it },
-            placeholder = stringResource(R.string.song_fix_search_hint),
+            placeholder = stringResource(if (showFiles) R.string.sync_device_hint else R.string.song_fix_search_hint),
             modifier = Modifier.fillMaxWidth().padding(horizontal = PAGE_GUTTER).padding(bottom = 8.dp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(
@@ -617,8 +651,31 @@ private fun SearchPicker(
                 },
             ),
         )
-        if (albums) SearchKinds(showAlbums) { state.showAlbums = it }
-        if (showAlbums) {
+        if (albums || deviceSearch != null) {
+            SearchKinds(
+                kinds = listOfNotNull(
+                    SearchKind.SONGS,
+                    SearchKind.ALBUMS.takeIf { albums },
+                    SearchKind.FILES.takeIf { deviceSearch != null },
+                ),
+                selected = when {
+                    showAlbums -> SearchKind.ALBUMS
+                    showFiles -> SearchKind.FILES
+                    else -> SearchKind.SONGS
+                },
+            ) {
+                state.showAlbums = it == SearchKind.ALBUMS
+                state.showFiles = it == SearchKind.FILES
+            }
+        }
+        if (showFiles) {
+            val files = state.filesFound
+            if (files != null && files.getOrNull().isNullOrEmpty()) {
+                Message(stringResource(R.string.sync_device_none))
+            } else {
+                Found(files, accent) { songRows(it) }
+            }
+        } else if (showAlbums) {
             Found(state.albumsFound, accent) { found ->
                 found.forEach { item -> BrowseRow(item = item, onClick = { state.album = item }) }
             }
@@ -642,29 +699,36 @@ private fun <T> ColumnScope.Found(result: Result<List<T>>?, accent: Color, rows:
     }
 }
 
-/** Songs or Albums: which search the picker shows. The same pills as Search's filters. */
+/** What the picker can search. */
+private enum class SearchKind(val label: Int) {
+    SONGS(R.string.songs),
+    ALBUMS(R.string.albums),
+    FILES(R.string.sync_device_files),
+}
+
+/** Which search the picker shows. The same pills as Search's filters. */
 @Composable
-private fun SearchKinds(showAlbums: Boolean, onPick: (Boolean) -> Unit) {
+private fun SearchKinds(kinds: List<SearchKind>, selected: SearchKind, onPick: (SearchKind) -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = PAGE_GUTTER).padding(bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        listOf(false to R.string.songs, true to R.string.albums).forEach { (albums, label) ->
-            val selected = albums == showAlbums
+        kinds.forEach { kind ->
+            val picked = kind == selected
             Box(
                 Modifier
                     .clip(SEARCH_KIND_SHAPE)
                     .background(
-                        if (selected) MaterialTheme.colorScheme.onBackground
+                        if (picked) MaterialTheme.colorScheme.onBackground
                         else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f),
                     )
-                    .selectable(selected = selected, role = Role.Tab) { onPick(albums) }
+                    .selectable(selected = picked, role = Role.Tab) { onPick(kind) }
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 Text(
-                    text = stringResource(label),
+                    text = stringResource(kind.label),
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (selected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onBackground,
+                    color = if (picked) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                 )
             }
