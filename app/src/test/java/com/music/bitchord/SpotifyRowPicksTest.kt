@@ -7,7 +7,10 @@ import com.music.bitchord.data.model.SPOTIFY_MISSING_PREFIX
 import com.music.bitchord.data.model.SPOTIFY_PENDING_PREFIX
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.isUnresolvedSpotify
+import com.music.bitchord.data.queuedFilePick
+import com.music.bitchord.data.rowsFromPlayback
 import com.music.bitchord.data.rowsWithPicks
+import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -56,6 +59,36 @@ class SpotifyRowPicksTest {
         val next = rowsWithPicks(rows, setOf("t1"), origins::get) { file }
         assertEquals(file, next[0])
         assertSame(rows[1], next[1])
+    }
+
+    @Test
+    fun `a matched row is replaced where it stands, and the list does not grow`() {
+        val rows = listOf(row("first"), row("oldMatch"), row("last"))
+        val next = rowsWithPicks(rows, setOf("t1"), mapOf("oldMatch" to "t1")::get) { file }
+        assertEquals(listOf("first", file.videoId, "last"), next.map { it.videoId })
+        // The player still lists the old song: a Spotify page does not take it back as one more row.
+        assertEquals(emptyList<Song>(), rowsFromPlayback(SPOTIFY_PAGE_PREFIX + "p", next, rows))
+    }
+
+    @Test
+    fun `other playlist pages still take the songs the player has read further`() {
+        val gained = rowsFromPlayback("VLp", listOf(row("a")), listOf(row("a"), row("b"), row("b")))
+        assertEquals(listOf("b"), gained.map { it.videoId })
+    }
+
+    @Test
+    fun `a queued entry of a Spotify page becomes the file, and keeps its place in the queue`() {
+        val entry = row("oldMatch").copy(queueEntryId = "q7", playbackSourceId = SPOTIFY_PAGE_PREFIX + "p")
+        val origins = mapOf("oldMatch" to "t1")
+        val pick = queuedFilePick(entry, setOf("t1"), origins::get) { file }!!
+        assertEquals(file.localUri, pick.localUri)
+        assertEquals("q7", pick.queueEntryId)
+        assertEquals(entry.playbackSourceId, pick.playbackSourceId)
+
+        // Not for another track, not for a song queued from elsewhere, not for the file itself.
+        assertNull(queuedFilePick(entry, setOf("t2"), origins::get) { file })
+        assertNull(queuedFilePick(entry.copy(playbackSourceId = "VLp"), setOf("t1"), origins::get) { file })
+        assertNull(queuedFilePick(pick, setOf("t1"), { "t1" }) { file })
     }
 
     @Test

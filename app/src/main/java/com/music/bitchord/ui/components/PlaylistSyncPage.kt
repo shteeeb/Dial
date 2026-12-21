@@ -63,6 +63,7 @@ import com.music.bitchord.data.playlistsync.PlaylistSync
 import com.music.bitchord.data.playlistsync.SyncService
 import com.music.bitchord.data.playlistsync.SyncSides
 import com.music.bitchord.data.playlistsync.syncSides
+import com.music.bitchord.data.spotify.spotifyTrackId
 import com.music.bitchord.data.spotify.spotifyUriOfId
 import com.music.bitchord.ui.theme.LocalNowPlayingTint
 import kotlinx.coroutines.CancellationException
@@ -210,7 +211,10 @@ private fun SyncPageBody(page: PlaylistSync.Page) {
             } else if (link != null) {
                 link.copies.forEach { copy ->
                     val read = reads[copy.service]
-                    val sides = read?.getOrNull()?.let { syncSides(copy.tracks, it.first, it.second, onDevice) }
+                    val sides = read?.getOrNull()
+                        ?.let { syncSides(copy.tracks, it.first, it.second, onDevice) }
+                        // A song on this device shows as its file does.
+                        ?.let { found -> found.copy(onDevice = found.onDevice.map { row -> asItsFile(row, deviceLinks) }) }
                     copySection(
                         link = link,
                         copy = copy,
@@ -461,6 +465,12 @@ private fun LazyListScope.copySection(
             },
         )
     }
+}
+
+/** The copy's row [row] with the title, artist, length and cover of the file tied to it; its id stays. */
+private fun asItsFile(row: Song, files: Map<String, SpotifyDeviceLinks.Entry>): Song {
+    val file = files[spotifyTrackId(row.videoId)] ?: return row
+    return row.copy(title = file.title, artist = file.artist, durationText = file.duration, thumbnailUrl = file.art)
 }
 
 /** A row of the page. With [onMore], its ⋮ and a hold open what can be done to a song that has no match. */

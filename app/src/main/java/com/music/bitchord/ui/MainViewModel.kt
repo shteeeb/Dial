@@ -163,6 +163,7 @@ import com.music.bitchord.data.LibraryDuplicates
 import com.music.bitchord.data.LocalLinks
 import com.music.bitchord.data.SpotifyOrigins
 import com.music.bitchord.data.changedPicks
+import com.music.bitchord.data.rowsFromPlayback
 import com.music.bitchord.data.rowsWithPicks
 import com.music.bitchord.data.settings.LibrarySource
 import com.music.bitchord.data.settings.CustomizationSettings
@@ -5493,7 +5494,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val track = spotifyRowTracks[trackId] ?: return null
         val pick = SpotifyImporter.pinned?.invoke(track) ?: return null
         SpotifyOrigins.note(pick.videoId, track.id)
-        return pick.copy(thumbnailUrl = pick.thumbnailUrl ?: track.imageUrl)
+        // A file shows its own cover, never Spotify's.
+        return if (pick.localUri != null) pick else pick.copy(thumbnailUrl = pick.thumbnailUrl ?: track.imageUrl)
     }
 
     /** Puts the new pick of each track in [changed] into the Spotify rows that are up. */
@@ -5732,10 +5734,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             fillIn(browseId, snapshot.continuationToken, page.thumbnailUrl)
         }
         val existing = (page.songs as? UiState.Success)?.data ?: return
-        val known = existing.mapTo(HashSet()) { it.contextEntryKey() }
-        val added = snapshot.songs
-            .filter { known.add(it.contextEntryKey()) }
-            .withArtwork(page.thumbnailUrl)
+        val added = rowsFromPlayback(browseId, existing, snapshot.songs).withArtwork(page.thumbnailUrl)
         // Never move the page's token backwards: a page whose own fill-in is
         // ahead of the service would otherwise hand a later tap a token for
         // songs it already has, which the registry rejects as a duplicate page.

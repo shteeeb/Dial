@@ -53,7 +53,10 @@ internal class HeldRowArt {
         }
         if (held.isEmpty()) return emptyMap()
         val art = HashMap<String, String>()
-        songs.forEachIndexed { index, song -> held[index]?.let { art[song.videoId] = it } }
+        // A row that is now a file of this device shows the file's own cover.
+        songs.forEachIndexed { index, song ->
+            if (song.localUri == null) held[index]?.let { art[song.videoId] = it }
+        }
         return art
     }
 }
