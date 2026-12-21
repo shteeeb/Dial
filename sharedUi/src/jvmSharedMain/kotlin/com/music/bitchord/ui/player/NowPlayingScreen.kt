@@ -1017,6 +1017,13 @@ private class DockFrame {
     /** The cover flying this trip in the sleeve's place — see [CoverFlight]. */
     var flier: CoverFlight? = null
         private set
+
+    /**
+     * A video or a Canvas has the whole screen, or an animated cover is
+     * playing in the full-bleed cover: the still cover does not fly over it.
+     */
+    var clipBehind = false
+
     /** The sleeve is what flies this trip. */
     var sleeveFlies = false
         private set
@@ -1073,6 +1080,7 @@ private class DockFrame {
             dock.textFlight.flying = true
         }
         if (flier != null || sleeveFlies) return
+        if (!stillCoverMayFly(tripCredits, clipBehind)) return
         val candidate = if (tripCredits) dock.creditsFlight else dock.artFlight
         // On the way up, only while the pill's own cover is still there to
         // take off from: later than that it would appear in mid-air.
@@ -3987,6 +3995,8 @@ fun NowPlayingScreen(
                             // [landscapeDockPose] gives it.
                             .drawWithContent {
                                 dockFrame.sleeveReady = true
+                                // The sideways sleeve is beside the video, not under it.
+                                dockFrame.clipBehind = false
                                 val pose = if (docking()) landscapeDockPose() else null
                                 if (pose != null) {
                                     dockFrame.portalLeft = pose.left
@@ -4254,6 +4264,7 @@ fun NowPlayingScreen(
         val ytAnimatedCoverUp = ytBackdropClip == null && canvas != null && canvasRendered &&
             fullBleedArt && !videoMode
         SideEffect {
+            dockFrame.clipBehind = ytClipUp || ytAnimatedCoverUp
             dockFrame.creditsFly = ytCreditsCoverShown(ytClipUp, ytAnimatedCoverUp, ytClipAwaited) &&
                 coverBesideTitle && !song.isEpisode && !lyricsOpen && !queueOpen
         }
@@ -6511,7 +6522,10 @@ fun NowPlayingScreen(
                         !lyricsOpen && !queueOpen
                     // It is then what flies to the mini player's cover and
                     // back, the sleeve being under the Canvas.
-                    SideEffect { dockFrame.creditsFly = creditsCoverUp && coverBesideTitle && !song.isEpisode }
+                    SideEffect {
+                        dockFrame.clipBehind = canvasUp
+                        dockFrame.creditsFly = creditsCoverUp && coverBesideTitle && !song.isEpisode
+                    }
                     CanvasCreditsCover(
                         song = song,
                         visible = creditsCoverUp,

@@ -797,6 +797,7 @@ internal fun YtMusicPlayer(
                     // animated cover cut to the still one in one frame.
                     canvas = canvas.takeIf { backdropClip == null },
                     canvasRendered = canvasRendered && backdropClip == null,
+                    underClip = clipUp,
                     isPlaying = isPlaying,
                     onCanvasRenderedChange = onCanvasRenderedChange,
                     lastCoverHidden = lastCoverHidden,
@@ -4356,6 +4357,8 @@ private fun YtBanner(
     statusBarShown: () -> Float = { 1f },
     /** Whether a sheet (the lyrics, or the queue at the top) is over the whole banner now. */
     covered: () -> Boolean = { false },
+    /** A video or a Canvas over the whole screen hides this cover: it must not show through as the player docks. */
+    underClip: Boolean = false,
 ) {
     // How much of the still cover the clip hides, 0 to 1 (see
     // CanvasArtworkPlayer's onCoverChanged): the still goes as the clip comes.
@@ -4387,7 +4390,7 @@ private fun YtBanner(
                 // one picture: this one, in its place, stands aside until it
                 // lands here (see [YtBannerFlier]). Left up, a second cover
                 // went up and down with the player under the flying one.
-                .graphicsLayer { alpha = if (ytBannerStandsAside(flies, dock?.artFlight?.flying == true, dock?.openFraction() ?: 1f)) 0f else 1f }
+                .graphicsLayer { alpha = if (ytBannerStandsAside(flies, dock?.artFlight?.flying == true, dock?.openFraction() ?: 1f, underClip)) 0f else 1f }
                 .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
                 .drawWithContent {
                     drawContent()
@@ -4480,7 +4483,7 @@ private fun YtBanner(
         if (canvas == null) SideEffect { clipCover.floatValue = 0f }
         // Over a clip that is up, the small cover beside the song's name is
         // the one that flies (see [DockFrame.creditsFly]): this one waits.
-        if (flies) YtBannerFlier(art, statusBarShown)
+        if (flies && !underClip) YtBannerFlier(art, statusBarShown)
         // A slight shade at the top, under the status bar's glyphs, and only
         // while the bar is there: nothing else over the cover. It comes and
         // goes with the player (none at the mini player, all of it open) and
@@ -4645,7 +4648,16 @@ internal fun ytBannerRestFoot(kept: Float, foot: Float, compact: Float): Float =
     if (compact <= 0f || kept <= 0f) foot else kept
 
 /** Whether the banner's own picture is hidden: while its cover is in flight, the flying one is the picture. */
-internal fun ytBannerStandsAside(flies: Boolean, flying: Boolean, open: Float): Boolean = flies && flying && open < 1f
+internal fun ytBannerStandsAside(flies: Boolean, flying: Boolean, open: Float, underClip: Boolean = false): Boolean =
+    open < 1f && (underClip || (flies && flying))
+
+/**
+ * Whether the still cover may fly to the mini player this trip. The small
+ * cover beside the song's name ([credits]) always may; the large one not over
+ * a video, a Canvas or an animated cover, which it would hide at the first
+ * frame of the trip. Pure.
+ */
+internal fun stillCoverMayFly(credits: Boolean, clipBehind: Boolean): Boolean = credits || !clipBehind
 
 /**
  * The full-bleed cover's one shade: slight, at the top, under the status
