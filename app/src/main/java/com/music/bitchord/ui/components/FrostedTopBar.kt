@@ -818,20 +818,36 @@ private fun AccountPhotoButton(
     }
 }
 
+private const val PHOTO_RETRIES = 3
+private const val PHOTO_RETRY_WAIT_MS = 2_000L
+
 /** The account's photo as the bar shows it, or the person glyph with none. */
 @Composable
 internal fun AccountPhoto(account: Account?, description: String?) {
     val photo = account?.thumbnailUrl
-    if (photo != null) {
-        AsyncImage(
-            model = photo,
-            contentDescription = description,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(AVATAR_SIZE)
-                .clip(CircleShape)
-                .thumbnailBorder(CircleShape),
-        )
+    // A load that failed (no network for a moment) is made again, three times.
+    var attempt by remember(photo) { mutableIntStateOf(0) }
+    var failed by remember(photo) { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(photo, failed) {
+        if (failed && attempt < PHOTO_RETRIES) {
+            kotlinx.coroutines.delay(PHOTO_RETRY_WAIT_MS shl attempt)
+            attempt++
+            failed = false
+        }
+    }
+    if (photo != null && !failed) {
+        androidx.compose.runtime.key(attempt) {
+            AsyncImage(
+                model = photo,
+                contentDescription = description,
+                contentScale = ContentScale.Crop,
+                onError = { failed = true },
+                modifier = Modifier
+                    .size(AVATAR_SIZE)
+                    .clip(CircleShape)
+                    .thumbnailBorder(CircleShape),
+            )
+        }
     } else {
         Box(
             modifier = Modifier

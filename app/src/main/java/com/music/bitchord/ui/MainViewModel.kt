@@ -11,6 +11,9 @@ import com.music.bitchord.auth.YouTubeProfile
 import com.music.bitchord.auth.profileId
 import com.music.bitchord.auth.sessionId
 import com.music.bitchord.auth.adjacentProfile
+import com.music.bitchord.auth.ACCOUNT_RETRY_WAITS_MS
+import com.music.bitchord.auth.keptAccount
+import com.music.bitchord.auth.savedAccount
 import com.music.bitchord.data.AppUpdateChecker
 import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.LikeState
@@ -2924,12 +2927,40 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private var accountLoad: Job? = null
+
     private fun loadAccount() {
         val identity = listenerKey()
-        viewModelScope.launch {
-            val account = YtMusicRepository.account().getOrNull()
+        accountLoad?.cancel()
+        accountLoad = viewModelScope.launch {
+            // The photo kept with the profile: up before YouTube answers, and where it does not.
+            val saved = savedAccount(
+                authStore.sessions.firstOrNull { it.accountId == _activeAccountId.value },
+                _activeProfileId.value,
+            )
+            if (_account.value == null) _account.value = saved
+            var account = YtMusicRepository.account().getOrNull()
+            for (wait in ACCOUNT_RETRY_WAITS_MS) {
+                if (account != null || identity != listenerKey()) break
+                delay(wait)
+                account = YtMusicRepository.account().getOrNull()
+            }
             if (identity != listenerKey()) return@launch
-            _account.value = account
+            _account.value = keptAccount(account, _account.value ?: saved)
+            // A new photo is kept with the profile, for the next start.
+            if (account?.thumbnailUrl != null && _selectedChannelKey.value == null) {
+                val profileId = _activeProfileId.value
+                val session = authStore.sessions.firstOrNull { it.accountId == _activeAccountId.value }
+                val updated = session?.copy(
+                    profiles = session.profiles.map { profile ->
+                        if (profile.profileId == profileId) profile.copy(avatar = account.thumbnailUrl) else profile
+                    },
+                )
+                if (updated != null && updated != session) {
+                    authStore.upsertSession(updated, activate = false)
+                    _googleAccounts.value = authStore.sessions
+                }
+            }
             // A channel picked in the in-app browser arrives as ids and nothing
             // else — the page's `ytcfg` never says what the channel is called.
             // The account menu, asked *as* that channel, answers with its name,
@@ -2943,7 +2974,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     name = account.name, email = account.email,
                     profiles = saved.profiles.map { profile ->
                         if (profile.profileId == profileId) profile.copy(
-                            name = account.name, handle = account.email, avatar = account.thumbnailUrl,
+                            name = account.name, handle = account.email,
+                            avatar = account.thumbnailUrl ?: profile.avatar,
                         ) else profile
                     },
                 ) }
@@ -6128,7 +6160,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 profileId = selectedProfileId,
                 name = account.name,
                 handle = account.email,
-                avatar = account.thumbnailUrl,
+                avatar = account.thumbnailUrl
+                    ?: previous?.profiles?.firstOrNull { it.profileId == selectedProfileId }?.avatar,
                 pageId = session.pageId,
                 dataSyncId = session.dataSyncId,
                 authUser = session.authUser,
