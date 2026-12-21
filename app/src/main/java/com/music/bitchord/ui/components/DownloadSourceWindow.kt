@@ -38,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -79,9 +80,14 @@ object DownloadSourcePicker {
     var song by mutableStateOf<Song?>(null)
         private set
 
+    /** Opened from the player: the window is then drawn in the player, as its menus are. */
+    var overPlayer by mutableStateOf(false)
+        private set
+
     /** Opens the window for [song]; nothing for a song already downloading. */
-    fun open(song: Song) {
+    fun open(song: Song, overPlayer: Boolean = false) {
         if (Downloads.active.value[song.videoId] != null) return
+        this.overPlayer = overPlayer
         this.song = song
     }
 
@@ -108,12 +114,19 @@ internal fun downloadChoiceOf(stream: SourceStream?, keepable: (String?) -> Bool
  * the card springs in over a scrim, every source's row is there at once with
  * a loading wave until its answer lands (so nothing moves), and back follows
  * the finger, shrinking the card, as the other popups do. Back, a tap
- * outside or Done closes it and stops the searches still running. Placed
- * once, over the whole app.
+ * outside or Done closes it and stops the searches still running.
+ *
+ * Placed two times: over the whole app, and in the player ([overPlayer]),
+ * where it wears the player's style and blurs the player only. Each draws
+ * only the window opened from its own side.
  */
 @Composable
-fun DownloadSourceHost(hazeState: HazeState) {
-    val asked = DownloadSourcePicker.song
+fun DownloadSourceHost(hazeState: HazeState, overPlayer: Boolean = false) {
+    val asked = DownloadSourcePicker.song.takeIf { DownloadSourcePicker.overPlayer == overPlayer }
+    // Gone with the player: a window left open would come back with it.
+    DisposableEffect(overPlayer) {
+        onDispose { if (overPlayer && DownloadSourcePicker.overPlayer) DownloadSourcePicker.close() }
+    }
     var shown by remember { mutableStateOf<Song?>(null) }
     val progress = remember { Animatable(0f) }
     var back by remember { mutableFloatStateOf(0f) }

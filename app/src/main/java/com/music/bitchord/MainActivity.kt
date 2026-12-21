@@ -3721,7 +3721,7 @@ private fun BitChordApp(
                 },
                 onRevealDownload = if (!downloaded && !deviceFile) {
                     // Not downloaded: held, the choice of which source it comes from.
-                    if (downloadState == null) ({ com.music.bitchord.ui.components.DownloadSourcePicker.open(song) }) else null
+                    if (downloadState == null) ({ com.music.bitchord.ui.components.DownloadSourcePicker.open(song, overPlayer = true) }) else null
                 } else if (downloaded) {
                     {
                         val saved = savedDownloads[song.videoId]
@@ -8439,6 +8439,7 @@ private fun BitChordApp(
                     CompositionLocalProvider(
                         com.music.bitchord.ui.components.LocalStyleOverride provides playerStyleNow,
                         com.music.bitchord.ui.components.LocalMenuFill provides com.music.bitchord.ui.player.materialYouMenuFill(),
+                        com.music.bitchord.ui.components.LocalMenuOverPlayer provides true,
                     ) {
                         IosMenuPopover(
                             item = songActions?.takeIf {
@@ -8490,6 +8491,12 @@ private fun BitChordApp(
                         ) {
                             com.music.bitchord.ui.components.AudioEffectsHost(
                                 hazeState = playerSleeveTone.haze ?: hazeState,
+                            )
+                            // "Download from", opened on the player: the same
+                            // surface and blur source as the player's menus.
+                            com.music.bitchord.ui.components.DownloadSourceHost(
+                                hazeState = playerSleeveTone.haze ?: hazeState,
+                                overPlayer = true,
                             )
                         }
                     }
