@@ -2,6 +2,7 @@ package com.music.bitchord.data.spotify
 
 import com.music.bitchord.data.aimusic.AiMusicFilter
 import com.music.bitchord.data.aimusic.SpotifyAiPersona
+import com.music.bitchord.data.DebugLog
 import com.music.bitchord.data.Http
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -659,31 +660,61 @@ private fun sectionPlaylists(section: JsonObject): List<SpotifyPlaylist> =
     }
 
 /** The tracks kept, the playlist's total, and how many entries the page held before filtering. */
-internal fun parseTrackPage(root: JsonObject): Triple<List<SpotifyTrack>, Int, Int> {
+fun parseTrackPage(root: JsonObject): Triple<List<SpotifyTrack>, Int, Int> {
     val content = root.obj("data")?.obj("playlistV2")?.obj("content")
         ?: throw IllegalStateException("Spotify playlist response was empty")
     val rawItems = content.arr("items").orEmpty()
     val items = rawItems.mapNotNull { element ->
         val data = element.jsonObject.obj("itemV2")?.obj("data") ?: return@mapNotNull null
-        val title = data.str("name").orEmpty()
-        if (title.isBlank()) return@mapNotNull null
         val uri = data.str("uri") ?: data.str("_uri") ?: return@mapNotNull null
+        // A local file is a "LocalTrack" row: the same facts, flat ("artistName",
+        // "albumName", "localTrackDuration"), as the computer that added it read them.
+        // Its uri holds them too, and fills a gap where all four are there.
+        val tags = spotifyLocalTags(uri)
+        val title = data.str("name")?.takeIf { it.isNotBlank() } ?: tags?.title ?: return@mapNotNull null
+        val album = data.obj("albumOfTrack")
         val artist = data.obj("artists")?.arr("items").orEmpty().mapNotNull { artist ->
             artist.jsonObject.obj("profile")?.str("name")?.takeIf { it.isNotBlank() }
         }.joinToString(", ")
-        val album = data.obj("albumOfTrack")
+            .ifEmpty { data.str("artistName")?.takeIf { it.isNotBlank() } ?: tags?.artist.orEmpty() }
+        val albumName = album?.str("name")
+            ?: data.str("albumName")?.takeIf { it.isNotBlank() }
+            ?: tags?.album
+        // A playlist calls it "trackDuration"; Liked Songs and search have called it "duration".
+        val length = data.obj("trackDuration") ?: data.obj("duration") ?: data.obj("localTrackDuration")
+        val durationMs = length?.int("totalMilliseconds")?.takeIf { it > 0 }
+            ?: tags?.seconds?.times(1000)
+            ?: 0
+        if (uri.startsWith(SPOTIFY_LOCAL_PREFIX)) {
+            // What Spotify itself sent, before anything is taken from the uri.
+            DebugLog.d(
+                SPOTIFY_LOG_TAG,
+                localRowLine(
+                    type = data.str("__typename"),
+                    title = data.str("name").orEmpty(),
+                    artist = data.str("artistName").orEmpty(),
+                    album = data.str("albumName"),
+                    durationMs = length?.int("totalMilliseconds") ?: 0,
+                    uri = uri,
+                ),
+            )
+        }
         SpotifyTrack(
             id = spotifyTrackId(uri),
             title = title,
             artist = artist,
-            album = album?.str("name"),
-            // A playlist calls it "trackDuration"; Liked Songs and search have called it "duration".
-            durationMs = (data.obj("trackDuration") ?: data.obj("duration"))?.int("totalMilliseconds") ?: 0,
+            album = albumName,
+            durationMs = durationMs,
             imageUrl = album?.obj("coverArt")?.arr("sources")?.lastUrl(),
             uri = uri,
             uid = element.jsonObject.str("uid").orEmpty(),
         )
     }
+    DebugLog.d(
+        SPOTIFY_LOG_TAG,
+        "playlist page: rows=${items.size} localFiles=${items.count { it.isLocalFile }} " +
+            "withoutLength=${items.count { it.durationMs == 0 }}",
+    )
     return Triple(items, content.int("totalCount") ?: rawItems.size, rawItems.size)
 }
 
