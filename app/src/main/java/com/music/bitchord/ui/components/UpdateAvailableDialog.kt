@@ -148,7 +148,9 @@ fun UpdateAvailableDialog(
     }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val accent = pageAccent()
-    val onAccent = remember(accent) { com.music.bitchord.ui.player.tonalInk(accent) }
+    // Where words or the mark stand on the accent: toned in the Google theme.
+    val accentFill = googleInkFill(accent)
+    val onAccent = remember(accentFill) { com.music.bitchord.ui.player.tonalInk(accentFill) }
 
     Box(
         modifier = modifier
@@ -200,7 +202,7 @@ fun UpdateAvailableDialog(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                UpdateHeaderArt(accent = accent, onAccent = onAccent)
+                UpdateHeaderArt(accent = accentFill, onAccent = onAccent)
                 if (headerImage != null) {
                     coil3.compose.AsyncImage(
                         model = headerImage,
@@ -298,21 +300,21 @@ fun UpdateAvailableDialog(
                 val later = stringResource(R.string.later)
                 when (state) {
                     is AppUpdateChecker.DownloadState.Downloading -> {
-                        UpdateButton(stringResource(R.string.cancel), UpdateButtonKind.TONAL, accent, onAccent, contentColor, onCancelDownload)
+                        UpdateButton(stringResource(R.string.cancel), UpdateButtonKind.TONAL, accentFill, onAccent, contentColor, onCancelDownload)
                     }
                     is AppUpdateChecker.DownloadState.Ready -> {
-                        UpdateButton(stringResource(R.string.install_now), UpdateButtonKind.FILLED, accent, onAccent, contentColor, onInstall)
-                        UpdateButton(later, UpdateButtonKind.TONAL, accent, onAccent, contentColor) { close(onDismiss) }
+                        UpdateButton(stringResource(R.string.install_now), UpdateButtonKind.FILLED, accentFill, onAccent, contentColor, onInstall)
+                        UpdateButton(later, UpdateButtonKind.TONAL, accentFill, onAccent, contentColor) { close(onDismiss) }
                     }
                     is AppUpdateChecker.DownloadState.Failed -> {
-                        UpdateButton(stringResource(R.string.try_again), UpdateButtonKind.FILLED, accent, onAccent, contentColor, onDownload)
-                        UpdateButton(stringResource(R.string.open_releases_page), UpdateButtonKind.TONAL, accent, onAccent, contentColor, onOpenReleasePage)
+                        UpdateButton(stringResource(R.string.try_again), UpdateButtonKind.FILLED, accentFill, onAccent, contentColor, onDownload)
+                        UpdateButton(stringResource(R.string.open_releases_page), UpdateButtonKind.TONAL, accentFill, onAccent, contentColor, onOpenReleasePage)
                     }
                     else -> {
-                        UpdateButton(stringResource(R.string.download_now), UpdateButtonKind.FILLED, accent, onAccent, contentColor, onDownload)
-                        UpdateButton(later, UpdateButtonKind.TONAL, accent, onAccent, contentColor) { close(onDismiss) }
+                        UpdateButton(stringResource(R.string.download_now), UpdateButtonKind.FILLED, accentFill, onAccent, contentColor, onDownload)
+                        UpdateButton(later, UpdateButtonKind.TONAL, accentFill, onAccent, contentColor) { close(onDismiss) }
                         if (onSkip != null) {
-                            UpdateButton(stringResource(R.string.skip_this_update), UpdateButtonKind.TEXT, accent, onAccent, contentColor) {
+                            UpdateButton(stringResource(R.string.skip_this_update), UpdateButtonKind.TEXT, accentFill, onAccent, contentColor) {
                                 close(onSkip)
                             }
                         }

@@ -262,7 +262,8 @@ private fun AudioEffectsWindow(session: AudioFxSession, visible: Boolean, anchor
     val ink = windowFill?.let { remember(it) { tonalInk(it) } } ?: popupContentColor()
     val lineFill = windowFill?.let { remember(it, dark) { lerp(it, if (dark) Color.Black else Color.White, 0.22f) } }
     val active = if (accentLook) (second ?: accent) else accent
-    val saveFill = if (accentLook) (second ?: accent) else accent
+    val saveAccent = if (accentLook) (second ?: accent) else accent
+    val saveFill = if (googleTheme()) googleWordButtonFill(saveAccent) else saveAccent
     val saveInk = remember(saveFill) { tonalInk(saveFill) }
 
     var origin by remember { mutableStateOf(Offset.Zero) }

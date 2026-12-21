@@ -3162,7 +3162,11 @@ private fun StatBadge(
 ) {
     val google = com.music.bitchord.ui.components.googleTheme()
     val fill = if (google) {
-        remember(palette.accent) { com.music.bitchord.ui.player.squiggleSecondary(palette.accent, emptyList()) }
+        remember(palette.accent) {
+            com.music.bitchord.ui.player.lightInkFill(
+                com.music.bitchord.ui.player.squiggleSecondary(palette.accent, emptyList()),
+            )
+        }
     } else {
         null
     }

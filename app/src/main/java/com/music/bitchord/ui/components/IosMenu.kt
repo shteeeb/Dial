@@ -165,8 +165,11 @@ fun menuFill(): Color? {
 fun Modifier.groupedRow(): Modifier =
     if (LocalSegmentGroups.current != null) padding(horizontal = 8.dp).menuSegment() else this
 
-/** The Google theme's menu fill: the [page]'s colour where it has one, else the app's [accent]. Pure. */
-fun googleMenuFill(page: Color?, accent: Color): Color = (page ?: accent).copy(alpha = 1f)
+/**
+ * The Google theme's menu fill: the [page]'s colour where it has one, else the
+ * app's [accent], dark enough that the menu's words are light. Pure.
+ */
+fun googleMenuFill(page: Color?, accent: Color): Color = com.music.bitchord.ui.player.lightInkFill(page ?: accent)
 
 /** The panel colours for the theme in force, or for [menuFill] where there is one. */
 @Composable

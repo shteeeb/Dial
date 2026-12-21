@@ -144,11 +144,13 @@ fun QuickThemeLockDialog(onDismiss: () -> Unit, onSwap: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 val google = com.music.bitchord.ui.components.googleTheme()
-                val accent = if (google) {
-                    com.music.bitchord.ui.player.rememberSecondaryAccentTone()
-                } else {
-                    com.music.bitchord.ui.theme.LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary
-                }.copy(alpha = 1f)
+                val accent = com.music.bitchord.ui.components.googleInkFill(
+                    if (google) {
+                        com.music.bitchord.ui.player.rememberSecondaryAccentTone()
+                    } else {
+                        com.music.bitchord.ui.theme.LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary
+                    }.copy(alpha = 1f),
+                )
                 val onAccent = remember(accent) { com.music.bitchord.ui.player.tonalInk(accent) }
                 Column(
                     Modifier
