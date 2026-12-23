@@ -8524,7 +8524,13 @@ private fun BitChordApp(
                     shown = { playerPaneFade.value },
                     grow = { playerPaneGrow.value },
                 ) {
-                    movablePlayer()
+                    val leaveFullWindow = remember { { CustomizationSettings.setTabletPlayerFullScreen(false) } }
+                    CompositionLocalProvider(
+                        com.music.bitchord.ui.player.LocalLeavePlayerFullWindow provides
+                            leaveFullWindow.takeIf { playerFullShown },
+                    ) {
+                        movablePlayer()
+                    }
                 }
             } else if (!reducePlayerMotion || com.music.bitchord.ui.screens.OnboardingCue.active) {
                 // During the onboarding tour, always this one, so the tour's card is drawn over it.

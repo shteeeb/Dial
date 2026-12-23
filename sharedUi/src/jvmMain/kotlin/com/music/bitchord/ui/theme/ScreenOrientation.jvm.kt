@@ -3,6 +3,7 @@ package com.music.bitchord.ui.theme
 import androidx.compose.runtime.Composable
 
 private object NoOrientation : ScreenOrientation {
+    override val turns: Boolean get() = false
     override fun landscape() = Unit
     override fun portrait() = Unit
 }

@@ -2030,10 +2030,18 @@ fun NowPlayingScreen(
     val episodeVideo = musicVideo && song.isEpisode
     // Not in the YT Music layout, which keeps the video where the cover is.
     val videoBesideLyrics = musicVideo && !episodeVideo && landscapeLayout && lyricsOpen && !ytMusicLayout
+    // The full-screen video left by its exit button where the screen does not
+    // turn (see [videoExit]): the sideways player as it is for a song, the
+    // picture behind it, or where the cover is in the YT Music layout. Until
+    // the video is asked for again, or the player is upright.
+    var videoLeft by remember { mutableStateOf(false) }
+    LaunchedEffect(landscapeLayout) { if (!landscapeLayout) videoLeft = false }
+    val videoLeftSideways = videoLeft && landscapeLayout && musicVideo
+    val videoLeftBehind = videoLeftSideways && !ytMusicLayout && !videoBesideLyrics
     val videoAsCanvas = musicVideo && if (episodeVideo) {
-        !landscapeLayout
+        !landscapeLayout || videoLeftBehind
     } else {
-        (playerRunsFullBleed(windowWidth, windowHeight) && videoArtAllowed) || videoBesideLyrics
+        (playerRunsFullBleed(windowWidth, windowHeight) && videoArtAllowed) || videoBesideLyrics || videoLeftBehind
     }
     val videoMode = musicVideo && !videoAsCanvas
     val clipBehindPlayer = playerRunsFullBleed(windowWidth, windowHeight) || landscapeLayout
@@ -2132,7 +2140,11 @@ fun NowPlayingScreen(
     // On a tablet the video has the screen to itself once the player is left
     // alone, with the cover, the song and the artist small in the corner; a
     // tap brings the player back. Only a music video: a Canvas keeps the player.
-    val landscapeVideoCorner = landscapeControlsBeside && landscapeVideoBehind
+    // Nor one that was just left: that would be full screen again by itself.
+    val landscapeVideoCorner = landscapeControlsBeside && landscapeVideoBehind && !videoLeftBehind
+    val openLandscapeVideo: () -> Unit = {
+        if (videoLeftBehind) videoLeft = false else landscapeVideoFullscreenAsked = true
+    }
     // A channel, not a counter read here: a counter recomposed this whole
     // screen at every sample of a drag.
     val landscapeTouches = remember { Channel<Unit>(Channel.CONFLATED) }
@@ -2165,6 +2177,14 @@ fun NowPlayingScreen(
     // is the whole screen. The full-screen buttons turn the phone's screen
     // rather than switching a layout.
     val screenOrientation = rememberScreenOrientation()
+    val leaveFullWindow = LocalLeavePlayerFullWindow.current
+    val exitVideo: () -> Unit = {
+        when (videoExit(screenOrientation.turns, grown = leaveFullWindow != null)) {
+            VideoExit.TURN -> screenOrientation.portrait()
+            VideoExit.PANE -> leaveFullWindow?.invoke()
+            VideoExit.LAYOUT -> videoLeft = true
+        }
+    }
     // What the hidden player loading the next track's clip has reported, by
     // the clip's url — see [PreloadedClip]. Not keyed on anything: it has to
     // outlive the very pass in which that track becomes this one.
@@ -3639,7 +3659,7 @@ fun NowPlayingScreen(
     // A podcast episode's video sideways is the whole screen in either layout:
     // the YT Music layout keeps a music video where the cover is, but there an
     // episode's picture was the size of the cover, on a screen made to watch it.
-    if (landscape && videoMode && (!ytMusicLayout || episodeVideo)) {
+    if (landscape && videoMode && !videoLeftSideways && (!ytMusicLayout || episodeVideo)) {
         val versionAligning by PlayerSettings.versionAlignmentInProgress.collectAsStateWithLifecycle()
         val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
         Box(modifier = modifier.fillMaxSize().then(dockHost)) {
@@ -3659,7 +3679,7 @@ fun NowPlayingScreen(
                 captions = if (episodeCaptions) lyricsTranslation.displayedLyrics else null,
                 captionsPlayhead = lyricsPlayhead,
                 captionsMoving = isPlaying && position.advancing,
-                onExitFullscreen = screenOrientation::portrait,
+                onExitFullscreen = exitVideo,
                 scrubber = {
                     PlayerScrubber(
                         shown = shown,
@@ -4069,11 +4089,7 @@ fun NowPlayingScreen(
                                 onOpenMenu = onOpenMenu,
                                 onOpenAlbum = onOpenAlbum,
                                 onOpenArtist = onOpenArtist,
-                                onFullscreenVideo = if (landscapeVideoBehind) {
-                                    { landscapeVideoFullscreenAsked = true }
-                                } else {
-                                    null
-                                },
+                                onFullscreenVideo = openLandscapeVideo.takeIf { landscapeVideoBehind },
                             )
                         },
                         lyricStrip = if (lyricStripShown) {
@@ -4207,11 +4223,7 @@ fun NowPlayingScreen(
                 },
                 chromeHidden = landscapeVideoFullscreen,
                 // A tap on empty space does what the full-screen button does.
-                onBackgroundTap = if (landscapeVideoBehind) {
-                    { landscapeVideoFullscreenAsked = true }
-                } else {
-                    null
-                },
+                onBackgroundTap = openLandscapeVideo.takeIf { landscapeVideoBehind },
             )
             // On a tablet, what is left of the player while the video shows.
             VideoCornerCard(
@@ -4554,7 +4566,7 @@ fun NowPlayingScreen(
                     videoMode = videoMode,
                     videoRendered = videoRendered,
                     onVideoRenderedChange = { videoRendered = it },
-                    onVideoFullscreen = screenOrientation::landscape,
+                    onVideoFullscreen = { if (videoLeftSideways) videoLeft = false else screenOrientation.landscape() },
                     lastCoverHidden = { sleeveClipUp[0] || ytHandingOff != null },
                     holdCoverForClip = { ytClipNowKey != null && ytClipInFor != ytClipNowKey },
                     clipOverCover = { ytClipNowKey != null && ytClipInFor == ytClipNowKey },
