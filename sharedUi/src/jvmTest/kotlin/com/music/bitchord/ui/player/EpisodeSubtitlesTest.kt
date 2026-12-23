@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
@@ -138,6 +139,7 @@ class EpisodeSubtitlesTest {
         } as T
 
     private val on = MutableStateFlow(false)
+    private var heights = emptyList<Int>()
     private val zero = MutableStateFlow(0)
 
     @Before
@@ -154,7 +156,7 @@ class EpisodeSubtitlesTest {
             stub<PlayerHost> { method, _ ->
                 when (method.name) {
                     "getSettings" -> settings
-                    "getMusicVideoQuality" -> MutableStateFlow(MusicVideoQualityUi())
+                    "getMusicVideoQuality" -> MutableStateFlow(MusicVideoQualityUi(heights = heights, activeHeight = heights.firstOrNull()))
                     "MusicVideo" -> Unit
                     else -> error("not stubbed: ${method.name}")
                 }
@@ -168,16 +170,23 @@ class EpisodeSubtitlesTest {
     private val position = PlaybackPosition()
 
     /** The player on a small phone held sideways, 640 by 360 dp, paused so that the controls stay. */
-    private fun ComposeUiTest.player(captions: List<LyricLine>?, automatic: Boolean = false, fontScale: Float = 1f) {
+    private fun ComposeUiTest.player(
+        captions: List<LyricLine>?,
+        automatic: Boolean = false,
+        fontScale: Float = 1f,
+        title: String = "Episode",
+        corner: PlayerCornerButton? = null,
+    ) {
         val playhead = LyricPlayhead(position, mutableIntStateOf(0).also { it.intValue = zero.value })
         setContent {
             CompositionLocalProvider(
                 LocalDensity provides Density(1.5f, fontScale),
                 LocalLyricsAutomatic provides automatic,
+                LocalPlayerCornerButton provides corner,
             ) {
                 Box(Modifier.testTag("player").size(640.dp, 360.dp)) {
                     FullscreenVideoPlayer(
-                        song = Song(videoId = "episode", title = "Episode", artist = "Show", thumbnailUrl = null),
+                        song = Song(videoId = "episode", title = title, artist = "Show", thumbnailUrl = null),
                         isPlaying = false,
                         artRequest = ImageRequest.Builder(PlatformContext.INSTANCE).data(null).build(),
                         onRenderedChanged = {},
@@ -256,6 +265,37 @@ class EpisodeSubtitlesTest {
         onNodeWithTag("player").performTouchInput { click(Offset(down.center.x, down.center.y)) }
         waitForIdle()
         assertEquals(up, bounds(SUBTITLES_TAG))
+    }
+
+    private val longTitle = "An episode with a title that is much too long for one row, ".repeat(4)
+
+    private fun ComposeUiTest.titleAt(): Rect = onNodeWithText(longTitle, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+
+    @Test
+    fun `a long title ends before the buttons, and keeps clear of a tablet's button in the corner`() = runComposeUiTest {
+        heights = listOf(1080, 720)
+        player(lines, title = longTitle, corner = PlayerCornerButton(52.dp, right = false))
+        val quality = onNodeWithText("FullHD", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val at = titleAt()
+        assertTrue("$at", at.left >= 60 * 1.5f)
+        assertTrue("$at $quality", at.right + 16 * 1.5f <= quality.left)
+        assertTrue(quality.right < onNodeWithContentDescription(button).fetchSemanticsNode().boundsInRoot.left)
+        picture("title-corner")
+    }
+
+    @Test
+    fun `with that button on the right it is the video's own buttons that keep clear`() = runComposeUiTest {
+        player(lines, title = longTitle, corner = PlayerCornerButton(52.dp, right = true))
+        assertEquals(24 * 1.5f, titleAt().left, 1f)
+        val captions = onNodeWithContentDescription(button).fetchSemanticsNode().boundsInRoot
+        // The exit button, 30 dp wide, stands 6 dp to the right of this one.
+        assertTrue("$captions", captions.right + 36 * 1.5f <= (640 - 60) * 1.5f)
+    }
+
+    @Test
+    fun `on a phone the title stands where it did`() = runComposeUiTest {
+        player(lines, title = longTitle)
+        assertEquals(24 * 1.5f, titleAt().left, 1f)
     }
 
     @Test

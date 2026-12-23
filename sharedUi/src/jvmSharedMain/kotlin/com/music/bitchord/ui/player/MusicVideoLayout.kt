@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,6 +48,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -58,6 +60,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -77,6 +80,20 @@ private const val VIDEO_CONTROLS_IDLE_MS = 3_500L
 
 /** How much a podcast episode's whole picture is dimmed while its controls are up. */
 private const val EPISODE_CONTROLS_DIM = 0.28f
+
+/**
+ * A button that whoever holds the player draws over its top corner, there for
+ * as long as the player fills the window: a tablet's way back to the pane.
+ * [reach] is how far in from the window's edge it goes, and [right] says on
+ * which side: it follows the app's layout direction, and the player does not.
+ */
+class PlayerCornerButton(val reach: Dp, val right: Boolean)
+
+val LocalPlayerCornerButton = staticCompositionLocalOf<PlayerCornerButton?> { null }
+
+/** What the video's controls keep clear of the window's sides, and of a [PlayerCornerButton]. */
+private val VIDEO_CONTROLS_GUTTER = 24.dp
+private val CORNER_BUTTON_GAP = 10.dp
 
 /** The space between an episode's captions and the scrubber they stand on. */
 private val CAPTIONS_ABOVE_SCRUBBER = 6.dp
@@ -188,13 +205,21 @@ internal fun FullscreenVideoPlayer(
                         }
                     }
                     .windowInsetsPadding(WindowInsets.displayCutout)
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                    .padding(horizontal = VIDEO_CONTROLS_GUTTER, vertical = 16.dp),
             ) {
+                val corner = LocalPlayerCornerButton.current
+                val clear = corner?.let { (it.reach + CORNER_BUTTON_GAP - VIDEO_CONTROLS_GUTTER).coerceAtLeast(0.dp) } ?: 0.dp
                 Row(
-                    modifier = Modifier.align(Alignment.TopStart).fillMaxWidth(),
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .fillMaxWidth()
+                        .absolutePadding(
+                            left = if (corner?.right == false) clear else 0.dp,
+                            right = if (corner?.right == true) clear else 0.dp,
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(
                             text = song.title,
                             color = Color.White,
@@ -248,7 +273,7 @@ internal fun FullscreenVideoPlayer(
                 Modifier
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.displayCutout)
-                    .padding(horizontal = 24.dp, vertical = 16.dp)
+                    .padding(horizontal = VIDEO_CONTROLS_GUTTER, vertical = 16.dp)
                     .offset { IntOffset(0, -((scrubberHeight + CAPTIONS_ABOVE_SCRUBBER.roundToPx()) * raised).toInt()) },
                 contentAlignment = Alignment.BottomCenter,
             ) {
