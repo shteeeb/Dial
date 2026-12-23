@@ -131,6 +131,14 @@ enum class LyricsSource(
         val offered: List<LyricsSource> = entries.filterNot { it.hidden }
 
         /**
+         * Which of the listener's [chosen] sources may be asked about a track.
+         * A podcast episode ([episode]) is talk, not a song: only its own
+         * captions are, and nothing at all with those switched off.
+         */
+        fun askedFor(chosen: Set<LyricsSource>, episode: Boolean): Set<LyricsSource> =
+            if (episode) chosen.filterTo(LinkedHashSet()) { it == YOUTUBE_TRANSCRIPT } else chosen
+
+        /**
          * A saved order brought up to date with this build: hidden sources
          * dropped, and any source added since it was saved slotted in right
          * after the one it is declared behind — at the very top if nothing is

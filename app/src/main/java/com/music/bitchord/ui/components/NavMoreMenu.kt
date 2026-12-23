@@ -293,9 +293,9 @@ fun NavMoreMenu(
     val scheme = MaterialTheme.colorScheme
     val accent = LocalNowPlayingTint.current ?: scheme.primary
     val dark = scheme.background.luminance() < 0.5f
-    val pillFill = if (google) m3SecondaryContainer(accent, dark) else null
+    val pillFill = if (google) com.music.bitchord.ui.player.lightInkFill(m3SecondaryContainer(accent, dark)) else null
     val pillInk = pillFill?.let { tonalInk(it) } ?: popupContentColor()
-    val closeFill = if (google) accent else null
+    val closeFill = if (google) com.music.bitchord.ui.player.lightInkFill(accent) else null
     val closeInk = closeFill?.let { tonalInk(it) } ?: popupContentColor()
     val pillShape = RoundedCornerShape(percent = 50)
     val anchor = NavSearchAnchor.bounds

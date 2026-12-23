@@ -30,6 +30,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,12 +40,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.music.bitchord.R
+import com.music.bitchord.ui.player.LocalPlayerCornerButton
+import com.music.bitchord.ui.player.PlayerCornerButton
 
 /**
  * The player docked on the right of a split window ([tabletSplitOn]), or the
@@ -130,7 +136,12 @@ fun BoxScope.DockedPlayerPane(
                     }
                 },
         ) {
-            content()
+            val onRight = LocalLayoutDirection.current == LayoutDirection.Rtl
+            val corner = remember(onRight) { PlayerCornerButton(FULL_SCREEN_BUTTON_EDGE + FULL_SCREEN_BUTTON, onRight) }
+            CompositionLocalProvider(
+                LocalPlayerCornerButton provides corner.takeIf { fullScreen && fullScreenButton },
+                content = content,
+            )
             // With the player, wherever the edge is. Out of the way of a
             // subview's own header (the lyrics, the queue), which starts where
             // it sits; back as the subview goes.
@@ -143,7 +154,7 @@ fun BoxScope.DockedPlayerPane(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .statusBarsPadding()
-                    .padding(start = 12.dp, top = 8.dp),
+                    .padding(start = FULL_SCREEN_BUTTON_EDGE, top = 8.dp),
             ) {
                 FullScreenButton(fullScreen = fullScreen, onClick = onToggleFullScreen)
             }
@@ -241,6 +252,9 @@ private const val STATUS_BAND_DARK_ALPHA = 0.34f
 
 /** The full screen button's size: the player's own small round buttons' size. */
 private val FULL_SCREEN_BUTTON = 40.dp
+
+/** How far in from the player's side it stands. */
+private val FULL_SCREEN_BUTTON_EDGE = 12.dp
 
 /** How long the empty pane waits for a song before it says there is none. */
 private const val NOTHING_PLAYING_WAIT_MS = 1_500L

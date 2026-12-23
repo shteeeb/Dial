@@ -11,6 +11,9 @@ import com.music.bitchord.auth.YouTubeProfile
 import com.music.bitchord.auth.profileId
 import com.music.bitchord.auth.sessionId
 import com.music.bitchord.auth.adjacentProfile
+import com.music.bitchord.auth.ACCOUNT_RETRY_WAITS_MS
+import com.music.bitchord.auth.keptAccount
+import com.music.bitchord.auth.savedAccount
 import com.music.bitchord.data.AppUpdateChecker
 import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.LikeState
@@ -54,6 +57,7 @@ import com.music.bitchord.data.PinnedPagesStore
 import com.music.bitchord.data.lyrics.LyricsDiskCache
 import com.music.bitchord.data.lyrics.LyricsRepository
 import com.music.bitchord.data.lyrics.LyricsSource
+import com.music.bitchord.data.lyrics.YouTubeCaptionLyrics
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.innertube.Innertube
 import com.music.bitchord.data.innertube.PlaybackTracker
@@ -161,6 +165,10 @@ import com.music.bitchord.data.model.BrowseItem
 import kotlinx.coroutines.flow.map
 import com.music.bitchord.data.LibraryDuplicates
 import com.music.bitchord.data.LocalLinks
+import com.music.bitchord.data.SpotifyOrigins
+import com.music.bitchord.data.changedPicks
+import com.music.bitchord.data.rowsFromPlayback
+import com.music.bitchord.data.rowsWithPicks
 import com.music.bitchord.data.settings.LibrarySource
 import com.music.bitchord.data.settings.CustomizationSettings
 import com.music.bitchord.ui.screens.matchesSearch
@@ -556,6 +564,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Which of the four databases [lyrics] came from, for the panel's credit. */
     private val _lyricsSource = MutableStateFlow<LyricsSource?>(null)
     val lyricsSource: StateFlow<LyricsSource?> = _lyricsSource.asStateFlow()
+    private val _lyricsAutomatic = MutableStateFlow(false)
+    /** The lyrics on screen are captions YouTube wrote itself. */
+    val lyricsAutomatic: StateFlow<Boolean> = _lyricsAutomatic.asStateFlow()
 
     /**
      * Whether the lookup for the current track has finished. [lyrics] alone
@@ -650,13 +661,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         durationMs: Long,
         album: String? = null,
         localUri: String? = null,
-        /** A podcast episode: it has no lyrics, so none are looked for. */
+        /** A podcast episode: only its captions are looked for. */
         episode: Boolean = false,
     ) {
         reloadLyrics = { loadLyrics(videoId, title, artist, durationMs, album, localUri, episode) }
         // Looked up whether or not "Synced lyrics" is on: that setting only
         // hides the strip on the player, and the lyrics button still opens them.
-        val sources = AppSettings.lyricsSources.value
+        // An episode is talk, not a song: no lyrics service is asked about it.
+        val talk = episode || com.music.bitchord.data.podcasts.KnownEpisodes.contains(videoId)
+        val sources = LyricsSource.askedFor(AppSettings.lyricsSources.value, talk)
         // The word-by-word preference is part of the key, so flipping it from
         // the provider drawer looks the playing track up again under the new rule.
         val key = LyricsKey(
@@ -708,12 +721,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _lyricsChecked.value = true
             return
         }
-        if (episode) {
-            // Talk, not a song: no service is asked, and the player offers
-            // the episode's comments where the lyrics would be.
-            _lyricsChecked.value = true
-            return
-        }
         if (sources.isEmpty()) {
             // Switched off, or every source unticked. Nothing to look up, and
             // nothing to say about it — the player drops the lyric strip
@@ -728,7 +735,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // nothing is being matched here — these lyrics were written into
             // this exact file, for this exact recording.
             if (localUri != null) {
-                EmbeddedLyrics.forUri(getApplication(), localUri)?.let { embedded ->
+                EmbeddedLyrics.forUri(getApplication(), localUri, episode = talk)?.let { embedded ->
                     _lyrics.value = embedded
                     // No source to name: what the file records is the lyrics,
                     // not which of the eight services they came from months ago.
@@ -751,6 +758,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (kept != null) {
                 providerFinished(generation, kept.result.source, kept.result)
                 showLyricsResult(kept.result)
+                if (talk) YouTubeCaptionLyrics.logOutcome(videoId, kept.result, kept.result, durationMs)
                 if (System.currentTimeMillis() - kept.savedAtMs < LyricsDiskCache.REFRESH_AFTER_MS) return@launch
             }
             // Skipping: a newer ask cancels this job before the race starts.
@@ -772,10 +780,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 onSourceCancelled = { source -> providerCancelled(generation, source) },
             )
             val selected = selectedLyricsSource?.let(lyricsProviderResults::get) ?: found
+            if (talk) {
+                val captions = lyricsProviderResults[LyricsSource.YOUTUBE_TRANSCRIPT]
+                YouTubeCaptionLyrics.logOutcome(videoId, selected ?: kept?.result, captions, durationMs)
+            }
             // A second look that finds nothing leaves the kept lyrics up.
             if (selected == null && kept != null) return@launch
             _lyrics.value = selected?.lines
             _lyricsSource.value = selected?.source
+            _lyricsAutomatic.value = selected?.automatic == true
             _lyricsChecked.value = true
             selected?.let(::keepLyrics)
         }
@@ -958,6 +971,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun showLyricsResult(result: LyricsRepository.Result) {
         _lyrics.value = result.lines
         _lyricsSource.value = result.source
+        _lyricsAutomatic.value = result.automatic
         _lyricsChecked.value = true
     }
 
@@ -2704,12 +2718,33 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (_library.value is UiState.Success) refresh(Feed.LIBRARY)
     }
 
+    /** The Spotify tracks of the pages and searches opened in this run, by id. */
+    private val spotifyRowTracks = java.util.concurrent.ConcurrentHashMap<String, SpotifyTrack>()
+
     init {
         viewModelScope.launch {
             PlaylistSync.madeOnYouTube.collect { showSyncedPlaylist(it) }
         }
         viewModelScope.launch {
             PlaylistSync.deleted.collect { showPlaylistGone(it) }
+        }
+        // A pick made by hand (a file of this device, or another song) reaches
+        // the Spotify rows that are up already, which found their songs before it.
+        viewModelScope.launch {
+            var before: Map<String, Any>? = null
+            LocalLinks.spotifyPicks.collect { picks ->
+                before?.let { showSpotifyPicks(changedPicks(it, picks)) }
+                before = picks
+            }
+        }
+        // A song a removal took out of a Spotify playlist leaves its open page.
+        viewModelScope.launch {
+            PlaylistSync.rowRemoved.collect { (browseId, videoId) ->
+                _detailStack.value = _detailStack.value.map { page ->
+                    val songs = (page.songs as? UiState.Success<List<Song>>)?.data
+                    if (page.browseId != browseId || songs == null) page else page.copy(songs = UiState.Success(songs.filterNot { it.videoId == videoId }))
+                }
+            }
         }
         // The placeholder account switched off while it was the one in use:
         // back to the real account, if there is one.
@@ -2899,12 +2934,40 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private var accountLoad: Job? = null
+
     private fun loadAccount() {
         val identity = listenerKey()
-        viewModelScope.launch {
-            val account = YtMusicRepository.account().getOrNull()
+        accountLoad?.cancel()
+        accountLoad = viewModelScope.launch {
+            // The photo kept with the profile: up before YouTube answers, and where it does not.
+            val saved = savedAccount(
+                authStore.sessions.firstOrNull { it.accountId == _activeAccountId.value },
+                _activeProfileId.value,
+            )
+            if (_account.value == null) _account.value = saved
+            var account = YtMusicRepository.account().getOrNull()
+            for (wait in ACCOUNT_RETRY_WAITS_MS) {
+                if (account != null || identity != listenerKey()) break
+                delay(wait)
+                account = YtMusicRepository.account().getOrNull()
+            }
             if (identity != listenerKey()) return@launch
-            _account.value = account
+            _account.value = keptAccount(account, _account.value ?: saved)
+            // A new photo is kept with the profile, for the next start.
+            if (account?.thumbnailUrl != null && _selectedChannelKey.value == null) {
+                val profileId = _activeProfileId.value
+                val session = authStore.sessions.firstOrNull { it.accountId == _activeAccountId.value }
+                val updated = session?.copy(
+                    profiles = session.profiles.map { profile ->
+                        if (profile.profileId == profileId) profile.copy(avatar = account.thumbnailUrl) else profile
+                    },
+                )
+                if (updated != null && updated != session) {
+                    authStore.upsertSession(updated, activate = false)
+                    _googleAccounts.value = authStore.sessions
+                }
+            }
             // A channel picked in the in-app browser arrives as ids and nothing
             // else — the page's `ytcfg` never says what the channel is called.
             // The account menu, asked *as* that channel, answers with its name,
@@ -2918,7 +2981,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     name = account.name, email = account.email,
                     profiles = saved.profiles.map { profile ->
                         if (profile.profileId == profileId) profile.copy(
-                            name = account.name, handle = account.email, avatar = account.thumbnailUrl,
+                            name = account.name, handle = account.email,
+                            avatar = account.thumbnailUrl ?: profile.avatar,
                         ) else profile
                     },
                 ) }
@@ -4314,9 +4378,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (current != null && !current.isMatchPending && spotifySearchTracks.getOrNull(index) === track) {
             return current
         }
-        val match = runCatching { SpotifyImporter.matchTrack(track) }.getOrNull()
-        val found = match?.copy(thumbnailUrl = match.thumbnailUrl ?: track.imageUrl)
-            ?: track.asPendingSong().copy(videoId = SPOTIFY_MISSING_PREFIX + track.id)
+        val found = findSpotifyRow(track)
         if (spotifySearchTracks.getOrNull(index) === track) {
             val list = (_spotifyResults.value as? UiState.Success<List<Song>>)?.data
             if (list != null && index < list.size && list[index].isMatchPending) {
@@ -5439,11 +5501,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     launch {
                         gate.withPermit {
                             if (!open()) return@withPermit
-                            val match = runCatching { SpotifyImporter.matchTrack(track) }.getOrNull()
-                            val found = match?.copy(thumbnailUrl = match.thumbnailUrl ?: track.imageUrl)
-                                ?: track.asPendingSong().let {
-                                    it.copy(videoId = SPOTIFY_MISSING_PREFIX + track.id)
-                                }
+                            val found = findSpotifyRow(track)
                             _detailStack.value = _detailStack.value.map { page ->
                                 val list = (page.songs as? UiState.Success<List<Song>>)?.data
                                 if (page.browseId == browseId && list != null && index < list.size) {
@@ -5457,6 +5515,44 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * The row for [track] of a Spotify page or search: the song it plays, or
+     * the track itself marked as having none.
+     */
+    private suspend fun findSpotifyRow(track: SpotifyTrack): Song {
+        spotifyRowTracks[track.id] = track
+        val match = runCatching { SpotifyImporter.matchTrack(track) }.getOrNull()
+        // A pick made while the search ran wins over what the search found.
+        return pickedSpotifyRow(track.id)
+            ?: match?.copy(thumbnailUrl = match.thumbnailUrl ?: track.imageUrl)
+            ?: track.asPendingSong().copy(videoId = SPOTIFY_MISSING_PREFIX + track.id)
+    }
+
+    /** The row for what is picked by hand for the Spotify track [trackId], or null where nothing is. */
+    private fun pickedSpotifyRow(trackId: String): Song? {
+        val track = spotifyRowTracks[trackId] ?: return null
+        val pick = SpotifyImporter.pinned?.invoke(track) ?: return null
+        SpotifyOrigins.note(pick.videoId, track.id)
+        // A file shows its own cover, never Spotify's.
+        return if (pick.localUri != null) pick else pick.copy(thumbnailUrl = pick.thumbnailUrl ?: track.imageUrl)
+    }
+
+    /** Puts the new pick of each track in [changed] into the Spotify rows that are up. */
+    private fun showSpotifyPicks(changed: Set<String>) {
+        if (changed.isEmpty()) return
+        fun picked(rows: List<Song>) = rowsWithPicks(rows, changed, SpotifyOrigins::trackOf, ::pickedSpotifyRow)
+        _detailStack.value = _detailStack.value.map { page ->
+            val rows = (page.songs as? UiState.Success<List<Song>>)?.data
+            if (rows == null || !page.browseId.startsWith(SPOTIFY_PAGE_PREFIX)) return@map page
+            val next = picked(rows)
+            if (next === rows) page else page.copy(songs = UiState.Success(next))
+        }
+        (_spotifyResults.value as? UiState.Success<List<Song>>)?.data?.let { rows ->
+            val next = picked(rows)
+            if (next !== rows) _spotifyResults.value = UiState.Success(next)
+        }
+    }
+
     private fun SpotifyTrack.asPendingSong() = Song(
         videoId = SPOTIFY_PENDING_PREFIX + id,
         title = title,
@@ -5466,6 +5562,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             "%d:%02d".format(ms / 60000, ms / 1000 % 60)
         },
         albumName = album,
+        // A file of the listener's own, which Spotify has no song for: the row says so after the artist.
+        downloadFormat = if (isLocalFile) text(R.string.spotify_local_file) else null,
     )
 
     /**
@@ -5675,10 +5773,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             fillIn(browseId, snapshot.continuationToken, page.thumbnailUrl)
         }
         val existing = (page.songs as? UiState.Success)?.data ?: return
-        val known = existing.mapTo(HashSet()) { it.contextEntryKey() }
-        val added = snapshot.songs
-            .filter { known.add(it.contextEntryKey()) }
-            .withArtwork(page.thumbnailUrl)
+        val added = rowsFromPlayback(browseId, existing, snapshot.songs).withArtwork(page.thumbnailUrl)
         // Never move the page's token backwards: a page whose own fill-in is
         // ahead of the service would otherwise hand a later tap a token for
         // songs it already has, which the registry rejects as a duplicate page.
@@ -6072,7 +6167,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 profileId = selectedProfileId,
                 name = account.name,
                 handle = account.email,
-                avatar = account.thumbnailUrl,
+                avatar = account.thumbnailUrl
+                    ?: previous?.profiles?.firstOrNull { it.profileId == selectedProfileId }?.avatar,
                 pageId = session.pageId,
                 dataSyncId = session.dataSyncId,
                 authUser = session.authUser,

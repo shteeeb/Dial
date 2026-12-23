@@ -3721,7 +3721,7 @@ private fun BitChordApp(
                 },
                 onRevealDownload = if (!downloaded && !deviceFile) {
                     // Not downloaded: held, the choice of which source it comes from.
-                    if (downloadState == null) ({ com.music.bitchord.ui.components.DownloadSourcePicker.open(song) }) else null
+                    if (downloadState == null) ({ com.music.bitchord.ui.components.DownloadSourcePicker.open(song, overPlayer = true) }) else null
                 } else if (downloaded) {
                     {
                         val saved = savedDownloads[song.videoId]
@@ -3859,6 +3859,11 @@ private fun BitChordApp(
                 onDispose { com.music.bitchord.ui.player.QualityLongPress.handler = null }
             }
         }
+        // Read by the caption under the lyrics: see [LocalLyricsAutomatic].
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.music.bitchord.ui.player.LocalLyricsAutomatic provides
+                viewModel.lyricsAutomatic.collectAsStateWithLifecycle().value,
+        ) {
         NowPlayingScreen(
             song = displayedSong,
             playedBy = playedBy,
@@ -4146,6 +4151,7 @@ private fun BitChordApp(
                 }
             },
         )
+        }
     }
 
     // The playing song's one accent colour, for everything that wears it: see
@@ -8439,6 +8445,7 @@ private fun BitChordApp(
                     CompositionLocalProvider(
                         com.music.bitchord.ui.components.LocalStyleOverride provides playerStyleNow,
                         com.music.bitchord.ui.components.LocalMenuFill provides com.music.bitchord.ui.player.materialYouMenuFill(),
+                        com.music.bitchord.ui.components.LocalMenuOverPlayer provides true,
                     ) {
                         IosMenuPopover(
                             item = songActions?.takeIf {
@@ -8491,6 +8498,12 @@ private fun BitChordApp(
                             com.music.bitchord.ui.components.AudioEffectsHost(
                                 hazeState = playerSleeveTone.haze ?: hazeState,
                             )
+                            // "Download from", opened on the player: the same
+                            // surface and blur source as the player's menus.
+                            com.music.bitchord.ui.components.DownloadSourceHost(
+                                hazeState = playerSleeveTone.haze ?: hazeState,
+                                overPlayer = true,
+                            )
                         }
                     }
                 }
@@ -8511,7 +8524,13 @@ private fun BitChordApp(
                     shown = { playerPaneFade.value },
                     grow = { playerPaneGrow.value },
                 ) {
-                    movablePlayer()
+                    val leaveFullWindow = remember { { CustomizationSettings.setTabletPlayerFullScreen(false) } }
+                    CompositionLocalProvider(
+                        com.music.bitchord.ui.player.LocalLeavePlayerFullWindow provides
+                            leaveFullWindow.takeIf { playerFullShown },
+                    ) {
+                        movablePlayer()
+                    }
                 }
             } else if (!reducePlayerMotion || com.music.bitchord.ui.screens.OnboardingCue.active) {
                 // During the onboarding tour, always this one, so the tour's card is drawn over it.

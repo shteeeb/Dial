@@ -147,6 +147,13 @@ fun MatchPickSheet(
     search: (suspend (String) -> Result<List<Song>>)? = null,
     /** A search for videos, where one can stand in for the song: puts a Songs or Videos choice under the box. */
     videoSearch: (suspend (String) -> Result<List<Song>>)? = null,
+    /**
+     * A search of the files of this device (the music folder set in Settings), for the song's own copy:
+     * puts a Device files choice under the box. A pick of it is a song with a [Song.localUri].
+     */
+    deviceSearch: (suspend (String) -> Result<List<Song>>)? = null,
+    /** The sheet's title, where it is not "Find <song> on <service>". */
+    title: String? = null,
     onPicked: suspend (Song) -> Unit,
 ) {
     val accent = LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary
@@ -157,19 +164,28 @@ fun MatchPickSheet(
     // Null while the search runs.
     var found by remember(song.videoId) { mutableStateOf<Result<List<Song>>?>(null) }
     var saving by remember { mutableStateOf(false) }
-    var videos by remember(song.videoId) { mutableStateOf(false) }
-    LaunchedEffect(asked, videos) {
+    // What the box searches: the service's songs, then its videos and this device's files where they are offered.
+    val modes = remember(videoSearch != null, deviceSearch != null) {
+        buildList {
+            add(PickMode.SONGS)
+            if (videoSearch != null) add(PickMode.VIDEOS)
+            if (deviceSearch != null) add(PickMode.DEVICE)
+        }
+    }
+    var modeIndex by remember(song.videoId) { mutableStateOf(0) }
+    val mode = modes.getOrElse(modeIndex) { PickMode.SONGS }
+    LaunchedEffect(asked, mode) {
         found = null
-        found = if (videos && videoSearch != null) {
-            videoSearch(asked)
-        } else {
-            search?.invoke(asked) ?: YtMusicRepository.search(asked, SearchFilter.SONGS).map { rows -> rows.tracks() }
+        found = when {
+            mode == PickMode.VIDEOS && videoSearch != null -> videoSearch(asked)
+            mode == PickMode.DEVICE && deviceSearch != null -> deviceSearch(asked)
+            else -> search?.invoke(asked) ?: YtMusicRepository.search(asked, SearchFilter.SONGS).map { rows -> rows.tracks() }
         }
     }
 
     Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
         Text(
-            text = if (service == null) stringResource(R.string.plex_pick_title) else stringResource(R.string.sync_pick_title, service),
+            text = title ?: if (service == null) stringResource(R.string.plex_pick_title) else stringResource(R.string.sync_pick_title, service),
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(horizontal = PAGE_GUTTER),
@@ -183,19 +199,31 @@ fun MatchPickSheet(
         PillTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = if (service == null) stringResource(R.string.plex_search_hint) else stringResource(R.string.sync_search_hint, service),
+            placeholder = when {
+                mode == PickMode.DEVICE -> stringResource(R.string.sync_device_hint)
+                service == null -> stringResource(R.string.plex_search_hint)
+                else -> stringResource(R.string.sync_search_hint, service)
+            },
             modifier = Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 8.dp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { if (query.isNotBlank()) asked = query.trim() }),
         )
-        if (videoSearch != null) {
+        if (modes.size > 1) {
             SegmentedControl(
-                options = listOf(stringResource(R.string.songs), stringResource(R.string.sync_videos)),
-                selectedIndex = if (videos) 1 else 0,
+                options = modes.map {
+                    stringResource(
+                        when (it) {
+                            PickMode.SONGS -> R.string.songs
+                            PickMode.VIDEOS -> R.string.sync_videos
+                            PickMode.DEVICE -> R.string.sync_device_files
+                        },
+                    )
+                },
+                selectedIndex = modeIndex,
                 onSelect = {
                     // Words typed and not yet searched for are searched for now.
                     if (query.isNotBlank()) asked = query.trim()
-                    videos = it == 1
+                    modeIndex = it
                 },
                 modifier = Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 8.dp),
                 enabled = !saving,
@@ -208,7 +236,9 @@ fun MatchPickSheet(
             when {
                 result == null || saving -> MatchSpinner(accent)
                 result.isFailure || result.getOrNull().isNullOrEmpty() -> Text(
-                    text = if (service == null) {
+                    text = if (mode == PickMode.DEVICE) {
+                        stringResource(R.string.sync_device_none)
+                    } else if (service == null) {
                         stringResource(if (result.isFailure) R.string.link_to_youtube_music_failed else R.string.plex_search_none)
                     } else {
                         stringResource(if (result.isFailure) R.string.sync_search_failed else R.string.sync_search_none, service)
@@ -252,6 +282,9 @@ internal fun MatchSpinner(accent: Color) {
         CircularProgressIndicator(color = accent, modifier = Modifier.size(28.dp))
     }
 }
+
+/** What [MatchPickSheet]'s box searches. */
+private enum class PickMode { SONGS, VIDEOS, DEVICE }
 
 /** The room [MatchPickSheet] keeps for its results; less where the screen has less. */
 private val PICK_RESULTS_HEIGHT = 480.dp

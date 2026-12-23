@@ -126,6 +126,42 @@ class SpotifyLibraryTest {
     }
 
     @Test
+    fun tracksKeepTheirUriAndTheirPlaceInThePlaylist() {
+        val root = json.parseToJsonElement(
+            """
+            {"data":{"playlistV2":{"content":{"totalCount":1,"items":[
+              {"uid":"u-77","itemV2":{"data":{"name":"Song","uri":"spotify:track:t1"}}}
+            ]}}}}
+            """.trimIndent(),
+        ).jsonObject
+        val track = parseTrackPage(root).first.single()
+        assertEquals("t1", track.id)
+        assertEquals("spotify:track:t1", track.uri)
+        assertEquals("u-77", track.uid)
+        assertEquals(false, track.isLocalFile)
+    }
+
+    @Test
+    fun localFilesOfTheSameLengthAreNotTheSameTrack() {
+        val root = json.parseToJsonElement(
+            """
+            {"data":{"playlistV2":{"content":{"totalCount":2,"items":[
+              {"uid":"u1","itemV2":{"data":{"name":"Stygia","uri":"spotify:local:Two+Feathers:Warframe:Stygia:245"}}},
+              {"uid":"u2","itemV2":{"data":{"name":"Blood and Law","uri":"spotify:local:Two+Feathers:Warframe:Blood+and+Law:245"}}}
+            ]}}}}
+            """.trimIndent(),
+        ).jsonObject
+        val (first, second) = parseTrackPage(root).first
+        // The last part of both uris is "245": that is not an id.
+        assertEquals("local:Two+Feathers:Warframe:Stygia:245", first.id)
+        assertEquals(false, first.id == second.id)
+        assertEquals(true, first.isLocalFile)
+        // The id leads back to the uri a change to the playlist names it by.
+        assertEquals(first.uri, spotifyUriOfId(first.id))
+        assertEquals("spotify:track:t1", spotifyUriOfId(spotifyTrackId("spotify:track:t1")))
+    }
+
+    @Test
     fun playlistIdsComeFromLinksAndUris() {
         val id = "37i9dQZF1DXcBWIGoYBM5M"
         assertEquals(id, SpotifyImporter.extractPlaylistId("https://open.spotify.com/playlist/$id"))

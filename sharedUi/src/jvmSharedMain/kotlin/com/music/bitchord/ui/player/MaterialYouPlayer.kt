@@ -163,6 +163,25 @@ fun tonalInk(fill: Color): Color {
 /** The least contrast between a control's fill and its glyph or word: WCAG's 4.5:1 for text. */
 const val MIN_INK_CONTRAST: Float = 4.5f
 
+/**
+ * [fill] as the Google theme wears it under words: darkened, where it has to
+ * be, until white stands [DEEP_MIN_WHITE_CONTRAST] from it, so [tonalInk] on
+ * it is always light. The Google theme is dark, and its words never flip.
+ *
+ * [MIN_INK_CONTRAST] is not enough of a margin: on a fill that white only
+ * just clears, black clears it by as much, and [tonalInk]'s tinted light ink
+ * falls a hair short and gives way to black (a gold playlist page's menu).
+ */
+fun lightInkFill(fill: Color): Color {
+    var out = fill.copy(alpha = 1f)
+    var steps = 0
+    while (inkContrast(Color.White, out) < DEEP_MIN_WHITE_CONTRAST && steps < 60) {
+        out = androidx.compose.ui.graphics.lerp(out, Color.Black, 0.04f)
+        steps++
+    }
+    return out
+}
+
 /** WCAG's contrast ratio between [a] and [b]. */
 fun inkContrast(a: Color, b: Color): Float {
     val la = a.luminance()

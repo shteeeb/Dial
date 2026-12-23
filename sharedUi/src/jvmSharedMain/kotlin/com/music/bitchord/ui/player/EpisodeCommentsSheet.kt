@@ -14,6 +14,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.animateContentSize
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -162,7 +163,17 @@ internal fun EpisodeCommentsSheet(
     val colors = if (myFill != null) {
         val sub = materialYouSubtextFor(myFill)
         val mark = materialYouSecondaryFor(myFill)
-        remember(myFill, sub, mark) { materialYouCommentsColors(myFill, sub, mark) }
+        // The Google theme's words never flip: More comments gets a toned
+        // container, a step darker than the drawer, with light words.
+        val google by com.music.bitchord.data.settings.DialSettings.googleTheme.collectAsStateWithLifecycle()
+        remember(myFill, sub, mark, google) {
+            val button = if (google) {
+                com.music.bitchord.ui.components.segmentContainerTone(lightInkFill(mark))
+            } else {
+                mark
+            }
+            materialYouCommentsColors(myFill, sub, button)
+        }
     } else {
         CommentsColors.Default
     }

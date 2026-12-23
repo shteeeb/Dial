@@ -1489,7 +1489,7 @@
     <string name="song_fix_find_video_detail">Ein Video als Canvas suchen</string>
     <string name="song_fix_find_video_about">Wähle das Musikvideo, das als Canvas dieses Songs angezeigt wird. Es bleibt für diesen Song gespeichert.</string>
     <string name="song_fix_video_paired">Video als Canvas festgelegt</string>
-    <string name="song_fix_find_song">Richtigen Song suchen</string>
+    <string name="song_fix_find_song">Songzuordnung korrigieren</string>
     <string name="song_fix_find_song_detail">Der Ton ist ein anderer Song</string>
     <string name="song_fix_find_song_about">Wähle den Song, der hier laufen soll. Er läuft ab jetzt an seiner Stelle.</string>
     <string name="song_fix_song_picked">Dein Song läuft</string>
@@ -1514,6 +1514,7 @@
     <string name="old_app_notice_got_it">Verstanden</string>
     <string name="episode_info">Info</string>
     <string name="episode_play_video">Video abspielen</string>
+    <string name="comments">Kommentare</string>
     <string name="search_podcasts_hint">Podcasts suchen</string>
     <string name="podcast_search_hint">Suche nach Sendungen und Folgen.</string>
     <string name="podcast_search_library_hint">Durchsuche die Sendungen, denen du folgst, die Sendungen auf deinem Dial und deine Folgen für später.</string>

@@ -55,7 +55,11 @@ object LyricsDiskCache {
         return File(dir, hash.joinToString("") { "%02x".format(it) } + SUFFIX)
     }
 
-    /** What is held for [videoId], if it was found for a song this long. */
+    /**
+     * What is held for [videoId], if it was found for a song this long.
+     * Captions are the video's own whatever length is known for it, which for
+     * an episode can be short of the real one by its seconds.
+     */
     fun kept(videoId: String, durationMs: Long): Kept? {
         val folder = dir ?: return null
         val file = fileFor(folder, videoId)
@@ -67,10 +71,15 @@ object LyricsDiskCache {
             return null
         }
         val (id, length, kept) = read
-        if (id != videoId || kotlin.math.abs(length - durationMs) > SAME_LENGTH_MS) return null
+        if (id != videoId) return null
+        val captions = kept.result.source == LyricsSource.YOUTUBE_TRANSCRIPT
+        if (!captions && kotlin.math.abs(length - durationMs) > SAME_LENGTH_MS) return null
         // Read lately is the last to be pruned.
         file.setLastModified(System.currentTimeMillis())
-        return kept
+        if (!captions) return kept
+        // Kept before the speaker marks were taken out of them.
+        val lines = YouTubeCaptionLyrics.withoutSpeakerMarks(kept.result.lines)
+        return kept.copy(result = kept.result.copy(lines = lines)).takeIf { lines.isNotEmpty() }
     }
 
     fun keep(
@@ -92,6 +101,7 @@ object LyricsDiskCache {
                 put("duration", durationMs)
                 put("source", result.source.name)
                 if (result.source == LyricsSource.YOUTUBE_MUSIC) put(ASKED_FOR_TIMES, true)
+                if (result.automatic) put("auto", true)
                 put("rules", rules)
                 put("at", savedAtMs)
                 put("lines", buildJsonArray { result.lines.forEach { add(lineJson(it)) } })
@@ -140,7 +150,7 @@ object LyricsDiskCache {
         val source = LyricsSource.entries.firstOrNull { it.name == name } ?: return null
         val lines = root.getValue("lines").jsonArray.map { lineFrom(it.jsonObject) }
         if (lines.isEmpty()) return null
-        val result = LyricsRepository.Result(source, lines)
+        val result = LyricsRepository.Result(source, lines, automatic = "auto" in root)
         if (source == LyricsSource.YOUTUBE_MUSIC && !result.isTimed && ASKED_FOR_TIMES !in root) return null
         return Triple(
             root.getValue("id").jsonPrimitive.content,

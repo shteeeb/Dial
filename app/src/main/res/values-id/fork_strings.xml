@@ -512,4 +512,22 @@
     <string name="profile_menu_title">Profil dan kontrol halaman</string>
     <string name="profile_menu_expanded">Diluaskan</string>
     <string name="profile_menu_collapsed">Diciutkan</string>
+    <string name="sync_remove_title">Hapus lagu?</string>
+    <string name="sync_remove_title_many">Hapus %1$d lagu?</string>
+    <string name="sync_remove_text">Dial menghapus lagu dari playlist %1$s.</string>
+    <string name="sync_remove_text_many">Dial menghapus lagu dari playlist %1$s.</string>
+    <string name="sync_remove_all">Hapus semua</string>
+    <string name="sync_removed">Dihapus dari %1$s</string>
+    <string name="sync_remove_failed">Tidak bisa menghapus</string>
+    <string name="spotify_matching_wait">Dial masih mencocokkan lagu</string>
+    <string name="sync_device_files">File perangkat</string>
+    <string name="sync_device_hint">Cari di folder musik Anda</string>
+    <string name="sync_device_none">Tidak ada file di folder musik Anda yang cocok. Periksa folder di Pengaturan.</string>
+    <string name="sync_file_linked">Ditautkan ke file di sini</string>
+    <string name="sync_local_files">File lokal (%1$d)</string>
+    <string name="sync_local_hint">File dari perangkat Anda sendiri. Ketuk satu untuk mencarinya di YouTube Music atau di folder musik Anda.</string>
+    <string name="sync_on_device">Di perangkat ini (%1$d)</string>
+    <string name="sync_on_device_hint">Lagu ini diputar dari file di sini. File tidak bisa ada di playlist YouTube Music, jadi sinkronisasi melewatinya. Ketuk satu untuk mengubahnya.</string>
+    <string name="sync_synced_hint">Ketuk lagu untuk memperbaiki kecocokannya.</string>
+    <string name="spotify_local_file">File lokal</string>
 </resources>

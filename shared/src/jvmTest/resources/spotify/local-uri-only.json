@@ -1,0 +1,3 @@
+{"data":{"playlistV2":{"content":{"totalCount":1,"items":[
+  {"uid":"local-uri-only","itemV2":{"__typename":"LocalTrackResponseWrapper","data":{"__typename":"LocalTrack","uri":"spotify:local:Caf%C3%A9+Band:Live%3A+Part+1:Rock+%26+Roll+%2B+One:65"}}}
+]}}}}

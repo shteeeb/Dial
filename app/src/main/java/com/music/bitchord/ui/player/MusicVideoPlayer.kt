@@ -413,6 +413,7 @@ object MusicVideoEngine {
     }
 
     private fun ensurePlayer(context: Context): ExoPlayer = player ?: ExoPlayer.Builder(context)
+        .setLoadControl(VideoBuffers.video())
         .build()
         .apply {
             volume = 0f

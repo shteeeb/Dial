@@ -197,6 +197,7 @@ internal object DesktopPlayerSettings : PlayerSettingsSource {
     )
     override val playerTheme = MutableStateFlow(PlayerTheme.DEFAULT)
     override val lyricsBlur = MutableStateFlow(true)
+    override val videoCaptions = MutableStateFlow(persistence.boolean(KEY_VIDEO_CAPTIONS, false))
     override val lyricsOffsetMs = MutableStateFlow(
         persistence.int(KEY_LYRICS_OFFSET, 0).coerceIn(MIN_LYRICS_OFFSET_MS, MAX_LYRICS_OFFSET_MS),
     )
@@ -228,12 +229,18 @@ internal object DesktopPlayerSettings : PlayerSettingsSource {
         persistence.saveString(KEY_LAST_SCREEN, value.name)
     }
 
+    override fun setVideoCaptions(value: Boolean) {
+        videoCaptions.value = value
+        persistence.saveBoolean(KEY_VIDEO_CAPTIONS, value)
+    }
+
     override fun setLyricsOffsetMs(value: Int) {
         val clamped = value.coerceIn(MIN_LYRICS_OFFSET_MS, MAX_LYRICS_OFFSET_MS)
         lyricsOffsetMs.value = clamped
         persistence.saveInt(KEY_LYRICS_OFFSET, clamped)
     }
 
+    private const val KEY_VIDEO_CAPTIONS = "video_captions"
     private const val KEY_LAST_SCREEN = "last_player_screen"
     private const val KEY_LYRICS_OFFSET = "lyrics_offset_ms"
 }

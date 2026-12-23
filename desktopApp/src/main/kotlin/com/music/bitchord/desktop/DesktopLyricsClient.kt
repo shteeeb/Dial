@@ -4,10 +4,12 @@ import com.music.bitchord.data.lyrics.LrcLib
 import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.lyrics.LyricsRepository
 import com.music.bitchord.data.lyrics.LyricsSource
+import com.music.bitchord.data.lyrics.YouTubeCaptionLyrics
 import com.music.bitchord.data.lyrics.withBackgroundVocals
 import com.music.bitchord.data.lyrics.withoutLeadingCredits
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.durationMillis
+import com.music.bitchord.data.model.isEpisode
 import java.util.concurrent.ConcurrentHashMap
 
 /** A track's lyrics and which provider they came from, by its label. */
@@ -70,7 +72,9 @@ object DesktopLyricsClient {
         }
         val configured = enabledSources(persistence.lyricsSourceOrder(), persistence.lyricsEnabledSources())
             .mapNotNull(::lyricsSourceNamed)
-        val asked = only?.let(::lyricsSourceNamed)?.let(::listOf) ?: configured
+        val named = only?.let(::lyricsSourceNamed)?.let(::listOf) ?: configured
+        // A podcast episode: its captions only, as on the phone.
+        val asked = LyricsSource.askedFor(named.toSet(), song.isEpisode).toList()
         // Every source unticked is a state the listener can reach, and it means the same thing as
         // the feature being off.
         if (asked.isEmpty()) return Result.failure(IllegalStateException("No lyrics sources are enabled"))
@@ -110,6 +114,12 @@ object DesktopLyricsClient {
             ?: song.localUri?.let { runCatching { java.nio.file.Paths.get(java.net.URI(it)) }.getOrNull() }
             ?: return null
         val raw = DesktopEmbeddedLyrics.read(path) ?: return null
+        // An episode's file can hold a song's words from an older version: only marked captions count.
+        if (song.isEpisode) {
+            return raw.takeIf { YouTubeCaptionLyrics.FILE_MARK in it }?.let(LrcLib::parseLrc)
+                ?.let(YouTubeCaptionLyrics::withoutSpeakerMarks)
+                ?.takeIf { lines -> lines.any { it.text.isNotBlank() } }
+        }
         // The same last pass the network sources get, as on the phone.
         return LrcLib.parseLrc(raw).takeIf { lines -> lines.any { it.text.isNotBlank() } }
             ?.withoutLeadingCredits()

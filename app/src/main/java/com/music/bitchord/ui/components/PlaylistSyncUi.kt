@@ -220,6 +220,32 @@ fun PlaylistSyncHost(hazeState: HazeState) {
         }
     }
 
+    // Songs with no match, before they go out of the playlist that holds them.
+    val removing by PlaylistSync.removing.collectAsStateWithLifecycle()
+    removing?.let { asked ->
+        key(asked) {
+            val away = { PlaylistSync.removing.value = null }
+            BackHandler { away() }
+            RemoveSongsAlert(hazeState, asked.holder.label, asked.songs.size, onConfirm = {
+                away()
+                PlaylistSync.removeMissing(asked)
+            }, onDismiss = away)
+        }
+    }
+
+    // The same, for a song of a Spotify page.
+    val removingRow by PlaylistSync.removingRow.collectAsStateWithLifecycle()
+    removingRow?.let { asked ->
+        key(asked) {
+            val away = { PlaylistSync.removingRow.value = null }
+            BackHandler { away() }
+            RemoveSongsAlert(hazeState, SyncService.SPOTIFY.label, 1, onConfirm = {
+                away()
+                PlaylistSync.removeRow(asked)
+            }, onDismiss = away)
+        }
+    }
+
     choosing?.let { SyncDestinationsSheet(it, onDismiss = { PlaylistSync.choosing.value = null }) }
 
     // Put away, the copy carries on; the next one shows itself again.
@@ -245,6 +271,20 @@ fun PlaylistSyncHost(hazeState: HazeState) {
             )
         }
     }
+}
+
+/** "Remove song?": [count] songs go out of the playlist on [service]. Nothing else is touched. */
+@Composable
+private fun RemoveSongsAlert(hazeState: HazeState, service: String, count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    ConfirmationAlert(
+        hazeState = hazeState,
+        title = if (count == 1) stringResource(R.string.sync_remove_title) else stringResource(R.string.sync_remove_title_many, count),
+        description = stringResource(if (count == 1) R.string.sync_remove_text else R.string.sync_remove_text_many, service),
+        confirmLabel = stringResource(R.string.remove),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        destructive = true,
+    )
 }
 
 /** "Delete playlist?", with a tick for each playlist synced with it. None is ticked until the user ticks it. */

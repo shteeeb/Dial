@@ -27,6 +27,7 @@
     <string name="save_to_playlist">저장</string>
     <string name="start_radio">라디오</string>
     <string name="close_lyrics">가사 닫기</string>
+    <string name="captions">자막</string>
     <string name="comments">댓글</string>
     <string name="comments_from_music_video">이 곡의 뮤직비디오에서</string>
     <string name="comments_off">댓글이 사용 중지되었습니다</string>
@@ -61,6 +62,7 @@
     <string name="lyrics_already_in_language">가사가 이미 %1$s입니다</string>
     <string name="lyrics_already_romanized">가사가 이미 로마자입니다</string>
     <string name="lyrics_by">가사: %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (자동 생성)</string>
     <string-array name="lyrics_loading_lines">
         <item>가사를 가져오는 중</item>
         <item>가사를 찾는 중</item>

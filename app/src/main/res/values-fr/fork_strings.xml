@@ -512,4 +512,22 @@
     <string name="profile_menu_title">Profil et options de la page</string>
     <string name="profile_menu_expanded">Développé</string>
     <string name="profile_menu_collapsed">Réduit</string>
+    <string name="sync_remove_title">Retirer le titre ?</string>
+    <string name="sync_remove_title_many">Retirer %1$d titres ?</string>
+    <string name="sync_remove_text">Dial retire le titre de la playlist %1$s.</string>
+    <string name="sync_remove_text_many">Dial retire les titres de la playlist %1$s.</string>
+    <string name="sync_remove_all">Tout retirer</string>
+    <string name="sync_removed">Retiré de %1$s</string>
+    <string name="sync_remove_failed">Impossible de retirer</string>
+    <string name="spotify_matching_wait">Dial cherche encore les correspondances</string>
+    <string name="sync_device_files">Fichiers de l’appareil</string>
+    <string name="sync_device_hint">Chercher dans votre dossier de musique</string>
+    <string name="sync_device_none">Aucun fichier de votre dossier de musique ne correspond. Vérifiez le dossier dans les Réglages.</string>
+    <string name="sync_file_linked">Lié à un fichier ici</string>
+    <string name="sync_local_files">Fichiers locaux (%1$d)</string>
+    <string name="sync_local_hint">Fichiers de votre propre appareil. Touchez-en un pour le trouver sur YouTube Music ou dans votre dossier de musique.</string>
+    <string name="sync_on_device">Sur cet appareil (%1$d)</string>
+    <string name="sync_on_device_hint">Ces titres sont lus depuis un fichier ici. Un fichier ne peut pas être dans une playlist YouTube Music, donc la synchronisation les laisse de côté. Touchez-en un pour le modifier.</string>
+    <string name="sync_synced_hint">Touchez un titre pour corriger sa correspondance.</string>
+    <string name="spotify_local_file">Fichier local</string>
 </resources>

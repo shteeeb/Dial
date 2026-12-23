@@ -1475,7 +1475,7 @@
     <string name="song_fix_find_video_detail">ค้นหาวิดีโอเพื่อใช้เป็น Canvas</string>
     <string name="song_fix_find_video_about">เลือกมิวสิกวิดีโอที่จะแสดงเป็น Canvas ของเพลงนี้ จะบันทึกไว้สำหรับเพลงนี้</string>
     <string name="song_fix_video_paired">ตั้งวิดีโอเป็น Canvas แล้ว</string>
-    <string name="song_fix_find_song">ค้นหาเพลงที่ถูกต้อง</string>
+    <string name="song_fix_find_song">แก้ไขการจับคู่เพลง</string>
     <string name="song_fix_find_song_detail">เสียงเป็นเพลงอื่น</string>
     <string name="song_fix_find_song_about">เลือกเพลงที่ควรเล่นตรงนี้ จากนี้ไปจะเล่นแทน</string>
     <string name="song_fix_song_picked">กำลังเล่นเพลงที่เลือก</string>
@@ -1500,6 +1500,7 @@
     <string name="old_app_notice_got_it">เข้าใจแล้ว</string>
     <string name="episode_info">ข้อมูล</string>
     <string name="episode_play_video">เล่นวิดีโอ</string>
+    <string name="comments">ความคิดเห็น</string>
     <string name="search_podcasts_hint">ค้นหาพอดแคสต์</string>
     <string name="podcast_search_hint">ค้นหารายการและตอน</string>
     <string name="podcast_search_library_hint">ค้นหาในรายการที่คุณติดตาม รายการบนแป้นหมุน และตอนที่เก็บไว้ฟังภายหลัง</string>

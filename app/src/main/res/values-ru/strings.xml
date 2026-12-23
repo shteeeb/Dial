@@ -1517,7 +1517,7 @@
     <string name="song_fix_find_video_detail">Найти видео для Canvas</string>
     <string name="song_fix_find_video_about">Выберите клип, который будет Canvas этой песни. Он сохранится для неё.</string>
     <string name="song_fix_video_paired">Видео выбрано как Canvas</string>
-    <string name="song_fix_find_song">Найти правильную песню</string>
+    <string name="song_fix_find_song">Исправить совпадение песни</string>
     <string name="song_fix_find_song_detail">Звучит другая песня</string>
     <string name="song_fix_find_song_about">Выберите песню, которая должна играть здесь. Теперь она будет играть вместо этой.</string>
     <string name="song_fix_song_picked">Играет ваш трек</string>
@@ -1542,6 +1542,7 @@
     <string name="old_app_notice_got_it">Понятно</string>
     <string name="episode_info">Сведения</string>
     <string name="episode_play_video">Воспроизводить видео</string>
+    <string name="comments">Комментарии</string>
     <string name="search_podcasts_hint">Поиск подкастов</string>
     <string name="podcast_search_hint">Ищите шоу и выпуски.</string>
     <string name="podcast_search_library_hint">Поиск по шоу, на которые вы подписаны, шоу на вашем диске и выпускам на потом.</string>

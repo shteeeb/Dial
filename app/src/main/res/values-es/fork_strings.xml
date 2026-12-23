@@ -512,4 +512,22 @@
     <string name="profile_menu_title">Perfil y controles de la página</string>
     <string name="profile_menu_expanded">Expandido</string>
     <string name="profile_menu_collapsed">Contraído</string>
+    <string name="sync_remove_title">¿Quitar canción?</string>
+    <string name="sync_remove_title_many">¿Quitar %1$d canciones?</string>
+    <string name="sync_remove_text">Dial quita la canción de la lista de %1$s.</string>
+    <string name="sync_remove_text_many">Dial quita las canciones de la lista de %1$s.</string>
+    <string name="sync_remove_all">Quitar todas</string>
+    <string name="sync_removed">Quitada de %1$s</string>
+    <string name="sync_remove_failed">No se pudo quitar</string>
+    <string name="spotify_matching_wait">Dial sigue buscando coincidencias</string>
+    <string name="sync_device_files">Archivos del dispositivo</string>
+    <string name="sync_device_hint">Buscar en tu carpeta de música</string>
+    <string name="sync_device_none">Ningún archivo de tu carpeta de música coincide. Revisa la carpeta en Ajustes.</string>
+    <string name="sync_file_linked">Vinculado a un archivo local</string>
+    <string name="sync_local_files">Archivos locales (%1$d)</string>
+    <string name="sync_local_hint">Archivos de tu propio dispositivo. Toca uno para buscarlo en YouTube Music o en tu carpeta de música.</string>
+    <string name="sync_on_device">En este dispositivo (%1$d)</string>
+    <string name="sync_on_device_hint">Estas canciones se reproducen desde un archivo de aquí. Un archivo no puede estar en una lista de YouTube Music, así que la sincronización las omite. Toca una para cambiarla.</string>
+    <string name="sync_synced_hint">Toca una canción para corregir su coincidencia.</string>
+    <string name="spotify_local_file">Archivo local</string>
 </resources>

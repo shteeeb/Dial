@@ -162,6 +162,9 @@ import java.util.Locale
  * something borrowed from another app. The host supplies no container colour
  * and no drag handle; both are drawn here, over the tint.
  */
+/** True in the player's ⋯ menu: what it opens is drawn over the player. */
+val LocalMenuOverPlayer = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
 fun SongActionsSheet(
     song: Song,
@@ -532,6 +535,18 @@ fun SongActionsSheet(
         if (episode) {
             if (showSleepTimer) {
                 EpisodeVideoRow()
+                // The player's button is the captions' where the episode has them.
+                // An episode from an RSS feed has no comments: its id is an address.
+                if (!song.videoId.startsWith("http")) {
+                    ActionRow(
+                        icon = BitChordIcons.Comments,
+                        label = stringResource(R.string.comments),
+                        accent = palette.accent,
+                    ) {
+                        onCloseMenu?.invoke()
+                        com.music.bitchord.data.EpisodeComments.open()
+                    }
+                }
                 GroupSeparator(palette)
             }
         } else if (onRollbackToOriginal != null || onUpgradeQuality != null || (onToggleAudioVersion != null && !isAudioVersion)) {
@@ -1321,6 +1336,7 @@ private fun DownloadRow(
             }
         } else if (!isOffline) {
             val haptics = com.music.bitchord.ui.haptics.rememberHaptics()
+            val overPlayer = LocalMenuOverPlayer.current
             ActionRow(
                 icon = Icons.Rounded.Download,
                 label = stringResource(R.string.download),
@@ -1328,7 +1344,7 @@ private fun DownloadRow(
                 // Held: which source it comes from (see [DownloadSourcePicker]).
                 onLongClick = {
                     haptics.play(com.music.bitchord.ui.haptics.Haptic.Expand)
-                    DownloadSourcePicker.open(song)
+                    DownloadSourcePicker.open(song, overPlayer)
                 },
                 longClickLabel = stringResource(R.string.choose_download_source),
                 onClick = onDownload,

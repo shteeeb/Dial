@@ -512,4 +512,22 @@
     <string name="profile_menu_title">个人资料和页面控件</string>
     <string name="profile_menu_expanded">已展开</string>
     <string name="profile_menu_collapsed">已收起</string>
+    <string name="sync_remove_title">移除歌曲？</string>
+    <string name="sync_remove_title_many">移除 %1$d 首歌曲？</string>
+    <string name="sync_remove_text">Dial 会将歌曲从 %1$s 播放列表中移除。</string>
+    <string name="sync_remove_text_many">Dial 会将歌曲从 %1$s 播放列表中移除。</string>
+    <string name="sync_remove_all">全部移除</string>
+    <string name="sync_removed">已从 %1$s 移除</string>
+    <string name="sync_remove_failed">无法移除</string>
+    <string name="spotify_matching_wait">Dial 仍在匹配歌曲</string>
+    <string name="sync_device_files">设备文件</string>
+    <string name="sync_device_hint">在音乐文件夹中搜索</string>
+    <string name="sync_device_none">音乐文件夹中没有匹配的文件。请在设置中检查文件夹。</string>
+    <string name="sync_file_linked">已链接到此处的文件</string>
+    <string name="sync_local_files">本地文件（%1$d）</string>
+    <string name="sync_local_hint">来自你自己设备的文件。点按一首歌，在 YouTube Music 或音乐文件夹中查找。</string>
+    <string name="sync_on_device">在此设备上（%1$d）</string>
+    <string name="sync_on_device_hint">这些歌曲从此处的文件播放。文件无法放入 YouTube Music 播放列表，因此同步会跳过它们。点按歌曲可更改。</string>
+    <string name="sync_synced_hint">点按歌曲以修正匹配。</string>
+    <string name="spotify_local_file">本地文件</string>
 </resources>

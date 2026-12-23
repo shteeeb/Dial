@@ -16,6 +16,10 @@ private class ActivityOrientation(private val activity: Activity) : ScreenOrient
     private var original: Int? = null
     private var listener: OrientationEventListener? = null
 
+    // Read when asked, as a foldable opens and closes.
+    override val turns: Boolean
+        get() = activity.resources.configuration.smallestScreenWidthDp < LARGE_SCREEN_DP
+
     override fun landscape() = request(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, landscape = true)
 
     override fun portrait() = request(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, landscape = false)
@@ -57,7 +61,11 @@ private class ActivityOrientation(private val activity: Activity) : ScreenOrient
     }
 }
 
+/** From this smallest width on, in dp, a screen is large: Android's own line, and the one MainActivity locks by. */
+private const val LARGE_SCREEN_DP = 600
+
 private object NoOrientation : ScreenOrientation {
+    override val turns: Boolean get() = false
     override fun landscape() = Unit
     override fun portrait() = Unit
 }

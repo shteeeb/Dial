@@ -1494,7 +1494,7 @@
     <string name="song_fix_find_video_detail">חיפוש סרטון לשימוש כ-Canvas</string>
     <string name="song_fix_find_video_about">בחרו את הקליפ שיוצג כ-Canvas של השיר הזה. הוא יישמר לשיר הזה.</string>
     <string name="song_fix_video_paired">הסרטון הוגדר כ-Canvas</string>
-    <string name="song_fix_find_song">חיפוש השיר הנכון</string>
+    <string name="song_fix_find_song">תיקון התאמת השיר</string>
     <string name="song_fix_find_song_detail">האודיו הוא שיר אחר</string>
     <string name="song_fix_find_song_about">בחרו את השיר שצריך להתנגן כאן. מעכשיו הוא יתנגן במקומו.</string>
     <string name="song_fix_song_picked">מנגן את השיר שבחרתם</string>
@@ -1519,6 +1519,7 @@
     <string name="old_app_notice_got_it">הבנתי</string>
     <string name="episode_info">מידע</string>
     <string name="episode_play_video">הפעלת וידאו</string>
+    <string name="comments">תגובות</string>
     <string name="search_podcasts_hint">חיפוש פודקאסטים</string>
     <string name="podcast_search_hint">חפשו תוכניות ופרקים.</string>
     <string name="podcast_search_library_hint">חפשו בתוכניות שאתם עוקבים אחריהן, בתוכניות בחוגה ובפרקים לשמיעה מאוחרת.</string>

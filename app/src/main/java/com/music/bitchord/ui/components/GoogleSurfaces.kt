@@ -33,6 +33,40 @@ fun googleTheme(): Boolean =
     com.music.bitchord.data.settings.DialSettings.googleTheme.collectAsStateWithLifecycle().value
 
 /**
+ * [fill], a page's or a song's colour, as the Google theme paints it under
+ * words of its own: dark enough that their ink is light (see
+ * [com.music.bitchord.ui.player.lightInkFill]). The other themes get [fill]
+ * as it is.
+ */
+@Composable
+fun googleInkFill(fill: Color): Color {
+    val google = googleTheme()
+    return remember(fill, google) { if (google) com.music.bitchord.ui.player.lightInkFill(fill) else fill }
+}
+
+/**
+ * A filled button's colour on a panel that is itself coloured (a menu's page,
+ * a window in the song's colour), in the Google theme: [fill] toned for light
+ * words, and a step darker than the panel, as its grouped rows are. Pure.
+ */
+fun googleWordButtonFill(fill: Color): Color =
+    segmentContainerTone(com.music.bitchord.ui.player.lightInkFill(fill))
+
+/**
+ * The colours of such a button with a word on it: in the Google theme
+ * [googleWordButtonFill] with light words, elsewhere Material's own.
+ */
+@Composable
+fun wordButtonColors(): androidx.compose.material3.ButtonColors {
+    if (!googleTheme()) return androidx.compose.material3.ButtonDefaults.buttonColors()
+    val fill = googleWordButtonFill(MaterialTheme.colorScheme.primary)
+    return androidx.compose.material3.ButtonDefaults.buttonColors(
+        containerColor = fill,
+        contentColor = com.music.bitchord.ui.player.tonalInk(fill),
+    )
+}
+
+/**
  * The Google theme's second accent as its selected things wear it: the
  * playing song's (toned for white words, as the mini player and the selected
  * tab have it), else the theme accent's second colour; eased over the page
@@ -44,9 +78,12 @@ fun googleSecondAccent(): Color? {
     if (!googleTheme()) return null
     val song = com.music.bitchord.ui.player.googleSongColors()
     val accent = (com.music.bitchord.ui.theme.LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary).copy(alpha = 1f)
+    // Its words are always light, so it is toned for them with room to spare.
     val target = remember(song, accent) {
-        song?.let { com.music.bitchord.ui.player.secondaryToneForWhite(it) }
-            ?: com.music.bitchord.ui.player.squiggleSecondary(accent, emptyList()).copy(alpha = 1f)
+        com.music.bitchord.ui.player.lightInkFill(
+            song?.let { com.music.bitchord.ui.player.secondaryToneForWhite(it) }
+                ?: com.music.bitchord.ui.player.squiggleSecondary(accent, emptyList()),
+        )
     }
     return androidx.compose.animation.animateColorAsState(
         target,

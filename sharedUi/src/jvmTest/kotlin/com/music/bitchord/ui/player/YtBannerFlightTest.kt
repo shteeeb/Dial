@@ -7,6 +7,16 @@ import org.junit.Test
 /** The full-bleed cover's end of the trip to the mini player: where it lands, and its fading foot. */
 class YtBannerFlightTest {
     @Test
+    fun theStillCoverDoesNotFlyOverAVideo() {
+        assertEquals(false, stillCoverMayFly(credits = false, clipBehind = true))
+        assertEquals(true, stillCoverMayFly(credits = true, clipBehind = true))
+        assertEquals(true, stillCoverMayFly(credits = false, clipBehind = false))
+        // And the cover under the clip is put away for the trip, not at rest.
+        assertEquals(true, ytBannerStandsAside(flies = true, flying = false, open = 0.5f, underClip = true))
+        assertEquals(false, ytBannerStandsAside(flies = true, flying = false, open = 1f, underClip = true))
+    }
+
+    @Test
     fun aTallBannerHasTheCoverAsTallAsItCentredAcross() {
         val square = ytBannerCoverSquare(width = 1080f, height = 1400f)
         assertEquals(1400f, square.width, 0.01f)

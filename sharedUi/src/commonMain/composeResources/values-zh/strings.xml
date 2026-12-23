@@ -27,6 +27,7 @@
     <string name="save_to_playlist">保存</string>
     <string name="start_radio">电台</string>
     <string name="close_lyrics">关闭歌词</string>
+    <string name="captions">字幕</string>
     <string name="comments">评论</string>
     <string name="comments_from_music_video">来自这首歌的音乐视频</string>
     <string name="comments_off">评论已关闭</string>
@@ -61,6 +62,7 @@
     <string name="lyrics_already_in_language">歌词已是%1$s</string>
     <string name="lyrics_already_romanized">歌词已是拉丁字母</string>
     <string name="lyrics_by">歌词来自 %1$s</string>
+    <string name="lyrics_auto_generated">%1$s（自动生成）</string>
     <string-array name="lyrics_loading_lines">
         <item>正在获取歌词</item>
         <item>正在寻找歌词</item>

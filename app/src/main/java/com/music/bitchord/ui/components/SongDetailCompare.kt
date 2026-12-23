@@ -95,6 +95,8 @@ internal fun SongDetailCompare(
     onUse: (SongDetailChoices) -> Unit,
 ) {
     val accent = LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary
+    // Apply's fill: toned in the Google theme, so its word stays light.
+    val applyFill = if (googleTheme()) googleWordButtonFill(accent) else accent
     val focus = LocalFocusManager.current
     var choices by remember(initial) { mutableStateOf(initial) }
     var editing by remember(initial) { mutableStateOf<EditingCell?>(null) }
@@ -323,7 +325,7 @@ internal fun SongDetailCompare(
                 .fillMaxWidth()
                 .height(52.dp)
                 .clip(CircleShape)
-                .background(accent)
+                .background(applyFill)
                 .clickable {
                     // Read after the commit: the typing in progress is part of the answer.
                     commit()
@@ -334,7 +336,7 @@ internal fun SongDetailCompare(
             Text(
                 text = stringResource(R.string.song_fix_compare_apply),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = accent.ink(),
+                color = applyFill.ink(),
             )
         }
     }

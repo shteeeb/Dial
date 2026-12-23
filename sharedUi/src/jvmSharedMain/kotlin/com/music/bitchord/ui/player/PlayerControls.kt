@@ -18,6 +18,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -71,6 +72,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeDown
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.CircularProgressIndicator
@@ -674,6 +676,13 @@ internal fun VolumeRow(
 }
 
 /**
+ * What an episode's button on the player does: open the comments only while
+ * there are no captions to open. With captions up it closes them.
+ */
+internal fun episodeButtonOpensComments(episode: Boolean, lyricsOpen: Boolean, captions: Boolean): Boolean =
+    episode && !lyricsOpen && !captions
+
+/**
  * Lyrics, the capsule, and the queue — the row both layouts end on.
  *
  * Lyrics and queue are the two things that are true of the player in every
@@ -700,11 +709,18 @@ internal fun PlayerActionRow(
     /** Held lyrics glyph: the provider drawer. Null leaves the glyph tap-only. */
     onChooseLyricsProvider: (() -> Unit)? = null,
     /**
-     * A podcast episode is playing: it has comments and no lyrics, so the
-     * glyph is the bubble without its quotation marks, and [onToggleLyrics]
-     * opens them.
+     * A podcast episode with no captions is playing: it has comments and no
+     * words, so the glyph is the bubble without its quotation marks, and
+     * [onToggleLyrics] opens them.
      */
     comments: Boolean = false,
+    /** A podcast episode with captions is playing: the glyph is theirs, and opens them. */
+    captions: Boolean = false,
+    /**
+     * Opens the comments of an episode that has captions, from a bubble of
+     * their own beside the captions glyph. Null draws no bubble.
+     */
+    onOpenComments: (() -> Unit)? = null,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Sized for the wider of the two capsules — the three-up one — in both
@@ -712,17 +728,29 @@ internal fun PlayerActionRow(
         // swap, and the lyrics and queue glyphs would slide with it.
         val widestRow = BOTTOM_ACTION_SIZE * 2 + pillWidth(3)
         val edgeInset = ((maxWidth - widestRow) / 4).coerceAtLeast(0.dp)
+        // With a fourth control the outer two move out by the same amount, so
+        // the capsule keeps the middle of the row.
+        val balanced = actionRowInsetWithComments(maxWidth, edgeInset)
+        val inset by animateDpAsState(
+            targetValue = if (onOpenComments == null) edgeInset else balanced ?: 0.dp,
+            animationSpec = tween(PILL_SWAP_MS),
+            label = "actionRowInset",
+        )
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = edgeInset),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = inset),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BottomGlyph(
-                icon = if (comments) BitChordIcons.Comments else BitChordIcons.LyricsQuote,
+                icon = when {
+                    comments -> BitChordIcons.Comments
+                    captions -> Icons.Rounded.ClosedCaption
+                    else -> BitChordIcons.LyricsQuote
+                },
                 contentDescription = stringResource(
                     when {
                         comments -> Res.string.comments
                         lyricsOpen -> Res.string.close_lyrics
+                        captions -> Res.string.captions
                         else -> Res.string.open_lyrics
                     },
                 ),
@@ -732,6 +760,22 @@ internal fun PlayerActionRow(
                 onLongClick = onChooseLyricsProvider,
                 highlighted = lyricsOpen && !comments,
             )
+            // Too narrow for the bubble beside the capsule in the middle: it
+            // takes its own place in the row, and the capsule moves over.
+            val tight = onOpenComments != null && balanced == null
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                // Kept while the bubble fades, so it does not go at once.
+                val lastOpen = remember { arrayOf<() -> Unit>({}) }
+                if (onOpenComments != null) lastOpen[0] = onOpenComments
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = onOpenComments != null && !tight,
+                    enter = fadeIn(tween(PILL_SWAP_MS)),
+                    exit = fadeOut(tween(PILL_SWAP_MS)),
+                ) {
+                    EpisodeCommentsGlyph { lastOpen[0]() }
+                }
+            }
+            if (tight) EpisodeCommentsGlyph { onOpenComments?.invoke() }
             // One capsule for both states, so its glass and its outline stay put
             // as the queue opens and closes; only the glyphs inside it trade
             // places, the old set fading out before the new one fades in.
@@ -749,6 +793,7 @@ internal fun PlayerActionRow(
                     onOpenMembers = onOpenListenTogetherMembers,
                 )
             }
+            Spacer(Modifier.weight(1f))
             BottomGlyph(
                 icon = BitChordIcons.Queue,
                 contentDescription = stringResource(Res.string.up_next),
@@ -758,6 +803,29 @@ internal fun PlayerActionRow(
             )
         }
     }
+}
+
+/** The comments of an episode whose captions have the lyrics glyph's place. */
+@Composable
+private fun EpisodeCommentsGlyph(onClick: () -> Unit) {
+    BottomGlyph(
+        icon = BitChordIcons.Comments,
+        contentDescription = stringResource(Res.string.comments),
+        onClick = onClick,
+        haptic = Haptic.Expand,
+    )
+}
+
+/**
+ * How far in the outer glyphs of [PlayerActionRow] sit when there is a comments
+ * bubble between the captions glyph and the capsule: [edge], as without one, or
+ * less where the bubble needs the room. Null when [width] cannot hold it with
+ * the capsule still in the middle.
+ */
+internal fun actionRowInsetWithComments(width: Dp, edge: Dp): Dp? {
+    val capsule = PILL_SEGMENT_WIDTH_TRIPLE * 3 + 2.dp
+    val room = (width - BOTTOM_ACTION_SIZE * 2 - capsule) / 2 - BOTTOM_ACTION_SIZE
+    return if (room < 0.dp) null else minOf(edge, room)
 }
 
 /**

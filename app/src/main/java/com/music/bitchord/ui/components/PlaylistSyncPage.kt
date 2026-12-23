@@ -45,12 +45,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
+import com.music.bitchord.data.DeviceFileIndex
+import com.music.bitchord.data.SpotifyDeviceLinks
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.playlistsync.PlaylistCopy
@@ -60,11 +63,20 @@ import com.music.bitchord.data.playlistsync.PlaylistSync
 import com.music.bitchord.data.playlistsync.SyncService
 import com.music.bitchord.data.playlistsync.SyncSides
 import com.music.bitchord.data.playlistsync.syncSides
+import com.music.bitchord.data.spotify.spotifyTrackId
+import com.music.bitchord.data.spotify.spotifyUriOfId
 import com.music.bitchord.ui.theme.LocalNowPlayingTint
 import kotlinx.coroutines.CancellationException
 
 /** A song with no match, being picked by hand: [toYouTube] is the side that lacks it. */
-private data class Picking(val youTubeId: String, val service: SyncService, val toYouTube: Boolean, val song: Song)
+private data class Picking(
+    val youTubeId: String,
+    val service: SyncService,
+    val toYouTube: Boolean,
+    val song: Song,
+    /** A song the sync has matched, or tied to a file, for another match: the sheet is "Fix song match". */
+    val fix: Boolean = false,
+)
 
 /** What [PlaylistSync.read] gave: the YouTube Music songs, and the copy's. */
 private typealias Read = Result<Pair<List<Song>, List<Song>>>
@@ -99,6 +111,9 @@ private fun SyncPageBody(page: PlaylistSync.Page) {
     val searching by PlaylistSync.searching.collectAsStateWithLifecycle()
     val link = page.linkIn(links)
     val copying = copyingPage == page
+    // The Spotify songs tied to a file of this device, as the copy's rows name them.
+    val deviceLinks by SpotifyDeviceLinks.links.collectAsStateWithLifecycle()
+    val onDevice = remember(deviceLinks) { deviceLinks.keys.mapTo(HashSet()) { spotifyUriOfId(it) } }
 
     // A copy that made nothing, or a sync that was stopped, leaves nothing to show.
     LaunchedEffect(link == null, copying) {
@@ -125,6 +140,9 @@ private fun SyncPageBody(page: PlaylistSync.Page) {
             }
         }
     }
+
+    // A removal is over: the playlists are read again, without the songs that went.
+    LaunchedEffect(Unit) { PlaylistSync.removedMissing.collect { attempt++ } }
 
     var picking by remember { mutableStateOf<Picking?>(null) }
 
@@ -193,7 +211,10 @@ private fun SyncPageBody(page: PlaylistSync.Page) {
             } else if (link != null) {
                 link.copies.forEach { copy ->
                     val read = reads[copy.service]
-                    val sides = read?.getOrNull()?.let { syncSides(copy.tracks, it.first, it.second) }
+                    val sides = read?.getOrNull()
+                        ?.let { syncSides(copy.tracks, it.first, it.second, onDevice) }
+                        // A song on this device shows as its file does.
+                        ?.let { found -> found.copy(onDevice = found.onDevice.map { row -> asItsFile(row, deviceLinks) }) }
                     copySection(
                         link = link,
                         copy = copy,
@@ -203,6 +224,7 @@ private fun SyncPageBody(page: PlaylistSync.Page) {
                         searching = searching,
                         onReload = { attempt++ },
                         onPick = { picking = it },
+                        onRemove = { removal -> PlaylistSync.removing.value = removal },
                     )
                 }
                 // Where a YouTube Music playlist is synced to is chosen from here once it is synced.
@@ -226,6 +248,11 @@ private fun SyncPageBody(page: PlaylistSync.Page) {
         // A YouTube video can stand in for a song YouTube Music does not have.
         val videoSearch: (suspend (String) -> Result<List<Song>>)? =
             if (asked.toYouTube) YtMusicRepository::searchVideos else null
+        // A Spotify song YouTube Music lacks can be the file of the listener's own: searched for in their music folder.
+        val context = LocalContext.current
+        val deviceIndex = remember { DeviceFileIndex(context.applicationContext) }
+        val deviceSearch: (suspend (String) -> Result<List<Song>>)? =
+            if (asked.toYouTube && asked.service == SyncService.SPOTIFY) deviceIndex::search else null
         SlideDownBottomSheet(
             onDismissRequest = { picking = null },
             sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -235,6 +262,8 @@ private fun SyncPageBody(page: PlaylistSync.Page) {
                 song = asked.song,
                 service = side.label,
                 videoSearch = videoSearch,
+                deviceSearch = deviceSearch,
+                title = if (asked.fix) stringResource(R.string.song_fix_find_song) else null,
                 search = { query ->
                     try {
                         Result.success(target.search(query))
@@ -245,7 +274,12 @@ private fun SyncPageBody(page: PlaylistSync.Page) {
                     }
                 },
             ) { picked ->
-                PlaylistSync.pick(asked.youTubeId, asked.service, target, asked.song, picked)
+                when {
+                    // A file of this device: it cannot be in the YouTube Music playlist.
+                    picked.localUri != null -> PlaylistSync.pickFile(asked.youTubeId, asked.service, asked.song, picked)
+                    asked.fix -> PlaylistSync.rematch(asked.youTubeId, asked.service, asked.song, picked)
+                    else -> PlaylistSync.pick(asked.youTubeId, asked.service, target, asked.song, picked)
+                }
                 picking = null
             }
         }
@@ -262,6 +296,7 @@ private fun LazyListScope.copySection(
     searching: PlaylistSync.Searching?,
     onReload: () -> Unit,
     onPick: (Picking) -> Unit,
+    onRemove: (PlaylistSync.Removing) -> Unit,
 ) {
     val service = copy.service
     item(key = "$service-head") {
@@ -269,7 +304,7 @@ private fun LazyListScope.copySection(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().padding(start = PAGE_GUTTER, end = 8.dp, top = 20.dp),
         ) {
-            val missing = sides?.let { it.notOnYouTube.size + it.notOnCopy.size } ?: 0
+            val missing = sides?.let { it.notOnYouTube.size + it.notOnCopy.size + it.localFiles.size } ?: 0
             Text(
                 text = when {
                     sides == null -> service.label
@@ -334,6 +369,9 @@ private fun LazyListScope.copySection(
                             },
                         )
                     }
+                    TextButton(onClick = { onRemove(PlaylistSync.Removing(link.youTubeId, service, toYouTube, songs)) }) {
+                        Text(stringResource(R.string.sync_remove_all))
+                    }
                 }
                 Text(
                     text = stringResource(R.string.sync_missing_hint),
@@ -344,27 +382,106 @@ private fun LazyListScope.copySection(
             }
         }
         items(songs, key = { "$service-$toYouTube-${it.videoId}" }) { song ->
-            SyncSongRow(song) { onPick(Picking(link.youTubeId, service, toYouTube, song)) }
+            SyncSongRow(
+                song = song,
+                onClick = { onPick(Picking(link.youTubeId, service, toYouTube, song)) },
+                onMore = { onRemove(PlaylistSync.Removing(link.youTubeId, service, toYouTube, listOf(song))) },
+            )
+        }
+    }
+    // Spotify's local files: a tap looks for the song on YouTube Music or in the listener's music folder.
+    if (sides.localFiles.isNotEmpty()) {
+        item(key = "$service-local-files") {
+            Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                Text(
+                    text = stringResource(R.string.sync_local_files, sides.localFiles.size),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(horizontal = PAGE_GUTTER),
+                )
+                Text(
+                    text = stringResource(R.string.sync_local_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 4.dp),
+                )
+            }
+        }
+        items(sides.localFiles, key = { "$service-local-${it.videoId}" }) { song ->
+            SyncSongRow(
+                song = song,
+                onClick = { onPick(Picking(link.youTubeId, service, true, song)) },
+                onMore = { onRemove(PlaylistSync.Removing(link.youTubeId, service, true, listOf(song))) },
+            )
+        }
+    }
+    // Songs tied to a file of this device: matched, and kept out of the YouTube Music playlist.
+    if (sides.onDevice.isNotEmpty()) {
+        item(key = "$service-on-device") {
+            Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                Text(
+                    text = stringResource(R.string.sync_on_device, sides.onDevice.size),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(horizontal = PAGE_GUTTER),
+                )
+                Text(
+                    text = stringResource(R.string.sync_on_device_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 4.dp),
+                )
+            }
+        }
+        items(sides.onDevice, key = { "$service-device-${it.videoId}" }) { song ->
+            SyncSongRow(song, onClick = { onPick(Picking(link.youTubeId, service, true, song, fix = true)) })
         }
     }
     if (sides.synced.isEmpty()) return
     item(key = "$service-synced") {
-        Text(
-            text = stringResource(R.string.sync_synced_count, sides.synced.size),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 20.dp, bottom = 4.dp),
+        Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
+            Text(
+                text = stringResource(R.string.sync_synced_count, sides.synced.size),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(horizontal = PAGE_GUTTER),
+            )
+            // Only a Spotify copy has a match to fix by hand.
+            if (service == SyncService.SPOTIFY) {
+                Text(
+                    text = stringResource(R.string.sync_synced_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = PAGE_GUTTER).padding(bottom = 4.dp),
+                )
+            }
+        }
+    }
+    items(sides.synced, key = { "$service-synced-${it.videoId}" }) { song ->
+        SyncSongRow(
+            song = song,
+            onClick = {
+                if (service == SyncService.SPOTIFY) onPick(Picking(link.youTubeId, service, true, song, fix = true))
+            },
         )
     }
-    items(sides.synced, key = { "$service-synced-${it.videoId}" }) { song -> SyncSongRow(song, onClick = {}) }
 }
 
+/** The copy's row [row] with the title, artist, length and cover of the file tied to it; its id stays. */
+private fun asItsFile(row: Song, files: Map<String, SpotifyDeviceLinks.Entry>): Song {
+    val file = files[spotifyTrackId(row.videoId)] ?: return row
+    return row.copy(title = file.title, artist = file.artist, durationText = file.duration, thumbnailUrl = file.art)
+}
+
+/** A row of the page. With [onMore], its ⋮ and a hold open what can be done to a song that has no match. */
 @Composable
-private fun SyncSongRow(song: Song, onClick: () -> Unit) {
+private fun SyncSongRow(song: Song, onClick: () -> Unit, onMore: (() -> Unit)? = null) {
     SongRow(
         song = song,
         onClick = onClick,
-        showMore = false,
+        onLongPress = onMore,
+        onMore = onMore,
+        showMore = onMore != null,
         showLiked = false,
         downloadedTint = null,
         rowBackground = Color.Transparent,

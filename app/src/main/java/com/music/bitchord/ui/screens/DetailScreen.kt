@@ -188,6 +188,8 @@ import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.settings.SongSort
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.model.isMatchMissing
+import com.music.bitchord.data.model.isMatchPending
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.model.SubscriptionState
 import com.music.bitchord.data.model.UiState
@@ -633,6 +635,19 @@ fun DetailScreen(
     // A Spotify playlist swaps each row for its match as it is found. The row
     // stays the same row through that, artwork included (see [HeldRowArt]).
     val swapsInPlace = page.browseId.startsWith(SPOTIFY_PAGE_PREFIX)
+    // A hold on a Spotify row with no YouTube Music match (a local file, say)
+    // asks whether to take it out of the playlist; it has no song menu.
+    val holdSong: (Song) -> Unit = { song ->
+        if (swapsInPlace && song.isMatchMissing) {
+            com.music.bitchord.data.playlistsync.PlaylistSync.askToRemoveRow(
+                page.browseId.removePrefix(SPOTIFY_PAGE_PREFIX),
+                song,
+                stillMatching = rawSongs.any { it.isMatchPending },
+            )
+        } else {
+            onSongLongPress(song)
+        }
+    }
     val heldRowArt = remember(page.browseId) { HeldRowArt() }
     val rowArt = remember(rawSongs, swapsInPlace) {
         if (swapsInPlace) heldRowArt.over(rawSongs) else emptyMap()
@@ -1613,7 +1628,7 @@ fun DetailScreen(
                                 song = song,
                                 palette = palette,
                                 onClick = { onSongClick(artistMatches, index) },
-                                onLongPress = { onSongLongPress(song) },
+                                onLongPress = { holdSong(song) },
                                 downloadedTint = downloadedTint,
                                 isCurrent = song.isSameTrackAs(currentSong),
                                 isPlaying = song.isSameTrackAs(currentSong) && isPlaying,
@@ -1663,7 +1678,7 @@ fun DetailScreen(
                                                 song = song,
                                                 palette = palette,
                                                 onClick = { onSongClick(top, top.indexOf(song)) },
-                                                onLongPress = { onSongLongPress(song) },
+                                                onLongPress = { holdSong(song) },
                                                 subtitle = remember(song, playCountSource, playCountsVersion, playsFormat, spotifyCountsLoading) {
                                                     playCountSubtitle(
                                                         playCountLabel(song.videoId, playCountSource, playsFormat, spotifyCountsLoading),
@@ -1750,7 +1765,7 @@ fun DetailScreen(
                                         selectionHaptics.play(Haptic.Select)
                                         toggleSelected(song)
                                     } else {
-                                        onSongLongPress(song)
+                                        holdSong(song)
                                     }
                                 },
                                 // No ⋮: the hold is the way to the menu.
@@ -1792,7 +1807,7 @@ fun DetailScreen(
                                     selectionHaptics.play(Haptic.Select)
                                     toggleSelected(song)
                                 } else {
-                                    onSongLongPress(song)
+                                    holdSong(song)
                                 }
                             },
                             // No ⋮: the hold is the way to the menu.
@@ -1851,7 +1866,7 @@ fun DetailScreen(
                         song = song,
                         palette = palette,
                         onClick = { onSongClick(suggested, index) },
-                        onLongPress = { onSongLongPress(song) },
+                        onLongPress = { holdSong(song) },
                         onAdd = { onAddSuggested(song) },
                         downloadedTint = downloadedTint,
                         isCurrent = song.isSameTrackAs(currentSong),
@@ -3147,7 +3162,11 @@ private fun StatBadge(
 ) {
     val google = com.music.bitchord.ui.components.googleTheme()
     val fill = if (google) {
-        remember(palette.accent) { com.music.bitchord.ui.player.squiggleSecondary(palette.accent, emptyList()) }
+        remember(palette.accent) {
+            com.music.bitchord.ui.player.lightInkFill(
+                com.music.bitchord.ui.player.squiggleSecondary(palette.accent, emptyList()),
+            )
+        }
     } else {
         null
     }

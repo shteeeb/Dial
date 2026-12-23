@@ -5,6 +5,8 @@ import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.plex.PlexConfig
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.spotify.SpotifyLibrary
+import com.music.bitchord.data.spotify.SPOTIFY_LOCAL_PREFIX
+import com.music.bitchord.data.spotify.SpotifyLocalMatch
 import kotlinx.serialization.Serializable
 
 /** A service a playlist can be copied to and kept the same on. [label] is its own name, in every language. */
@@ -164,18 +166,31 @@ fun ownsSpotifyPlaylist(id: String, owner: String?, account: String?): Boolean =
 data class SyncSides(
     /** The songs the sync matched. */
     val synced: List<Song>,
-    /** In the copy, with no match in the YouTube Music playlist. */
+    /** In the copy, with no match in the YouTube Music playlist. Local files and songs tied to a file are not here. */
     val notOnYouTube: List<Song>,
     /** In the YouTube Music playlist, with no match in the copy. */
     val notOnCopy: List<Song>,
+    /** Files of the account's own computer in the copy (Spotify local files), not tied to anything yet. */
+    val localFiles: List<Song> = emptyList(),
+    /** In the copy, with no match in the YouTube Music playlist, but tied to a file on this device. */
+    val onDevice: List<Song> = emptyList(),
 )
+
+/** Whether the sync page row [videoId] is a Spotify local file. */
+fun isSpotifyLocalRow(videoId: String): Boolean = videoId.startsWith(SPOTIFY_LOCAL_PREFIX)
+
+/** Whether the sync page row [videoId] is a Spotify song of either kind. */
+fun isSpotifyRowId(videoId: String): Boolean = videoId.startsWith(SPOTIFY_TRACK_PREFIX) || isSpotifyLocalRow(videoId)
 
 /**
  * Sorts the songs of the YouTube Music playlist ([youTube]) and of its copy
  * ([remote], each row's videoId its id on the service; empty where the copy
  * was not read) by what [tracks], the sync's matches, ties together.
+ * [onDevice] holds the ids of copy rows that are tied to a file on the device:
+ * a file cannot be in a YouTube Music playlist, so those rows stay with no
+ * match there, and are listed apart.
  */
-fun syncSides(tracks: Map<String, String>, youTube: List<Song>, remote: List<Song>): SyncSides {
+fun syncSides(tracks: Map<String, String>, youTube: List<Song>, remote: List<Song>, onDevice: Set<String> = emptySet()): SyncSides {
     val mine = youTube.distinctBy { it.videoId }
     val theirs = remote.distinctBy { it.videoId }
     val (matched, alone) = mine.partition { it.videoId in tracks }
@@ -183,7 +198,30 @@ fun syncSides(tracks: Map<String, String>, youTube: List<Song>, remote: List<Son
     val held = tracks.values.toHashSet()
     // A match YouTube Music does not list yet is shown as the copy has it.
     val unlisted = theirs.filter { it.videoId in held && it.videoId !in shown }
-    return SyncSides(matched + unlisted, theirs.filterNot { it.videoId in held }, alone)
+    val (tied, loose) = theirs.filterNot { it.videoId in held }.partition { it.videoId in onDevice }
+    val (files, others) = loose.partition { isSpotifyLocalRow(it.videoId) }
+    return SyncSides(matched + unlisted, others, alone, localFiles = files, onDevice = tied)
+}
+
+/**
+ * The rows to take out of a playlist for the songs [trackIds] (every row of
+ * each). A song in [keep], the ids the sync has matched, is never taken: only
+ * songs with no match are removed this way.
+ */
+fun entriesOfSongs(entries: List<RemoteEntry>, trackIds: Collection<String>, keep: Collection<String> = emptyList()): List<RemoteEntry> {
+    val wanted = trackIds.toHashSet() - keep.toHashSet()
+    return entries.filter { it.trackId in wanted }
+}
+
+/**
+ * Takes the songs [trackIds] out of the playlist [playlistId] on [target], and
+ * says how many rows went. Looks at the playlist first, so a song that is
+ * gone already (a second try) removes nothing and fails nothing.
+ */
+suspend fun removeSongs(target: SyncTarget, playlistId: String, trackIds: Collection<String>, keep: Collection<String> = emptyList()): Int {
+    val rows = entriesOfSongs(target.entries(playlistId), trackIds, keep)
+    if (rows.isNotEmpty()) target.remove(playlistId, rows)
+    return rows.size
 }
 
 /** [tracks] with the video [videoId] tied to [remoteId]; null where either is tied to another song already. */
@@ -256,3 +294,34 @@ private fun longestRising(values: List<Int>): List<Int> {
     }
     return run.asReversed()
 }
+
+/** The YouTube Music id and the copy's id that [rowId] (either of the two) is tied to in [tracks], or null. */
+fun pairOf(tracks: Map<String, String>, rowId: String): Pair<String, String>? =
+    tracks[rowId]?.let { rowId to it }
+        ?: tracks.entries.firstOrNull { it.value == rowId }?.let { it.key to it.value }
+
+/**
+ * [tracks] with the song of the copy [remoteId] tied to the YouTube Music song
+ * [videoId] in place of the one it had; to none where [videoId] is null (the
+ * song is matched to a file of the device, which is not in the playlist).
+ * Null where [videoId] is tied to another song of the copy already.
+ */
+fun rematched(tracks: Map<String, String>, remoteId: String, videoId: String?): Map<String, String>? {
+    val rest = tracks.filterValues { it != remoteId }
+    return when {
+        videoId == null -> rest
+        videoId in rest -> null
+        else -> rest + (videoId to remoteId)
+    }
+}
+
+/**
+ * The song among [candidates] that is surely the Spotify local file [song]
+ * ([SpotifyLocalMatch]'s rule: same title, artists, album and runtime within
+ * two seconds), or null. A candidate with no album is asked for it.
+ */
+suspend fun sureLocalMatch(song: SyncSong, candidates: List<Song>): Song? =
+    SpotifyLocalMatch.pick(
+        SpotifyLocalMatch.Wanted(song.title, song.artist, song.album, song.durationSec),
+        candidates,
+    ) { candidate -> com.music.bitchord.data.YtMusicRepository.trackLinks(candidate.videoId).getOrNull()?.albumName }

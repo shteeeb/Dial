@@ -41,6 +41,7 @@
     <string name="save_to_playlist">Save</string>
     <string name="start_radio">Radio</string>
     <string name="close_lyrics">Close lyrics</string>
+    <string name="captions">Captions</string>
     <string name="comments">Comments</string>
     <string name="comments_from_music_video">From the song's music video</string>
     <string name="comments_off">Comments are off</string>
@@ -75,6 +76,7 @@
     <string name="lyrics_already_in_language">Lyrics already in %1$s</string>
     <string name="lyrics_already_romanized">Lyrics already in Latin letters</string>
     <string name="lyrics_by">Lyrics by %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (auto-generated)</string>
     <string-array name="lyrics_loading_lines">
         <item>Getting the lyrics</item>
         <item>Finding the words</item>

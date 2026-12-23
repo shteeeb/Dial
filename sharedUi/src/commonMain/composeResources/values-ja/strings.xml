@@ -27,6 +27,7 @@
     <string name="save_to_playlist">保存</string>
     <string name="start_radio">ラジオ</string>
     <string name="close_lyrics">歌詞を閉じる</string>
+    <string name="captions">字幕</string>
     <string name="comments">コメント</string>
     <string name="comments_from_music_video">この曲のミュージックビデオから</string>
     <string name="comments_off">コメントはオフになっています</string>
@@ -61,6 +62,7 @@
     <string name="lyrics_already_in_language">歌詞はすでに%1$sです</string>
     <string name="lyrics_already_romanized">歌詞はすでにローマ字です</string>
     <string name="lyrics_by">歌詞提供：%1$s</string>
+    <string name="lyrics_auto_generated">%1$s（自動生成）</string>
     <string-array name="lyrics_loading_lines">
         <item>歌詞を取得中</item>
         <item>言葉を探しています</item>

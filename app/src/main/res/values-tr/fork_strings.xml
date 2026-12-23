@@ -512,4 +512,22 @@
     <string name="profile_menu_title">Profil ve sayfa denetimleri</string>
     <string name="profile_menu_expanded">Genişletildi</string>
     <string name="profile_menu_collapsed">Daraltıldı</string>
+    <string name="sync_remove_title">Şarkı kaldırılsın mı?</string>
+    <string name="sync_remove_title_many">%1$d şarkı kaldırılsın mı?</string>
+    <string name="sync_remove_text">Dial şarkıyı %1$s çalma listesinden kaldırır.</string>
+    <string name="sync_remove_text_many">Dial şarkıları %1$s çalma listesinden kaldırır.</string>
+    <string name="sync_remove_all">Tümünü kaldır</string>
+    <string name="sync_removed">%1$s listesinden kaldırıldı</string>
+    <string name="sync_remove_failed">Kaldırılamadı</string>
+    <string name="spotify_matching_wait">Dial şarkıları hâlâ eşleştiriyor</string>
+    <string name="sync_device_files">Cihaz dosyaları</string>
+    <string name="sync_device_hint">Müzik klasöründe ara</string>
+    <string name="sync_device_none">Müzik klasörünüzde eşleşen dosya yok. Klasörü Ayarlar’dan kontrol edin.</string>
+    <string name="sync_file_linked">Buradaki bir dosyaya bağlandı</string>
+    <string name="sync_local_files">Yerel dosyalar (%1$d)</string>
+    <string name="sync_local_hint">Kendi cihazınızdaki dosyalar. YouTube Music’te veya müzik klasörünüzde bulmak için birine dokunun.</string>
+    <string name="sync_on_device">Bu cihazda (%1$d)</string>
+    <string name="sync_on_device_hint">Bu şarkılar buradaki bir dosyadan çalınır. Dosya YouTube Music çalma listesinde olamaz, bu yüzden eşitleme bunları dışarıda bırakır. Değiştirmek için birine dokunun.</string>
+    <string name="sync_synced_hint">Eşleşmesini düzeltmek için bir şarkıya dokunun.</string>
+    <string name="spotify_local_file">Yerel dosya</string>
 </resources>

@@ -1,0 +1,3 @@
+{"data":{"playlistV2":{"content":{"totalCount":1,"items":[
+  {"uid":"local-full","itemV2":{"__typename":"LocalTrackResponseWrapper","data":{"__typename":"LocalTrack","name":"Two Word Title","artistName":"Home Band","albumName":"Basement Tapes","localTrackDuration":{"totalMilliseconds":141000},"uri":"spotify:local:Home+Band:Basement+Tapes:Two+Word+Title:141"}}}
+]}}}}

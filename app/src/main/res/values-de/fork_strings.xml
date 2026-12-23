@@ -512,4 +512,22 @@
     <string name="profile_menu_title">Profil und Seitenoptionen</string>
     <string name="profile_menu_expanded">Maximiert</string>
     <string name="profile_menu_collapsed">Minimiert</string>
+    <string name="sync_remove_title">Titel entfernen?</string>
+    <string name="sync_remove_title_many">%1$d Titel entfernen?</string>
+    <string name="sync_remove_text">Dial entfernt den Titel aus der %1$s-Playlist.</string>
+    <string name="sync_remove_text_many">Dial entfernt die Titel aus der %1$s-Playlist.</string>
+    <string name="sync_remove_all">Alle entfernen</string>
+    <string name="sync_removed">Aus %1$s entfernt</string>
+    <string name="sync_remove_failed">Entfernen nicht möglich</string>
+    <string name="spotify_matching_wait">Dial gleicht noch Titel ab</string>
+    <string name="sync_device_files">Gerätedateien</string>
+    <string name="sync_device_hint">Musikordner durchsuchen</string>
+    <string name="sync_device_none">Keine Datei in deinem Musikordner passt. Prüfe den Ordner in den Einstellungen.</string>
+    <string name="sync_file_linked">Mit einer Datei hier verknüpft</string>
+    <string name="sync_local_files">Lokale Dateien (%1$d)</string>
+    <string name="sync_local_hint">Dateien von deinem eigenen Gerät. Tippe auf einen Titel, um ihn bei YouTube Music oder in deinem Musikordner zu finden.</string>
+    <string name="sync_on_device">Auf diesem Gerät (%1$d)</string>
+    <string name="sync_on_device_hint">Diese Titel werden aus einer Datei hier abgespielt. Eine Datei kann nicht in einer YouTube-Music-Playlist sein, deshalb lässt der Abgleich sie aus. Tippe auf einen Titel, um ihn zu ändern.</string>
+    <string name="sync_synced_hint">Tippe auf einen Titel, um seine Zuordnung zu korrigieren.</string>
+    <string name="spotify_local_file">Lokale Datei</string>
 </resources>

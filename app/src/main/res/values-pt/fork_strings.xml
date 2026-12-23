@@ -512,4 +512,22 @@
     <string name="profile_menu_title">Perfil e controles da página</string>
     <string name="profile_menu_expanded">Aberto</string>
     <string name="profile_menu_collapsed">Fechado</string>
+    <string name="sync_remove_title">Remover música?</string>
+    <string name="sync_remove_title_many">Remover %1$d músicas?</string>
+    <string name="sync_remove_text">O Dial remove a música da playlist do %1$s.</string>
+    <string name="sync_remove_text_many">O Dial remove as músicas da playlist do %1$s.</string>
+    <string name="sync_remove_all">Remover todas</string>
+    <string name="sync_removed">Removida do %1$s</string>
+    <string name="sync_remove_failed">Não foi possível remover</string>
+    <string name="spotify_matching_wait">O Dial ainda está associando as músicas</string>
+    <string name="sync_device_files">Arquivos do dispositivo</string>
+    <string name="sync_device_hint">Pesquisar na sua pasta de músicas</string>
+    <string name="sync_device_none">Nenhum arquivo da sua pasta de músicas corresponde. Verifique a pasta nas Configurações.</string>
+    <string name="sync_file_linked">Vinculado a um arquivo aqui</string>
+    <string name="sync_local_files">Arquivos locais (%1$d)</string>
+    <string name="sync_local_hint">Arquivos do seu próprio dispositivo. Toque em um para encontrá-lo no YouTube Music ou na sua pasta de músicas.</string>
+    <string name="sync_on_device">Neste dispositivo (%1$d)</string>
+    <string name="sync_on_device_hint">Estas músicas tocam de um arquivo aqui. Um arquivo não pode ficar numa playlist do YouTube Music, então a sincronização as deixa de fora. Toque em uma para alterar.</string>
+    <string name="sync_synced_hint">Toque em uma música para corrigir a correspondência.</string>
+    <string name="spotify_local_file">Arquivo local</string>
 </resources>

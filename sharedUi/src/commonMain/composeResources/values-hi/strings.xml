@@ -27,6 +27,7 @@
     <string name="save_to_playlist">सेव करें</string>
     <string name="start_radio">रेडियो</string>
     <string name="close_lyrics">लिरिक्स बंद करें</string>
+    <string name="captions">कैप्शन</string>
     <string name="comments">टिप्पणियाँ</string>
     <string name="comments_from_music_video">गाने के म्यूज़िक वीडियो से</string>
     <string name="comments_off">टिप्पणियाँ बंद हैं</string>
@@ -61,6 +62,7 @@
     <string name="lyrics_already_in_language">बोल पहले से %1$s में हैं</string>
     <string name="lyrics_already_romanized">बोल पहले से रोमन लिपि में हैं</string>
     <string name="lyrics_by">%1$s द्वारा लिरिक्स</string>
+    <string name="lyrics_auto_generated">%1$s (अपने-आप बने)</string>
     <string-array name="lyrics_loading_lines">
         <item>लिरिक्स लाए जा रहे हैं</item>
         <item>शब्द ढूंढे जा रहे हैं</item>

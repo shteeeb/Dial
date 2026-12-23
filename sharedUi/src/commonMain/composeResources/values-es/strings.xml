@@ -27,6 +27,7 @@
     <string name="save_to_playlist">Guardar</string>
     <string name="start_radio">Radio</string>
     <string name="close_lyrics">Cerrar letra</string>
+    <string name="captions">Subtítulos</string>
     <string name="comments">Comentarios</string>
     <string name="comments_from_music_video">Del videoclip de la canción</string>
     <string name="comments_off">Los comentarios están desactivados</string>
@@ -61,6 +62,7 @@
     <string name="lyrics_already_in_language">La letra ya está en %1$s</string>
     <string name="lyrics_already_romanized">La letra ya usa letras latinas</string>
     <string name="lyrics_by">Letra de %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (generados automáticamente)</string>
     <string-array name="lyrics_loading_lines">
         <item>Buscando la letra</item>
         <item>Encontrando las palabras</item>

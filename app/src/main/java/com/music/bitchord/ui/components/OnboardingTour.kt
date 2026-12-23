@@ -486,6 +486,8 @@ fun OnboardingHost(
     val accent = (LocalNowPlayingTint.current ?: MaterialTheme.colorScheme.primary).let {
         if (it == Color.White || it == Color.Black) AccentRed else it
     }
+    // Under the tour's words: toned in the Google theme, so they stay light.
+    val accentFill = googleInkFill(accent)
     val ringAlpha by rememberInfiniteTransition(label = "tourRing").animateFloat(
         initialValue = 0.45f,
         targetValue = 1f,
@@ -714,8 +716,8 @@ fun OnboardingHost(
                                         onClick = onSignIn,
                                         shape = RoundedCornerShape(50),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = accent,
-                                            contentColor = tonalInk(accent),
+                                            containerColor = accentFill,
+                                            contentColor = tonalInk(accentFill),
                                         ),
                                         modifier = Modifier.fillMaxWidth().height(46.dp),
                                     ) {
@@ -903,8 +905,8 @@ fun OnboardingHost(
                                 onClick = finish,
                                 shape = RoundedCornerShape(50),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = accent,
-                                    contentColor = tonalInk(accent),
+                                    containerColor = accentFill,
+                                    contentColor = tonalInk(accentFill),
                                 ),
                                 modifier = Modifier.fillMaxWidth().height(46.dp),
                             ) {
@@ -938,8 +940,8 @@ fun OnboardingHost(
                                 onClick = { current.next()?.let { step = it } },
                                 shape = RoundedCornerShape(50),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = accent,
-                                    contentColor = tonalInk(accent),
+                                    containerColor = accentFill,
+                                    contentColor = tonalInk(accentFill),
                                 ),
                             ) {
                                 Text(
@@ -1027,15 +1029,16 @@ private fun DemoBeatChips(
     ) {
         labels.forEachIndexed { idx, label ->
             val selected = idx == selectedIndex
+            val fill = googleInkFill(accent)
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = if (selected) FontWeight.W700 else FontWeight.W500,
                 ),
-                color = if (selected) tonalInk(accent) else contentColor.copy(alpha = 0.76f),
+                color = if (selected) tonalInk(fill) else contentColor.copy(alpha = 0.76f),
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(if (selected) accent else contentColor.copy(alpha = 0.10f))
+                    .background(if (selected) fill else contentColor.copy(alpha = 0.10f))
                     .clickable { onSelect(idx) }
                     .padding(horizontal = 11.dp, vertical = 6.dp),
             )
@@ -1060,13 +1063,14 @@ private fun FallbackMoodBadgesPreview(accent: Color, contentColor: Color) {
     ) {
         badges.forEachIndexed { idx, label ->
             val selected = idx == litIndex
+            val fill = googleInkFill(accent)
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.W600),
-                color = if (selected) tonalInk(accent) else contentColor.copy(alpha = 0.8f),
+                color = if (selected) tonalInk(fill) else contentColor.copy(alpha = 0.8f),
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(if (selected) accent else contentColor.copy(alpha = 0.11f))
+                    .background(if (selected) fill else contentColor.copy(alpha = 0.11f))
                     .padding(horizontal = 11.dp, vertical = 6.dp),
             )
         }

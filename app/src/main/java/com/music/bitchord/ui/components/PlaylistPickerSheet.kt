@@ -206,6 +206,7 @@ fun PlaylistPickerSheet(
                 val adds = playlists.filter { it.playlistId in selected && it.playlistId !in members }
                 val removes = playlists.filter { it.playlistId in selected && it.playlistId in members }
                 Button(
+                    colors = wordButtonColors(),
                     onClick = {
                         if (adds.isNotEmpty()) onAdd(adds)
                         if (removes.isNotEmpty()) onRemove?.invoke(removes)
@@ -443,6 +444,7 @@ private fun NewPlaylistForm(
 
         Spacer(Modifier.height(20.dp))
         Button(
+            colors = wordButtonColors(),
             onClick = submit,
             enabled = name.isNotBlank(),
             modifier = Modifier
@@ -553,6 +555,7 @@ internal fun RenamePlaylistForm(
             )
         }
         Button(
+            colors = wordButtonColors(),
             onClick = submit,
             enabled = name.isNotBlank() && name != playlist.title,
             modifier = Modifier
@@ -595,13 +598,19 @@ private fun PrivacySegment(
     showLabel: Boolean = selected,
     modifier: Modifier = Modifier,
 ) {
+    // The Google theme's picked segment takes a toned fill: its word stays light.
+    val picked = if (googleTheme()) googleWordButtonFill(MaterialTheme.colorScheme.primary) else null
     val fill by androidx.compose.animation.animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+        if (selected) picked ?: MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
         androidx.compose.animation.core.tween(PRIVACY_SEGMENT_MS),
         label = "privacyFill",
     )
     val content by androidx.compose.animation.animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+        if (selected) {
+            picked?.let { com.music.bitchord.ui.player.tonalInk(it) } ?: MaterialTheme.colorScheme.onPrimary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
         androidx.compose.animation.core.tween(PRIVACY_SEGMENT_MS),
         label = "privacyInk",
     )

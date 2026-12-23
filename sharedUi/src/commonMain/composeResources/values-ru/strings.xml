@@ -27,6 +27,7 @@
     <string name="save_to_playlist">Сохранить</string>
     <string name="start_radio">Радио</string>
     <string name="close_lyrics">Закрыть текст песни</string>
+    <string name="captions">Субтитры</string>
     <string name="comments">Комментарии</string>
     <string name="comments_from_music_video">Из клипа на эту песню</string>
     <string name="comments_off">Комментарии отключены</string>
@@ -61,6 +62,7 @@
     <string name="lyrics_already_in_language">Текст уже на языке: %1$s</string>
     <string name="lyrics_already_romanized">Текст уже латиницей</string>
     <string name="lyrics_by">Текст песни: %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (созданы автоматически)</string>
     <string-array name="lyrics_loading_lines">
         <item>Загружаем текст</item>
         <item>Ищем слова</item>

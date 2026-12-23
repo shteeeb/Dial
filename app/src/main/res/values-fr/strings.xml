@@ -1490,7 +1490,7 @@
     <string name="song_fix_find_video_detail">Chercher une vidéo à utiliser comme Canvas</string>
     <string name="song_fix_find_video_about">Choisissez le clip à afficher comme Canvas de ce titre. Il sera conservé pour ce titre.</string>
     <string name="song_fix_video_paired">Vidéo définie comme Canvas</string>
-    <string name="song_fix_find_song">Trouver le bon titre</string>
+    <string name="song_fix_find_song">Corriger la correspondance du titre</string>
     <string name="song_fix_find_song_detail">L\'audio est un autre titre</string>
     <string name="song_fix_find_song_about">Choisissez le titre qui doit être lu ici. Il sera lu à sa place désormais.</string>
     <string name="song_fix_song_picked">Lecture de votre titre</string>
@@ -1515,6 +1515,7 @@
     <string name="old_app_notice_got_it">Compris</string>
     <string name="episode_info">Infos</string>
     <string name="episode_play_video">Lire la vidéo</string>
+    <string name="comments">Commentaires</string>
     <string name="search_podcasts_hint">Rechercher des podcasts</string>
     <string name="podcast_search_hint">Recherchez des émissions et des épisodes.</string>
     <string name="podcast_search_library_hint">Recherchez dans les émissions que vous suivez, celles de votre cadran et vos épisodes à écouter plus tard.</string>

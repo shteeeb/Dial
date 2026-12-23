@@ -27,6 +27,7 @@
     <string name="save_to_playlist">บันทึก</string>
     <string name="start_radio">วิทยุ</string>
     <string name="close_lyrics">ปิดเนื้อเพลง</string>
+    <string name="captions">คำบรรยาย</string>
     <string name="comments">ความคิดเห็น</string>
     <string name="comments_from_music_video">จากมิวสิกวิดีโอของเพลงนี้</string>
     <string name="comments_off">ความคิดเห็นถูกปิดอยู่</string>
@@ -61,6 +62,7 @@
     <string name="lyrics_already_in_language">เนื้อเพลงเป็น%1$sอยู่แล้ว</string>
     <string name="lyrics_already_romanized">เนื้อเพลงเป็นอักษรละตินอยู่แล้ว</string>
     <string name="lyrics_by">เนื้อเพลงโดย %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (สร้างอัตโนมัติ)</string>
     <string-array name="lyrics_loading_lines">
         <item>กำลังดึงเนื้อเพลง</item>
         <item>กำลังหาคำร้อง</item>

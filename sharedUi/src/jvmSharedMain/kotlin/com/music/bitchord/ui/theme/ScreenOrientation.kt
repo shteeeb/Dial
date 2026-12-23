@@ -10,6 +10,9 @@ import androidx.compose.runtime.Composable
  * back to the sensor, when this leaves composition.
  */
 interface ScreenOrientation {
+    /** Whether the screen turns when asked. A large one (a tablet, an open foldable) may ignore it. */
+    val turns: Boolean
+
     fun landscape()
     fun portrait()
 }

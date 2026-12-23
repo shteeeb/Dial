@@ -542,4 +542,22 @@
     <string name="profile_menu_title">Profile and page controls</string>
     <string name="profile_menu_expanded">Expanded</string>
     <string name="profile_menu_collapsed">Collapsed</string>
+    <string name="sync_remove_title">Remove song?</string>
+    <string name="sync_remove_title_many">Remove %1$d songs?</string>
+    <string name="sync_remove_text">Dial takes the song out of the %1$s playlist.</string>
+    <string name="sync_remove_text_many">Dial takes the songs out of the %1$s playlist.</string>
+    <string name="sync_remove_all">Remove all</string>
+    <string name="sync_removed">Removed from %1$s</string>
+    <string name="sync_remove_failed">Could not remove</string>
+    <string name="spotify_matching_wait">Dial is still matching songs</string>
+    <string name="sync_device_files">Device files</string>
+    <string name="sync_device_hint">Search your music folder</string>
+    <string name="sync_device_none">No file in your music folder matches. Check the folder in Settings.</string>
+    <string name="sync_file_linked">Linked to a file here</string>
+    <string name="sync_local_files">Local files (%1$d)</string>
+    <string name="sync_local_hint">Files from your own device. Tap one to find it on YouTube Music or in your music folder.</string>
+    <string name="sync_on_device">On this device (%1$d)</string>
+    <string name="sync_on_device_hint">These songs play from a file here. A file cannot be in a YouTube Music playlist, so the sync leaves them out. Tap one to change it.</string>
+    <string name="sync_synced_hint">Tap a song to fix its match.</string>
+    <string name="spotify_local_file">Local file</string>
 </resources>

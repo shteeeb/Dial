@@ -512,4 +512,22 @@
     <string name="profile_menu_title">โปรไฟล์และตัวควบคุมของหน้า</string>
     <string name="profile_menu_expanded">ขยายอยู่</string>
     <string name="profile_menu_collapsed">ยุบอยู่</string>
+    <string name="sync_remove_title">ลบเพลงนี้ไหม?</string>
+    <string name="sync_remove_title_many">ลบ %1$d เพลงไหม?</string>
+    <string name="sync_remove_text">Dial จะลบเพลงออกจากเพลย์ลิสต์ %1$s</string>
+    <string name="sync_remove_text_many">Dial จะลบเพลงออกจากเพลย์ลิสต์ %1$s</string>
+    <string name="sync_remove_all">ลบทั้งหมด</string>
+    <string name="sync_removed">ลบออกจาก %1$s แล้ว</string>
+    <string name="sync_remove_failed">ลบไม่ได้</string>
+    <string name="spotify_matching_wait">Dial ยังจับคู่เพลงอยู่</string>
+    <string name="sync_device_files">ไฟล์ในอุปกรณ์</string>
+    <string name="sync_device_hint">ค้นหาในโฟลเดอร์เพลงของคุณ</string>
+    <string name="sync_device_none">ไม่มีไฟล์ในโฟลเดอร์เพลงที่ตรงกัน ตรวจสอบโฟลเดอร์ในการตั้งค่า</string>
+    <string name="sync_file_linked">เชื่อมโยงกับไฟล์ในเครื่องแล้ว</string>
+    <string name="sync_local_files">ไฟล์ในเครื่อง (%1$d)</string>
+    <string name="sync_local_hint">ไฟล์จากอุปกรณ์ของคุณเอง แตะเพื่อค้นหาใน YouTube Music หรือในโฟลเดอร์เพลงของคุณ</string>
+    <string name="sync_on_device">ในอุปกรณ์นี้ (%1$d)</string>
+    <string name="sync_on_device_hint">เพลงเหล่านี้เล่นจากไฟล์ในเครื่อง ไฟล์ไม่สามารถอยู่ในเพลย์ลิสต์ YouTube Music ได้ การซิงค์จึงข้ามเพลงเหล่านี้ แตะเพื่อเปลี่ยน</string>
+    <string name="sync_synced_hint">แตะเพลงเพื่อแก้ไขการจับคู่</string>
+    <string name="spotify_local_file">ไฟล์ในเครื่อง</string>
 </resources>

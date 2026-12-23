@@ -1017,6 +1017,13 @@ private class DockFrame {
     /** The cover flying this trip in the sleeve's place — see [CoverFlight]. */
     var flier: CoverFlight? = null
         private set
+
+    /**
+     * A video or a Canvas has the whole screen, or an animated cover is
+     * playing in the full-bleed cover: the still cover does not fly over it.
+     */
+    var clipBehind = false
+
     /** The sleeve is what flies this trip. */
     var sleeveFlies = false
         private set
@@ -1073,6 +1080,7 @@ private class DockFrame {
             dock.textFlight.flying = true
         }
         if (flier != null || sleeveFlies) return
+        if (!stillCoverMayFly(tripCredits, clipBehind)) return
         val candidate = if (tripCredits) dock.creditsFlight else dock.artFlight
         // On the way up, only while the pill's own cover is still there to
         // take off from: later than that it would appear in mid-air.
@@ -1896,8 +1904,10 @@ fun NowPlayingScreen(
     var showCast by remember { mutableStateOf(false) }
     var showAudioOutput by remember { mutableStateOf(false) }
     var showLyricsProviders by remember { mutableStateOf(false) }
-    // A podcast episode's comments, which its lyrics button opens — see [EpisodeCommentsSheet].
+    // A podcast episode's comments, which have a button of their own beside its
+    // captions, and the captions' place when it has none — see [EpisodeCommentsSheet].
     var showComments by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { com.music.bitchord.data.EpisodeComments.asked.collect { showComments = true } }
     // Whether a song has comments to read anywhere: its own upload, the song a
     // file of it is matched to, or its music video. Follows a match made or a
     // music video found while it plays, not only the next song.
@@ -2020,10 +2030,18 @@ fun NowPlayingScreen(
     val episodeVideo = musicVideo && song.isEpisode
     // Not in the YT Music layout, which keeps the video where the cover is.
     val videoBesideLyrics = musicVideo && !episodeVideo && landscapeLayout && lyricsOpen && !ytMusicLayout
+    // The full-screen video left by its exit button where the screen does not
+    // turn (see [videoExit]): the sideways player as it is for a song, the
+    // picture behind it, or where the cover is in the YT Music layout. Until
+    // the video is asked for again, or the player is upright.
+    var videoLeft by remember { mutableStateOf(false) }
+    LaunchedEffect(landscapeLayout) { if (!landscapeLayout) videoLeft = false }
+    val videoLeftSideways = videoLeft && landscapeLayout && musicVideo
+    val videoLeftBehind = videoLeftSideways && !ytMusicLayout && !videoBesideLyrics
     val videoAsCanvas = musicVideo && if (episodeVideo) {
-        !landscapeLayout
+        !landscapeLayout || videoLeftBehind
     } else {
-        (playerRunsFullBleed(windowWidth, windowHeight) && videoArtAllowed) || videoBesideLyrics
+        (playerRunsFullBleed(windowWidth, windowHeight) && videoArtAllowed) || videoBesideLyrics || videoLeftBehind
     }
     val videoMode = musicVideo && !videoAsCanvas
     val clipBehindPlayer = playerRunsFullBleed(windowWidth, windowHeight) || landscapeLayout
@@ -2122,7 +2140,11 @@ fun NowPlayingScreen(
     // On a tablet the video has the screen to itself once the player is left
     // alone, with the cover, the song and the artist small in the corner; a
     // tap brings the player back. Only a music video: a Canvas keeps the player.
-    val landscapeVideoCorner = landscapeControlsBeside && landscapeVideoBehind
+    // Nor one that was just left: that would be full screen again by itself.
+    val landscapeVideoCorner = landscapeControlsBeside && landscapeVideoBehind && !videoLeftBehind
+    val openLandscapeVideo: () -> Unit = {
+        if (videoLeftBehind) videoLeft = false else landscapeVideoFullscreenAsked = true
+    }
     // A channel, not a counter read here: a counter recomposed this whole
     // screen at every sample of a drag.
     val landscapeTouches = remember { Channel<Unit>(Channel.CONFLATED) }
@@ -2155,6 +2177,14 @@ fun NowPlayingScreen(
     // is the whole screen. The full-screen buttons turn the phone's screen
     // rather than switching a layout.
     val screenOrientation = rememberScreenOrientation()
+    val leaveFullWindow = LocalLeavePlayerFullWindow.current
+    val exitVideo: () -> Unit = {
+        when (videoExit(screenOrientation.turns, grown = leaveFullWindow != null)) {
+            VideoExit.TURN -> screenOrientation.portrait()
+            VideoExit.PANE -> leaveFullWindow?.invoke()
+            VideoExit.LAYOUT -> videoLeft = true
+        }
+    }
     // What the hidden player loading the next track's clip has reported, by
     // the clip's url — see [PreloadedClip]. Not keyed on anything: it has to
     // outlive the very pass in which that track becomes this one.
@@ -2407,8 +2437,8 @@ fun NowPlayingScreen(
     // open but the half-player was not, so every trip into lyrics briefly
     // started an exit animation and reversed it on the following frame.
     val openLyrics: () -> Unit = {
-        if (song.isEpisode) {
-            // An episode has no lyrics to open: its comments are what there is to read.
+        if (song.isEpisode && lyrics.isNullOrEmpty()) {
+            // An episode with no captions has no words to open: its comments are what there is to read.
             showComments = true
         } else {
             lyricsControlsOpen = true
@@ -3003,8 +3033,10 @@ fun NowPlayingScreen(
     // And only for a song with timed lyrics, word by word or line by line:
     // with none, or plain lyrics only, there is no line, and the controls
     // close up the room it took.
+    val episodeCaptions = song.isEpisode && !lyrics.isNullOrEmpty()
+    val episodeCommentsButton = episodeButtonOpensComments(song.isEpisode, lyricsOpen, episodeCaptions)
     val lyricStripShown = rememberLyricLineWanted(
-        allowed = syncedLyricsEnabled && lyricsLineWanted && !lyricsInstrumental && !song.isEpisode,
+        allowed = syncedLyricsEnabled && lyricsLineWanted && !lyricsInstrumental && (!song.isEpisode || !lyrics.isNullOrEmpty()),
         trackKey = song.videoId,
         lines = lyricsTranslation.displayedLyrics,
         unavailable = lyricsUnavailable,
@@ -3014,7 +3046,7 @@ fun NowPlayingScreen(
     // an episode, or with the line switched off, where no song has one.
     val lyricSlotFold = rememberLyricSlotFold(
         shown = lyricStripShown,
-        held = syncedLyricsEnabled && lyricsLineWanted && !song.isEpisode,
+        held = syncedLyricsEnabled && lyricsLineWanted && (!song.isEpisode || !lyrics.isNullOrEmpty()),
     )
     // How compact the control deck is: under the queue and lyrics, or over a
     // Canvas in the mode above. Read only in layout and draw lambdas.
@@ -3378,8 +3410,12 @@ fun NowPlayingScreen(
             shuffleEnabled = shuffleEnabled,
             repeatMode = repeatMode,
             autoplayEnabled = autoplayEnabled,
-            onToggleLyrics = toggleLyrics,
-            comments = song.isEpisode,
+            // An episode's button opens its captions, and its comments where it
+            // has none; with captions the comments have a button beside it.
+            onToggleLyrics = if (episodeCommentsButton) ({ showComments = true }) else toggleLyrics,
+            comments = episodeCommentsButton,
+            captions = episodeCaptions,
+            onOpenComments = if (episodeCaptions && hasCommentsSource) ({ showComments = true }) else null,
             onToggleQueue = toggleQueue,
             onToggleShuffle = onToggleShuffle,
             onCycleRepeat = onCycleRepeat,
@@ -3445,7 +3481,9 @@ fun NowPlayingScreen(
                 fromMusicVideo = commentsFrom.second,
             )
         }
-        if (showLyricsProviders) {
+        // An episode's words are its captions: there is nobody else to ask.
+        if (showLyricsProviders && song.isEpisode) SideEffect { showLyricsProviders = false }
+        if (showLyricsProviders && !song.isEpisode) {
             LyricsProviderSheet(
                 hazeState = playerHaze,
                 currentSource = lyricsSource,
@@ -3621,7 +3659,7 @@ fun NowPlayingScreen(
     // A podcast episode's video sideways is the whole screen in either layout:
     // the YT Music layout keeps a music video where the cover is, but there an
     // episode's picture was the size of the cover, on a screen made to watch it.
-    if (landscape && videoMode && (!ytMusicLayout || episodeVideo)) {
+    if (landscape && videoMode && !videoLeftSideways && (!ytMusicLayout || episodeVideo)) {
         val versionAligning by PlayerSettings.versionAlignmentInProgress.collectAsStateWithLifecycle()
         val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
         Box(modifier = modifier.fillMaxSize().then(dockHost)) {
@@ -3638,7 +3676,10 @@ fun NowPlayingScreen(
                 // cover is what is watched, and it is dimmed a little under
                 // the controls as the picture is.
                 episode = song.isEpisode,
-                onExitFullscreen = screenOrientation::portrait,
+                captions = if (episodeCaptions) lyricsTranslation.displayedLyrics else null,
+                captionsPlayhead = lyricsPlayhead,
+                captionsMoving = isPlaying && position.advancing,
+                onExitFullscreen = exitVideo,
                 scrubber = {
                     PlayerScrubber(
                         shown = shown,
@@ -3987,6 +4028,8 @@ fun NowPlayingScreen(
                             // [landscapeDockPose] gives it.
                             .drawWithContent {
                                 dockFrame.sleeveReady = true
+                                // The sideways sleeve is beside the video, not under it.
+                                dockFrame.clipBehind = false
                                 val pose = if (docking()) landscapeDockPose() else null
                                 if (pose != null) {
                                     dockFrame.portalLeft = pose.left
@@ -4046,11 +4089,7 @@ fun NowPlayingScreen(
                                 onOpenMenu = onOpenMenu,
                                 onOpenAlbum = onOpenAlbum,
                                 onOpenArtist = onOpenArtist,
-                                onFullscreenVideo = if (landscapeVideoBehind) {
-                                    { landscapeVideoFullscreenAsked = true }
-                                } else {
-                                    null
-                                },
+                                onFullscreenVideo = openLandscapeVideo.takeIf { landscapeVideoBehind },
                             )
                         },
                         lyricStrip = if (lyricStripShown) {
@@ -4184,11 +4223,7 @@ fun NowPlayingScreen(
                 },
                 chromeHidden = landscapeVideoFullscreen,
                 // A tap on empty space does what the full-screen button does.
-                onBackgroundTap = if (landscapeVideoBehind) {
-                    { landscapeVideoFullscreenAsked = true }
-                } else {
-                    null
-                },
+                onBackgroundTap = openLandscapeVideo.takeIf { landscapeVideoBehind },
             )
             // On a tablet, what is left of the player while the video shows.
             VideoCornerCard(
@@ -4254,6 +4289,7 @@ fun NowPlayingScreen(
         val ytAnimatedCoverUp = ytBackdropClip == null && canvas != null && canvasRendered &&
             fullBleedArt && !videoMode
         SideEffect {
+            dockFrame.clipBehind = ytClipUp || ytAnimatedCoverUp
             dockFrame.creditsFly = ytCreditsCoverShown(ytClipUp, ytAnimatedCoverUp, ytClipAwaited) &&
                 coverBesideTitle && !song.isEpisode && !lyricsOpen && !queueOpen
         }
@@ -4530,13 +4566,13 @@ fun NowPlayingScreen(
                     videoMode = videoMode,
                     videoRendered = videoRendered,
                     onVideoRenderedChange = { videoRendered = it },
-                    onVideoFullscreen = screenOrientation::landscape,
+                    onVideoFullscreen = { if (videoLeftSideways) videoLeft = false else screenOrientation.landscape() },
                     lastCoverHidden = { sleeveClipUp[0] || ytHandingOff != null },
                     holdCoverForClip = { ytClipNowKey != null && ytClipInFor != ytClipNowKey },
                     clipOverCover = { ytClipNowKey != null && ytClipInFor == ytClipNowKey },
                     statusBarTop = statusBarTop,
                     showRevertCue = showRevertCue,
-                    comments = song.isEpisode,
+                    comments = song.isEpisode && lyrics.isNullOrEmpty(),
                     lyricsOpen = lyricsOpen,
                     queueOpen = queueOpen,
                     onOpenLyrics = openLyrics,
@@ -6511,7 +6547,10 @@ fun NowPlayingScreen(
                         !lyricsOpen && !queueOpen
                     // It is then what flies to the mini player's cover and
                     // back, the sleeve being under the Canvas.
-                    SideEffect { dockFrame.creditsFly = creditsCoverUp && coverBesideTitle && !song.isEpisode }
+                    SideEffect {
+                        dockFrame.clipBehind = canvasUp
+                        dockFrame.creditsFly = creditsCoverUp && coverBesideTitle && !song.isEpisode
+                    }
                     CanvasCreditsCover(
                         song = song,
                         visible = creditsCoverUp,

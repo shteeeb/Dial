@@ -31,6 +31,15 @@ class EmbeddedLyricsTest {
     private val lrc = "[00:01.00]first line\n[00:05.00]second line"
 
     @Test
+    fun `an episode's file is believed only when its text is marked as captions`() {
+        val lrc = "[00:01.00]a line"
+        assertEquals(true, EmbeddedLyrics.usable(lrc, episode = false))
+        assertEquals(false, EmbeddedLyrics.usable(lrc, episode = true))
+        val marked = com.music.bitchord.data.lyrics.YouTubeCaptionLyrics.FILE_MARK + "\n" + lrc
+        assertEquals(true, EmbeddedLyrics.usable(marked, episode = true))
+    }
+
+    @Test
     fun `an m4a written by the tagger reads back`() {
         val tagged = Mp4Tagger.tag(
             bytes = minimalMp4(),

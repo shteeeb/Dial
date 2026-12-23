@@ -1469,7 +1469,7 @@
     <string name="song_fix_find_video_detail">搜尋影片用作 Canvas</string>
     <string name="song_fix_find_video_about">選擇要作為這首歌 Canvas 顯示的音樂影片。會為這首歌保存。</string>
     <string name="song_fix_video_paired">已將影片設為 Canvas</string>
-    <string name="song_fix_find_song">尋找正確的歌曲</string>
+    <string name="song_fix_find_song">修正歌曲配對</string>
     <string name="song_fix_find_song_detail">音訊是另一首歌</string>
     <string name="song_fix_find_song_about">選擇這裡應播放的歌曲。今後會用它代替播放。</string>
     <string name="song_fix_song_picked">正在播放所選歌曲</string>
@@ -1494,6 +1494,7 @@
     <string name="old_app_notice_got_it">知道了</string>
     <string name="episode_info">資訊</string>
     <string name="episode_play_video">播放影片</string>
+    <string name="comments">留言</string>
     <string name="search_podcasts_hint">搜尋 Podcast</string>
     <string name="podcast_search_hint">搜尋節目和單集。</string>
     <string name="podcast_search_library_hint">在你追蹤的節目、轉盤上的節目和稍後收聽的單集中搜尋。</string>

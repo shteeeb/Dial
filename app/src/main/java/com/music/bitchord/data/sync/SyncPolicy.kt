@@ -82,7 +82,7 @@ object SyncPolicy {
         "custom_library_grid_columns", "custom_library_grid_columns_songs", "custom_library_grid_columns_artists",
         "custom_library_grid_columns_albums",
         // Caches and runtime state, not choices.
-        "last_version_code", "last_player_screen", "app_icon_retired_migrated",
+        "last_version_code", "last_player_screen", "video_captions", "app_icon_retired_migrated",
         "custom_last_speed_dial", "custom_last_podcast_dial", "custom_last_dial_new_releases",
         "custom_podcast_shows_for_you", "custom_podcast_shows_title", "custom_podcast_shows_listener",
         // What was searched on this device: history, like the play history files.

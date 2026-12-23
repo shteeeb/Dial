@@ -57,6 +57,15 @@ class SwappedRowsTest {
     }
 
     @Test
+    fun `a row that becomes a file of this device shows the file's cover`() {
+        val art = HeldRowArt()
+        art.over(listOf(pending("a", "sp-a"), pending("b", "sp-b")))
+        val file = matched("content://media/external/audio/media/7", "file-art").copy(localUri = "content://media/external/audio/media/7")
+        val after = art.over(listOf(file, matched("yt-b", "yt-art-b")))
+        assertEquals(mapOf("yt-b" to "sp-b"), after)
+    }
+
+    @Test
     fun `a waiting row with no artwork takes its match's`() {
         val art = HeldRowArt()
         art.over(listOf(pending("a", null)))

@@ -27,6 +27,7 @@
     <string name="save_to_playlist">Lưu</string>
     <string name="start_radio">Đài phát</string>
     <string name="close_lyrics">Đóng lời bài hát</string>
+    <string name="captions">Phụ đề</string>
     <string name="comments">Bình luận</string>
     <string name="comments_from_music_video">Từ video âm nhạc của bài hát</string>
     <string name="comments_off">Bình luận đã bị tắt</string>
@@ -61,6 +62,7 @@
     <string name="lyrics_already_in_language">Lời đã là %1$s</string>
     <string name="lyrics_already_romanized">Lời đã dùng chữ Latinh</string>
     <string name="lyrics_by">Lời bài hát bởi %1$s</string>
+    <string name="lyrics_auto_generated">%1$s (tạo tự động)</string>
     <string-array name="lyrics_loading_lines">
         <item>Đang tải lời bài hát</item>
         <item>Đang tìm lời ca</item>

@@ -11,6 +11,9 @@ import com.music.bitchord.data.sources.TrackMatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.json.JSONArray
@@ -43,6 +46,7 @@ object LocalLinks {
 
     private const val PREF_NAME = "local_links"
     private const val KEY_LINKS = "links"
+    private const val KEY_PICKED = "picked"
     private const val CANDIDATES = 8
 
     private var prefs: SharedPreferences? = null
@@ -63,8 +67,14 @@ object LocalLinks {
         // comments) is asked for a matched file's song there.
         YouTubeTwin.resolver = { song -> linkFor(song)?.videoId }
         YouTubeTwin.changes = links
-        // A Spotify song matched by hand plays as that song wherever it is listed.
-        com.music.bitchord.data.spotify.SpotifyImporter.pinned = { track ->
+        SpotifyDeviceLinks.init(context)
+        SpotifyOrigins.init(context)
+        picked = p.getStringSet(KEY_PICKED, null)?.toSet().orEmpty()
+        com.music.bitchord.data.spotify.SpotifyImporter.matched = { track, song -> SpotifyOrigins.note(song.videoId, track.id) }
+        // A Spotify song matched by hand plays as that song wherever it is listed:
+        // the file picked from the device first, else the YouTube Music song.
+        com.music.bitchord.data.spotify.SpotifyImporter.pinned = pin@{ track ->
+            SpotifyDeviceLinks.songFor(track.id)?.let { return@pin it }
             spotifyLink(track.id)?.let { link ->
                 Song(
                     videoId = link.videoId,
@@ -131,6 +141,20 @@ object LocalLinks {
     /** A Spotify song's key: its Spotify track id after this. */
     internal const val SPOTIFY_PREFIX = "spotify-track:"
 
+    /**
+     * What is picked by hand for each Spotify track that has a pick, by track
+     * id: the file of this device, else the YouTube Music song.
+     */
+    val spotifyPicks: Flow<Map<String, Any>>
+        get() = combine(SpotifyDeviceLinks.links, links) { files, songs ->
+            buildMap<String, Any> {
+                songs.forEach { (key, link) ->
+                    if (key.startsWith(SPOTIFY_PREFIX)) put(key.removePrefix(SPOTIFY_PREFIX), link)
+                }
+                putAll(files)
+            }
+        }.distinctUntilChanged()
+
     /** The YouTube Music song picked by hand for the Spotify track [trackId], or null. */
     fun spotifyLink(trackId: String): Link? = _links.value[SPOTIFY_PREFIX + trackId]
 
@@ -140,7 +164,29 @@ object LocalLinks {
      * ([com.music.bitchord.data.spotify.SpotifyImporter.pinned]).
      */
     fun linkSpotify(trackId: String, track: Song) {
+        // One pick answers for the track: a file picked before gives way to this song.
+        SpotifyDeviceLinks.unlink(trackId)
         put(mapOf(SPOTIFY_PREFIX + trackId to track.toLink()))
+    }
+
+    /** Lets go of the YouTube Music song picked by hand for the Spotify track [trackId]. */
+    fun unlinkSpotify(trackId: String) {
+        val key = SPOTIFY_PREFIX + trackId
+        if (key !in _links.value) return
+        _links.update { it - key }
+        persist()
+    }
+
+    /**
+     * Ties the Spotify track [trackId] to the file [file] of this device, in
+     * place of any song picked before: a Spotify page plays the file for it,
+     * and the sync keeps the track out of the YouTube Music playlist.
+     * False where [file] is not a file of this device.
+     */
+    fun linkSpotifyFile(trackId: String, file: Song): Boolean {
+        if (!SpotifyDeviceLinks.link(trackId, file)) return false
+        unlinkSpotify(trackId)
+        return true
     }
 
     // The file each song is matched from, built again only when the links change.
@@ -182,6 +228,41 @@ object LocalLinks {
         return map[videoId]
     }
 
+    // The files tied to a song by hand in "Fix song match", by their link key.
+    @Volatile
+    private var picked: Set<String> = emptySet()
+
+    /** Ties [file] of this device to the YouTube Music song [track], by hand: see [pickedFileFor]. */
+    fun tiePicked(file: Song, track: Song) {
+        val key = file.localUri ?: return
+        // By its uri, also where the file carries the id of a download.
+        link(file.copy(videoId = key), track)
+        keepPicked(picked + key)
+    }
+
+    /** Lets go of the file [key] that was tied to a song. */
+    fun untie(key: String) {
+        unlink(Song(videoId = key, title = "", artist = "", thumbnailUrl = null, localUri = key))
+    }
+
+    /**
+     * The file picked by hand for the YouTube Music song [videoId], or null.
+     * It plays before a download or a stream. It is trusted until a read of
+     * the device has not found it.
+     */
+    fun pickedFileFor(videoId: String): String? {
+        val links = _links.value
+        return picked.lastOrNull { links[it]?.videoId == videoId && (present.isEmpty() || it in present) }
+    }
+
+    /** The YouTube Music song the file [key] is tied to, or null. */
+    fun songTiedTo(key: String): String? = _links.value[key]?.videoId
+
+    private fun keepPicked(keys: Set<String>) {
+        picked = keys
+        prefs?.edit()?.putStringSet(KEY_PICKED, keys)?.apply()
+    }
+
     /** The key a file is linked by: its content uri. Null for anything that isn't a file of the listener's own. */
     fun keyOf(song: Song): String? = song.localUri?.takeUnless { song.hasYouTubeId() }
 
@@ -211,6 +292,7 @@ object LocalLinks {
 
     fun unlink(file: Song) {
         val key = linkKeyOf(file) ?: return
+        if (key in picked) keepPicked(picked - key)
         // Let go for good: a song fix made with the link doesn't make it again.
         SongMetadataFixes.keyOf(file)?.let { SongMetadataFixes.relink(it, null) }
         if (key !in _links.value) return

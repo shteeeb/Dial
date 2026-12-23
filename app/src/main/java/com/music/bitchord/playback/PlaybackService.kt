@@ -1954,6 +1954,14 @@ class PlaybackService : MediaLibraryService() {
         sponsorBlock.start()
         // A song fix shows on every entry of the song in the queue.
         scope.launch { com.music.bitchord.data.SongMetadataFixes.changes.collect(::retagForChange) }
+        // A file picked for a Spotify track takes its place in the queue too.
+        scope.launch {
+            var before: Map<String, Any>? = null
+            com.music.bitchord.data.SpotifyDeviceLinks.links.collect { files ->
+                before?.let { showFilePicks(com.music.bitchord.data.changedPicks(it, files)) }
+                before = files
+            }
+        }
 
         val controller = createCrossfadeController()
         crossfade = controller
@@ -2169,7 +2177,7 @@ class PlaybackService : MediaLibraryService() {
         if (!AppSettings.syncedLyrics.value) return null
         val song = item.toSong()
         // A podcast episode has no lyrics to look for.
-        if (song.isEpisode) return null
+        if (song.isEpisode || com.music.bitchord.data.podcasts.KnownEpisodes.contains(song.videoId)) return null
         return kotlinx.coroutines.withTimeoutOrNull(LOOP_MIX_LYRICS_TIMEOUT_MS) {
             song.localUri?.let { EmbeddedLyrics.forUri(this@PlaybackService, it) }
                 ?: withContext(Dispatchers.IO) {
@@ -2944,6 +2952,28 @@ class PlaybackService : MediaLibraryService() {
             live.queueEntryId?.let { mediaItemEntryIds[retagged] = it }
             mediaItemTiers[retagged] = live.queueTier
             activePlayer.replaceMediaItem(index, retagged)
+        }
+    }
+
+    /**
+     * The entries of a Spotify page's queue that are for a track in [changed]
+     * play the file picked for it. The playing entry is left as it is: a pick
+     * from the player swaps it itself, and one from a page does not cut it off.
+     */
+    private fun showFilePicks(changed: Set<String>) {
+        if (changed.isEmpty()) return
+        val activePlayer = player ?: return
+        for (index in 0 until activePlayer.mediaItemCount) {
+            if (index == activePlayer.currentMediaItemIndex) continue
+            val pick = com.music.bitchord.data.queuedFilePick(
+                entry = activePlayer.getMediaItemAt(index).toSong(),
+                changed = changed,
+                originOf = com.music.bitchord.data.SpotifyOrigins::trackOf,
+                fileOf = com.music.bitchord.data.SpotifyDeviceLinks::songFor,
+            ) ?: continue
+            com.music.bitchord.data.SpotifyOrigins.trackOf(activePlayer.getMediaItemAt(index).mediaId)
+                ?.let { com.music.bitchord.data.SpotifyOrigins.note(pick.videoId, it) }
+            activePlayer.replaceMediaItem(index, pick.toMediaItem())
         }
     }
 
