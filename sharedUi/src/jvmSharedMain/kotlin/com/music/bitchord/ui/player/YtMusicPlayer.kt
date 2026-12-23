@@ -1331,6 +1331,7 @@ internal fun YtMusicPlayer(
                     onCard = headerOnCard,
                     title = queueTitle(song),
                     lyrics = lyricsOpen,
+                    episode = song.isEpisode,
                     autoplayEnabled = autoplayEnabled,
                     open = { (sheet.value / YT_SHEET_HALF).coerceIn(0f, 1f) },
                     full = { ((sheet.value - YT_SHEET_HALF) / (YT_SHEET_FULL - YT_SHEET_HALF)).coerceIn(0f, 1f) },
@@ -1980,6 +1981,7 @@ private fun YtMusicLandscape(
                         onCard = false,
                         title = queueTitle(song),
                         lyrics = false,
+                        episode = song.isEpisode,
                         autoplayEnabled = autoplayEnabled,
                         open = { 0f },
                         onToggleAutoplay = {},
@@ -2073,7 +2075,7 @@ private fun YtMusicLandscape(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Crossfade(
-                            targetState = if (lyricsOpen) stringResource(Res.string.open_lyrics) else queueTitle(song),
+                            targetState = if (lyricsOpen) lyricsName(song.isEpisode) else queueTitle(song),
                             animationSpec = tween(220),
                             modifier = Modifier.weight(1f),
                             label = "ytPaneTitle",
@@ -4232,7 +4234,7 @@ private fun YtOptionChips(
         ) {
             YtChip(
                 // An episode's words are its captions, and named so.
-                label = stringResource(if (episode) Res.string.captions else Res.string.open_lyrics),
+                label = lyricsName(episode),
                 icon = if (episode) Icons.Rounded.ClosedCaption else Icons.Rounded.FormatQuote,
                 onClick = onOpenLyrics,
                 onLongClick = onLyricsSources,
@@ -5331,6 +5333,11 @@ private fun YtMiniHeaderBody(
     }
 }
 
+/** What the words of a song are called, and those of an [episode]. */
+@Composable
+private fun lyricsName(episode: Boolean): String =
+    stringResource(if (episode) Res.string.captions else Res.string.open_lyrics)
+
 /**
  * The top of the sheet: the handle, and under it the sheet's title. Closed,
  * the title is small and in the middle, as a label on the handle. Open, it is
@@ -5344,6 +5351,8 @@ private fun YtSheetHeader(
     onCard: Boolean,
     title: String,
     lyrics: Boolean,
+    /** A podcast episode: its lyrics are its captions, and headed so. */
+    episode: Boolean,
     autoplayEnabled: Boolean,
     /** 0 with the sheet closed, 1 from the half rest up. */
     open: () -> Float,
@@ -5353,7 +5362,7 @@ private fun YtSheetHeader(
     /** 0 up to the half rest, 1 fully open: Material You's heading darkens with it. */
     full: () -> Float = { 0f },
 ) {
-    val heading = if (lyrics) stringResource(Res.string.open_lyrics) else title
+    val heading = if (lyrics) lyricsName(episode) else title
     // Material You: the tab and the queue are the controls' accent, closed or
     // open, and the words on them colour flipped onto it.
     // The heading (the queue's name, repeat) is on the queue's own fill,
