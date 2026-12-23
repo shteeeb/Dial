@@ -667,9 +667,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // Looked up whether or not "Synced lyrics" is on: that setting only
         // hides the strip on the player, and the lyrics button still opens them.
         // An episode is talk, not a song: no lyrics service is asked about it.
-        val sources = AppSettings.lyricsSources.value.let { chosen ->
-            if (episode) chosen.filterTo(mutableSetOf()) { it == LyricsSource.YOUTUBE_TRANSCRIPT } else chosen
-        }
+        val talk = episode || com.music.bitchord.data.podcasts.KnownEpisodes.contains(videoId)
+        val sources = LyricsSource.askedFor(AppSettings.lyricsSources.value, talk)
         // The word-by-word preference is part of the key, so flipping it from
         // the provider drawer looks the playing track up again under the new rule.
         val key = LyricsKey(
@@ -735,7 +734,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // nothing is being matched here — these lyrics were written into
             // this exact file, for this exact recording.
             if (localUri != null) {
-                EmbeddedLyrics.forUri(getApplication(), localUri)?.let { embedded ->
+                EmbeddedLyrics.forUri(getApplication(), localUri, episode = talk)?.let { embedded ->
                     _lyrics.value = embedded
                     // No source to name: what the file records is the lyrics,
                     // not which of the eight services they came from months ago.

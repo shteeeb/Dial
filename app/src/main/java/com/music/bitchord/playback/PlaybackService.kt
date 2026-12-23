@@ -2177,7 +2177,7 @@ class PlaybackService : MediaLibraryService() {
         if (!AppSettings.syncedLyrics.value) return null
         val song = item.toSong()
         // A podcast episode has no lyrics to look for.
-        if (song.isEpisode) return null
+        if (song.isEpisode || com.music.bitchord.data.podcasts.KnownEpisodes.contains(song.videoId)) return null
         return kotlinx.coroutines.withTimeoutOrNull(LOOP_MIX_LYRICS_TIMEOUT_MS) {
             song.localUri?.let { EmbeddedLyrics.forUri(this@PlaybackService, it) }
                 ?: withContext(Dispatchers.IO) {

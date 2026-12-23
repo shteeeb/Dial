@@ -1,8 +1,11 @@
 package com.music.bitchord.data.lyrics
 
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The YouTube captions source: which track is taken, and how its lines are read. */
@@ -58,5 +61,45 @@ class YouTubeCaptionLyricsTest {
         val answer = Json.parseToJsonElement("""{"events":[{"tStartMs":20000,"segs":[{"utf8":"hello"}]}]}""")
         assertEquals(listOf("", "hello"), YouTubeCaptionLyrics.parse(answer).map { it.text })
         assertEquals(emptyList<LyricLine>(), YouTubeCaptionLyrics.parse(Json.parseToJsonElement("{}")))
+    }
+
+    private val refusal = json("""{"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Sign in"}}""")
+    private val none = json("""{"playabilityStatus":{"status":"OK"}}""")
+
+    private fun json(text: String) = Json.parseToJsonElement(text) as JsonObject
+
+    @Test
+    fun `a refusal is asked again, and an answer with no captions is not`() = runBlocking {
+        val waits = mutableListOf<Long>()
+        val answers = ArrayDeque(listOf(refusal, refusal, none, none))
+        assertEquals(none, YouTubeCaptionLyrics.answered({ waits += it }) { answers.removeFirst() })
+        assertEquals(2, waits.size)
+        assertEquals(1, answers.size)
+
+        var asked = 0
+        assertEquals(none, YouTubeCaptionLyrics.answered({}) { asked += 1; none })
+        assertEquals(1, asked)
+    }
+
+    @Test
+    fun `a refusal that goes on is thrown, so it is not kept as no captions`() = runBlocking {
+        var asked = 0
+        val thrown = runCatching { YouTubeCaptionLyrics.answered({}) { asked += 1; refusal } }.exceptionOrNull()
+        assertTrue(thrown is YouTubeCaptionLyrics.Refused)
+        assertEquals(3, asked)
+    }
+
+    @Test
+    fun `an episode asks for its captions alone, and for nothing with those off`() {
+        val all = LyricsSource.offered.toSet()
+        assertEquals(setOf(LyricsSource.YOUTUBE_TRANSCRIPT), LyricsSource.askedFor(all, episode = true))
+        assertEquals(emptySet<LyricsSource>(), LyricsSource.askedFor(all - LyricsSource.YOUTUBE_TRANSCRIPT, episode = true))
+        assertEquals(all, LyricsSource.askedFor(all, episode = false))
+    }
+
+    @Test
+    fun `the mark in a file is not read as a line`() {
+        val lines = LrcLib.parseLrc(YouTubeCaptionLyrics.FILE_MARK + "\n[00:01.00]hello")
+        assertEquals(listOf("hello"), lines.map { it.text })
     }
 }

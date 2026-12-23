@@ -1279,6 +1279,7 @@
     <string name="old_app_notice_got_it">확인</string>
     <string name="episode_info">정보</string>
     <string name="episode_play_video">동영상 재생</string>
+    <string name="comments">댓글</string>
     <string name="search_podcasts_hint">팟캐스트 검색</string>
     <string name="podcast_search_hint">프로그램과 에피소드를 검색합니다.</string>
     <string name="podcast_search_library_hint">팔로우한 프로그램, 다이얼의 프로그램, 나중에 들을 에피소드에서 검색합니다.</string>

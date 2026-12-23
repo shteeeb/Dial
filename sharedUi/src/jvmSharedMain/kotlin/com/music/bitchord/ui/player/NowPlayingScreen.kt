@@ -1904,8 +1904,10 @@ fun NowPlayingScreen(
     var showCast by remember { mutableStateOf(false) }
     var showAudioOutput by remember { mutableStateOf(false) }
     var showLyricsProviders by remember { mutableStateOf(false) }
-    // A podcast episode's comments, which its lyrics button opens — see [EpisodeCommentsSheet].
+    // A podcast episode's comments, which its lyrics button opens when it has no
+    // captions, and its "…" menu always — see [EpisodeCommentsSheet].
     var showComments by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { com.music.bitchord.data.EpisodeComments.asked.collect { showComments = true } }
     // Whether a song has comments to read anywhere: its own upload, the song a
     // file of it is matched to, or its music video. Follows a match made or a
     // music video found while it plays, not only the next song.
@@ -3011,8 +3013,8 @@ fun NowPlayingScreen(
     // And only for a song with timed lyrics, word by word or line by line:
     // with none, or plain lyrics only, there is no line, and the controls
     // close up the room it took.
-    val episodeCommentsButton = song.isEpisode && !lyricsOpen &&
-        (lyrics.isNullOrEmpty() || (syncedLyricsEnabled && lyricsLineWanted))
+    val episodeCaptions = song.isEpisode && !lyrics.isNullOrEmpty()
+    val episodeCommentsButton = episodeButtonOpensComments(song.isEpisode, lyricsOpen, episodeCaptions)
     val lyricStripShown = rememberLyricLineWanted(
         allowed = syncedLyricsEnabled && lyricsLineWanted && !lyricsInstrumental && (!song.isEpisode || !lyrics.isNullOrEmpty()),
         trackKey = song.videoId,
@@ -3388,10 +3390,11 @@ fun NowPlayingScreen(
             shuffleEnabled = shuffleEnabled,
             repeatMode = repeatMode,
             autoplayEnabled = autoplayEnabled,
-            // An episode's button is its comments'. Its captions open from their
-            // line; with that line switched off, or none, the button opens them.
+            // An episode's button opens its captions, and its comments where it
+            // has none; with captions the comments are in the "…" menu.
             onToggleLyrics = if (episodeCommentsButton) ({ showComments = true }) else toggleLyrics,
             comments = episodeCommentsButton,
+            captions = episodeCaptions,
             onToggleQueue = toggleQueue,
             onToggleShuffle = onToggleShuffle,
             onCycleRepeat = onCycleRepeat,

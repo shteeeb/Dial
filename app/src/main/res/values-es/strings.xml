@@ -1486,6 +1486,7 @@
     <string name="old_app_notice_got_it">Entendido</string>
     <string name="episode_info">Información</string>
     <string name="episode_play_video">Reproducir vídeo</string>
+    <string name="comments">Comentarios</string>
     <string name="search_podcasts_hint">Buscar pódcasts</string>
     <string name="podcast_search_hint">Busca programas y episodios.</string>
     <string name="podcast_search_library_hint">Busca en los programas que sigues, los de tu dial y tus episodios para más tarde.</string>

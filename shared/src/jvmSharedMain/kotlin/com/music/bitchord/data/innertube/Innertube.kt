@@ -707,10 +707,15 @@ object Innertube {
      * the YouTube app for Android, signed out: the web player's caption
      * addresses want a proof token, and these do not. No cookie goes with it,
      * and the visitor id is not the session's.
+     *
+     * Over a connection of its own each time (see [captionClient]): asked on
+     * the app's shared one, YouTube answers a few of these and then refuses
+     * every further one on that connection ("Sign in to confirm you're not a
+     * bot"), while a new connection is answered.
      */
     suspend fun captionPlayer(videoId: String): JsonObject {
         val visitor = scanVisitorId()
-        return client.post("https://www.youtube.com/youtubei/v1/player") {
+        return captionClient.post("https://www.youtube.com/youtubei/v1/player") {
             contentType(ContentType.Application.Json)
             parameter("prettyPrint", "false")
             header("User-Agent", CAPTION_USER_AGENT)
@@ -734,7 +739,25 @@ object Innertube {
 
     /** The captions at [url], an address from [captionPlayer]. */
     suspend fun captionText(url: String): String =
-        client.get(url) { header("User-Agent", CAPTION_USER_AGENT) }.bodyAsText()
+        captionClient.get(url) { header("User-Agent", CAPTION_USER_AGENT) }.bodyAsText()
+
+    /** [client] without its kept connections: each request opens a new one. See [captionPlayer]. */
+    private val captionClient by lazy {
+        HttpClient(OkHttp) {
+            engine {
+                preconfigured = com.music.bitchord.data.Http.client.newBuilder()
+                    .connectionPool(okhttp3.ConnectionPool(0, 1, java.util.concurrent.TimeUnit.SECONDS))
+                    .build()
+            }
+            install(ContentNegotiation) { json(json) }
+            install(HttpTimeout) {
+                requestTimeoutMillis = 30_000
+                connectTimeoutMillis = 15_000
+                socketTimeoutMillis = 20_000
+            }
+            expectSuccess = true
+        }
+    }
 
     /** The language captions are wanted in: the app's. */
     fun captionLanguage(): String = currentLanguage

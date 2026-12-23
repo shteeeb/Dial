@@ -535,6 +535,18 @@ fun SongActionsSheet(
         if (episode) {
             if (showSleepTimer) {
                 EpisodeVideoRow()
+                // The player's button is the captions' where the episode has them.
+                // An episode from an RSS feed has no comments: its id is an address.
+                if (!song.videoId.startsWith("http")) {
+                    ActionRow(
+                        icon = BitChordIcons.Comments,
+                        label = stringResource(R.string.comments),
+                        accent = palette.accent,
+                    ) {
+                        onCloseMenu?.invoke()
+                        com.music.bitchord.data.EpisodeComments.open()
+                    }
+                }
                 GroupSeparator(palette)
             }
         } else if (onRollbackToOriginal != null || onUpgradeQuality != null || (onToggleAudioVersion != null && !isAudioVersion)) {

@@ -64,19 +64,32 @@ object EmbeddedLyrics {
      *
      * Touches the filesystem, so it runs on [Dispatchers.IO] regardless of
      * where it is called from.
+     *
+     * For an [episode], only captions: see [usable].
      */
-    suspend fun forUri(context: Context, uriString: String): List<LyricLine>? =
+    suspend fun forUri(context: Context, uriString: String, episode: Boolean = false): List<LyricLine>? =
         withContext(Dispatchers.IO) {
             val raw = runCatching { read(context, Uri.parse(uriString)) }
                 .onFailure { Log.d(TAG, "no embedded lyrics in $uriString: ${it.message}") }
                 .getOrNull()
+                ?.takeIf { usable(it, episode) }
                 ?: return@withContext null
+            // Speech as written, as it is when it comes from YouTube.
+            if (episode) return@withContext LrcLib.parseLrc(raw).takeIf { lines -> lines.any { it.text.isNotBlank() } }
             // The same last pass the network sources get, so a downloaded track
             // and a streamed one draw their backing vocals the same way.
             LrcLib.parseLrc(raw).takeIf { lines -> lines.any { it.text.isNotBlank() } }
                 ?.withoutLeadingCredits()
                 ?.withBackgroundVocals()
         }
+
+    /**
+     * Whether the file's text may be shown. An episode downloaded before
+     * 2.0.6 can hold a song's words, found by its title; only text marked as
+     * captions ([YouTubeCaptionLyrics.FILE_MARK]) is an episode's own.
+     */
+    internal fun usable(raw: String, episode: Boolean): Boolean =
+        !episode || YouTubeCaptionLyrics.FILE_MARK in raw
 
     /** The raw LRC text for the file, preferring this app's word-timed field. */
     private fun read(context: Context, uri: Uri): String? =

@@ -1471,6 +1471,7 @@
     <string name="old_app_notice_got_it">Anladım</string>
     <string name="episode_info">Bilgi</string>
     <string name="episode_play_video">Videoyu oynat</string>
+    <string name="comments">Yorumlar</string>
     <string name="search_podcasts_hint">Podcast ara</string>
     <string name="podcast_search_hint">Program ve bölüm arayın.</string>
     <string name="podcast_search_library_hint">Takip ettiğiniz programlarda, kadranınızdaki programlarda ve sonraya bıraktığınız bölümlerde arayın.</string>

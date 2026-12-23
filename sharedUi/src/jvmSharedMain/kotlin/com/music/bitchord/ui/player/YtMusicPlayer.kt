@@ -73,6 +73,7 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DownloadDone
+import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -4181,7 +4182,7 @@ private fun YtOptionChips(
     onToggleAutoplay: () -> Unit,
     onListenTogether: () -> Unit,
     onOpenListenTogetherMembers: () -> Unit,
-    /** A podcast episode: the Video switch takes Radio's place. */
+    /** A podcast episode: the Video switch takes Radio's place, and its lyrics are captions. */
     episode: Boolean = false,
 ) {
     val showParty by PlayerSettings.showListenTogetherButton.collectAsStateWithLifecycle()
@@ -4230,8 +4231,9 @@ private fun YtOptionChips(
             exit = YtChipExit,
         ) {
             YtChip(
-                label = stringResource(Res.string.open_lyrics),
-                icon = Icons.Rounded.FormatQuote,
+                // An episode's words are its captions, and named so.
+                label = stringResource(if (episode) Res.string.captions else Res.string.open_lyrics),
+                icon = if (episode) Icons.Rounded.ClosedCaption else Icons.Rounded.FormatQuote,
                 onClick = onOpenLyrics,
                 onLongClick = onLyricsSources,
                 haptic = Haptic.Expand,

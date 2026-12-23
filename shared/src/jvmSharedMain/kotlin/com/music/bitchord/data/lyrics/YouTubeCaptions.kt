@@ -1,10 +1,12 @@
 package com.music.bitchord.data.lyrics
 
+import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.innertube.Innertube
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -33,22 +35,73 @@ object YouTubeCaptionLyrics {
 
     fun isAutomatic(videoId: String): Boolean = videoId in automaticVideos
 
+    /** YouTube would not say whether there are captions, which is not the same as there being none. */
+    internal class Refused(status: String?) : Exception("captions refused: $status")
+
+    /**
+     * The captions of [videoId], or null when it has none. Throws when YouTube
+     * refused or did not answer, so that [LyricsRepository] does not keep a
+     * refusal as "no captions".
+     */
     suspend fun lyrics(videoId: String): List<LyricLine>? = withContext(Dispatchers.IO) {
         if (!VIDEO_ID.matches(videoId)) return@withContext null
+        var status: String? = null
+        var requests = 0
+        var found = 0
+        var lines = emptyList<LyricLine>()
+        var failure: String? = null
         try {
-            val track = pick(tracks(Innertube.captionPlayer(videoId)), Innertube.captionLanguage())
-                ?: return@withContext null
-            val lines = parse(Json.parseToJsonElement(Innertube.captionText(track.url)))
+            val player = answered {
+                requests += 1
+                Innertube.captionPlayer(videoId).also { status = status(it) }
+            }
+            val tracks = tracks(player)
+            found = tracks.size
+            val track = pick(tracks, Innertube.captionLanguage()) ?: return@withContext null
+            lines = parse(Json.parseToJsonElement(Innertube.captionText(track.url)))
             if (lines.isEmpty()) return@withContext null
             if (track.automatic) automaticVideos += videoId else automaticVideos -= videoId
             lines
         } catch (cancelled: CancellationException) {
+            failure = "cancelled"
             throw cancelled
-        } catch (_: Exception) {
-            // No captions is an ordinary answer: the next source has its turn.
-            null
+        } catch (e: Exception) {
+            failure = e::class.simpleName
+            throw e
+        } finally {
+            // In the Copy Log of a release build too, where a refusal could not be told from "none".
+            TrackLog.d(
+                TAG,
+                "captions: status=$status requests=$requests tracks=$found lines=${lines.size}" +
+                    failure?.let { " failed=$it" }.orEmpty(),
+                about = videoId,
+            )
         }
     }
+
+    /** Asks until YouTube answers, three times at most (see [RETRY_WAITS_MS]); then throws [Refused]. */
+    internal suspend fun answered(wait: suspend (Long) -> Unit = { delay(it) }, ask: suspend () -> JsonObject): JsonObject {
+        var player = ask()
+        for (pause in RETRY_WAITS_MS) {
+            if (!refused(player)) return player
+            wait(pause)
+            player = ask()
+        }
+        if (refused(player)) throw Refused(status(player))
+        return player
+    }
+
+    /** "Sign in to confirm you're not a bot", in whatever language it is said. */
+    internal fun refused(player: JsonElement): Boolean = status(player) == "LOGIN_REQUIRED" && tracks(player).isEmpty()
+
+    private fun status(player: JsonElement): String? =
+        (((player as? JsonObject)?.get("playabilityStatus") as? JsonObject)?.get("status") as? JsonPrimitive)?.contentOrNull
+
+    /**
+     * The line that says a file's lyrics are its captions. An episode's file
+     * without it can hold a song's words, which older versions looked for.
+     */
+    const val FILE_MARK = "[by:YouTube captions]"
 
     /** The tracks a player answer lists, each address set to answer as `json3`. */
     internal fun tracks(player: JsonElement): List<Track> {
@@ -113,6 +166,8 @@ object YouTubeCaptionLyrics {
         return if (first.timeMs >= MIN_GAP_MS) listOf(LyricLine(0L, "")) + lines else lines
     }
 
+    private const val TAG = "BitChord"
+    private val RETRY_WAITS_MS = listOf(400L, 1_200L)
     private val VIDEO_ID = Regex("""[A-Za-z0-9_-]{11}""")
     private val SPACES = Regex("""\s+""")
 }

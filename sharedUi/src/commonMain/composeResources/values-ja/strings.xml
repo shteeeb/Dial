@@ -27,6 +27,7 @@
     <string name="save_to_playlist">保存</string>
     <string name="start_radio">ラジオ</string>
     <string name="close_lyrics">歌詞を閉じる</string>
+    <string name="captions">字幕</string>
     <string name="comments">コメント</string>
     <string name="comments_from_music_video">この曲のミュージックビデオから</string>
     <string name="comments_off">コメントはオフになっています</string>

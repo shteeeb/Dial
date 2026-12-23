@@ -1542,6 +1542,7 @@
     <string name="old_app_notice_got_it">Понятно</string>
     <string name="episode_info">Сведения</string>
     <string name="episode_play_video">Воспроизводить видео</string>
+    <string name="comments">Комментарии</string>
     <string name="search_podcasts_hint">Поиск подкастов</string>
     <string name="podcast_search_hint">Ищите шоу и выпуски.</string>
     <string name="podcast_search_library_hint">Поиск по шоу, на которые вы подписаны, шоу на вашем диске и выпускам на потом.</string>

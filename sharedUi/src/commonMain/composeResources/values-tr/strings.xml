@@ -27,6 +27,7 @@
     <string name="save_to_playlist">Kaydet</string>
     <string name="start_radio">Radyo</string>
     <string name="close_lyrics">Sözleri kapat</string>
+    <string name="captions">Altyazılar</string>
     <string name="comments">Yorumlar</string>
     <string name="comments_from_music_video">Şarkının müzik videosundan</string>
     <string name="comments_off">Yorumlar kapalı</string>

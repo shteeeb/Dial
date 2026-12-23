@@ -27,6 +27,7 @@
     <string name="save_to_playlist">저장</string>
     <string name="start_radio">라디오</string>
     <string name="close_lyrics">가사 닫기</string>
+    <string name="captions">자막</string>
     <string name="comments">댓글</string>
     <string name="comments_from_music_video">이 곡의 뮤직비디오에서</string>
     <string name="comments_off">댓글이 사용 중지되었습니다</string>

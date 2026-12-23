@@ -2,10 +2,14 @@ package com.music.bitchord.download
 
 import com.music.bitchord.data.DebugLog as Log
 import com.music.bitchord.data.lyrics.LyricsRepository
+import com.music.bitchord.data.lyrics.LyricsSource
+import com.music.bitchord.data.lyrics.YouTubeCaptionLyrics
 import com.music.bitchord.data.lyrics.toEnhancedLrc
 import com.music.bitchord.data.lyrics.toLrc
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.durationMillis
+import com.music.bitchord.data.model.isEpisode
+import com.music.bitchord.data.podcasts.KnownEpisodes
 import com.music.bitchord.data.settings.AppSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
@@ -56,8 +60,10 @@ internal object LyricsTag {
     internal class Embeddable(val plain: String, val enhanced: String?)
 
     suspend fun forTrack(track: Song): Embeddable? {
+        // An episode's file gets its captions or nothing, never a song's words.
+        val episode = track.isEpisode || KnownEpisodes.contains(track.videoId)
         val sources = if (AppSettings.syncedLyrics.value) {
-            AppSettings.lyricsSources.value
+            LyricsSource.askedFor(AppSettings.lyricsSources.value, episode)
         } else {
             emptySet()
         }
@@ -101,7 +107,8 @@ internal object LyricsTag {
         // not blank either, so the length check below would let it through.
         if (found.lines.none { it.text.isNotBlank() }) return null
 
-        val lrc = found.lines.toLrc()
+        val mark = if (episode) YouTubeCaptionLyrics.FILE_MARK + "\n" else ""
+        val lrc = found.lines.toLrc().let { if (it.isBlank()) it else mark + it }
         if (lrc.length > MAX_LRC_CHARS) {
             // Every byte of this is about to be copied into a file the user
             // keeps, and the size is decided by a third party's response body.
@@ -116,7 +123,7 @@ internal object LyricsTag {
         // than sharing the budget and pushing the portable field out.
         val enhanced = found.lines.toEnhancedLrc().takeIf {
             it.isNotBlank() && it.length <= MAX_LRC_CHARS * 2
-        }
+        }?.let { mark + it }
         Log.d(
             TAG,
             "embedding ${found.source.label} lyrics for ${track.videoId}" +

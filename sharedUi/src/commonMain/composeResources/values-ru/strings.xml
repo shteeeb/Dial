@@ -27,6 +27,7 @@
     <string name="save_to_playlist">Сохранить</string>
     <string name="start_radio">Радио</string>
     <string name="close_lyrics">Закрыть текст песни</string>
+    <string name="captions">Субтитры</string>
     <string name="comments">Комментарии</string>
     <string name="comments_from_music_video">Из клипа на эту песню</string>
     <string name="comments_off">Комментарии отключены</string>

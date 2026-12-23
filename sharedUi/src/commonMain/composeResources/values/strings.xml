@@ -41,6 +41,7 @@
     <string name="save_to_playlist">Save</string>
     <string name="start_radio">Radio</string>
     <string name="close_lyrics">Close lyrics</string>
+    <string name="captions">Captions</string>
     <string name="comments">Comments</string>
     <string name="comments_from_music_video">From the song's music video</string>
     <string name="comments_off">Comments are off</string>

@@ -27,6 +27,7 @@
     <string name="save_to_playlist">Enregistrer</string>
     <string name="start_radio">Radio</string>
     <string name="close_lyrics">Fermer les paroles</string>
+    <string name="captions">Sous-titres</string>
     <string name="comments">Commentaires</string>
     <string name="comments_from_music_video">Issus du clip de la chanson</string>
     <string name="comments_off">Les commentaires sont désactivés</string>

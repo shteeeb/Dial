@@ -71,6 +71,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeDown
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.CircularProgressIndicator
@@ -674,6 +675,13 @@ internal fun VolumeRow(
 }
 
 /**
+ * What an episode's button on the player does: open the comments only while
+ * there are no captions to open. With captions up it closes them.
+ */
+internal fun episodeButtonOpensComments(episode: Boolean, lyricsOpen: Boolean, captions: Boolean): Boolean =
+    episode && !lyricsOpen && !captions
+
+/**
  * Lyrics, the capsule, and the queue — the row both layouts end on.
  *
  * Lyrics and queue are the two things that are true of the player in every
@@ -700,11 +708,13 @@ internal fun PlayerActionRow(
     /** Held lyrics glyph: the provider drawer. Null leaves the glyph tap-only. */
     onChooseLyricsProvider: (() -> Unit)? = null,
     /**
-     * A podcast episode is playing: it has comments and no lyrics, so the
-     * glyph is the bubble without its quotation marks, and [onToggleLyrics]
-     * opens them.
+     * A podcast episode with no captions is playing: it has comments and no
+     * words, so the glyph is the bubble without its quotation marks, and
+     * [onToggleLyrics] opens them.
      */
     comments: Boolean = false,
+    /** A podcast episode with captions is playing: the glyph is theirs, and opens them. */
+    captions: Boolean = false,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Sized for the wider of the two capsules — the three-up one — in both
@@ -718,11 +728,16 @@ internal fun PlayerActionRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BottomGlyph(
-                icon = if (comments) BitChordIcons.Comments else BitChordIcons.LyricsQuote,
+                icon = when {
+                    comments -> BitChordIcons.Comments
+                    captions -> Icons.Rounded.ClosedCaption
+                    else -> BitChordIcons.LyricsQuote
+                },
                 contentDescription = stringResource(
                     when {
                         comments -> Res.string.comments
                         lyricsOpen -> Res.string.close_lyrics
+                        captions -> Res.string.captions
                         else -> Res.string.open_lyrics
                     },
                 ),

@@ -41,6 +41,7 @@
     <string name="save_to_playlist">Зберегти</string>
     <string name="start_radio">Радіо</string>
     <string name="close_lyrics">Закрити текст пісні</string>
+    <string name="captions">Субтитри</string>
     <string name="comments">Коментарі</string>
     <string name="comments_from_music_video">З музичного відео пісні</string>
     <string name="comments_off">Коментарі вимкнено</string>

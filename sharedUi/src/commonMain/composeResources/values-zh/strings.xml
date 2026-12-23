@@ -27,6 +27,7 @@
     <string name="save_to_playlist">保存</string>
     <string name="start_radio">电台</string>
     <string name="close_lyrics">关闭歌词</string>
+    <string name="captions">字幕</string>
     <string name="comments">评论</string>
     <string name="comments_from_music_video">来自这首歌的音乐视频</string>
     <string name="comments_off">评论已关闭</string>

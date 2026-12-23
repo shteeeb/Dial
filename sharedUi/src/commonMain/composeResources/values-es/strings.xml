@@ -27,6 +27,7 @@
     <string name="save_to_playlist">Guardar</string>
     <string name="start_radio">Radio</string>
     <string name="close_lyrics">Cerrar letra</string>
+    <string name="captions">Subtítulos</string>
     <string name="comments">Comentarios</string>
     <string name="comments_from_music_video">Del videoclip de la canción</string>
     <string name="comments_off">Los comentarios están desactivados</string>
