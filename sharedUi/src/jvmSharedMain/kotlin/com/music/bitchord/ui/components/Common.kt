@@ -97,6 +97,7 @@ import coil3.compose.AsyncImage
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.aimusic.AiMusicFilter
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.model.isMatchFailed
 import com.music.bitchord.data.model.isMatchPending
 import com.music.bitchord.data.model.isMatchMissing
 import androidx.compose.material3.CircularProgressIndicator
@@ -651,6 +652,8 @@ private fun SongRowContent(
     // has no match: shown, but not something a tap or a menu can act on.
     val matching = song.isMatchPending
     val unavailable = song.isMatchMissing
+    // No answer from YouTube Music: a tap asks again, a menu has no song to act on.
+    val unanswered = song.isMatchFailed
     // 1 while the row waits on its match, easing to 0 once it has one: the
     // spinner fades out as the track's length and the ⋮ fade in where it was.
     // A row first drawn already matched starts at 0 and plays nothing.
@@ -814,12 +817,12 @@ private fun SongRowContent(
                         color = subtitleColor,
                     )
                 }
-                if (trailing != null && !matching && !unavailable && !selectionMode) {
+                if (trailing != null && !matching && !unavailable && !unanswered && !selectionMode) {
                     Spacer(Modifier.width(4.dp))
                     trailing()
                 }
                 // Same sheet the long-press opens, for anyone who doesn't think to hold.
-                if (onMore != null && !unavailable && !selectionMode) {
+                if (onMore != null && !unavailable && !unanswered && !selectionMode) {
                     RowMoreButton(onClick = onMore, enabled = !matching)
                 }
             }

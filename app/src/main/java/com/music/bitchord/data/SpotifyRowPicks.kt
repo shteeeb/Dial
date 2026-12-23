@@ -1,5 +1,6 @@
 package com.music.bitchord.data
 
+import com.music.bitchord.data.model.SPOTIFY_FAILED_PREFIX
 import com.music.bitchord.data.model.SPOTIFY_MISSING_PREFIX
 import com.music.bitchord.data.model.SPOTIFY_PENDING_PREFIX
 import com.music.bitchord.data.model.Song
@@ -17,7 +18,15 @@ import com.music.bitchord.playback.contextEntryKey
 internal fun spotifyTrackOfRow(row: Song, originOf: (String) -> String?): String? = when {
     row.videoId.startsWith(SPOTIFY_MISSING_PREFIX) -> row.videoId.removePrefix(SPOTIFY_MISSING_PREFIX)
     row.videoId.startsWith(SPOTIFY_PENDING_PREFIX) -> row.videoId.removePrefix(SPOTIFY_PENDING_PREFIX)
+    row.videoId.startsWith(SPOTIFY_FAILED_PREFIX) -> row.videoId.removePrefix(SPOTIFY_FAILED_PREFIX)
     else -> originOf(row.videoId)
+}
+
+/** [rows] with [found] in each row that has no song yet for the Spotify track [trackId]; [rows] itself where there is none. */
+internal fun rowsWithFound(rows: List<Song>, trackId: String, found: Song): List<Song> {
+    val open = setOf(SPOTIFY_PENDING_PREFIX + trackId, SPOTIFY_FAILED_PREFIX + trackId)
+    if (rows.none { it.videoId in open }) return rows
+    return rows.map { if (it.videoId in open) found else it }
 }
 
 /** The tracks whose pick is new or another one in [after] than in [before]. A pick that was let go is not one. */
