@@ -79,7 +79,7 @@ android {
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
         targetSdk = 36
-        versionCode = 106
+        versionCode = 107
         versionName = "2.0.6-test"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
