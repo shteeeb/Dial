@@ -102,4 +102,32 @@ class YouTubeCaptionLyricsTest {
         val lines = LrcLib.parseLrc(YouTubeCaptionLyrics.FILE_MARK + "\n[00:01.00]hello")
         assertEquals(listOf("hello"), lines.map { it.text })
     }
+
+    /** What [LyricsRepository.lyrics] gives for lines [source] has already answered with. */
+    private fun looked(source: LyricsSource, videoId: String, lines: List<LyricLine>, durationMs: Long) = runBlocking {
+        LyricsRepository.answers.put(LyricsResultCache.keyOf(source, videoId, "Show", "Host", durationMs, null), lines)
+        LyricsRepository.lyrics(videoId, "Show", "Host", durationMs, sources = setOf(source), order = listOf(source))
+    }
+
+    @Test
+    fun `the log says whether the captions were shown, and why not`() {
+        val some = LyricsRepository.Result(LyricsSource.YOUTUBE_TRANSCRIPT, toTheEnd)
+        val stub = some.copy(lines = toTheEnd.take(2))
+        assertEquals("captions: shown lines=3000 length=4980s", YouTubeCaptionLyrics.outcome(some, some, rowLengthMs))
+        assertEquals("captions: not shown, none came back, length=4980s", YouTubeCaptionLyrics.outcome(null, null, rowLengthMs))
+        assertEquals("captions: not shown, too short, lines=2 length=4980s", YouTubeCaptionLyrics.outcome(null, stub, rowLengthMs))
+    }
+
+    /** Captions to the end of an episode of 1:23:45, whose row says "1 hr 23 min". */
+    private val toTheEnd = List(3_000) { LyricLine(it * 1_675L, "line $it") }
+    private val rowLengthMs = (1 * 3_600 + 23 * 60) * 1_000L
+
+    @Test
+    fun `captions are shown when the episode's row gives its length without the seconds`() {
+        assertTrue(toTheEnd.last().timeMs > rowLengthMs + 10_000)
+        val found = looked(LyricsSource.YOUTUBE_TRANSCRIPT, "captionLen1", toTheEnd, rowLengthMs)
+        assertEquals(toTheEnd, found?.lines)
+        // The lines of any other source are still dropped when they go on past the track.
+        assertNull(looked(LyricsSource.LRCLIB, "captionLen1", toTheEnd, rowLengthMs))
+    }
 }

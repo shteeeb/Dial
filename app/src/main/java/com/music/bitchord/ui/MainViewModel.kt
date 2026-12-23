@@ -57,6 +57,7 @@ import com.music.bitchord.data.PinnedPagesStore
 import com.music.bitchord.data.lyrics.LyricsDiskCache
 import com.music.bitchord.data.lyrics.LyricsRepository
 import com.music.bitchord.data.lyrics.LyricsSource
+import com.music.bitchord.data.lyrics.YouTubeCaptionLyrics
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.innertube.Innertube
 import com.music.bitchord.data.innertube.PlaybackTracker
@@ -757,6 +758,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (kept != null) {
                 providerFinished(generation, kept.result.source, kept.result)
                 showLyricsResult(kept.result)
+                if (talk) YouTubeCaptionLyrics.logOutcome(videoId, kept.result, kept.result, durationMs)
                 if (System.currentTimeMillis() - kept.savedAtMs < LyricsDiskCache.REFRESH_AFTER_MS) return@launch
             }
             // Skipping: a newer ask cancels this job before the race starts.
@@ -778,6 +780,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 onSourceCancelled = { source -> providerCancelled(generation, source) },
             )
             val selected = selectedLyricsSource?.let(lyricsProviderResults::get) ?: found
+            if (talk) {
+                val captions = lyricsProviderResults[LyricsSource.YOUTUBE_TRANSCRIPT]
+                YouTubeCaptionLyrics.logOutcome(videoId, selected ?: kept?.result, captions, durationMs)
+            }
             // A second look that finds nothing leaves the kept lyrics up.
             if (selected == null && kept != null) return@launch
             _lyrics.value = selected?.lines

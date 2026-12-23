@@ -178,7 +178,7 @@ object LyricsRepository {
                         hit,
                         documents::get,
                     ).also { answers.put(key, it) }
-                    val found = lines?.takeIf { fitsTrack(it, durationMs) }?.let { result(source, it, videoId, title, artist) }
+                    val found = lines?.takeIf { source == LyricsSource.YOUTUBE_TRANSCRIPT || fitsTrack(it, durationMs) }?.let { result(source, it, videoId, title, artist) }
                     onSourceResult?.invoke(source, found)
                     found
                 } catch (cancelled: CancellationException) {
@@ -299,6 +299,10 @@ object LyricsRepository {
      * being sung well after the track has ended are another song's — the
      * likeliest wrong answer is a longer track off the same album — and are
      * dropped as a miss, whichever provider sent them.
+     *
+     * Not asked of captions: they are read from the very video, never matched
+     * to it, and an episode's row gives its length without the seconds, which
+     * is what is known when it starts to play.
      */
     private fun fitsTrack(lines: List<LyricLine>, durationMs: Long): Boolean {
         if (durationMs <= 0) return true
@@ -321,7 +325,7 @@ object LyricsRepository {
     private const val TIER_STAGGER_MS = 1_200L
 
     /** Each source's recent answers, by track. */
-    private val answers = LyricsResultCache()
+    internal val answers = LyricsResultCache()
 
     /**
      * The one request made before the race: which recording is this?

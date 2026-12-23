@@ -79,6 +79,23 @@ object YouTubeCaptionLyrics {
         }
     }
 
+    /**
+     * Says in the log what became of an episode's captions after they were
+     * asked for: [shown], or [found] and passed over, or none.
+     */
+    fun logOutcome(videoId: String, shown: LyricsRepository.Result?, found: LyricsRepository.Result?, durationMs: Long) {
+        TrackLog.d(TAG, outcome(shown, found, durationMs), about = videoId)
+    }
+
+    internal fun outcome(shown: LyricsRepository.Result?, found: LyricsRepository.Result?, durationMs: Long): String {
+        val length = "length=${durationMs / 1000}s"
+        return when {
+            shown != null -> "captions: shown lines=${shown.lines.size} $length"
+            found == null -> "captions: not shown, none came back, $length"
+            else -> "captions: not shown, ${if (found.isShort) "too short" else "passed over"}, lines=${found.lines.size} $length"
+        }
+    }
+
     /** Asks until YouTube answers, three times at most (see [RETRY_WAITS_MS]); then throws [Refused]. */
     internal suspend fun answered(wait: suspend (Long) -> Unit = { delay(it) }, ask: suspend () -> JsonObject): JsonObject {
         var player = ask()

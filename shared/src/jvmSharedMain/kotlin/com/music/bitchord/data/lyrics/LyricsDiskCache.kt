@@ -55,7 +55,11 @@ object LyricsDiskCache {
         return File(dir, hash.joinToString("") { "%02x".format(it) } + SUFFIX)
     }
 
-    /** What is held for [videoId], if it was found for a song this long. */
+    /**
+     * What is held for [videoId], if it was found for a song this long.
+     * Captions are the video's own whatever length is known for it, which for
+     * an episode can be short of the real one by its seconds.
+     */
     fun kept(videoId: String, durationMs: Long): Kept? {
         val folder = dir ?: return null
         val file = fileFor(folder, videoId)
@@ -67,7 +71,9 @@ object LyricsDiskCache {
             return null
         }
         val (id, length, kept) = read
-        if (id != videoId || kotlin.math.abs(length - durationMs) > SAME_LENGTH_MS) return null
+        if (id != videoId) return null
+        val captions = kept.result.source == LyricsSource.YOUTUBE_TRANSCRIPT
+        if (!captions && kotlin.math.abs(length - durationMs) > SAME_LENGTH_MS) return null
         // Read lately is the last to be pruned.
         file.setLastModified(System.currentTimeMillis())
         return kept

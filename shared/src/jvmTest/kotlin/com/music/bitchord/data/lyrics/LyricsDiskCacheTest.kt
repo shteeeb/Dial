@@ -109,4 +109,12 @@ class LyricsDiskCacheTest {
         LyricsDiskCache.keep("song", 200_000, "rules", result)
         assertNull(LyricsDiskCache.kept("song", 200_000))
     }
+
+    @Test
+    fun `kept captions are the video's own, whatever length is known when they are read`() {
+        val captions = LyricsRepository.Result(LyricsSource.YOUTUBE_TRANSCRIPT, listOf(LyricLine(1_000, "hello")))
+        LyricsDiskCache.keep("episode", 4_980_000, "rules", captions)
+        assertEquals(captions, LyricsDiskCache.kept("episode", 5_025_000)?.result)
+        assertNull(LyricsDiskCache.kept("another", 5_025_000))
+    }
 }

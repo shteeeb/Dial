@@ -1904,8 +1904,8 @@ fun NowPlayingScreen(
     var showCast by remember { mutableStateOf(false) }
     var showAudioOutput by remember { mutableStateOf(false) }
     var showLyricsProviders by remember { mutableStateOf(false) }
-    // A podcast episode's comments, which its lyrics button opens when it has no
-    // captions, and its "…" menu always — see [EpisodeCommentsSheet].
+    // A podcast episode's comments, which have a button of their own beside its
+    // captions, and the captions' place when it has none — see [EpisodeCommentsSheet].
     var showComments by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { com.music.bitchord.data.EpisodeComments.asked.collect { showComments = true } }
     // Whether a song has comments to read anywhere: its own upload, the song a
@@ -3391,10 +3391,11 @@ fun NowPlayingScreen(
             repeatMode = repeatMode,
             autoplayEnabled = autoplayEnabled,
             // An episode's button opens its captions, and its comments where it
-            // has none; with captions the comments are in the "…" menu.
+            // has none; with captions the comments have a button beside it.
             onToggleLyrics = if (episodeCommentsButton) ({ showComments = true }) else toggleLyrics,
             comments = episodeCommentsButton,
             captions = episodeCaptions,
+            onOpenComments = if (episodeCaptions && hasCommentsSource) ({ showComments = true }) else null,
             onToggleQueue = toggleQueue,
             onToggleShuffle = onToggleShuffle,
             onCycleRepeat = onCycleRepeat,

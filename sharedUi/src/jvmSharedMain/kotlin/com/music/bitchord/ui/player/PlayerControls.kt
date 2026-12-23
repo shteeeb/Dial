@@ -18,6 +18,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -715,6 +716,11 @@ internal fun PlayerActionRow(
     comments: Boolean = false,
     /** A podcast episode with captions is playing: the glyph is theirs, and opens them. */
     captions: Boolean = false,
+    /**
+     * Opens the comments of an episode that has captions, from a bubble of
+     * their own beside the captions glyph. Null draws no bubble.
+     */
+    onOpenComments: (() -> Unit)? = null,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Sized for the wider of the two capsules — the three-up one — in both
@@ -722,9 +728,16 @@ internal fun PlayerActionRow(
         // swap, and the lyrics and queue glyphs would slide with it.
         val widestRow = BOTTOM_ACTION_SIZE * 2 + pillWidth(3)
         val edgeInset = ((maxWidth - widestRow) / 4).coerceAtLeast(0.dp)
+        // With a fourth control the outer two move out by the same amount, so
+        // the capsule keeps the middle of the row.
+        val balanced = actionRowInsetWithComments(maxWidth, edgeInset)
+        val inset by animateDpAsState(
+            targetValue = if (onOpenComments == null) edgeInset else balanced ?: 0.dp,
+            animationSpec = tween(PILL_SWAP_MS),
+            label = "actionRowInset",
+        )
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = edgeInset),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = inset),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BottomGlyph(
@@ -747,6 +760,22 @@ internal fun PlayerActionRow(
                 onLongClick = onChooseLyricsProvider,
                 highlighted = lyricsOpen && !comments,
             )
+            // Too narrow for the bubble beside the capsule in the middle: it
+            // takes its own place in the row, and the capsule moves over.
+            val tight = onOpenComments != null && balanced == null
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                // Kept while the bubble fades, so it does not go at once.
+                val lastOpen = remember { arrayOf<() -> Unit>({}) }
+                if (onOpenComments != null) lastOpen[0] = onOpenComments
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = onOpenComments != null && !tight,
+                    enter = fadeIn(tween(PILL_SWAP_MS)),
+                    exit = fadeOut(tween(PILL_SWAP_MS)),
+                ) {
+                    EpisodeCommentsGlyph { lastOpen[0]() }
+                }
+            }
+            if (tight) EpisodeCommentsGlyph { onOpenComments?.invoke() }
             // One capsule for both states, so its glass and its outline stay put
             // as the queue opens and closes; only the glyphs inside it trade
             // places, the old set fading out before the new one fades in.
@@ -764,6 +793,7 @@ internal fun PlayerActionRow(
                     onOpenMembers = onOpenListenTogetherMembers,
                 )
             }
+            Spacer(Modifier.weight(1f))
             BottomGlyph(
                 icon = BitChordIcons.Queue,
                 contentDescription = stringResource(Res.string.up_next),
@@ -773,6 +803,29 @@ internal fun PlayerActionRow(
             )
         }
     }
+}
+
+/** The comments of an episode whose captions have the lyrics glyph's place. */
+@Composable
+private fun EpisodeCommentsGlyph(onClick: () -> Unit) {
+    BottomGlyph(
+        icon = BitChordIcons.Comments,
+        contentDescription = stringResource(Res.string.comments),
+        onClick = onClick,
+        haptic = Haptic.Expand,
+    )
+}
+
+/**
+ * How far in the outer glyphs of [PlayerActionRow] sit when there is a comments
+ * bubble between the captions glyph and the capsule: [edge], as without one, or
+ * less where the bubble needs the room. Null when [width] cannot hold it with
+ * the capsule still in the middle.
+ */
+internal fun actionRowInsetWithComments(width: Dp, edge: Dp): Dp? {
+    val capsule = PILL_SEGMENT_WIDTH_TRIPLE * 3 + 2.dp
+    val room = (width - BOTTOM_ACTION_SIZE * 2 - capsule) / 2 - BOTTOM_ACTION_SIZE
+    return if (room < 0.dp) null else minOf(edge, room)
 }
 
 /**
