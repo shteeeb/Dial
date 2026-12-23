@@ -2,7 +2,6 @@ package com.music.bitchord.ui.player
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,7 +31,7 @@ private const val CAPTION_HOLD_MS = 300L
 private const val CAPTION_MAX_MS = 7_000L
 
 /** The most characters a caption may have to stand on one row, under the one before it. */
-private const val ROLLING_COLUMNS = 48
+private const val ROLLING_COLUMNS = 44
 
 /** Text larger than this would put two rows over the transport on a phone held sideways. */
 private const val MAX_CAPTION_FONT_SCALE = 1.3f
@@ -127,10 +126,10 @@ internal fun EpisodeSubtitles(
         if (!rolling || !fitsRow(current)) {
             CaptionText(current, maxLines = 2, textAlign = TextAlign.Center, modifier = modifier.testTag(SUBTITLES_TAG))
         } else {
-            // One width for all of them and a fixed left edge, as YouTube has it:
-            // a caption moves straight up when the next one comes.
-            val width = with(LocalDensity.current) { (CAPTION_SIZE * 26).toDp() }
-            Column(modifier.testTag(SUBTITLES_TAG).widthIn(max = width).fillMaxWidth(), horizontalAlignment = Alignment.Start) {
+            // One width for all but the widest and so a fixed left edge, as
+            // YouTube has it: a caption moves straight up when the next comes.
+            val width = with(LocalDensity.current) { (CAPTION_SIZE * 21).toDp() }
+            Column(modifier.testTag(SUBTITLES_TAG).widthIn(min = width), horizontalAlignment = Alignment.Start) {
                 if (previous != null) CaptionText(previous, maxLines = 1, textAlign = TextAlign.Start)
                 CaptionText(current, maxLines = 1, textAlign = TextAlign.Start)
             }
