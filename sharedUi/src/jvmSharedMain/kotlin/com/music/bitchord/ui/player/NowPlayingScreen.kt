@@ -3656,6 +3656,9 @@ fun NowPlayingScreen(
                 // cover is what is watched, and it is dimmed a little under
                 // the controls as the picture is.
                 episode = song.isEpisode,
+                captions = if (episodeCaptions) lyricsTranslation.displayedLyrics else null,
+                captionsPlayhead = lyricsPlayhead,
+                captionsMoving = isPlaying && position.advancing,
                 onExitFullscreen = screenOrientation::portrait,
                 scrubber = {
                     PlayerScrubber(

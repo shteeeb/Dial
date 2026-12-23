@@ -87,6 +87,7 @@ internal object DebugSettingsTable {
         int("bluetooth_delay_ms", { com.music.bitchord.data.settings.AppSettings.bluetoothDelayMs.value }, com.music.bitchord.data.settings.AppSettings::setBluetoothDelayMs),
         bool("lyrics_line", { com.music.bitchord.data.settings.AppSettings.lyricsLine.value }, com.music.bitchord.data.settings.AppSettings::setLyricsLine),
         bool("canvas_controls", { com.music.bitchord.data.settings.AppSettings.canvasControls.value }, com.music.bitchord.data.settings.AppSettings::setCanvasControls),
+        bool("video_captions", { com.music.bitchord.data.settings.AppSettings.videoCaptions.value }, com.music.bitchord.data.settings.AppSettings::setVideoCaptions),
         bool("lyric_word_pop", { com.music.bitchord.data.settings.AppSettings.lyricWordPop.value }, com.music.bitchord.data.settings.AppSettings::setLyricWordPop),
         int("lyrics_offset_ms", { com.music.bitchord.data.settings.AppSettings.lyricsOffsetMs.value }, com.music.bitchord.data.settings.AppSettings::setLyricsOffsetMs),
         string("translation_language", { com.music.bitchord.data.settings.AppSettings.translationLanguage.value }, com.music.bitchord.data.settings.AppSettings::setTranslationLanguage),

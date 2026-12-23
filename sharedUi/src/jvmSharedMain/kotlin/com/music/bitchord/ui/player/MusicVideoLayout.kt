@@ -1,6 +1,7 @@
 package com.music.bitchord.ui.player
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -15,18 +16,22 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -38,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -48,23 +54,32 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
+import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.sharedui.resources.*
 import com.music.bitchord.ui.theme.HideSystemBars
 import com.music.bitchord.ui.theme.WithTextScale
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeoutOrNull
+import org.jetbrains.compose.resources.stringResource
 
 /** How long the controls stay over a playing video untouched. */
 private const val VIDEO_CONTROLS_IDLE_MS = 3_500L
 
 /** How much a podcast episode's whole picture is dimmed while its controls are up. */
 private const val EPISODE_CONTROLS_DIM = 0.28f
+
+/** The space between an episode's captions and the scrubber they stand on. */
+private val CAPTIONS_ABOVE_SCRUBBER = 6.dp
 
 /**
  * A music video on a phone held sideways: the picture is the whole screen,
@@ -76,7 +91,9 @@ private const val EPISODE_CONTROLS_DIM = 0.28f
  * A podcast [episode] is watched here too. It may have no picture at all (a
  * show that is sound alone), so its cover stands in until a frame lands, and
  * for good where none does; and the whole of it is dimmed a little while the
- * controls are up, as a video player dims what it plays.
+ * controls are up, as a video player dims what it plays. Its [captions], where
+ * it has any, are shown at the foot of the picture once the CC button asks for
+ * them, and stand above the scrubber while the controls are up.
  */
 @Composable
 internal fun FullscreenVideoPlayer(
@@ -90,8 +107,15 @@ internal fun FullscreenVideoPlayer(
     transport: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     episode: Boolean = false,
+    captions: List<LyricLine>? = null,
+    captionsPlayhead: LyricPlayhead? = null,
+    /** Whether the playhead is moving, which it is not while a seek waits for its sound. */
+    captionsMoving: Boolean = isPlaying,
 ) {
     HideSystemBars(true)
+    val subtitles = remember(captions, episode) { captions?.takeIf { offersSubtitles(episode, it) } }
+    val captionsOn by PlayerSettings.videoCaptions.collectAsStateWithLifecycle()
+    var scrubberHeight by remember { mutableIntStateOf(0) }
     var controlsShown by remember { mutableStateOf(true) }
     // Told of every touch on the controls, so the idle timer starts over.
     // A channel, not a counter read here: a counter recomposed the whole
@@ -187,7 +211,12 @@ internal fun FullscreenVideoPlayer(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    VideoCornerControls(fullscreen = true, onToggleFullscreen = onExitFullscreen)
+                    VideoCornerControls(
+                        fullscreen = true,
+                        onToggleFullscreen = onExitFullscreen,
+                        captionsOn = if (subtitles != null) captionsOn else null,
+                        onCaptionsChange = PlayerSettings::setVideoCaptions,
+                    )
                 }
                 Box(
                     Modifier
@@ -199,10 +228,37 @@ internal fun FullscreenVideoPlayer(
                 Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .onSizeChanged { scrubberHeight = it.height },
                     verticalArrangement = Arrangement.Bottom,
                 ) {
                     scrubber()
+                }
+            }
+        }
+
+        if (subtitles != null && captionsOn && captionsPlayhead != null) {
+            // Up onto the scrubber as the controls come in, and back down after them.
+            val raised by animateFloatAsState(
+                targetValue = if (controlsShown) 1f else 0f,
+                animationSpec = tween(if (controlsShown) 200 else 300),
+                label = "captionsRaised",
+            )
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.displayCutout)
+                    .padding(horizontal = 24.dp, vertical = 16.dp)
+                    .offset { IntOffset(0, -((scrubberHeight + CAPTIONS_ABOVE_SCRUBBER.roundToPx()) * raised).toInt()) },
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                Box(Modifier.fillMaxWidth(0.8f), contentAlignment = Alignment.BottomCenter) {
+                    EpisodeSubtitles(
+                        lines = subtitles,
+                        trackKey = song.videoId,
+                        playhead = captionsPlayhead,
+                        isPlaying = captionsMoving,
+                    )
                 }
             }
         }
@@ -226,15 +282,18 @@ internal fun VideoLoadingBackdrop(modifier: Modifier = Modifier) {
 }
 
 /**
- * The two glass boxes in a music video's top-right corner: the quality box —
+ * The glass boxes in a music video's top-right corner: the quality box —
  * the web player's VideoQuality, which reads the rendition on screen and opens
- * the heights this video offers — and the full-screen button beside it.
+ * the heights this video offers — and the full-screen button beside it. Between
+ * them the captions button, where [captionsOn] says there are captions to show.
  */
 @Composable
 internal fun VideoCornerControls(
     fullscreen: Boolean,
     onToggleFullscreen: () -> Unit,
     modifier: Modifier = Modifier,
+    captionsOn: Boolean? = null,
+    onCaptionsChange: (Boolean) -> Unit = {},
 ) {
     Row(
         modifier = modifier,
@@ -242,6 +301,7 @@ internal fun VideoCornerControls(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         VideoQualityBox()
+        if (captionsOn != null) CaptionsBox(captionsOn, onCaptionsChange)
         Box(
             modifier = Modifier
                 .size(30.dp)
@@ -255,6 +315,36 @@ internal fun VideoCornerControls(
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(22.dp),
+            )
+        }
+    }
+}
+
+/** The CC button. Underlined while the captions are on, as YouTube's is. */
+@Composable
+private fun CaptionsBox(on: Boolean, onChange: (Boolean) -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(30.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(Color.Black.copy(alpha = 0.38f))
+            .toggleable(value = on, role = Role.Switch, onValueChange = onChange),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.ClosedCaption,
+            contentDescription = stringResource(Res.string.captions),
+            tint = Color.White.copy(alpha = if (on) 1f else 0.7f),
+            modifier = Modifier.size(20.dp),
+        )
+        if (on) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 3.dp)
+                    .width(16.dp)
+                    .height(2.dp)
+                    .background(Color.White, RoundedCornerShape(1.dp)),
             )
         }
     }

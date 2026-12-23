@@ -92,6 +92,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val uiFlip get() = AppSettings.uiFlip
         override val lyricsLine get() = AppSettings.lyricsLine
         override val canvasControls get() = AppSettings.canvasControls
+        override val videoCaptions get() = AppSettings.videoCaptions
         override val lyricsOffsetMs get() = AppSettings.lyricsOffsetMs
         override val lyricsSourceOrder get() = AppSettings.lyricsSourceOrder
         override val preferredLyricsSource get() = AppSettings.preferredLyricsSource
@@ -142,6 +143,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val versionAlignmentInProgress get() = AppSettings.versionAlignmentInProgress
 
         override fun setLastPlayerScreen(value: LastPlayerScreen) = AppSettings.setLastPlayerScreen(value)
+        override fun setVideoCaptions(value: Boolean) = AppSettings.setVideoCaptions(value)
         override fun setLyricsOffsetMs(value: Int) = AppSettings.setLyricsOffsetMs(value)
         override fun setLyricsOffsetSong(videoId: String?) = AppSettings.setLyricsOffsetSong(videoId)
         override fun setSmartFadeEnabled(value: Boolean) = AppSettings.setSmartFadeEnabled(value)

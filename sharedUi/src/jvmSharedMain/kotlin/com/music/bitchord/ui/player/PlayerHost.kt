@@ -291,6 +291,9 @@ interface PlayerSettingsSource {
 
     /** Previous, play and next stay while the controls stand down over a Canvas. Off by default. */
     val canvasControls: StateFlow<Boolean> get() = SettingOff
+
+    /** An episode's captions over its picture when that fills the screen. Off until they are asked for. */
+    val videoCaptions: StateFlow<Boolean> get() = SettingOff
     val lyricsOffsetMs: StateFlow<Int>
     val lyricsSourceOrder: StateFlow<List<LyricsSource>>
     /** The provider picked by hand from the provider drawer; null while automatic. */
@@ -345,6 +348,7 @@ interface PlayerSettingsSource {
 
     /** Turns Automix on or off, from the player's bottom capsule. */
     fun setSmartFadeEnabled(value: Boolean) = Unit
+    fun setVideoCaptions(value: Boolean) = Unit
     fun setLyricsOffsetMs(value: Int)
 
     /** The song playing now: [lyricsOffsetMs] and its setter are that song's own. */

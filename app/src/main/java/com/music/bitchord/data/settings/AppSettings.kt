@@ -771,6 +771,9 @@ object AppSettings {
     /** Previous, play and next stay on screen while the controls stand down over a Canvas. */
     val canvasControls = MutableStateFlow(false)
 
+    /** An episode's captions over its full-screen picture: the CC button there, which is its only switch. */
+    val videoCaptions = MutableStateFlow(false)
+
     /**
      * The playing song's lyrics offset: positive values delay synced lyrics,
      * negative values bring them forward. Each song keeps its own (see
@@ -1427,6 +1430,7 @@ object AppSettings {
         lyricsLine.value = prefs.getBoolean(KEY_LYRICS_LINE, true)
         bluetoothDelayMs.value = prefs.getInt(KEY_BLUETOOTH_DELAY, 0)
         canvasControls.value = prefs.getBoolean(KEY_CANVAS_CONTROLS, false)
+        videoCaptions.value = prefs.getBoolean(KEY_VIDEO_CAPTIONS, false)
         // The lyrics' baseline moved 350 ms forward (LYRICS_BASELINE_OFFSET_MS).
         // An offset the listener set by hand is counted from the new baseline
         // once, so their lyrics stay where they put them: -0.35 becomes 0.00.
@@ -2208,6 +2212,11 @@ object AppSettings {
     fun setCanvasControls(value: Boolean) {
         canvasControls.value = value
         prefs.edit().putBoolean(KEY_CANVAS_CONTROLS, value).apply()
+    }
+
+    fun setVideoCaptions(value: Boolean) {
+        videoCaptions.value = value
+        prefs.edit().putBoolean(KEY_VIDEO_CAPTIONS, value).apply()
     }
 
     fun setLyricWordPop(value: Boolean) {
@@ -3126,6 +3135,7 @@ object AppSettings {
     private const val KEY_LYRICS_LINE = "lyrics_line"
     private const val KEY_BLUETOOTH_DELAY = "bluetooth_delay_ms"
     private const val KEY_CANVAS_CONTROLS = "canvas_controls"
+    private const val KEY_VIDEO_CAPTIONS = "video_captions"
     private const val KEY_LYRICS_OFFSET_MS = "lyrics_offset_ms"
     private const val KEY_LYRICS_OFFSETS = "lyrics_offsets_by_song"
     private const val MAX_LYRICS_OFFSETS = 1000
