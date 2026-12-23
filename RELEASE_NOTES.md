@@ -1,23 +1,14 @@
-# Dial 2.0.6
+# Dial 2.0.6.1
 
 ![Dial 2.0](https://raw.githubusercontent.com/shteeeb/Dial/main/docs/release-banners/dial-2.0.0.webp)
 
-This update adds captions for podcasts and fixes problems with Spotify playlists, videos, and the player.
-
-## New
-- **Podcast captions:** When a YouTube podcast has captions, a Captions button is in the place of the Lyrics button (issue #234). Automatic captions have a label.
-- **CC button:** The full-screen landscape video of a podcast has a CC button. It shows the captions as subtitles at the bottom of the video. It is off by default.
-- **Spotify local files:** The sync page now lists the local files of a Spotify playlist. You can match each one to a YouTube Music song or to a file on your device.
-- **Fix song match:** This replaces "Incorrect song version". You can pick a different song, or a file on your device, for all songs.
+This update fixes Spotify playlists with songs that do not open.
 
 ## Fixes
-- You can now remove songs that have no match from a playlist, one at a time or all together.
-- Dial now checks the length of the songs in a Spotify playlist when it looks for a match. A few songs that matched before can now show as not found.
-- Animated covers no longer break when you change songs (issue #235).
-- Video players now use much less memory.
-- The cover no longer hides a podcast video when you make the player small.
-- The profile photo stays when YouTube does not answer (issue #236).
-- The "Download from" window on the player now uses the style of the player.
-- The text in the Google theme no longer turns dark.
-- Podcasts and podcast downloads no longer look for song lyrics.
-- On tablets, the exit button of the full-screen video works, and the title is no longer below a button.
+- **Spotify playlists:** Dial sent too many searches to YouTube Music, and YouTube refused them. Dial then showed songs as not found, and you could not play them.
+- Dial now remembers the songs that it found. It does not search for them again each time you open the playlist.
+- Dial now searches more slowly. The first time you open a long playlist, it can take some minutes to find all the songs. You can tap a song at any time to play it.
+- When YouTube refuses a search, Dial waits and tries again.
+- If a song still has no answer, tap it. Dial then looks for that song again and plays it.
+- When a song is not on YouTube Music, a tap now tells you.
+- Play and Shuffle on a Spotify playlist now start with a song that Dial can play.

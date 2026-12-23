@@ -2,6 +2,8 @@ package com.music.bitchord.data.spotify
 
 import com.music.bitchord.data.Http
 import com.music.bitchord.data.YtMusicRepository
+import com.music.bitchord.data.aimusic.AiMusicFilter
+import com.music.bitchord.data.innertube.Innertube
 import com.music.bitchord.data.model.SearchFilter
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.Song
@@ -38,6 +40,13 @@ data class SpotifyImportResult(
     val resolvedVideoIds: List<String>,
     val unmatchedTracks: List<SpotifyImportTrack>,
 )
+
+/** The songs that searches found for Spotify tracks before, by track id: see [SpotifyImporter.memory]. */
+interface SpotifyMatchMemory {
+    /** The songs of those of [tracks] that are known, by track id. */
+    suspend fun songsFor(tracks: List<SpotifyTrack>): Map<String, Song>
+    suspend fun keep(trackId: String, song: Song)
+}
 
 object SpotifyImporter {
 
@@ -166,10 +175,56 @@ object SpotifyImporter {
     /**
      * The YouTube Music song that is [track], or null if there is none: the
      * best candidate by title, artist, length and album, and failing that the
-     * search's first hit.
+     * search's first hit. Null too where the search failed: a caller that
+     * tells the listener which of the two it was asks [lookUp].
      */
-    suspend fun matchTrack(track: SpotifyTrack): Song? =
-        findMatch(track)?.also { found -> matched?.invoke(track, found) }
+    suspend fun matchTrack(track: SpotifyTrack): Song? = lookUp(track).getOrNull()
+
+    /** What earlier searches found, so that they are not made again. Installed by the app; without it each look is a search. */
+    @Volatile
+    var memory: SpotifyMatchMemory? = null
+
+    /**
+     * The songs of those of [tracks] that need no search, by track id: picked
+     * by hand, or found by a search before.
+     */
+    suspend fun known(tracks: List<SpotifyTrack>): Map<String, Song> {
+        val pins = tracks.mapNotNull { track -> pinned?.invoke(track)?.let { track.id to it } }.toMap()
+        val kept = memory?.songsFor(tracks.filter { it.id !in pins }).orEmpty()
+            // "Hide AI music" can be newer than the search.
+            .filterValues { AiMusicFilter.searchRows(listOf(SearchResult.Track(it))).isNotEmpty() }
+        val songs = pins + kept
+        tracks.forEach { track -> songs[track.id]?.let { matched?.invoke(track, it) } }
+        return songs
+    }
+
+    /**
+     * As [matchTrack], with "YouTube Music has no such song" (a null) kept
+     * apart from "YouTube Music did not answer" (a failure). The searches of a
+     * long playlist can be refused all at once, and none of those songs is
+     * missing.
+     *
+     * [asked]: the listener asked for this one song. Then a search that is
+     * refused signed out is made once more with their account. Not for a whole
+     * playlist: each such search lands in the account's search history.
+     */
+    suspend fun lookUp(
+        track: SpotifyTrack,
+        asked: Boolean = false,
+        signedIn: () -> Boolean = { Innertube.cookie != null },
+        /** The song search of YouTube Music: the words, and whether it is made signed out. */
+        search: suspend (String, Boolean) -> Result<List<SearchResult>> = { query, anonymous ->
+            YtMusicRepository.searchPage(query, SearchFilter.SONGS, anonymous).map { it.rows }
+        },
+    ): Result<Song?> {
+        known(listOf(track))[track.id]?.let { return Result.success(it) }
+        return findMatch(track, asked, signedIn, search).onSuccess { found ->
+            if (found != null) {
+                memory?.keep(track.id, found)
+                matched?.invoke(track, found)
+            }
+        }
+    }
 
     /**
      * Told the song [matchTrack] found for a Spotify track, picked by hand or
@@ -179,13 +234,21 @@ object SpotifyImporter {
     @Volatile
     var matched: ((SpotifyTrack, Song) -> Unit)? = null
 
-    private suspend fun findMatch(track: SpotifyTrack): Song? {
-        pinned?.invoke(track)?.let { return it }
+    private suspend fun findMatch(
+        track: SpotifyTrack,
+        asked: Boolean,
+        signedIn: () -> Boolean,
+        search: suspend (String, Boolean) -> Result<List<SearchResult>>,
+    ): Result<Song?> {
         val query = listOf(track.title, track.artist).filter { it.isNotBlank() }.joinToString(" ")
-        val candidates = YtMusicRepository.search(query, SearchFilter.SONGS).getOrNull()
-            ?.filterIsInstance<SearchResult.Track>()
-            ?.map { it.song }
-            .orEmpty()
+        var answer = search(query, true)
+        if (answer.isFailure && asked && signedIn()) answer = search(query, false)
+        val rows = answer.getOrElse { return Result.failure(it) }
+        return Result.success(choose(track, rows.filterIsInstance<SearchResult.Track>().map { it.song }))
+    }
+
+    /** The one of [candidates], the search's hits for [track], that is the track; null where none is. */
+    private suspend fun choose(track: SpotifyTrack, candidates: List<Song>): Song? {
         // A local file is tagged by hand: only a surely identical song is taken (see SpotifyLocalMatch).
         if (track.isLocalFile) {
             return SpotifyLocalMatch.pick(SpotifyLocalMatch.wantedOf(track), candidates) { candidate ->

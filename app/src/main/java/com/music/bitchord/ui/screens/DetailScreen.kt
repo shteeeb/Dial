@@ -190,6 +190,7 @@ import com.music.bitchord.data.settings.SongSort
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.isMatchMissing
 import com.music.bitchord.data.model.isMatchPending
+import com.music.bitchord.data.model.isUnresolvedSpotify
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.model.SubscriptionState
 import com.music.bitchord.data.model.UiState
@@ -644,10 +645,12 @@ fun DetailScreen(
                 song,
                 stillMatching = rawSongs.any { it.isMatchPending },
             )
-        } else {
+        } else if (!song.isUnresolvedSpotify) {
             onSongLongPress(song)
         }
     }
+    // Play starts at the first song there is: a Spotify page can begin with one that has no match.
+    val firstToPlay: (List<Song>) -> Int = { list -> list.indexOfFirst { !it.isMatchMissing }.coerceAtLeast(0) }
     val heldRowArt = remember(page.browseId) { HeldRowArt() }
     val rowArt = remember(rawSongs, swapsInPlace) {
         if (swapsInPlace) heldRowArt.over(rawSongs) else emptyMap()
@@ -1476,7 +1479,7 @@ fun DetailScreen(
                         artHeight = artHeight + artRoom,
                         trackCount = songs.size,
                         songs = songs,
-                        onPlay = { onSongClick(songs, 0) },
+                        onPlay = { onSongClick(songs, firstToPlay(songs)) },
                         onShuffle = { onShuffle(songs) },
                         episodeFilter = filterControl,
                         ownedByUser = ownedByUser,
@@ -1964,7 +1967,7 @@ fun DetailScreen(
                                 artHeight = artHeight + artRoom,
                                 trackCount = songs.size,
                                 songs = songs,
-                                onPlay = { onSongClick(songs, 0) },
+                                onPlay = { onSongClick(songs, firstToPlay(songs)) },
                                 onShuffle = { onShuffle(songs) },
                                 episodeFilter = filterControl,
                                 ownedByUser = ownedByUser,

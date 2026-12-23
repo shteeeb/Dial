@@ -5785,6 +5785,13 @@ private fun BitChordApp(
                                 page.browseId,
                             )
                             val selected = songs.getOrNull(index)
+                            // A Spotify row with no song yet: it is looked for now, then played.
+                            if (selected?.isUnresolvedSpotify == true) {
+                                viewModel.findSpotifyPageRow(page.browseId, selected) { found ->
+                                    playDetailSongs(songs.toMutableList().also { it[index] = found }, index)
+                                }
+                                return
+                            }
                             val pageSongKeys =
                                 (page.songs as? UiState.Success)?.data.orEmpty().mapTo(HashSet()) { it.contextEntryKey() }
                             val useBounded =
@@ -5849,7 +5856,9 @@ private fun BitChordApp(
                                     // as it is set — the random pick here only decides
                                     // which track leads it.
                                     QueueShuffle.enableForNextQueue()
-                                    playDetailSongs(songs, songs.indices.random())
+                                    // Not a Spotify row with no song, while there are others.
+                                    val ready = songs.indices.filterNot { songs[it].isUnresolvedSpotify }
+                                    playDetailSongs(songs, ready.ifEmpty { songs.indices.toList() }.random())
                                 }
                             },
                             onSectionItemClick = { item ->

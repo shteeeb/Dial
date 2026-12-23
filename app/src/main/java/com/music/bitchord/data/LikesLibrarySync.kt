@@ -368,7 +368,7 @@ object LikesLibrarySync {
                     durationSec = liked.durationSec,
                     album = liked.album,
                 ),
-            )?.videoId
+            )?.also { SpotifyMatchStore.app?.note(liked.key, it) }?.videoId
         }
     }
 }

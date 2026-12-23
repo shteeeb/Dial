@@ -40,14 +40,17 @@ import java.time.LocalDateTime
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import kotlin.coroutines.cancellation.CancellationException
+import com.music.bitchord.data.model.SPOTIFY_FAILED_PREFIX
 import com.music.bitchord.data.model.SPOTIFY_MISSING_PREFIX
 import com.music.bitchord.data.model.isUnresolvedSpotify
+import com.music.bitchord.data.model.isMatchFailed
 import com.music.bitchord.data.model.isMatchMissing
 import com.music.bitchord.data.model.isMatchPending
 import com.music.bitchord.data.model.SPOTIFY_PENDING_PREFIX
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.data.spotify.SpotifyImporter
 import com.music.bitchord.data.spotify.SpotifyLibrary
+import com.music.bitchord.data.spotify.SpotifySearchPace
 import com.music.bitchord.data.spotify.SpotifyTrack
 import com.music.bitchord.data.lyrics.EmbeddedLyrics
 import com.music.bitchord.data.lyrics.LyricLine
@@ -168,6 +171,7 @@ import com.music.bitchord.data.LocalLinks
 import com.music.bitchord.data.SpotifyOrigins
 import com.music.bitchord.data.changedPicks
 import com.music.bitchord.data.rowsFromPlayback
+import com.music.bitchord.data.rowsWithFound
 import com.music.bitchord.data.rowsWithPicks
 import com.music.bitchord.data.settings.LibrarySource
 import com.music.bitchord.data.settings.CustomizationSettings
@@ -1159,7 +1163,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     // like never lands on Spotify alone.
                     if (song != null) {
                         if (status == LikeStatus.LIKE) {
-                            SpotifyLikeSync.mirror(song.title, song.artist, liked = true)
+                            SpotifyLikeSync.mirror(song.title, song.artist, liked = true, song = song)
                         } else if (previous == LikeStatus.LIKE) {
                             SpotifyLikeSync.mirror(song.title, song.artist, liked = false)
                         }
@@ -4350,10 +4354,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (song >= 0 || row != null) SearchTopPick(song, row) else null
             }
             _spotifyResults.value = UiState.Success(tracks.map { it.asPendingSong() })
+            spotifyPace.begin()
             val gate = Semaphore(SPOTIFY_MATCH_PARALLELISM)
             coroutineScope {
                 tracks.forEachIndexed { index, track ->
-                    launch { gate.withPermit { matchSpotifySearchRow(index, track) } }
+                    launch {
+                        gate.withPermit {
+                            if (!spotifyTurn { spotifySearchTracks.getOrNull(index) === track }) return@withPermit
+                            val askedAt = spotifyClock()
+                            val row = matchSpotifySearchRow(index, track)
+                            if (row.isMatchFailed) spotifyPace.failed(askedAt) else spotifyPace.answered(askedAt)
+                        }
+                    }
                 }
             }
         }
@@ -4373,15 +4385,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
 
     /** Finds [track] on YouTube Music and swaps it into row [index], unless that row has moved on. */
-    private suspend fun matchSpotifySearchRow(index: Int, track: SpotifyTrack): Song {
+    private suspend fun matchSpotifySearchRow(index: Int, track: SpotifyTrack, asked: Boolean = false): Song {
         val current = (_spotifyResults.value as? UiState.Success<List<Song>>)?.data?.getOrNull(index)
-        if (current != null && !current.isMatchPending && spotifySearchTracks.getOrNull(index) === track) {
+        if (current != null && !current.isMatchPending && !current.isMatchFailed && spotifySearchTracks.getOrNull(index) === track) {
             return current
         }
-        val found = findSpotifyRow(track)
+        val found = findSpotifyRow(track, asked)
         if (spotifySearchTracks.getOrNull(index) === track) {
             val list = (_spotifyResults.value as? UiState.Success<List<Song>>)?.data
-            if (list != null && index < list.size && list[index].isMatchPending) {
+            if (list != null && index < list.size && (list[index].isMatchPending || list[index].isMatchFailed)) {
                 _spotifyResults.value = UiState.Success(list.toMutableList().also { it[index] = found })
             }
         }
@@ -4400,14 +4412,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             toast(text(R.string.spotify_track_unavailable))
             return
         }
-        if (!row.isMatchPending) {
+        if (!row.isUnresolvedSpotify) {
             (_spotifyResults.value as? UiState.Success<List<Song>>)?.data?.let { play(it, index) }
             return
         }
         viewModelScope.launch {
-            val found = matchSpotifySearchRow(index, track)
+            val found = matchSpotifySearchRow(index, track, asked = true)
             if (found.isUnresolvedSpotify) {
-                toast(text(R.string.spotify_track_unavailable))
+                sayNoSpotifySong(found)
                 return@launch
             }
             val list = (_spotifyResults.value as? UiState.Success<List<Song>>)?.data ?: return@launch
@@ -4789,6 +4801,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private const val ADDON_SEARCH_LIMIT = 20
 
         private const val SPOTIFY_MATCH_PARALLELISM = 6
+
+        /** How many times a page asks for one song that YouTube Music gives no answer for. */
+        private const val SPOTIFY_MATCH_TRIES = 4
         /** How many songs the Spotify search tab asks for. */
         private const val SPOTIFY_SEARCH_LIMIT = 30
 
@@ -5495,46 +5510,147 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 setSongs(UiState.Error(text(R.string.spotify_empty_tracks)))
                 return@launch
             }
-            val gate = Semaphore(SPOTIFY_MATCH_PARALLELISM)
-            coroutineScope {
-                tracks.forEachIndexed { index, track ->
-                    launch {
-                        gate.withPermit {
-                            if (!open()) return@withPermit
-                            val found = findSpotifyRow(track)
-                            _detailStack.value = _detailStack.value.map { page ->
-                                val list = (page.songs as? UiState.Success<List<Song>>)?.data
-                                if (page.browseId == browseId && list != null && index < list.size) {
-                                    page.copy(songs = UiState.Success(list.toMutableList().also { it[index] = found }))
-                                } else page
+            tracks.forEach { spotifyRowTracks[it.id] = it }
+            matchSpotifyPage(browseId, tracks)
+        }
+    }
+
+    /**
+     * Finds the song of each of [tracks] for the Spotify page [browseId], and
+     * puts it in the track's rows as it is found. The songs found before go in
+     * at once; the others are searched for at a pace that YouTube Music
+     * accepts ([SpotifySearchPace]). Where it does not answer, all of the
+     * searches wait and ask again; the rows that still have no answer after that are marked so, and a tap on
+     * one asks once more ([findSpotifyPageRow]).
+     */
+    private suspend fun matchSpotifyPage(browseId: String, tracks: List<SpotifyTrack>) {
+        fun open() = _detailStack.value.any { it.browseId == browseId }
+        val wanted = tracks.distinctBy { it.id }
+        val known = SpotifyImporter.known(wanted)
+        showSpotifyRows(browseId, wanted.mapNotNull { track -> known[track.id]?.let { track.id to it.asSpotifyRow(track) } }.toMap())
+        val gate = Semaphore(SPOTIFY_MATCH_PARALLELISM)
+        spotifyPace.begin()
+        coroutineScope {
+            wanted.filter { it.id !in known }.forEach { track ->
+                launch {
+                    gate.withPermit {
+                        var row = track.asUnansweredSong()
+                        for (attempt in 1..SPOTIFY_MATCH_TRIES) {
+                            if (!spotifyTurn { open() }) return@withPermit
+                            if (spotifyPace.ended) break
+                            val askedAt = spotifyClock()
+                            row = findSpotifyRow(track)
+                            if (!row.isMatchFailed) {
+                                spotifyPace.answered(askedAt)
+                                break
                             }
+                            spotifyPace.failed(askedAt)
                         }
+                        showSpotifyRows(browseId, mapOf(track.id to row))
                     }
                 }
             }
         }
     }
 
+    private val spotifyClock: () -> Long = { android.os.SystemClock.elapsedRealtime() }
+
+    /** One pace for every Spotify page and search: see [SpotifySearchPace]. */
+    private val spotifyPace = SpotifySearchPace(spotifyClock)
+
+    /** Waits for a turn to search for a Spotify song. False once [wanted] is: then no turn is taken. */
+    private suspend fun spotifyTurn(wanted: () -> Boolean): Boolean {
+        while (wanted()) {
+            if (spotifyPace.ended) return true
+            val wait = spotifyPace.turn()
+            if (wait == 0L) return true
+            delay(wait)
+        }
+        return false
+    }
+
+    /** [this] as the row of [track]: with Spotify's cover and length where it has none of its own. A file shows its own cover. */
+    private fun Song.asSpotifyRow(track: SpotifyTrack): Song =
+        if (localUri != null) {
+            this
+        } else {
+            copy(thumbnailUrl = thumbnailUrl ?: track.imageUrl, durationText = durationText ?: track.asPendingSong().durationText)
+        }
+
+    /** Puts the songs in [found], by track id, in the rows of the Spotify page [browseId] that have none yet for their track. */
+    private fun showSpotifyRows(browseId: String, found: Map<String, Song>) {
+        if (found.isEmpty()) return
+        _detailStack.value = _detailStack.value.map { page ->
+            val rows = (page.songs as? UiState.Success<List<Song>>)?.data
+            if (page.browseId != browseId || rows == null) return@map page
+            val next = rowsWithFound(rows, found)
+            if (next === rows) page else page.copy(songs = UiState.Success(next))
+        }
+    }
+
+    private var spotifyRowTap: Job? = null
+
+    /**
+     * Looks for the song of [row], a row of the Spotify page [browseId] that
+     * has none yet, and gives it to [play]; says why where there is none. When
+     * YouTube Music answers again, the page's other rows without an answer are
+     * looked for too. A newer tap takes the place of this one.
+     */
+    fun findSpotifyPageRow(browseId: String, row: Song, play: (Song) -> Unit) {
+        spotifyRowTap?.cancel()
+        if (row.isMatchMissing) return sayNoSpotifySong(row)
+        val track = spotifyRowTracks[row.videoId.removePrefix(SPOTIFY_FAILED_PREFIX).removePrefix(SPOTIFY_PENDING_PREFIX)] ?: return
+        spotifyRowTap = viewModelScope.launch {
+            val found = findSpotifyRow(track, asked = true)
+            val rows = (_detailStack.value.lastOrNull { it.browseId == browseId }?.songs as? UiState.Success<List<Song>>)?.data
+            showSpotifyRows(browseId, mapOf(track.id to found))
+            if (found.isUnresolvedSpotify) return@launch sayNoSpotifySong(found)
+            play(found)
+            val unanswered = rows.orEmpty().filter { it.isMatchFailed }
+                .mapNotNull { spotifyRowTracks[it.videoId.removePrefix(SPOTIFY_FAILED_PREFIX)] }
+                .filter { it.id != track.id }
+            if (unanswered.isEmpty()) return@launch
+            // Shown as waiting again, and on their own: a tap on another row does not end them.
+            showSpotifyRows(browseId, unanswered.associate { it.id to it.asPendingSong() })
+            viewModelScope.launch { matchSpotifyPage(browseId, unanswered) }
+        }
+    }
+
+    /** Says why [row] of a Spotify page or search does not play. */
+    private fun sayNoSpotifySong(row: Song) = toast(
+        text(if (row.isMatchMissing) R.string.spotify_track_unavailable else R.string.link_to_youtube_music_failed),
+    )
+
     /**
      * The row for [track] of a Spotify page or search: the song it plays, or
-     * the track itself marked as having none.
+     * the track itself marked as having none, or as not answered for. [asked]:
+     * the listener tapped it (see [SpotifyImporter.lookUp]).
      */
-    private suspend fun findSpotifyRow(track: SpotifyTrack): Song {
+    private suspend fun findSpotifyRow(track: SpotifyTrack, asked: Boolean = false): Song {
         spotifyRowTracks[track.id] = track
-        val match = runCatching { SpotifyImporter.matchTrack(track) }.getOrNull()
+        val answer: Result<Song?> = try {
+            SpotifyImporter.lookUp(track, asked)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
         // A pick made while the search ran wins over what the search found.
-        return pickedSpotifyRow(track.id)
-            ?: match?.copy(thumbnailUrl = match.thumbnailUrl ?: track.imageUrl)
+        pickedSpotifyRow(track.id)?.let { return it }
+        val match = answer.getOrElse { return track.asUnansweredSong() }
+        return match?.asSpotifyRow(track)
             ?: track.asPendingSong().copy(videoId = SPOTIFY_MISSING_PREFIX + track.id)
     }
+
+    /** [this] as a row that YouTube Music gave no answer for. */
+    private fun SpotifyTrack.asUnansweredSong() = asPendingSong().copy(videoId = SPOTIFY_FAILED_PREFIX + id)
 
     /** The row for what is picked by hand for the Spotify track [trackId], or null where nothing is. */
     private fun pickedSpotifyRow(trackId: String): Song? {
         val track = spotifyRowTracks[trackId] ?: return null
         val pick = SpotifyImporter.pinned?.invoke(track) ?: return null
         SpotifyOrigins.note(pick.videoId, track.id)
-        // A file shows its own cover, never Spotify's.
-        return if (pick.localUri != null) pick else pick.copy(thumbnailUrl = pick.thumbnailUrl ?: track.imageUrl)
+        return pick.asSpotifyRow(track)
     }
 
     /** Puts the new pick of each track in [changed] into the Spotify rows that are up. */

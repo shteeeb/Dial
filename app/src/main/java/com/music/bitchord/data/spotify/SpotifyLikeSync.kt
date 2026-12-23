@@ -2,10 +2,13 @@ package com.music.bitchord.data.spotify
 
 import com.music.bitchord.data.DebugLog as Log
 import com.music.bitchord.data.Http
+import com.music.bitchord.data.SpotifyMatchStore
 import com.music.bitchord.data.canvas.CANVAS_UA
 import com.music.bitchord.data.canvas.SpotifyCanvasQuery
 import com.music.bitchord.data.canvas.SpotifyToken
 import com.music.bitchord.data.canvas.canvasGetWithStatus
+import com.music.bitchord.data.hasYouTubeId
+import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,15 +49,16 @@ object SpotifyLikeSync {
     /**
      * Likes ([liked] true) or un-likes [title] by [artist] on Spotify, in the
      * background. A no-op while the setting is off or no cookie is set.
+     * [song]: the song liked here, which the Spotify page then plays for the track.
      */
-    fun mirror(title: String?, artist: String?, liked: Boolean) {
+    fun mirror(title: String?, artist: String?, liked: Boolean, song: Song? = null) {
         if (!AppSettings.spotifyLikeSync.value) return
         if (AppSettings.spotifySpdcToken.value.isBlank()) return
         if (title.isNullOrBlank() || artist.isNullOrBlank()) return
-        scope.launch { runCatching { apply(title, artist, liked) }.onFailure { Log.w(TAG, "mirror threw: ${it.message}") } }
+        scope.launch { runCatching { apply(title, artist, liked, song) }.onFailure { Log.w(TAG, "mirror threw: ${it.message}") } }
     }
 
-    private suspend fun apply(title: String, artist: String, liked: Boolean) {
+    private suspend fun apply(title: String, artist: String, liked: Boolean, song: Song?) {
         val token = SpotifyToken.accessToken()
         if (token == null) {
             Log.w(TAG, "no Spotify token; '$title' not mirrored")
@@ -67,6 +71,11 @@ object SpotifyLikeSync {
                 return@withContext
             }
             val done = mutateViaPathfinder(uri, liked, token) || mutateViaRest(uri, liked, token)
+            // The two are the same song: no search is needed for it on a Spotify page.
+            val trackId = SpotifyLikeMirror.trackId(uri)
+            if (done && liked && trackId != null && song != null && song.hasYouTubeId() && !song.isVideo) {
+                SpotifyMatchStore.app?.note(trackId, song)
+            }
             Log.d(TAG, "${if (liked) "like" else "unlike"} of $uri ('$title') ${if (done) "mirrored" else "failed"}")
         }
     }

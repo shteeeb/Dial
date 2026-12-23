@@ -475,7 +475,7 @@ object PlaylistSync {
     /** Asks whether to take [song], a row of the Spotify page [spotifyId] with no match on YouTube Music, out of that playlist. */
     fun askToRemoveRow(spotifyId: String, song: Song, stillMatching: Boolean) {
         if (spotifyId == SpotifyLibrary.LIKED_ID) return
-        // The page swaps each row for its match by place: a row gone now would shift the rest.
+        // Not while the page is still finding its songs.
         if (stillMatching) return say(R.string.spotify_matching_wait, glyph = ToastGlyph.INFO)
         removingRow.value = RemovingRow(spotifyId, song)
     }

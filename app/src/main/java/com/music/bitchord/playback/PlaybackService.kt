@@ -3868,7 +3868,9 @@ class PlaybackService : MediaLibraryService() {
         // the optimistic state with YouTube in the background.
         LikeState.set(videoId, target)
         refreshCustomLayouts()
-        val metadata = player?.currentMediaItem?.takeIf { it.mediaId == videoId }?.mediaMetadata
+        val likedItem = player?.currentMediaItem?.takeIf { it.mediaId == videoId }
+        val metadata = likedItem?.mediaMetadata
+        val likedSong = likedItem?.toSong()
         favoriteActionJob = scope.launch {
             YtMusicRepository.rate(videoId, target)
                 .onSuccess {
@@ -3876,6 +3878,7 @@ class PlaybackService : MediaLibraryService() {
                         metadata?.title?.toString(),
                         metadata?.artist?.toString(),
                         liked = target == LikeStatus.LIKE,
+                        song = likedSong,
                     )
                     com.music.bitchord.data.spotify.SpotifyLikesIn.onDialLike(
                         metadata?.title?.toString(),

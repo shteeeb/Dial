@@ -71,6 +71,13 @@ object SpotifyOrigins {
         if (videoId.isNotBlank() && trackId.isNotBlank() && byVideo.put(videoId, trackId) != trackId) persist()
     }
 
+    /** The song that was last found for each of the Spotify tracks [trackIds], where one is noted. */
+    @Synchronized
+    fun videosOf(trackIds: Set<String>): Map<String, String> = buildMap {
+        // Oldest use first, so the latest one stands.
+        byVideo.entries.forEach { (videoId, trackId) -> if (trackId in trackIds) put(trackId, videoId) }
+    }
+
     /** The Spotify track the song [videoId] stands for, or null. */
     @Synchronized
     fun trackOf(videoId: String): String? = byVideo[videoId]
