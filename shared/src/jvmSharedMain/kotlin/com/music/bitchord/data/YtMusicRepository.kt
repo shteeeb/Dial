@@ -599,7 +599,7 @@ object YtMusicRepository {
      * the listener reaches the end of the list.
      */
     suspend fun searchPage(query: String, filter: SearchFilter, anonymous: Boolean = true): Result<SearchPage> =
-        call("search:${filter.name}") {
+        call("search:${filter.name}", asAccount = !anonymous) {
             InnertubeParser.parseSearchPage(
                 Innertube.search(query, filter.params, anonymous),
                 includeVideos = filter == SearchFilter.VIDEOS,
@@ -682,7 +682,7 @@ object YtMusicRepository {
      * [searchPage] path and are recorded properly.
      */
     suspend fun searchTypeahead(input: String): Result<SearchPage> =
-        call("typeahead:$input") {
+        call("typeahead:$input", asAccount = false) {
             InnertubeParser.parseSearchPage(
                 Innertube.searchTypeahead(input),
                 includeVideos = false,
@@ -1896,7 +1896,12 @@ object YtMusicRepository {
 
     private const val HISTORY_MEMO_MS = 120_000L
 
-    private suspend fun <T> call(label: String, block: suspend () -> T): Result<T> =
+    /**
+     * [asAccount]: the request carries the session. One made signed out is not
+     * sent again after a refusal: a new session changes nothing about it, and
+     * YouTube refuses a network that asks too much.
+     */
+    private suspend fun <T> call(label: String, asAccount: Boolean = true, block: suspend () -> T): Result<T> =
         withContext(Dispatchers.IO) {
             runCatching { block() }.recoverCatching { failure ->
                 // Context cookies can rotate while a process is alive. Refresh
@@ -1904,7 +1909,7 @@ object YtMusicRepository {
                 val rejected = failure.message?.contains("401") == true ||
                     failure.message?.contains("403") == true ||
                     failure.message?.contains("rejected", true) == true
-                if (!rejected || Innertube.cookie == null) throw failure
+                if (!asAccount || !rejected || Innertube.cookie == null) throw failure
                 Log.w(TAG, "$label rejected; refreshing active session context once")
                 Innertube.refreshSessionScope()
                 block()

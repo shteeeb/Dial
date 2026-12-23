@@ -1,5 +1,6 @@
 package com.music.bitchord
 
+import com.music.bitchord.data.SpotifyMatchStore
 import com.music.bitchord.data.model.SPOTIFY_FAILED_PREFIX
 import com.music.bitchord.data.model.SPOTIFY_MISSING_PREFIX
 import com.music.bitchord.data.model.SPOTIFY_PENDING_PREFIX
@@ -10,7 +11,7 @@ import com.music.bitchord.data.model.isMatchMissing
 import com.music.bitchord.data.model.isUnresolvedSpotify
 import com.music.bitchord.data.rowsWithFound
 import com.music.bitchord.data.spotify.SpotifyImporter
-import com.music.bitchord.data.spotify.SpotifyMatchPause
+import com.music.bitchord.data.spotify.SpotifySearchPace
 import com.music.bitchord.data.spotify.SpotifyTrack
 import com.music.bitchord.data.spotifyTrackOfRow
 import kotlinx.coroutines.runBlocking
@@ -19,11 +20,17 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
 import java.io.IOException
 
 /** A search that YouTube Music does not answer is not a song that YouTube Music does not have. */
 class SpotifyMatchFailureTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val track = SpotifyTrack(
         id = "t1",
         title = "Dağlarına Dargınım",
@@ -100,40 +107,103 @@ class SpotifyMatchFailureTest {
             row(SPOTIFY_MISSING_PREFIX + "t1"),
             row("other"),
         )
-        assertEquals(listOf(hit, rows[1], hit, rows[3], rows[4]), rowsWithFound(rows, "t1", hit))
-        assertSame(rows, rowsWithFound(rows, "t3", hit))
+        assertEquals(listOf(hit, rows[1], hit, rows[3], rows[4]), rowsWithFound(rows, mapOf("t1" to hit)))
+        assertSame(rows, rowsWithFound(rows, mapOf("t3" to hit)))
+    }
+
+    @Test
+    fun `the first searches go at once and the rest at the pace`() {
+        var time = 0L
+        val pace = SpotifySearchPace({ time }, burst = 3, perSecond = 2.0)
+        repeat(3) { assertEquals(0, pace.turn()) }
+        assertEquals(500, pace.turn())
+        time = 500
+        assertEquals(0, pace.turn())
+        assertEquals(500, pace.turn())
+        // A new page gets no new burst.
+        pace.begin()
+        assertEquals(500, pace.turn())
+        // Rest gives the burst back, and no more than that.
+        time = 60_000
+        repeat(3) { assertEquals(0, pace.turn()) }
+        assertEquals(500, pace.turn())
     }
 
     @Test
     fun `searches that fail together are one failure, and the page stops after the last wait`() {
         var time = 0L
-        val pause = SpotifyMatchPause({ time }, listOf(100, 200))
-        assertEquals(0, pause.remaining())
+        val pace = SpotifySearchPace({ time }, burst = 20, perSecond = 10.0, waits = listOf(100, 200))
         time = 10
-        repeat(6) { pause.failed(askedAt = 0) }
-        assertEquals(100, pause.remaining())
+        repeat(6) { pace.failed(askedAt = 0) }
+        assertEquals(100, pace.turn())
         time = 110
-        assertEquals(0, pause.remaining())
-        pause.failed(askedAt = 110)
-        assertEquals(200, pause.remaining())
-        assertFalse(pause.ended)
+        // One at a time after a refusal.
+        assertEquals(0, pace.turn())
+        assertEquals(100, pace.turn())
+        pace.failed(askedAt = 110)
+        assertEquals(200, pace.turn())
+        assertFalse(pace.ended)
         time = 310
-        pause.failed(askedAt = 310)
-        assertTrue(pause.ended)
+        pace.failed(askedAt = 310)
+        assertTrue(pace.ended)
+        pace.begin()
+        assertFalse(pace.ended)
     }
 
     @Test
-    fun `an answer starts the waits again, but not one from before the pause`() {
+    fun `an answer starts the waits again, but not one from before the wait`() {
         var time = 0L
-        val pause = SpotifyMatchPause({ time }, listOf(100, 200))
-        pause.failed(askedAt = 0)
-        pause.answered(askedAt = 0)
+        val pace = SpotifySearchPace({ time }, waits = listOf(100, 200))
+        pace.failed(askedAt = 0)
+        pace.answered(askedAt = 0)
         time = 100
-        pause.failed(askedAt = 100)
-        assertEquals(200, pause.remaining())
+        pace.failed(askedAt = 100)
+        assertEquals(200, pace.turn())
         time = 300
-        pause.answered(askedAt = 300)
-        pause.failed(askedAt = 300)
-        assertEquals(100, pause.remaining())
+        pace.answered(askedAt = 300)
+        pace.failed(askedAt = 300)
+        assertEquals(100, pace.turn())
+    }
+
+    @Test
+    fun `a song found before is not searched for again, until it is old`() = runBlocking {
+        var time = 1_000L
+        val file = File(folder.root, "matches.json")
+        val store = SpotifyMatchStore(file) { time }
+        store.keep("t1", hit.copy(albumName = "Dağlarına Dargınım", isExplicit = false))
+        store.write()
+
+        SpotifyImporter.memory = SpotifyMatchStore(file) { time }
+        try {
+            var searches = 0
+            val search: suspend (String, Boolean) -> Result<List<SearchResult>> = { _, _ ->
+                searches++
+                Result.success(emptyList())
+            }
+            val found = SpotifyImporter.lookUp(track, search = search).getOrThrow()
+            assertEquals("yt1", found?.videoId)
+            assertEquals("Dağlarına Dargınım", found?.albumName)
+            assertEquals("4:41", found?.durationText)
+            assertEquals(0, searches)
+
+            time += SpotifyMatchStore.KEPT_MS + 1
+            assertNull(SpotifyImporter.lookUp(track, search = search).getOrThrow())
+            assertEquals(1, searches)
+        } finally {
+            SpotifyImporter.memory = null
+        }
+    }
+
+    @Test
+    fun `a search that found a song keeps it, and a failed one keeps nothing`() = runBlocking {
+        SpotifyImporter.memory = SpotifyMatchStore(File(folder.root, "kept.json"))
+        try {
+            SpotifyImporter.lookUp(track, search = { _, _ -> Result.failure(IOException("403")) })
+            assertTrue(SpotifyImporter.known(listOf(track)).isEmpty())
+            SpotifyImporter.lookUp(track, search = { _, _ -> Result.success(listOf(SearchResult.Track(hit))) })
+            assertEquals("yt1", SpotifyImporter.known(listOf(track))["t1"]?.videoId)
+        } finally {
+            SpotifyImporter.memory = null
+        }
     }
 }

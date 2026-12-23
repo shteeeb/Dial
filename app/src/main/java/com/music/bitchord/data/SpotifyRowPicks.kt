@@ -22,11 +22,18 @@ internal fun spotifyTrackOfRow(row: Song, originOf: (String) -> String?): String
     else -> originOf(row.videoId)
 }
 
-/** [rows] with [found] in each row that has no song yet for the Spotify track [trackId]; [rows] itself where there is none. */
-internal fun rowsWithFound(rows: List<Song>, trackId: String, found: Song): List<Song> {
-    val open = setOf(SPOTIFY_PENDING_PREFIX + trackId, SPOTIFY_FAILED_PREFIX + trackId)
-    if (rows.none { it.videoId in open }) return rows
-    return rows.map { if (it.videoId in open) found else it }
+/**
+ * [rows] with the song of [found], by Spotify track id, in each row that has
+ * no song yet for that track; [rows] itself where there is none.
+ */
+internal fun rowsWithFound(rows: List<Song>, found: Map<String, Song>): List<Song> {
+    var swapped = false
+    val out = rows.map { row ->
+        val open = row.videoId.startsWith(SPOTIFY_PENDING_PREFIX) || row.videoId.startsWith(SPOTIFY_FAILED_PREFIX)
+        val song = if (open) found[row.videoId.substringAfter(':')] else null
+        if (song == null) row else song.also { swapped = true }
+    }
+    return if (swapped) out else rows
 }
 
 /** The tracks whose pick is new or another one in [after] than in [before]. A pick that was let go is not one. */

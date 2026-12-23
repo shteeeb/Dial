@@ -1,11 +1,11 @@
 package com.music.bitchord.data.spotify
 
-import com.music.bitchord.data.DebugLog
 import com.music.bitchord.data.Http
 import com.music.bitchord.data.YtMusicRepository
+import com.music.bitchord.data.aimusic.AiMusicFilter
+import com.music.bitchord.data.innertube.Innertube
 import com.music.bitchord.data.model.SearchFilter
 import com.music.bitchord.data.model.SearchResult
-import com.music.bitchord.data.innertube.Innertube
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.sources.TrackMatcher
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +40,12 @@ data class SpotifyImportResult(
     val resolvedVideoIds: List<String>,
     val unmatchedTracks: List<SpotifyImportTrack>,
 )
+
+/** The songs that searches found for Spotify tracks before, by track id: see [SpotifyImporter.memory]. */
+interface SpotifyMatchMemory {
+    suspend fun songsFor(trackIds: Collection<String>): Map<String, Song>
+    suspend fun keep(trackId: String, song: Song)
+}
 
 object SpotifyImporter {
 
@@ -173,6 +179,24 @@ object SpotifyImporter {
      */
     suspend fun matchTrack(track: SpotifyTrack): Song? = lookUp(track).getOrNull()
 
+    /** What earlier searches found, so that they are not made again. Installed by the app; without it each look is a search. */
+    @Volatile
+    var memory: SpotifyMatchMemory? = null
+
+    /**
+     * The songs of those of [tracks] that need no search, by track id: picked
+     * by hand, or found by a search before.
+     */
+    suspend fun known(tracks: List<SpotifyTrack>): Map<String, Song> {
+        val pins = tracks.mapNotNull { track -> pinned?.invoke(track)?.let { track.id to it } }.toMap()
+        val kept = memory?.songsFor(tracks.map { it.id }.filter { it !in pins }).orEmpty()
+            // "Hide AI music" can be newer than the search.
+            .filterValues { AiMusicFilter.searchRows(listOf(SearchResult.Track(it))).isNotEmpty() }
+        val songs = pins + kept
+        tracks.forEach { track -> songs[track.id]?.let { matched?.invoke(track, it) } }
+        return songs
+    }
+
     /**
      * As [matchTrack], with "YouTube Music has no such song" (a null) kept
      * apart from "YouTube Music did not answer" (a failure). The searches of a
@@ -191,8 +215,15 @@ object SpotifyImporter {
         search: suspend (String, Boolean) -> Result<List<SearchResult>> = { query, anonymous ->
             YtMusicRepository.searchPage(query, SearchFilter.SONGS, anonymous).map { it.rows }
         },
-    ): Result<Song?> =
-        findMatch(track, asked, signedIn, search).onSuccess { found -> if (found != null) matched?.invoke(track, found) }
+    ): Result<Song?> {
+        known(listOf(track))[track.id]?.let { return Result.success(it) }
+        return findMatch(track, asked, signedIn, search).onSuccess { found ->
+            if (found != null) {
+                memory?.keep(track.id, found)
+                matched?.invoke(track, found)
+            }
+        }
+    }
 
     /**
      * Told the song [matchTrack] found for a Spotify track, picked by hand or
@@ -208,14 +239,10 @@ object SpotifyImporter {
         signedIn: () -> Boolean,
         search: suspend (String, Boolean) -> Result<List<SearchResult>>,
     ): Result<Song?> {
-        pinned?.invoke(track)?.let { return Result.success(it) }
         val query = listOf(track.title, track.artist).filter { it.isNotBlank() }.joinToString(" ")
         var answer = search(query, true)
         if (answer.isFailure && asked && signedIn()) answer = search(query, false)
-        val rows = answer.getOrElse { failure ->
-            DebugLog.w(SPOTIFY_LOG_TAG, "search for a match failed: ${failure.message}")
-            return Result.failure(failure)
-        }
+        val rows = answer.getOrElse { return Result.failure(it) }
         return Result.success(choose(track, rows.filterIsInstance<SearchResult.Track>().map { it.song }))
     }
 
