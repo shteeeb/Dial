@@ -117,6 +117,7 @@ object DesktopLyricsClient {
         // An episode's file can hold a song's words from an older version: only marked captions count.
         if (song.isEpisode) {
             return raw.takeIf { YouTubeCaptionLyrics.FILE_MARK in it }?.let(LrcLib::parseLrc)
+                ?.let(YouTubeCaptionLyrics::withoutSpeakerMarks)
                 ?.takeIf { lines -> lines.any { it.text.isNotBlank() } }
         }
         // The same last pass the network sources get, as on the phone.

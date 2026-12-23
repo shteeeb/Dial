@@ -117,4 +117,13 @@ class LyricsDiskCacheTest {
         assertEquals(captions, LyricsDiskCache.kept("episode", 5_025_000)?.result)
         assertNull(LyricsDiskCache.kept("another", 5_025_000))
     }
+
+    @Test
+    fun `captions kept with speaker marks come back without them, and a song's lines as they are`() {
+        val lines = listOf(LyricLine(1_000, ">> hello"), LyricLine(2_000, ">>"))
+        LyricsDiskCache.keep("episode", 200_000, "rules", LyricsRepository.Result(LyricsSource.YOUTUBE_TRANSCRIPT, lines))
+        assertEquals(listOf(LyricLine(1_000, "hello")), LyricsDiskCache.kept("episode", 200_000)?.result?.lines)
+        LyricsDiskCache.keep("song", 200_000, "rules", LyricsRepository.Result(LyricsSource.LRCLIB, lines))
+        assertEquals(lines, LyricsDiskCache.kept("song", 200_000)?.result?.lines)
+    }
 }

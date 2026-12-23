@@ -168,7 +168,7 @@ object YouTubeCaptionLyrics {
             val segments = event["segs"] as? JsonArray ?: return@mapNotNull null
             val text = segments.joinToString("") {
                 ((it as? JsonObject)?.get("utf8") as? JsonPrimitive)?.contentOrNull.orEmpty()
-            }.replace(SPACES, " ").trim(' ', '♪')
+            }.replace(SPEAKER_MARK, " ").replace(SPACES, " ").trim(' ', '♪')
             if (text.isEmpty()) return@mapNotNull null
             val end = (event["dDurationMs"] as? JsonPrimitive)?.longOrNull?.let { start + it }
             Triple(start, end, text)
@@ -183,8 +183,26 @@ object YouTubeCaptionLyrics {
         return if (first.timeMs >= MIN_GAP_MS) listOf(LyricLine(0L, "")) + lines else lines
     }
 
+    /**
+     * [lines] with no mark where another person starts to speak (">>"), for
+     * captions saved before [parse] took it out. A line that was only the mark
+     * goes; a break, which has no text to begin with, stays.
+     */
+    fun withoutSpeakerMarks(lines: List<LyricLine>): List<LyricLine> {
+        if (lines.none { SPEAKER_MARK.containsMatchIn(it.text) }) return lines
+        return lines.mapNotNull { line ->
+            if (!SPEAKER_MARK.containsMatchIn(line.text)) return@mapNotNull line
+            val text = line.text.replace(SPEAKER_MARK, " ").replace(SPACES, " ").trim(' ', '♪')
+            // The words are timed pieces of the text, so they do not outlive a change to it.
+            if (text.isEmpty()) null else line.copy(text = text, words = emptyList())
+        }
+    }
+
     private const val TAG = "BitChord"
     private val RETRY_WAITS_MS = listOf(400L, 1_200L)
     private val VIDEO_ID = Regex("""[A-Za-z0-9_-]{11}""")
     private val SPACES = Regex("""\s+""")
+
+    /** Two or more ">" together, also full-width or written as HTML. One alone is text. */
+    private val SPEAKER_MARK = Regex("""(?:[>＞]|&(?:amp;)*(?:gt|#62|#x3e);){2,}""", RegexOption.IGNORE_CASE)
 }

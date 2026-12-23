@@ -56,6 +56,45 @@ class YouTubeCaptionLyricsTest {
         assertEquals(7974L, lines.last().sungUntilMs)
     }
 
+    private fun spoken(vararg texts: String) = YouTubeCaptionLyrics.parse(
+        json(texts.withIndex().joinToString(",", """{"events":[""", "]}") { (index, text) ->
+            """{"tStartMs":${index * 1_000},"dDurationMs":1000,"segs":[{"utf8":"$text"}]}"""
+        }),
+    ).map { it.text }
+
+    @Test
+    fun `the mark of a new speaker is taken out, wherever it is and however it is written`() {
+        assertEquals(
+            listOf("Hello.", "Yes. No. Maybe.", "Three.", "Wide.", "Written.", "Twice written.", "By number.", "Song"),
+            spoken(
+                ">> Hello.", "Yes. >> No.>>Maybe.", ">>> Three.", "＞＞ Wide.", "&gt;&gt; Written.",
+                "&amp;gt;&amp;gt; Twice written.", "&#62;&#62; By number.", ">> ♪ Song ♪",
+            ),
+        )
+    }
+
+    @Test
+    fun `one mark alone is text, and a line that was only the mark goes`() {
+        assertEquals(listOf("5 > 3", "a &gt; b", "after"), spoken("5 > 3", "a &gt; b", ">>", " &gt;&gt; ", "after"))
+    }
+
+    @Test
+    fun `lines saved with the marks lose them, and keep their times and breaks`() {
+        val break_ = LyricLine(0, "")
+        val saved = listOf(
+            break_,
+            LyricLine(12_000, ">> Hello.", sungUntilMs = 13_000),
+            LyricLine(13_000, ">>", sungUntilMs = 14_000),
+            LyricLine(14_000, "Bye.", sungUntilMs = 15_000),
+        )
+        assertEquals(
+            listOf(break_, LyricLine(12_000, "Hello.", sungUntilMs = 13_000), saved.last()),
+            YouTubeCaptionLyrics.withoutSpeakerMarks(saved),
+        )
+        // Nothing to take out: the same list, not a copy of it.
+        assertTrue(YouTubeCaptionLyrics.withoutSpeakerMarks(toTheEnd) === toTheEnd)
+    }
+
     @Test
     fun `a long run-up is its own break, and an empty answer has no lines`() {
         val answer = Json.parseToJsonElement("""{"events":[{"tStartMs":20000,"segs":[{"utf8":"hello"}]}]}""")

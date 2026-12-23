@@ -76,7 +76,10 @@ object LyricsDiskCache {
         if (!captions && kotlin.math.abs(length - durationMs) > SAME_LENGTH_MS) return null
         // Read lately is the last to be pruned.
         file.setLastModified(System.currentTimeMillis())
-        return kept
+        if (!captions) return kept
+        // Kept before the speaker marks were taken out of them.
+        val lines = YouTubeCaptionLyrics.withoutSpeakerMarks(kept.result.lines)
+        return kept.copy(result = kept.result.copy(lines = lines)).takeIf { lines.isNotEmpty() }
     }
 
     fun keep(
