@@ -169,11 +169,11 @@ class SpotifyMatchFailureTest {
     fun `a song found before is not searched for again, until it is old`() = runBlocking {
         var time = 1_000L
         val file = File(folder.root, "matches.json")
-        val store = SpotifyMatchStore(file) { time }
+        val store = SpotifyMatchStore(file, now = { time })
         store.keep("t1", hit.copy(albumName = "Dağlarına Dargınım", isExplicit = false))
         store.write()
 
-        SpotifyImporter.memory = SpotifyMatchStore(file) { time }
+        SpotifyImporter.memory = SpotifyMatchStore(file, now = { time })
         try {
             var searches = 0
             val search: suspend (String, Boolean) -> Result<List<SearchResult>> = { _, _ ->
@@ -192,6 +192,22 @@ class SpotifyMatchFailureTest {
         } finally {
             SpotifyImporter.memory = null
         }
+    }
+
+    @Test
+    fun `the video a page found before is enough, and a match made by a like is kept`() = runBlocking {
+        val videos = mapOf("t1" to "abcdefghijk", "t2" to "content://media/7")
+        val store = SpotifyMatchStore(File(folder.root, "likes.json"), videosOf = { ids -> videos.filterKeys { it in ids } })
+        val song = store.songsFor(listOf(track, track.copy(id = "t2")))
+        assertEquals(setOf("t1"), song.keys)
+        assertEquals("abcdefghijk", song["t1"]?.videoId)
+        assertEquals("Ufuk Uzun", song["t1"]?.artist)
+
+        store.note("t1", hit)
+        assertEquals("yt1", store.songsFor(listOf(track))["t1"]?.videoId)
+        // One that is kept already stays.
+        store.note("t1", hit.copy(videoId = "yt9"))
+        assertEquals("yt1", store.songsFor(listOf(track))["t1"]?.videoId)
     }
 
     @Test

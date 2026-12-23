@@ -1163,7 +1163,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     // like never lands on Spotify alone.
                     if (song != null) {
                         if (status == LikeStatus.LIKE) {
-                            SpotifyLikeSync.mirror(song.title, song.artist, liked = true)
+                            SpotifyLikeSync.mirror(song.title, song.artist, liked = true, song = song)
                         } else if (previous == LikeStatus.LIKE) {
                             SpotifyLikeSync.mirror(song.title, song.artist, liked = false)
                         }
@@ -5569,9 +5569,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return false
     }
 
-    /** [this] as the row of [track]: with Spotify's cover where it has none of its own. A file shows its own cover. */
+    /** [this] as the row of [track]: with Spotify's cover and length where it has none of its own. A file shows its own cover. */
     private fun Song.asSpotifyRow(track: SpotifyTrack): Song =
-        if (localUri != null) this else copy(thumbnailUrl = thumbnailUrl ?: track.imageUrl)
+        if (localUri != null) {
+            this
+        } else {
+            copy(thumbnailUrl = thumbnailUrl ?: track.imageUrl, durationText = durationText ?: track.asPendingSong().durationText)
+        }
 
     /** Puts the songs in [found], by track id, in the rows of the Spotify page [browseId] that have none yet for their track. */
     private fun showSpotifyRows(browseId: String, found: Map<String, Song>) {

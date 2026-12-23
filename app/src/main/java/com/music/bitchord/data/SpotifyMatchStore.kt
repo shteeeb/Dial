@@ -4,6 +4,7 @@ import android.content.Context
 import com.music.bitchord.data.model.ArtistRef
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.spotify.SpotifyMatchMemory
+import com.music.bitchord.data.spotify.SpotifyTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,9 +26,13 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Only what a search found: a song picked by hand is kept with its link
  * ([LocalLinks.spotifyLink], [SpotifyDeviceLinks]) and wins over this. A track
  * with no match is not kept, so it is searched for again.
+ *
+ * [videosOf]: the video a Spotify page found for each track before this was kept
+ * ([SpotifyOrigins]). It is enough to play the song, with what Spotify says of it.
  */
 class SpotifyMatchStore(
     private val file: File,
+    private val videosOf: (Set<String>) -> Map<String, String> = { emptyMap() },
     private val now: () -> Long = System::currentTimeMillis,
 ) : SpotifyMatchMemory {
     @Serializable
@@ -52,13 +57,36 @@ class SpotifyMatchStore(
     private val writeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val writePending = AtomicBoolean(false)
 
-    override suspend fun songsFor(trackIds: Collection<String>): Map<String, Song> = withContext(Dispatchers.IO) {
+    override suspend fun songsFor(tracks: List<SpotifyTrack>): Map<String, Song> = withContext(Dispatchers.IO) {
+        val unknown = mutableListOf<SpotifyTrack>()
+        val songs = HashMap<String, Song>()
         synchronized(this@SpotifyMatchStore) {
+            val all = loaded()
             val oldest = now() - KEPT_MS
-            buildMap {
-                trackIds.forEach { id -> loaded()[id]?.takeIf { it.at >= oldest }?.let { put(id, SongMetadataFixes.apply(it.toSong())) } }
+            tracks.forEach { track ->
+                val entry = all[track.id]
+                when {
+                    entry == null -> unknown += track
+                    entry.at >= oldest -> songs[track.id] = SongMetadataFixes.apply(entry.toSong())
+                    // Too old: searched for again.
+                    else -> Unit
+                }
             }
         }
+        if (unknown.isNotEmpty()) {
+            val videos = videosOf(unknown.mapTo(HashSet()) { it.id })
+            unknown.forEach { track ->
+                val song = videos[track.id]?.let { Song(it, track.title, track.artist, track.imageUrl, albumName = track.album) }
+                if (song?.hasYouTubeId() == true) songs[track.id] = SongMetadataFixes.apply(song)
+            }
+        }
+        songs
+    }
+
+    /** Keeps [song] for [trackId] where no song is kept for it: a match that something else than a Spotify page made. */
+    suspend fun note(trackId: String, song: Song) {
+        val kept = withContext(Dispatchers.IO) { synchronized(this@SpotifyMatchStore) { trackId in loaded() } }
+        if (!kept) keep(trackId, song)
     }
 
     override suspend fun keep(trackId: String, song: Song) {
@@ -137,6 +165,12 @@ class SpotifyMatchStore(
 
         private val json = Json { ignoreUnknownKeys = true }
 
-        fun of(context: Context) = SpotifyMatchStore(File(context.filesDir, FILE))
+        /** The app's own; null until [init]. */
+        @Volatile
+        var app: SpotifyMatchStore? = null
+            private set
+
+        fun init(context: Context): SpotifyMatchStore =
+            SpotifyMatchStore(File(context.filesDir, FILE), SpotifyOrigins::videosOf).also { app = it }
     }
 }

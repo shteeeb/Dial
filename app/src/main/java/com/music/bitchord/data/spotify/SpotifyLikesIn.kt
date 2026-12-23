@@ -7,6 +7,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.music.bitchord.data.DebugLog as Log
 import com.music.bitchord.data.LikeState
+import com.music.bitchord.data.SpotifyMatchStore
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.innertube.Innertube
 import com.music.bitchord.data.model.LikeStatus
@@ -140,14 +141,16 @@ internal object SpotifyLikesIn {
         for (track in added) {
             if (seenRecently(track.title, track.artist)) continue
             try {
-                val videoId = findOnYouTube(
+                val match = findOnYouTube(
                     TrackMatcher.Target(
                         title = track.title,
                         artist = track.artist,
                         durationSec = track.durationMs.takeIf { it > 0 }?.div(1000),
                         album = track.album,
                     ),
-                )?.videoId
+                )
+                if (match != null) SpotifyMatchStore.app?.note(track.id, match)
+                val videoId = match?.videoId
                 if (videoId == null) {
                     Log.d(TAG, "no YouTube Music match for Spotify like '${track.title}'")
                 } else if (LikeState.overrides.value[videoId] != LikeStatus.LIKE) {

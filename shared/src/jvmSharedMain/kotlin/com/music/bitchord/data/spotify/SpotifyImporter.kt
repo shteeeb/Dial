@@ -43,7 +43,8 @@ data class SpotifyImportResult(
 
 /** The songs that searches found for Spotify tracks before, by track id: see [SpotifyImporter.memory]. */
 interface SpotifyMatchMemory {
-    suspend fun songsFor(trackIds: Collection<String>): Map<String, Song>
+    /** The songs of those of [tracks] that are known, by track id. */
+    suspend fun songsFor(tracks: List<SpotifyTrack>): Map<String, Song>
     suspend fun keep(trackId: String, song: Song)
 }
 
@@ -189,7 +190,7 @@ object SpotifyImporter {
      */
     suspend fun known(tracks: List<SpotifyTrack>): Map<String, Song> {
         val pins = tracks.mapNotNull { track -> pinned?.invoke(track)?.let { track.id to it } }.toMap()
-        val kept = memory?.songsFor(tracks.map { it.id }.filter { it !in pins }).orEmpty()
+        val kept = memory?.songsFor(tracks.filter { it.id !in pins }).orEmpty()
             // "Hide AI music" can be newer than the search.
             .filterValues { AiMusicFilter.searchRows(listOf(SearchResult.Track(it))).isNotEmpty() }
         val songs = pins + kept

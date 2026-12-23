@@ -71,7 +71,7 @@ object LocalLinks {
         SpotifyOrigins.init(context)
         picked = p.getStringSet(KEY_PICKED, null)?.toSet().orEmpty()
         com.music.bitchord.data.spotify.SpotifyImporter.matched = { track, song -> SpotifyOrigins.note(song.videoId, track.id) }
-        com.music.bitchord.data.spotify.SpotifyImporter.memory = SpotifyMatchStore.of(context)
+        com.music.bitchord.data.spotify.SpotifyImporter.memory = SpotifyMatchStore.init(context)
         // A Spotify song matched by hand plays as that song wherever it is listed:
         // the file picked from the device first, else the YouTube Music song.
         com.music.bitchord.data.spotify.SpotifyImporter.pinned = pin@{ track ->
