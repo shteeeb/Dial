@@ -73,6 +73,7 @@ import com.music.bitchord.ui.components.backdrop.internal.ShapeProvider
 import com.music.bitchord.ui.components.backdrop.shadow.Shadow
 import com.music.bitchord.ui.components.backdrop.shadow.ShadowElement
 import com.music.bitchord.ui.components.floatingtabbar.GlassPillMotion
+import com.music.bitchord.ui.components.floatingtabbar.draggedPillPosition
 import com.music.bitchord.ui.components.floatingtabbar.pillPlacement
 import com.music.bitchord.ui.components.frostedGlassFill
 import com.music.bitchord.ui.components.frostedTrackTint
@@ -322,14 +323,10 @@ internal fun SegmentedControl(
                             val from = currentShown.coerceAtLeast(0)
                             totalDrag += delta * direction
                             // Past either end the thumb gives a little and no more.
-                            val offset = when {
-                                totalDrag > 0 && from == count - 1 -> totalDrag * 0.25f
-                                totalDrag < 0 && from == 0 -> totalDrag * 0.25f
-                                else -> totalDrag
-                            }
-                            pill.dragTo(from + offset / stepPx)
+                            val position = draggedPillPosition(from + totalDrag / stepPx, count - 1)
+                            pill.dragTo(position)
 
-                            val over = (from + offset / stepPx).coerceIn(0f, (count - 1).toFloat()).roundToInt()
+                            val over = position.coerceIn(0f, (count - 1).toFloat()).roundToInt()
                             if (over != lastTick) {
                                 haptics.play(Haptic.Tick)
                                 lastTick = over

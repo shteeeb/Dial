@@ -496,6 +496,22 @@ internal fun Modifier.pillPlacement(center: () -> Offset, size: () -> Size): Mod
         }
     }
 
+/** How much of a finger's travel past either end a dragged pill follows. */
+private const val PILL_END_GIVE = 0.25f
+
+/** The most a dragged pill goes past either end, in tab steps. */
+internal const val PILL_END_LIMIT = 0.15f
+
+/**
+ * Where a dragged pill sits, in tab steps, for a finger that would have it at
+ * [position]: with the finger from the first tab to [lastIndex], and past either
+ * end by a little and no more, wherever the drag began (issue 241).
+ */
+internal fun draggedPillPosition(position: Float, lastIndex: Int): Float {
+    val inside = position.coerceIn(0f, lastIndex.coerceAtLeast(0).toFloat())
+    return inside + ((position - inside) * PILL_END_GIVE).coerceIn(-PILL_END_LIMIT, PILL_END_LIMIT)
+}
+
 /**
  * [size] made small enough that a pill centred on [centerX] (and on the bar's
  * centre line) stays inside a bar running from [left] to [right] and

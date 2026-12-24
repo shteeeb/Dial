@@ -990,19 +990,15 @@ private fun SharedTransitionScope.ExpandedTabs(
                                 },
                                 onHorizontalDrag = { _, delta ->
                                     totalDrag += delta * direction
-                                    val dragOffset = when {
-                                        totalDrag > 0 && currentSelectedTabIndex == scope.tabs.lastIndex ->
-                                            totalDrag * 0.25f
-                                        totalDrag < 0 && currentSelectedTabIndex == 0 ->
-                                            totalDrag * 0.25f
-                                        else -> totalDrag
-                                    }
-                                    pill.dragTo(currentSelectedTabIndex + dragOffset / tabStepPx)
+                                    val position = draggedPillPosition(
+                                        currentSelectedTabIndex + totalDrag / tabStepPx,
+                                        scope.tabs.lastIndex,
+                                    )
+                                    pill.dragTo(position)
 
-                                    val approximateTab =
-                                        (currentSelectedTabIndex + dragOffset / tabStepPx)
-                                            .coerceIn(0f, scope.tabs.lastIndex.toFloat())
-                                            .roundToInt()
+                                    val approximateTab = position
+                                        .coerceIn(0f, scope.tabs.lastIndex.toFloat())
+                                        .roundToInt()
                                     if (approximateTab != lastHapticTab) {
                                         haptics.play(Haptic.Tick)
                                         lastHapticTab = approximateTab

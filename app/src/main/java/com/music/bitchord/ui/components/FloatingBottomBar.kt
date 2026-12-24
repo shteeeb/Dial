@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.music.bitchord.ui.components.floatingtabbar.draggedPillPosition
 import com.music.bitchord.ui.components.floatingtabbar.pressBounce
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -321,19 +322,16 @@ private fun FloatingBottomBarBody(
                         },
                         onHorizontalDrag = { _, delta ->
                             totalDrag += delta
-                            val rawPx = when {
-                                totalDrag > 0 && currentSelectedIndex == tabs.lastIndex ->
-                                    totalDrag * 0.25f
-                                totalDrag < 0 && currentSelectedIndex == 0 ->
-                                    totalDrag * 0.25f
-                                else -> totalDrag
-                            }
-                            dragOffset = rawPx
+                            if (tabStepPx <= 0f) return@detectHorizontalDragGestures
+                            val position = draggedPillPosition(
+                                currentSelectedIndex + totalDrag / tabStepPx,
+                                tabs.lastIndex,
+                            )
+                            dragOffset = (position - currentSelectedIndex) * tabStepPx
 
-                            val approxTab =
-                                (currentSelectedIndex + dragOffset / tabStepPx)
-                                    .coerceIn(0f, tabs.lastIndex.toFloat())
-                                    .roundToInt()
+                            val approxTab = position
+                                .coerceIn(0f, tabs.lastIndex.toFloat())
+                                .roundToInt()
                             if (approxTab != lastHapticTab) {
                                 haptics.play(Haptic.Tick)
                                 lastHapticTab = approxTab
