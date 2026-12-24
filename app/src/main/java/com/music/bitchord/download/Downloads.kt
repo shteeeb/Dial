@@ -1148,10 +1148,12 @@ object Downloads {
                 // cancellation, and that contract is load-bearing here: this is a
                 // plain child of the scope, so a failure inside it would cancel the
                 // download it was only meant to decorate.
-                // HLS has no tag container, but its private offline package has
-                // sidecars for exactly the same lyrics and full-resolution cover.
+                // Lyrics for every file: one that takes no tags still gets its
+                // lyric file. The cover is only for what can hold it: HLS has no
+                // tag container, but its private offline package has sidecars for
+                // exactly the same lyrics and full-resolution cover.
+                lyrics = async { LyricsTag.forTrack(track) }
                 if (route.taggable && (route.offlineHls != null || MediaTagger.carriesTags(route.extension))) {
-                    lyrics = async { LyricsTag.forTrack(track) }
                     artwork = async { MediaTagger.artworkFor(context, track) }
                 }
 
@@ -1218,18 +1220,18 @@ object Downloads {
                 val cover = artwork?.await()
                 // Publish only after metadata is part of the file. This keeps
                 // concurrent album workers from exposing untagged tracks.
-                MediaTagger.embed(context, destination.tagUri, track, route.extension, words, cover)
+                MediaTagger.embed(context, destination.tagUri, track, route.extension, words.takeIf { route.taggable }, cover)
                 val artworkUri = MediaTagger.persistArtwork(context, track.thumbnailUrl, cover)
                 val savedUri = destination.commit()
                 pending = null
                 remember(song, track, savedUri, route.downloadFormat, artworkUri)
-                // With full file access ("Download canvases"), the cover and
-                // the lyrics go in the song's folder as files of their own too.
+                // The lyrics also go beside the song, as a file of its name.
+                words?.let { LyricSidecar.write(context, savedUri, it.enhanced ?: it.plain) }
+                // With full file access ("Download canvases"), the cover goes
+                // in the song's folder as a file of its own too.
                 if (AppSettings.downloadCanvases.value && com.music.bitchord.data.canvas.SongFolderExtras.allowed()) {
                     com.music.bitchord.data.canvas.SongFolderExtras.folderOf(context, savedUri.toString())?.let { folder ->
-                        com.music.bitchord.data.canvas.SongFolderExtras.writeCoverAndLyrics(
-                            context, folder, track, cover?.bytes, words?.enhanced ?: words?.plain,
-                        )
+                        com.music.bitchord.data.canvas.SongFolderExtras.writeCover(context, folder, track, cover?.bytes)
                     }
                 }
                 DownloadSession.done(id)

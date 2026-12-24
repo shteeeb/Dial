@@ -32,6 +32,10 @@ object LyricsDiskCache {
     /** What is held for a song. [rules] says which settings picked it. */
     data class Kept(val result: LyricsRepository.Result, val rules: String, val savedAtMs: Long)
 
+    /** The settings that pick which provider's answer is taken: see [Kept.rules]. */
+    fun rules(sources: Set<LyricsSource>, order: List<LyricsSource>, prioritizeSyllableSync: Boolean): String =
+        "${order.filter { it in sources }.joinToString(",")}|$prioritizeSyllableSync"
+
     const val MAX_FILES = 500
     const val MAX_BYTES = 20L * 1024 * 1024
 

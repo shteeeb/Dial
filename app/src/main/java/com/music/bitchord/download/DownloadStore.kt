@@ -225,11 +225,17 @@ object DownloadStore {
                 if (file.name == "playlist.m3u8" && file.parentFile?.parentFile?.name == "offline-hls") {
                     file.parentFile?.deleteRecursively() == true
                 } else {
-                    file.delete().also { if (it) removeEmptyFolders(file.parentFile) }
+                    file.delete().also {
+                        if (it) {
+                            // Before the folders: the lyric file would keep them.
+                            LyricSidecar.removeBeside(file)
+                            removeEmptyFolders(file.parentFile)
+                        }
+                    }
                 }
             } == true
         } else {
-            context.contentResolver.delete(uri, null, null) > 0
+            LyricSidecar.deletingWith(context, uri) { context.contentResolver.delete(uri, null, null) > 0 }
         }
     }.onFailure { Log.w(TAG, "could not delete $uri: ${it.message}") }.getOrDefault(false)
 

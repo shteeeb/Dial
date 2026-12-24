@@ -10,7 +10,7 @@ import java.io.File
  * Artist/Album/Cover.jpg          the album's cover, one for all of its songs
  * Artist/Album/Canvas.mp4         the album's animated cover, one for all of its songs
  * Artist/Album/Song/<audio file>
- * Artist/Album/Song/Lyrics.lrc
+ * Artist/Album/Song/<audio file>.lrc
  * Artist/Album/Song/Cover.jpg     only a cover this one song has and the album has not
  * Artist/Album/Song/Canvas.mp4    only a clip of this one song: its Spotify Canvas, its
  *                                 music video, or an animated cover that is not the album's
@@ -31,6 +31,7 @@ import java.io.File
 internal object SongFolderLayout {
 
     const val COVER = "Cover.jpg"
+    /** The lyrics file of older versions; now it has the audio file's name. */
     const val LYRICS = "Lyrics.lrc"
 
     /**

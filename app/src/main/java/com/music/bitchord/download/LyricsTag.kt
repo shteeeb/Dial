@@ -1,6 +1,7 @@
 package com.music.bitchord.download
 
 import com.music.bitchord.data.DebugLog as Log
+import com.music.bitchord.data.lyrics.LyricsDiskCache
 import com.music.bitchord.data.lyrics.LyricsRepository
 import com.music.bitchord.data.lyrics.LyricsSource
 import com.music.bitchord.data.lyrics.YouTubeCaptionLyrics
@@ -17,7 +18,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * The lyrics to write into a track [Downloads] is about to save, as LRC text.
  *
- * The same lookup the player does — [LyricsRepository], the same four
+ * What the player showed for the song comes first, so a provider picked by hand
+ * is the one saved. A song not shown yet gets the same lookup the player does — [LyricsRepository], the same four
  * databases, the same user's pick of which of them may be asked — turned into
  * the one string [MediaTagger] can hand a container. A download is the moment
  * to do it: the lyrics are fetched over the connection that was already good
@@ -67,7 +69,7 @@ internal object LyricsTag {
         } else {
             emptySet()
         }
-        if (sources.isEmpty()) return null
+        if (sources.isEmpty() || track.videoId in AppSettings.instrumentalTracks.value) return null
 
         // Album and playlist rows do not always carry a duration. That must not
         // make bulk downloads the one path that never saves lyrics: the title,
@@ -80,7 +82,16 @@ internal object LyricsTag {
             Log.d(TAG, "no duration for ${track.videoId}; looking up lyrics by title and artist")
         }
 
-        val found = try {
+        // The answer the player kept for this song, under the settings it has now.
+        val rules = LyricsDiskCache.rules(
+            AppSettings.lyricsSources.value,
+            AppSettings.lyricsSourceOrder.value,
+            AppSettings.prioritizeSyllableSync.value,
+        )
+        val shown = LyricsDiskCache.kept(track.videoId, durationMs)
+            ?.takeIf { it.rules == rules && it.result.source in sources }?.result
+
+        val found = shown ?: try {
             withTimeoutOrNull(LOOKUP_MS) {
                 LyricsRepository.lyrics(
                     videoId = track.videoId,
