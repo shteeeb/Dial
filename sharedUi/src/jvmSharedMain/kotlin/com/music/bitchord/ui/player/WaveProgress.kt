@@ -106,6 +106,14 @@ class PlayerInkConditions {
     var band by mutableStateOf<Float?>(null)
 
     /**
+     * How bright the backdrop behind the credits and controls is where the cover
+     * itself isn't behind them (a card-sized sleeve): see [rememberBackdropBrightness].
+     * It then gives the light or dark verdict in place of [band], which goes on
+     * sizing the scrim under light ink. Null where the cover or a clip is behind.
+     */
+    var backdrop by mutableStateOf<Float?>(null)
+
+    /**
      * Lyrics or the queue are up. Their ink is the same light or dark verdict the main
      * player had, so the text doesn't change brightness on the way in; only the scrim
      * behind the main player's controls is left out, since those controls aren't shown.
@@ -223,7 +231,8 @@ fun ProvidePlayerInk(
     val lightTheme = LocalPlayerLightTheme.current
     // The light or dark verdict reads the main player's band and clip whether or
     // not lyrics or the queue are up, so those screens share it with the player.
-    val verdictBand = conditions?.band
+    // A card-sized sleeve is not what the text is on: its backdrop is.
+    val verdictBand = conditions?.backdrop ?: conditions?.band
     // The band's verdict is held between frames, so a clip hovering around the
     // line doesn't flip the ink back and forth (see [bandInkIsDark]).
     val bandWasDark = remember { mutableStateOf(false) }
@@ -248,7 +257,7 @@ fun ProvidePlayerInk(
     // The scrim behind the controls is the main player's alone: with lyrics or
     // the queue up there are no controls on that band to stand it under.
     val panelOpen = conditions?.panelOpen == true
-    val band = if (panelOpen) null else verdictBand
+    val band = if (panelOpen) null else conditions?.band
     val overClip = conditions?.overClip == true && !panelOpen
     val tint = if (dark) PLAYER_INK_TINT_BRIGHT else PLAYER_INK_TINT
     // Dark ink the band called for in the dark theme stands on the sleeve as it

@@ -31,6 +31,7 @@ import com.music.bitchord.ui.graphics.argbPixels
 import com.music.bitchord.ui.graphics.forPixelAccess
 import com.music.bitchord.ui.graphics.imageBitmapOf
 import com.music.bitchord.ui.graphics.toImageBitmap
+import com.music.bitchord.ui.theme.bandBrightness
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -142,6 +143,74 @@ fun rememberFullArtworkBlurImage(
  */
 /** How much of the lyrics and queue scrim is left under the player's dark ink. */
 private const val DARK_INK_SCRIM_SCALE = 0.35f
+
+/** The full scrim's black over the half of the backdrop the controls are on. */
+private const val BLUR_SCRIM_UNDER_CONTROLS = 0.55f
+
+/**
+ * How bright what is behind the player's credits and controls is, where the cover
+ * itself isn't ([coverBehind]): the light or dark ink is picked for this, not for
+ * the sleeve (issue 239). The blurred cover's own brightness ([blurred], null
+ * until it is made), or none at all over the Legacy blobs ([meshUnderControls]), whose
+ * colours are held to the middle tones and darkened, never bright enough for
+ * dark ink. Null leaves the verdict to the cover's controls band.
+ */
+@Composable
+internal fun rememberBackdropBrightness(
+    coverBehind: Boolean,
+    meshUnderControls: Boolean,
+    blurred: ImageBitmap?,
+    windowWidth: Dp,
+    windowHeight: Dp,
+): Float? {
+    val aspect = if (windowHeight > 0.dp) windowWidth / windowHeight else 1f
+    val ofBlur = remember(blurred, aspect) {
+        blurred?.let { blurredBackdropBrightness(it.argbPixels(), it.width, it.height, aspect) }
+    }
+    return backdropVerdict(coverBehind, meshUnderControls, ofBlur)
+}
+
+/**
+ * The brightness the dark-ink verdict reads: null for the cover's or the clip's
+ * own band. The colour mesh comes first, as with it the controls are below the
+ * cover even when the cover runs full screen.
+ */
+internal fun backdropVerdict(coverBehind: Boolean, meshUnderControls: Boolean, ofBlur: Float?): Float? = when {
+    meshUnderControls -> 0f
+    coverBehind -> null
+    else -> ofBlur
+}
+
+/**
+ * The brightness of a blurred cover ([pixels], [width] by [height]) as
+ * [FullArtworkBlurBackdrop] draws it under dark ink: cropped to fill a window
+ * [aspect] wide for each one tall, the part the controls are on (the lower half,
+ * or the right half of a window on its side), under what is left of its scrim.
+ */
+internal fun blurredBackdropBrightness(pixels: IntArray, width: Int, height: Int, aspect: Float): Float {
+    if (width < 1 || height < 1 || aspect <= 0f) return 0f
+    val shownWidth = (height * aspect).roundToInt().coerceIn(1, width)
+    val shownHeight = (width / aspect).roundToInt().coerceIn(1, height)
+    val sideways = aspect > 1f
+    val left = (width - shownWidth) / 2 + if (sideways) shownWidth / 2 else 0
+    val right = (width - shownWidth) / 2 + shownWidth
+    val top = (height - shownHeight) / 2 + if (sideways) 0 else shownHeight / 2
+    val bottom = (height - shownHeight) / 2 + shownHeight
+    val kept = 1f - DARK_INK_SCRIM_SCALE * BLUR_SCRIM_UNDER_CONTROLS
+    val behind = IntArray((right - left) * (bottom - top))
+    var at = 0
+    for (y in top until bottom) {
+        for (x in left until right) {
+            val pixel = pixels[y * width + x]
+            behind[at++] = argb(
+                (((pixel shr 16) and 0xFF) * kept).roundToInt(),
+                (((pixel shr 8) and 0xFF) * kept).roundToInt(),
+                ((pixel and 0xFF) * kept).roundToInt(),
+            )
+        }
+    }
+    return bandBrightness(behind)
+}
 
 @Composable
 fun FullArtworkBlurBackdrop(

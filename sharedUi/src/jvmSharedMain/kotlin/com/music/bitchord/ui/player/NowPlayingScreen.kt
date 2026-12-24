@@ -3567,6 +3567,17 @@ fun NowPlayingScreen(
         prepare = simpleBackdrop || landscape || tabletArtworkBackdrop || lyricsOpen || queueOpen ||
             ytMusicLayout || playerPrewarmStage >= 1,
     )
+    // A card-sized sleeve's controls are on the backdrop, not on the cover.
+    val inkBackdrop = rememberBackdropBrightness(
+        coverBehind = (heroMode && !landscape) || inkOverClip,
+        // The mesh, unless a clip has the whole screen over it.
+        meshUnderControls = legacyMesh && !tabletArtworkBackdrop && !canvasFirstPortrait &&
+            !(inkOverClip && spotifyCanvasOnPhone),
+        blurred = fullArtworkBlurImage,
+        windowWidth = windowWidth,
+        windowHeight = windowHeight,
+    )
+    SideEffect { inkConditions.backdrop = inkBackdrop }
     // One movable Image node, not two backdrop call sites. Compose carries it
     // between the portrait and landscape players; only the cached bitmap
     // changes when the artwork preparation above completes for another song.
