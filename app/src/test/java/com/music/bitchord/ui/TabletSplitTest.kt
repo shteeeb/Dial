@@ -16,18 +16,26 @@ import org.junit.Test
 class TabletSplitTest {
     @Test
     fun aPhoneNeverSplits() {
-        // A phone upright and on its side, and half a tablet in multi-window.
-        for (width in listOf(360, 412, 480, 640, 839).map { it.dp }) {
-            assertFalse("$width", tabletSplitOn(TabletLayout.SPLIT, width))
+        // A phone upright and on its side, past the tablet width too (issue 243).
+        for (width in listOf(360, 412, 480, 640, 839, 867, 915, 998).map { it.dp }) {
+            assertFalse("$width", tabletSplitOn(TabletLayout.SPLIT, width, largeDisplay = false))
+        }
+    }
+
+    @Test
+    fun aNarrowWindowOnATabletDoesNotSplit() {
+        // Half a tablet in multi-window.
+        for (width in listOf(457, 640, 839).map { it.dp }) {
+            assertFalse("$width", tabletSplitOn(TabletLayout.SPLIT, width, largeDisplay = true))
         }
     }
 
     @Test
     fun aLargeWindowSplitsUnlessClassicIsPicked() {
         // The OnePlus Pad 3 upright (914dp) and on its side (1292dp).
-        assertTrue(tabletSplitOn(TabletLayout.SPLIT, 914.dp))
-        assertTrue(tabletSplitOn(TabletLayout.SPLIT, 1292.dp))
-        assertFalse(tabletSplitOn(TabletLayout.CLASSIC, 1292.dp))
+        assertTrue(tabletSplitOn(TabletLayout.SPLIT, 914.dp, largeDisplay = true))
+        assertTrue(tabletSplitOn(TabletLayout.SPLIT, 1292.dp, largeDisplay = true))
+        assertFalse(tabletSplitOn(TabletLayout.CLASSIC, 1292.dp, largeDisplay = true))
     }
 
     @Test
@@ -58,9 +66,9 @@ class TabletSplitTest {
     fun aFoldableOpenedFlatSplitsEvenBelowTheTabletWidth() {
         // A book foldable's inner screen, 720dp across, folded down the middle.
         val hinge = com.music.bitchord.ui.tablet.HingeSpan(start = 360.dp, end = 360.dp)
-        assertTrue(tabletSplitOn(TabletLayout.SPLIT, 720.dp, hinge))
-        assertFalse(tabletSplitOn(TabletLayout.CLASSIC, 720.dp, hinge))
-        assertFalse(tabletSplitOn(TabletLayout.SPLIT, 720.dp))
+        assertTrue(tabletSplitOn(TabletLayout.SPLIT, 720.dp, largeDisplay = true, hinge = hinge))
+        assertFalse(tabletSplitOn(TabletLayout.CLASSIC, 720.dp, largeDisplay = true, hinge = hinge))
+        assertFalse(tabletSplitOn(TabletLayout.SPLIT, 720.dp, largeDisplay = true))
     }
 
     @Test

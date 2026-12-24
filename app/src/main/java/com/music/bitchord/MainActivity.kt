@@ -1063,7 +1063,12 @@ private fun BitChordApp(
     val tabletLayout by CustomizationSettings.tabletLayout.collectAsStateWithLifecycle()
     // On a foldable opened flat the split sits on the hinge, each side its own screen.
     val separatingHinge = com.music.bitchord.ui.tablet.rememberSeparatingHinge()
-    val playerDocked = com.music.bitchord.ui.tablet.tabletSplitOn(tabletLayout, windowWidth, separatingHinge)
+    val playerDocked = com.music.bitchord.ui.tablet.tabletSplitOn(
+        tabletLayout,
+        windowWidth,
+        com.music.bitchord.ui.tablet.rememberLargeDisplay(),
+        separatingHinge,
+    )
     val splitPanes = com.music.bitchord.ui.tablet.tabletSplitPanes(windowWidth, separatingHinge)
     val dockPaneWidth = splitPanes.player
     // What the pages give up: the pane, and the hinge's own width beside it.
