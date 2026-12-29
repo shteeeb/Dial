@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -225,9 +226,14 @@ private fun SlideDownBottomSheetBody(
         Modifier
     }
 
+    // A sheet that lost its place as the phone turned comes back, and none is
+    // left as a window that shows nothing and takes every touch.
+    val keeper = rememberSheetKeeper(sheetState, onDismissRequest)
+
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = Modifier
+            .onSizeChanged { keeper.sized(it.height) }
             .onGloballyPositioned {
                 sheetWidth = it.size.width
                 sheetHeight = it.size.height
@@ -261,7 +267,7 @@ private fun SlideDownBottomSheetBody(
             // would bring the bar back.
             com.music.bitchord.ui.theme.FollowBarsAway()
             // With M3's back off, the dialog's dispatcher ends here.
-            PredictiveBackHandler(enabled = sheetState.isVisible) { events ->
+            PredictiveBackHandler(enabled = sheetState.isVisible || keeper.opened) { events ->
                 // Only what is on screen: a half-open sheet is laid out at full
                 // height with the rest of it below the window's edge.
                 val top = runCatching { sheetState.requireOffset() }.getOrNull()
