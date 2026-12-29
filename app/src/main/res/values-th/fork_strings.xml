@@ -530,4 +530,6 @@
     <string name="sync_on_device_hint">เพลงเหล่านี้เล่นจากไฟล์ในเครื่อง ไฟล์ไม่สามารถอยู่ในเพลย์ลิสต์ YouTube Music ได้ การซิงค์จึงข้ามเพลงเหล่านี้ แตะเพื่อเปลี่ยน</string>
     <string name="sync_synced_hint">แตะเพลงเพื่อแก้ไขการจับคู่</string>
     <string name="spotify_local_file">ไฟล์ในเครื่อง</string>
+    <string name="high_performance_running">กำลังทำงานที่ %1$d Hz</string>
+    <string name="high_performance_lower">%1$d Hz ไม่พร้อมใช้งาน กำลังทำงานที่ %2$d Hz</string>
 </resources>

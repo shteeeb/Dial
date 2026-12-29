@@ -530,4 +530,6 @@
     <string name="sync_on_device_hint">שירים אלה מתנגנים מקובץ כאן. קובץ לא יכול להיות ברשימת השמעה של YouTube Music, ולכן הסנכרון משאיר אותם בחוץ. הקש על שיר כדי לשנות אותו.</string>
     <string name="sync_synced_hint">הקש על שיר כדי לתקן את ההתאמה שלו.</string>
     <string name="spotify_local_file">קובץ מקומי</string>
+    <string name="high_performance_running">פועל בקצב של %1$d הרץ.</string>
+    <string name="high_performance_lower">%1$d הרץ אינו זמין. פועל בקצב של %2$d הרץ.</string>
 </resources>

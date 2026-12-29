@@ -560,4 +560,6 @@
     <string name="sync_on_device_hint">These songs play from a file here. A file cannot be in a YouTube Music playlist, so the sync leaves them out. Tap one to change it.</string>
     <string name="sync_synced_hint">Tap a song to fix its match.</string>
     <string name="spotify_local_file">Local file</string>
+    <string name="high_performance_running">Running at %1$d Hz.</string>
+    <string name="high_performance_lower">%1$d Hz is not available. Running at %2$d Hz.</string>
 </resources>

@@ -535,4 +535,6 @@
     <string name="sync_on_device_hint">Ці пісні відтворюються з файлу тут. Файл не може бути в плейлисті YouTube Music, тому синхронізація їх пропускає. Торкніться пісні, щоб змінити.</string>
     <string name="sync_synced_hint">Торкніться пісні, щоб виправити відповідність.</string>
     <string name="spotify_local_file">Локальний файл</string>
+    <string name="high_performance_running">Працює на частоті %1$d Гц.</string>
+    <string name="high_performance_lower">Частота %1$d Гц недоступна. Працює на частоті %2$d Гц.</string>
 </resources>

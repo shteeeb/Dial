@@ -530,4 +530,6 @@
     <string name="sync_on_device_hint">Estas músicas tocam de um arquivo aqui. Um arquivo não pode ficar numa playlist do YouTube Music, então a sincronização as deixa de fora. Toque em uma para alterar.</string>
     <string name="sync_synced_hint">Toque em uma música para corrigir a correspondência.</string>
     <string name="spotify_local_file">Arquivo local</string>
+    <string name="high_performance_running">Funcionando a %1$d Hz.</string>
+    <string name="high_performance_lower">%1$d Hz não está disponível. Funcionando a %2$d Hz.</string>
 </resources>

@@ -1,14 +1,17 @@
-# Dial 2.0.6.1
+# Dial 2.0.6.2
 
 ![Dial 2.0](https://raw.githubusercontent.com/shteeeb/Dial/main/docs/release-banners/dial-2.0.0.webp)
 
-This update fixes Spotify playlists with songs that do not open.
+This update fixes the player when you turn your phone, the refresh rate, and other problems that you reported. It also adds lyrics files for downloads.
 
 ## Fixes
-- **Spotify playlists:** Dial sent too many searches to YouTube Music, and YouTube refused them. Dial then showed songs as not found, and you could not play them.
-- Dial now remembers the songs that it found. It does not search for them again each time you open the playlist.
-- Dial now searches more slowly. The first time you open a long playlist, it can take some minutes to find all the songs. You can tap a song at any time to play it.
-- When YouTube refuses a search, Dial waits and tries again.
-- If a song still has no answer, tap it. Dial then looks for that song again and plays it.
-- When a song is not on YouTube Music, a tap now tells you.
-- Play and Shuffle on a Spotify playlist now start with a song that Dial can play.
+- **Turn the phone:** the full player now stays open when you turn the phone to landscape (issues #243 and #244).
+- **Windows:** if you turned the phone while a window was open, the window could disappear and block all touches. It now comes back.
+- **High Refresh Rate:** some phones refused the selected rate, and Dial then ran at 60 Hz or 120 Hz. Dial now measures the real rate while you scroll and keeps the fastest one that your phone permits (issue #233).
+- Settings now shows the rate that Dial really runs at, for example "144 Hz is not available. Running at 120 Hz."
+- **AI Mix:** when you turn AI Mix off, the song goes back to its normal volume (issue #245).
+- **Player text:** the text is now easy to read when the cover is bright and the background is dark (issue #239).
+- **Tab bar:** the selector no longer moves past the last tab when you drag it (issue #241).
+
+## New
+- **Lyrics files:** when you download a song, Dial saves its lyrics in a `.lrc` file beside the song. For music files on your phone, Dial reads a `.lrc` file that has the same name as the song (issue #237). Songs that you downloaded before this update do not get a lyrics file.

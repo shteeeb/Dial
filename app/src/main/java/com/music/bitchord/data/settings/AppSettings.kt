@@ -2071,9 +2071,28 @@ object AppSettings {
     }
 
     fun setHighPerformanceMode(value: Boolean) {
+        // Turned on by hand, it looks afresh at what the display gives.
+        prefs.edit().putBoolean(KEY_HIGH_PERFORMANCE_MODE, value).remove(KEY_REFRESH_RATE_FOUND).apply()
         highPerformanceMode.value = value
-        prefs.edit().putBoolean(KEY_HIGH_PERFORMANCE_MODE, value).apply()
     }
+
+    /**
+     * What asking for [chosenHz] was found to give on this device the last
+     * time, if it has been measured. Less than was chosen is believed for a
+     * day only: a phone's limit can be lifted.
+     */
+    fun refreshRateFound(chosenHz: Int): com.music.bitchord.ui.performance.RefreshRateResult? {
+        val (chosen, ask, running, day) = prefs.getString(KEY_REFRESH_RATE_FOUND, null)
+            ?.split('/')?.mapNotNull(String::toIntOrNull)?.takeIf { it.size == 4 } ?: return null
+        return com.music.bitchord.ui.performance.RefreshRateResult(ask, running)
+            .takeIf { chosen == chosenHz && (running >= chosen || day == today()) }
+    }
+
+    fun setRefreshRateFound(chosenHz: Int, result: com.music.bitchord.ui.performance.RefreshRateResult) {
+        prefs.edit().putString(KEY_REFRESH_RATE_FOUND, "$chosenHz/${result.askHz}/${result.runningHz}/${today()}").apply()
+    }
+
+    private fun today(): Int = (System.currentTimeMillis() / 86_400_000L).toInt()
 
     /** The settings Performance mode is a preset over, as they stand now. */
     private fun effectSettings() = EffectSettings(
@@ -2180,8 +2199,8 @@ object AppSettings {
 
     fun setPerformanceRefreshRate(value: Int) {
         val normalized = normalizePerformanceRefreshRate(value)
+        prefs.edit().putInt(KEY_PERFORMANCE_REFRESH_RATE, normalized).remove(KEY_REFRESH_RATE_FOUND).apply()
         performanceRefreshRate.value = normalized
-        prefs.edit().putInt(KEY_PERFORMANCE_REFRESH_RATE, normalized).apply()
     }
 
     fun setLyricsBlur(value: Boolean) {
@@ -3112,6 +3131,7 @@ object AppSettings {
     private const val KEY_BLOCKED_ARTISTS = "blocked_artists"
     private const val KEY_AI_MARKED_CHANNELS = "ai_marked_channels"
     private const val KEY_PERFORMANCE_REFRESH_RATE = "performance_refresh_rate"
+    private const val KEY_REFRESH_RATE_FOUND = "refresh_rate_found"
     private const val KEY_PERFORMANCE_MODE = "performance_mode"
     private const val KEY_PERFORMANCE_MODE_SAVED = "performance_mode_saved"
     private const val KEY_KEEP_HOME = "keep_home"

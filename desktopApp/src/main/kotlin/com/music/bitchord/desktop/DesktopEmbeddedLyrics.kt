@@ -1,5 +1,6 @@
 package com.music.bitchord.desktop
 
+import com.music.bitchord.data.lyrics.LyricFiles
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
@@ -36,6 +37,8 @@ internal object DesktopEmbeddedLyrics {
     fun read(path: Path?): String? {
         if (path == null || !Files.isRegularFile(path)) return null
         sidecar(path)?.let { return it }
+        // A `.lrc` of the sound file's name, before the file's own tags (issue 237).
+        LyricFiles.beside(path.toFile())?.let { return it }
         val head = runCatching {
             Files.newInputStream(path).use { stream ->
                 val buffer = ByteArray(MAX_TAG_BYTES)

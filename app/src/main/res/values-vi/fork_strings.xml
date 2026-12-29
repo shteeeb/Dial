@@ -530,4 +530,6 @@
     <string name="sync_on_device_hint">Các bài này phát từ một tệp ở đây. Tệp không thể nằm trong danh sách phát YouTube Music, nên việc đồng bộ bỏ qua chúng. Chạm vào một bài để thay đổi.</string>
     <string name="sync_synced_hint">Chạm vào một bài để sửa kết quả khớp.</string>
     <string name="spotify_local_file">Tệp cục bộ</string>
+    <string name="high_performance_running">Đang chạy ở %1$d Hz.</string>
+    <string name="high_performance_lower">%1$d Hz không khả dụng. Đang chạy ở %2$d Hz.</string>
 </resources>

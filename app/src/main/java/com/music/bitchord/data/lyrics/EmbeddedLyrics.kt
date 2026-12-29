@@ -2,6 +2,7 @@ package com.music.bitchord.data.lyrics
 
 import android.content.Context
 import android.net.Uri
+import android.provider.MediaStore
 import com.music.bitchord.data.DebugLog as Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -32,6 +33,12 @@ import java.io.InputStream
  * Never throws. A file that isn't one of the three containers, or is one and
  * has no lyrics in it, is a null — the caller falls back to the network, which
  * is exactly what it did before this existed.
+ *
+ * ### A lyric file beside the song
+ *
+ * A `.lrc` of the sound file's name comes before the file's own tags (issue
+ * 237): a download writes one, and one put there by hand is meant to be used.
+ * See [LyricFiles].
  *
  * ### Offline packages
  *
@@ -94,7 +101,27 @@ object EmbeddedLyrics {
     /** The raw LRC text for the file, preferring this app's word-timed field. */
     private fun read(context: Context, uri: Uri): String? =
         sidecar(uri.path.takeIf { uri.scheme == "file" })
+            ?: beside(context, uri)
             ?: open(context, uri)?.use { fromBytes(it.readAtMost(MAX_TAG_BYTES)) }
+
+    /** The lyrics in the `.lrc` of the same name as the sound file at [uri]. */
+    private fun beside(context: Context, uri: Uri): String? {
+        val path = runCatching {
+            when {
+                uri.scheme == "file" -> uri.path
+                // A song of the media store: where its file is.
+                uri.authority == MediaStore.AUTHORITY -> context.contentResolver.query(
+                    uri,
+                    arrayOf(MediaStore.MediaColumns.DATA),
+                    null,
+                    null,
+                    null,
+                )?.use { if (it.moveToFirst()) it.getString(0) else null }
+                else -> null
+            }
+        }.getOrNull() ?: return null
+        return LyricFiles.beside(File(path))
+    }
 
     /**
      * The `lyrics.lrc` written next to the offline package playlist at [path].

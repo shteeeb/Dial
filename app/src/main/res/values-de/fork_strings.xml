@@ -530,4 +530,6 @@
     <string name="sync_on_device_hint">Diese Titel werden aus einer Datei hier abgespielt. Eine Datei kann nicht in einer YouTube-Music-Playlist sein, deshalb lässt der Abgleich sie aus. Tippe auf einen Titel, um ihn zu ändern.</string>
     <string name="sync_synced_hint">Tippe auf einen Titel, um seine Zuordnung zu korrigieren.</string>
     <string name="spotify_local_file">Lokale Datei</string>
+    <string name="high_performance_running">Läuft mit %1$d Hz.</string>
+    <string name="high_performance_lower">%1$d Hz ist nicht verfügbar. Läuft mit %2$d Hz.</string>
 </resources>

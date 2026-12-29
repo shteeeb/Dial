@@ -117,15 +117,13 @@ internal object SongFolderExtras {
     }
 
     /**
-     * Writes the lyrics as `Lyrics.lrc` in the song's [folder], and the cover
-     * as `Cover.jpg`: in the album's folder for the first of its songs, nowhere
-     * for a song that has the same cover, and in [folder] for a song with a
-     * cover of its own or with no album.
+     * Writes the cover as `Cover.jpg`: in the album's folder for the first of
+     * its songs, nowhere for a song that has the same cover, and in the song's
+     * [folder] for a song with a cover of its own or with no album.
      */
-    fun writeCoverAndLyrics(context: Context, folder: File, song: Song, cover: ByteArray?, lyrics: String?) {
+    fun writeCover(context: Context, folder: File, song: Song, cover: ByteArray?) {
         runCatching {
             if (!folder.exists()) folder.mkdirs()
-            lyrics?.takeIf { it.isNotBlank() }?.let { File(folder, SongFolderLayout.LYRICS).writeText(it) }
             if (cover == null) return@runCatching
             val written = synchronized(coverLock) {
                 val albumFolder = albumFolderOf(folder, song.albumName)
@@ -138,7 +136,7 @@ internal object SongFolderExtras {
                 File(into, SongFolderLayout.coverName(FolderArt.hidden)).also { it.writeBytes(cover) }
             } ?: return@runCatching
             MediaScannerConnection.scanFile(context, arrayOf(written.absolutePath), null, null)
-        }.onFailure { TrackLog.w(TAG, "couldn't put the cover or lyrics of '${song.title}' in ${folder.path}: ${it.message}") }
+        }.onFailure { TrackLog.w(TAG, "couldn't put the cover of '${song.title}' in ${folder.path}: ${it.message}") }
     }
 
     /**

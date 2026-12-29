@@ -799,11 +799,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** The settings that pick which provider's answer is taken: see [LyricsDiskCache.Kept.rules]. */
-    private fun lyricsRules(): String {
-        val sources = AppSettings.lyricsSources.value
-        val order = AppSettings.lyricsSourceOrder.value.filter { it in sources }
-        return "${order.joinToString(",")}|${AppSettings.prioritizeSyllableSync.value}"
-    }
+    private fun lyricsRules(): String = LyricsDiskCache.rules(
+        AppSettings.lyricsSources.value,
+        AppSettings.lyricsSourceOrder.value,
+        AppSettings.prioritizeSyllableSync.value,
+    )
 
     /**
      * Whether kept lyrics are the ones a lookup now would be after: picked

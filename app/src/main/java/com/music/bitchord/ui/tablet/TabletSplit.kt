@@ -8,13 +8,18 @@ import com.music.bitchord.data.settings.TabletLayout
 /*
  * The split layout of a large window: the app's pages on the left, the player
  * always open on the right (see MainActivity's BitChordApp). Pure, for the
- * tests: what decides it is the window's measured width alone, so a tablet
- * held either way, an open foldable and a wide multi-window half all get the
- * same answer, and a phone (or a narrow half) never splits.
+ * tests: what decides it is the window's measured width, on a display of a
+ * tablet's size, so a tablet held either way, an open foldable and a wide
+ * multi-window half all get the same answer, and a phone (or a narrow half)
+ * never splits. The width alone is not enough: many phones are past
+ * [TABLET_SPLIT_MIN_WIDTH] on their side.
  */
 
 /** From this width the window splits: Material's Expanded width class. */
 val TABLET_SPLIT_MIN_WIDTH: Dp = 840.dp
+
+/** A display whose smallest width is this or more is a tablet's: Android's own line. */
+val LARGE_DISPLAY_MIN_WIDTH: Dp = 600.dp
 
 /** The player's share of the window's width. */
 const val TABLET_PLAYER_SHARE = 0.4f
@@ -30,11 +35,13 @@ val TABLET_PAGES_MIN_WIDTH: Dp = 440.dp
 
 /**
  * Whether a window [windowWidth] wide shows the split, with [layout] picked in
- * Settings: from [TABLET_SPLIT_MIN_WIDTH], or on a foldable opened flat whose
- * [hinge] leaves room enough either side ([hingeSplits]), whatever its width.
+ * Settings: from [TABLET_SPLIT_MIN_WIDTH] on a [largeDisplay], or on a foldable
+ * opened flat whose [hinge] leaves room enough either side ([hingeSplits]),
+ * whatever its width.
  */
-fun tabletSplitOn(layout: TabletLayout, windowWidth: Dp, hinge: HingeSpan? = null): Boolean =
-    layout == TabletLayout.SPLIT && (windowWidth >= TABLET_SPLIT_MIN_WIDTH || hingeSplits(windowWidth, hinge))
+fun tabletSplitOn(layout: TabletLayout, windowWidth: Dp, largeDisplay: Boolean, hinge: HingeSpan? = null): Boolean =
+    layout == TabletLayout.SPLIT &&
+        ((largeDisplay && windowWidth >= TABLET_SPLIT_MIN_WIDTH) || hingeSplits(windowWidth, hinge))
 
 /** Whether [hinge] leaves at least [HINGE_SIDE_MIN_WIDTH] either side of it in a window [windowWidth] wide. */
 fun hingeSplits(windowWidth: Dp, hinge: HingeSpan?): Boolean =
