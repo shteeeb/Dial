@@ -530,4 +530,6 @@
     <string name="sync_on_device_hint">これらの曲は端末のファイルから再生されます。ファイルは YouTube Music のプレイリストに入れられないため、同期では除外されます。タップして変更できます。</string>
     <string name="sync_synced_hint">曲をタップして照合を修正します。</string>
     <string name="spotify_local_file">ローカルファイル</string>
+    <string name="high_performance_running">%1$d Hzで動作中です。</string>
+    <string name="high_performance_lower">%1$d Hzは利用できません。%2$d Hzで動作中です。</string>
 </resources>

@@ -530,4 +530,6 @@
     <string name="sync_on_device_hint">ये गाने यहाँ की फ़ाइल से चलते हैं। फ़ाइल YouTube Music प्लेलिस्ट में नहीं हो सकती, इसलिए सिंक इन्हें छोड़ देता है। बदलने के लिए किसी गाने पर टैप करें।</string>
     <string name="sync_synced_hint">मिलान ठीक करने के लिए किसी गाने पर टैप करें।</string>
     <string name="spotify_local_file">स्थानीय फ़ाइल</string>
+    <string name="high_performance_running">%1$d Hz पर चल रहा है।</string>
+    <string name="high_performance_lower">%1$d Hz उपलब्ध नहीं है। %2$d Hz पर चल रहा है।</string>
 </resources>

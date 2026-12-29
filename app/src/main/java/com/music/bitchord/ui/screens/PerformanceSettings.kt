@@ -173,6 +173,7 @@ internal fun GlassExtraLayersRow(title: String) {
  */
 @Composable
 internal fun HighPerformanceRow(title: String, requestedHz: Int) {
+    val running by com.music.bitchord.ui.performance.HighRefreshRate.running.collectAsStateWithLifecycle()
     val on by AppSettings.highPerformanceMode.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var unrestricted by remember { mutableStateOf(batteryUnrestricted(context)) }
@@ -183,8 +184,15 @@ internal fun HighPerformanceRow(title: String, requestedHz: Int) {
         title = title,
         subtitleContent = {
             // Said only while it is on: off, there is nothing to add to the title.
+            // What was asked for until the display has been measured, then what it does.
             if (on) Text(
-                text = stringResource(R.string.high_performance_active, requestedHz),
+                text = running.let { hz ->
+                    when {
+                        hz == null -> stringResource(R.string.high_performance_active, requestedHz)
+                        hz + 2 >= requestedHz -> stringResource(R.string.high_performance_running, hz)
+                        else -> stringResource(R.string.high_performance_lower, requestedHz, hz)
+                    }
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 5,

@@ -530,4 +530,6 @@
     <string name="sync_on_device_hint">Эти песни воспроизводятся из файла здесь. Файл нельзя добавить в плейлист YouTube Music, поэтому синхронизация их пропускает. Нажмите на песню, чтобы изменить.</string>
     <string name="sync_synced_hint">Нажмите на песню, чтобы исправить совпадение.</string>
     <string name="spotify_local_file">Локальный файл</string>
+    <string name="high_performance_running">Работает на частоте %1$d Гц.</string>
+    <string name="high_performance_lower">Частота %1$d Гц недоступна. Работает на частоте %2$d Гц.</string>
 </resources>

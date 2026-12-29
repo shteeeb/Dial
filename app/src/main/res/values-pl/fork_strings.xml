@@ -530,4 +530,6 @@
     <string name="sync_on_device_hint">Te utwory są odtwarzane z pliku tutaj. Plik nie może być na liście YouTube Music, więc synchronizacja je pomija. Dotknij utworu, aby to zmienić.</string>
     <string name="sync_synced_hint">Dotknij utworu, aby poprawić jego dopasowanie.</string>
     <string name="spotify_local_file">Plik lokalny</string>
+    <string name="high_performance_running">Działa z częstotliwością %1$d Hz.</string>
+    <string name="high_performance_lower">%1$d Hz jest niedostępne. Działa z częstotliwością %2$d Hz.</string>
 </resources>

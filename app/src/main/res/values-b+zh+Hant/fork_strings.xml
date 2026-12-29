@@ -530,4 +530,6 @@
     <string name="sync_on_device_hint">這些歌曲會從此處的檔案播放。檔案無法放入 YouTube Music 播放清單，因此同步會略過它們。點一下歌曲即可變更。</string>
     <string name="sync_synced_hint">點一下歌曲以修正配對。</string>
     <string name="spotify_local_file">本機檔案</string>
+    <string name="high_performance_running">正以 %1$d Hz 執行。</string>
+    <string name="high_performance_lower">%1$d Hz 無法使用。正以 %2$d Hz 執行。</string>
 </resources>

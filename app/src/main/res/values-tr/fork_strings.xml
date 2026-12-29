@@ -530,4 +530,6 @@
     <string name="sync_on_device_hint">Bu şarkılar buradaki bir dosyadan çalınır. Dosya YouTube Music çalma listesinde olamaz, bu yüzden eşitleme bunları dışarıda bırakır. Değiştirmek için birine dokunun.</string>
     <string name="sync_synced_hint">Eşleşmesini düzeltmek için bir şarkıya dokunun.</string>
     <string name="spotify_local_file">Yerel dosya</string>
+    <string name="high_performance_running">%1$d Hz ile çalışıyor.</string>
+    <string name="high_performance_lower">%1$d Hz kullanılamıyor. %2$d Hz ile çalışıyor.</string>
 </resources>

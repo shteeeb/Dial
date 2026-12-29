@@ -530,4 +530,6 @@
     <string name="sync_on_device_hint">Lagu ini diputar dari file di sini. File tidak bisa ada di playlist YouTube Music, jadi sinkronisasi melewatinya. Ketuk satu untuk mengubahnya.</string>
     <string name="sync_synced_hint">Ketuk lagu untuk memperbaiki kecocokannya.</string>
     <string name="spotify_local_file">File lokal</string>
+    <string name="high_performance_running">Berjalan pada %1$d Hz.</string>
+    <string name="high_performance_lower">%1$d Hz tidak tersedia. Berjalan pada %2$d Hz.</string>
 </resources>
