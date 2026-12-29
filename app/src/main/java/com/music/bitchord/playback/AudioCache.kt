@@ -1316,6 +1316,9 @@ object AudioCache {
             // then cache it under a key playback is never going to ask for —
             // it plays the download instead. See [Song.toMediaItem].
             .filter { it !in Downloads.saved.value }
+            // Nor does a file on the device, whose id is its own address:
+            // YouTube was asked for it by that address, and refused each time.
+            .filterNot(::isDeviceFileId)
         // With substitution possible, only the *bytes* half drops out. Read-
         // ahead builds its own spec below from an id alone and carries none of
         // the title and artist a substitution is matched on — so it resolves
@@ -1425,7 +1428,8 @@ object AudioCache {
         val id = upcoming.mediaId
         // A source-backed row resolves through its own source when opened, and
         // a downloaded or reverted track never reads this entry at all.
-        if (SourceRegistry.parseTrackKey(id) != null || id in Downloads.saved.value || OriginalVersion.isPinned(id) ||
+        if (SourceRegistry.parseTrackKey(id) != null || id in Downloads.saved.value || isDeviceFileId(id) ||
+            OriginalVersion.isPinned(id) ||
             SourcePins.of(id) != null
         ) {
             directJob = null
@@ -2371,3 +2375,7 @@ internal fun durationTextSeconds(text: String): Int? {
     }
     return seconds
 }
+
+/** Whether [mediaId] is a file on the device, which carries its own address as its id. */
+internal fun isDeviceFileId(mediaId: String): Boolean =
+    mediaId.startsWith("content://") || mediaId.startsWith("file://")

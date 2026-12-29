@@ -1,6 +1,7 @@
 package com.music.bitchord.playback
 
 import android.os.SystemClock
+import com.music.bitchord.data.TrackLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,8 @@ import java.util.concurrent.ConcurrentHashMap
  * [BoundedContextRequests].
  */
 object AiMix {
+    private const val TAG = "BitChord"
+
     /** How long each track plays, its blend into the next included. */
     const val SAMPLE_MS = 50_000L
 
@@ -70,12 +73,14 @@ object AiMix {
             SampleWindows.clear()
             reseat = true
             _active.value = true
+            TrackLog.i(TAG, "AI Mix on: with a new queue", about = null)
             return
         }
         armedAt = 0L
         // A radio clears the old queue and then plays the new one, two starts
         // for one queue: the second must not end the mix the first began.
         if (_active.value && now - startedAt <= SAME_QUEUE_MS) return
+        if (_active.value) TrackLog.i(TAG, "AI Mix off: another queue started", about = null)
         windows.clear()
         SampleWindows.clear()
         _active.value = false
@@ -91,12 +96,15 @@ object AiMix {
         SampleWindows.clear()
         reseat = true
         _active.value = true
+        TrackLog.i(TAG, "AI Mix on: over the queue already playing", about = null)
     }
 
     /** Whether the playing track still has to be moved onto its sample; asking clears it. */
     fun takeReseat(): Boolean = reseat.also { reseat = false }
 
-    fun stop() {
+    /** Ends the mix; [why] goes in the log. The track stays where it stands. */
+    fun stop(why: String = "switched off") {
+        if (_active.value) TrackLog.i(TAG, "AI Mix off: $why", about = null)
         armedAt = 0L
         reseat = false
         windows.clear()

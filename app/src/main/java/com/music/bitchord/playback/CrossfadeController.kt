@@ -911,6 +911,10 @@ class CrossfadeController(
 
         if (easing != null && phase == Phase.IDLE) driveEase()
 
+        // A mix switched off while its last sample was fading out. Playing or
+        // paused: the volume has to be back before the listener presses play.
+        if (phase == Phase.IDLE && !AiMix.active.value && !versionSwapActive()) endAiMixFadeOut(active())
+
         when (phase) {
             Phase.IDLE -> considerAutoTransition()
             Phase.ARMING -> driveArming()
@@ -1114,6 +1118,13 @@ class CrossfadeController(
     /** True while [planAiMix] is fading the mix's last sample out. */
     private var aiMixFadingOut = false
 
+    /** Gives [player] its level back if the mix's last sample was being faded out on it. */
+    private fun endAiMixFadeOut(player: ExoPlayer) {
+        if (!aiMixFadingOut) return
+        aiMixFadingOut = false
+        player.volume = 1f
+    }
+
     /**
      * AI Mix: the playing track is its [AiMix.SAMPLE_MS] window, and the
      * next one comes in on its own window over an [AiMix.BLEND_MS] filter
@@ -1158,25 +1169,23 @@ class CrossfadeController(
         if (!player.hasNextMediaItem() || player.repeatMode == Player.REPEAT_MODE_ONE) {
             // The set's last sample: faded out over the blend it would have
             // spent on a next track, then the set is over.
-            if (player.repeatMode == Player.REPEAT_MODE_ONE) return
-            if (position < end - fade) {
-                if (aiMixFadingOut) {
-                    aiMixFadingOut = false
-                    player.volume = 1f
-                }
+            if (player.repeatMode == Player.REPEAT_MODE_ONE || position < end - fade) {
+                endAiMixFadeOut(player)
                 return
             }
             aiMixFadingOut = true
             player.volume = fallGain(((position - (end - fade)).toFloat() / fade).coerceIn(0f, 1f))
             if (position >= end) {
                 player.pause()
-                player.volume = 1f
-                aiMixFadingOut = false
-                AiMix.stop()
+                endAiMixFadeOut(player)
+                AiMix.stop("its last sample ended")
                 AppSettings.smartTransitionWindow.value = null
             }
             return
         }
+
+        // A track queued during that fade-out: there is something to blend into again.
+        endAiMixFadeOut(player)
 
         val nextIndex = player.nextMediaItemIndex
         val nextItem = player.getMediaItemAt(nextIndex)
